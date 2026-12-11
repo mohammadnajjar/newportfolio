@@ -31,6 +31,8 @@ export default async function HomePage({ params }: Props) {
   const services = t.raw('services.items') as Array<{ title: string; desc: string; priceLabel: string; price: string }>
   const processItems = t.raw('process.items') as Array<{ t: string; d: string; time: string }>
   const faqItems = t.raw('faq.items') as Array<{ q: string; a: string }>
+  const tA = await getTranslations('homeArchitect')
+  const architectItems = tA.raw('items') as Array<{ title: string; desc: string }>
 
   const serviceMeta = [
     { num: '01', icon: 'S', featured: true },
@@ -139,10 +141,10 @@ export default async function HomePage({ params }: Props) {
                   <code>
                     <span className="cc-key">const</span>{' '}
                     <span className="cc-var">me</span> = {'{'}
-                    {'\n'}  role: <span className="cc-str">&apos;engineer&apos;</span>,
+                    {'\n'}  role: <span className="cc-str">&apos;architect&apos;</span>,
                     {'\n'}  stack: [<span className="cc-str">&apos;laravel&apos;</span>,{' '}
                     <span className="cc-str">&apos;flutter&apos;</span>],
-                    {'\n'}  ships: <span className="cc-num">90</span>,
+                    {'\n'}  ships: <span className="cc-num">120</span>,
                     {'\n'}  available: <span className="cc-key">true</span>,
                     {'\n'}{'}'}
                   </code>
@@ -161,7 +163,7 @@ export default async function HomePage({ params }: Props) {
             <div className="stat-lbl">{t('stats.yearsLabel')}</div>
           </div>
           <div className="stat-item">
-            <div className="stat-big">90<span className="plus">+</span></div>
+            <div className="stat-big">120<span className="plus">+</span></div>
             <div className="stat-lbl">{t('stats.projectsLabel')}</div>
           </div>
           <div className="stat-item">
@@ -171,6 +173,34 @@ export default async function HomePage({ params }: Props) {
           <div className="stat-item">
             <div className="stat-big">25k<span className="plus">+</span></div>
             <div className="stat-lbl">{t('stats.followersLabel')}</div>
+          </div>
+        </div>
+      </section>
+
+      {/* SOLUTION ARCHITECTURE SUMMARY */}
+      <section id="architect">
+        <div className="container">
+          <div className="section-intro">
+            <div className="section-eyebrow">{tA('eyebrow')}</div>
+            <h2 className="section-title">
+              {tA('title1')} <span className="serif">{tA('title2')}</span>
+            </h2>
+            <p className="section-desc">{tA('desc')}</p>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '24px' }}>
+            {architectItems.map(item => (
+              <div key={item.title} className="exp-info-card">
+                <h3 className="exp-info-title" style={{ marginTop: 0 }}>{item.title}</h3>
+                <p className="exp-info-sub">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ marginTop: '32px' }}>
+            <Link href="/experience#architect" className="btn-ghost">
+              {tA('cta')} <span className="arrow">↗</span>
+            </Link>
           </div>
         </div>
       </section>

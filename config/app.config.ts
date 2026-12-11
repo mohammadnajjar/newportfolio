@@ -6,15 +6,15 @@
 export const appConfig = {
   site: {
     name: 'Mohammad Najjar',
-    title: 'Mohammad Najjar — Senior software engineer · Dubai',
+    title: 'Mohammad Najjar · Solution Architect & Technical Lead · Dubai',
     description:
-      'Senior software engineer based in Dubai. Building SaaS products, mobile apps, and web platforms with Laravel, Flutter, and React.',
+      'Solution Architect and Technical Lead in Dubai. 120+ production projects across SaaS, ERP, CRM and enterprise integrations for 14+ industries in the GCC.',
     url: 'https://mohammadnajjar.com',
     locale: 'en_US',
   },
   author: {
     name: 'Mohammad Najjar',
-    role: 'Senior Software Engineer',
+    role: 'Solution Architect & Technical Lead',
     location: 'Dubai, UAE',
     timezone: 'GMT+4',
     initials: 'MN',
