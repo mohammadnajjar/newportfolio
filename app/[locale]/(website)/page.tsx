@@ -5,9 +5,22 @@ import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import FAQAccordion from '@/modules/faq/FAQAccordion'
 import SkillsGrid from '@/modules/experience/SkillsGrid'
+import { JsonLd, buildMetadata, personJsonLd, websiteJsonLd } from '@/lib/seo'
 
 interface Props {
   params: Promise<{ locale: string }>
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'home' })
+  return buildMetadata({
+    locale,
+    path: '',
+    title: t('metaTitle'),
+    description: t('metaDesc'),
+    absoluteTitle: true,
+  })
 }
 
 export default async function HomePage({ params }: Props) {
@@ -30,6 +43,7 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <>
+      <JsonLd data={[personJsonLd(), websiteJsonLd()]} />
       <SiteTicker items={t('ticker')} />
       <SiteNav />
 
@@ -41,7 +55,7 @@ export default async function HomePage({ params }: Props) {
               <div className="hero-identity">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="https://github.com/mohammadnajjar.png?size=120"
+                  src="/avatar.png"
                   alt="Mohammad Najjar"
                   className="hero-avatar"
                   width={48}
@@ -90,7 +104,7 @@ export default async function HomePage({ params }: Props) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     key={tech.slug}
-                    src={`https://cdn.simpleicons.org/${tech.slug}/${tech.color}`}
+                    src={`/icons/${tech.slug}-${tech.color}.svg`}
                     alt={tech.name}
                     title={tech.name}
                     width={22}

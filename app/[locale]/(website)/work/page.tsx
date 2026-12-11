@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { buildMetadata } from '@/lib/seo'
 import { Link } from '@/lib/i18n/navigation'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
@@ -12,10 +13,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'workPage' })
-  return {
-    title: t('metaTitle'),
-    description: t('metaDesc'),
-  }
+  return buildMetadata({ locale, path: 'work', title: t('metaTitle'), description: t('metaDesc') })
 }
 
 function PortfolioCard({ p, viewLabel, visitLabel }: { p: ProjectListing; viewLabel: string; visitLabel: string }) {

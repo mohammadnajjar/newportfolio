@@ -47,6 +47,8 @@
     "free": "Free"
   },
   "home": {
+    "metaTitle": "Mohammad Najjar — Senior software engineer · Dubai",
+    "metaDesc": "Senior software engineer based in Dubai. Building SaaS products, mobile apps, and web platforms with Laravel, Flutter, and React.",
     "ticker": "AVAILABLE FOR Q3 2026 PROJECTS | DUBAI · GMT+4 | LARAVEL · REACT · FLUTTER · IOT | TECH LEAD @ YS LOOTAH",
     "hero": {
       "available": "Available for new projects · Q3 2026",
@@ -749,7 +751,8 @@
       "title2": "every other Friday.",
       "desc": "No spam, no sponsored drivel. Just the one thing I've learned this fortnight that I think is worth your inbox.",
       "placeholder": "you@yourdomain.com",
-      "subscribe": "Subscribe"
+      "subscribe": "Subscribe by email",
+      "mailSubject": "Subscribe to the blog"
     },
     "post": {
       "tickerBy": "READING",

@@ -19,7 +19,7 @@ type IconSpec =
 
 type Tech = { name: string; cats: string[]; icon: IconSpec }
 
-const AWS_ICON: IconSpec = { url: 'https://skillicons.dev/icons?i=aws' }
+const AWS_ICON: IconSpec = { url: '/icons/aws.svg' }
 
 const stack: Tech[] = [
   { name: '.NET',           cats: ['backend'],              icon: { slug: 'dotnet',             color: '512BD4' } },
@@ -28,7 +28,7 @@ const stack: Tech[] = [
   { name: 'AWS ECR',        cats: ['devops'],               icon: AWS_ICON },
   { name: 'AWS EKS',        cats: ['devops', 'arch'],       icon: AWS_ICON },
   { name: 'Angular',        cats: ['frontend'],             icon: { slug: 'angular',            color: 'DD0031' } },
-  { name: 'Azure',          cats: ['devops', 'arch'],       icon: { slug: 'microsoftazure',     color: '0078D4' } },
+  { name: 'Azure',          cats: ['devops', 'arch'],       icon: { url: '/icons/azure.svg' } },
   { name: 'Django',         cats: ['backend'],              icon: { slug: 'django',             color: '092E20' } },
   { name: 'Docker',         cats: ['devops'],               icon: { slug: 'docker',             color: '2496ED' } },
   { name: 'Firebase',       cats: ['backend', 'database'],  icon: { slug: 'firebase',           color: 'FFCA28' } },
@@ -52,7 +52,7 @@ const stack: Tech[] = [
   { name: 'Queue Workers',  cats: ['backend', 'arch'],      icon: { slug: 'redis',              color: 'DC382D' } },
   { name: 'Redis',          cats: ['database', 'backend'],  icon: { slug: 'redis',              color: 'DC382D' } },
   { name: 'React',          cats: ['frontend'],             icon: { slug: 'react',              color: '61DAFB' } },
-  { name: 'SQL Server',     cats: ['database'],             icon: { slug: 'microsoftsqlserver', color: 'CC2927' } },
+  { name: 'SQL Server',     cats: ['database'],             icon: { url: '/icons/mssqlserver.svg' } },
   { name: 'Swift',          cats: ['lang'],                 icon: { slug: 'swift',              color: 'F05138' } },
   { name: 'TypeScript',     cats: ['lang', 'frontend'],     icon: { slug: 'typescript',         color: '3178C6' } },
 ]
@@ -84,7 +84,7 @@ export default function TechStack() {
         {visible.map(tech => {
           const src = 'url' in tech.icon
             ? tech.icon.url
-            : `https://cdn.simpleicons.org/${tech.icon.slug}/${tech.icon.color}`
+            : `/icons/${tech.icon.slug}-${tech.icon.color}.svg`
           return (
             <div key={tech.name} className="tech-item">
               <span className="tech-item-logo">

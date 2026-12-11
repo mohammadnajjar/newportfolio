@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { buildMetadata } from '@/lib/seo'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
@@ -11,7 +12,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'experiencePage' })
-  return { title: t('metaTitle'), description: t('metaDesc') }
+  return buildMetadata({ locale, path: 'experience', title: t('metaTitle'), description: t('metaDesc') })
 }
 
 interface Role {

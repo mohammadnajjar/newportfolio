@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Link } from '@/lib/i18n/navigation'
 import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
 import { getProjectDetails } from '@/lib/projects'
+import { buildMetadata } from '@/lib/seo'
 
 interface PageProps {
   params: Promise<{ slug: string; locale: string }>
@@ -17,10 +18,12 @@ export async function generateMetadata({ params }: PageProps) {
   const p = getProjectDetails(locale)[slug]
   if (!p) return {}
   const t = await getTranslations({ locale, namespace: 'project' })
-  return {
+  return buildMetadata({
+    locale,
+    path: `projects/${slug}`,
     title: `${p.title} — ${t('metaCaseStudy')}`,
     description: p.summary,
-  }
+  })
 }
 
 export default async function ProjectPage({ params }: PageProps) {

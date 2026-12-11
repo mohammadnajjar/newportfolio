@@ -5,6 +5,8 @@ import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
 import { BlogTOC } from '@/modules/blog'
 import { FAQAccordion } from '@/modules/faq'
 import { getBlogPostBodies, getBlogPosts } from '@/lib/blog-posts'
+import { JsonLd, absoluteUrl, buildMetadata, toIsoDate } from '@/lib/seo'
+import { appConfig } from '@/config/app.config'
 
 interface PageProps {
   params: Promise<{ slug: string; locale: string }>
@@ -18,10 +20,20 @@ export async function generateMetadata({ params }: PageProps) {
   const { slug, locale } = await params
   const post = getBlogPostBodies(locale)[slug]
   if (!post) return {}
-  return {
+  return buildMetadata({
+    locale,
+    path: `blog/${slug}`,
     title: post.title,
     description: post.excerpt,
-  }
+    type: 'article',
+    publishedTime: publishedDate(slug),
+  })
+}
+
+/** Dates are parsed from the English copy so localized date strings never break ISO output. */
+function publishedDate(slug: string): string | undefined {
+  const en = getBlogPostBodies('en')[slug]
+  return en ? toIsoDate(en.date) : undefined
 }
 
 export default async function BlogPostPage({ params }: PageProps) {
@@ -33,8 +45,24 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const related = getBlogPosts(locale).filter(p => p.slug !== slug).slice(0, 2)
 
+  const published = publishedDate(slug)
+  const postUrl = absoluteUrl(locale, `blog/${slug}`)
+  const articleLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt,
+    inLanguage: locale,
+    url: postUrl,
+    mainEntityOfPage: postUrl,
+    image: `${appConfig.site.url}/og.png`,
+    ...(published ? { datePublished: published, dateModified: published } : {}),
+    author: { '@type': 'Person', name: appConfig.author.name, url: `${appConfig.site.url}/` },
+  }
+
   return (
     <>
+      <JsonLd data={articleLd} />
       <SiteTicker items={`${t('tickerBy')} · ${post.category.toUpperCase()} | ${post.readTime.toUpperCase()} | ${t('tickerAuthor')}`} />
       <SiteNav active="blog" />
 

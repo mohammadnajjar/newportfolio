@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { JsonLd, buildMetadata } from '@/lib/seo'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
@@ -11,7 +12,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'faqPage' })
-  return { title: t('metaTitle'), description: t('metaDesc') }
+  return buildMetadata({ locale, path: 'faq', title: t('metaTitle'), description: t('metaDesc') })
 }
 
 interface Group {
@@ -28,9 +29,22 @@ export default async function FAQPage({ params }: PageProps) {
   const t = await getTranslations('faqPage')
 
   const groups = t.raw('groups') as Group[]
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: locale,
+    mainEntity: groups.flatMap(g =>
+      g.items.map(item => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a.replace(/<[^>]+>/g, '') },
+      })),
+    ),
+  }
 
   return (
     <>
+      <JsonLd data={faqLd} />
       <SiteTicker items={t('ticker')} />
       <SiteNav active="faq" />
 

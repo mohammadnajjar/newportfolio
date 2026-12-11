@@ -73,7 +73,7 @@ export default function SkillsGrid() {
               <span className="tech-item-logo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={`https://cdn.simpleicons.org/${s.icon.slug}/${s.icon.color}`}
+                  src={`/icons/${s.icon.slug}-${s.icon.color}.svg`}
                   alt=""
                   width={22}
                   height={22}

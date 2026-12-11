@@ -1,30 +1,31 @@
 import type { MetadataRoute } from 'next'
-import { appConfig } from '@/config/app.config'
 import { getProjectDetails } from '@/lib/projects'
 import { blogPostBodies } from '@/lib/blog-posts'
 import { routing } from '@/lib/i18n/routing'
+import { absoluteUrl, languageAlternates, toIsoDate } from '@/lib/seo'
+
+export const dynamic = 'force-static'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = appConfig.site.url
-  const now = new Date()
-  const staticPaths = ['', '/work', '/services', '/process', '/experience', '/blog', '/faq', '/contact']
-  const projectSlugs = Object.keys(getProjectDetails('en'))
-  const blogSlugs = Object.keys(blogPostBodies)
+  const staticPaths = ['', 'work', 'services', 'process', 'experience', 'blog', 'faq', 'contact']
+  const projectPaths = Object.keys(getProjectDetails('en')).map(slug => `projects/${slug}`)
 
-  const urls: MetadataRoute.Sitemap = []
+  // Only blog posts carry a real publish date; other pages omit lastModified
+  // rather than reporting the build time as a fake modification date.
+  const entries: Array<{ path: string; lastModified?: string }> = [
+    ...staticPaths.map(path => ({ path })),
+    ...projectPaths.map(path => ({ path })),
+    ...Object.entries(blogPostBodies).map(([slug, post]) => ({
+      path: `blog/${slug}`,
+      lastModified: toIsoDate(post.date),
+    })),
+  ]
 
-  for (const locale of routing.locales) {
-    const prefix = locale === routing.defaultLocale ? '' : `/${locale}`
-    for (const path of staticPaths) {
-      urls.push({ url: `${base}${prefix}${path}`, lastModified: now })
-    }
-    for (const slug of projectSlugs) {
-      urls.push({ url: `${base}${prefix}/projects/${slug}`, lastModified: now })
-    }
-    for (const slug of blogSlugs) {
-      urls.push({ url: `${base}${prefix}/blog/${slug}`, lastModified: now })
-    }
-  }
-
-  return urls
+  return routing.locales.flatMap(locale =>
+    entries.map(({ path, lastModified }) => ({
+      url: absoluteUrl(locale, path),
+      ...(lastModified ? { lastModified } : {}),
+      alternates: { languages: languageAlternates(path, true) },
+    })),
+  )
 }
