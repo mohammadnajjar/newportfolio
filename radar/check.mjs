@@ -85,7 +85,8 @@ export function checkPost(post, { blocked = [], deadLinks = [] } = {}) {
     all.push(l.title, l.excerpt, l.metaDescription, l.lead, l.body, ...(l.faq || []).flatMap(f => [f.q, f.a]))
 
     const n = words(l.body)
-    if (n < MIN_WORDS) add('P0', `thin_${loc}`, `${loc} body has ${n} words; at least ${MIN_WORDS} are needed to answer the search properly.`)
+    // Posts written before the radar are judged on what they are; new posts must be substantial.
+    if (n < MIN_WORDS) add(isOlderPersonalPost ? 'P1' : 'P0', `thin_${loc}`, `${loc} body has ${n} words; at least ${MIN_WORDS} are needed to answer the search properly.`)
     const metaLen = String(l.metaDescription || '').length
     if (metaLen > META_MAX) add('P0', `meta_long_${loc}`, `${loc} meta description is ${metaLen} characters; the limit is ${META_MAX}.`)
     if (loc === 'ar' && l.bodyIsEnglish) add('P1', 'ar_body_english', 'The Arabic version still uses the English body.')
