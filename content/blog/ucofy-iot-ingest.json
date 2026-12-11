@@ -1,0 +1,153 @@
+{
+  "slug": "ucofy-iot-ingest",
+  "status": "published",
+  "date": "2026-02-05",
+  "readMinutes": 10,
+  "tone": "tone-accent",
+  "filterTags": [
+    "architecture"
+  ],
+  "targetKeyword": {
+    "en": "IoT event ingestion with Laravel queues",
+    "ar": "استقبال أحداث IoT عبر طوابير Laravel"
+  },
+  "sources": [],
+  "basedOn": [
+    "legacy"
+  ],
+  "en": {
+    "title": "How UCOFY ingests 58k IoT events a day without dropping one",
+    "excerpt": "MQTT into a queue worker cluster, idempotent writes, and a dead-letter strategy that actually gets read. The boring architecture that made regulatory audit possible.",
+    "metaDescription": "MQTT into a queue worker cluster, idempotent writes, and a dead-letter strategy that actually gets read.",
+    "category": "Architecture",
+    "thumbLabel": "IoT",
+    "tags": [
+      "IoT",
+      "Architecture",
+      "MQTT",
+      "Laravel"
+    ],
+    "lead": "58,000 events a day from waste-management sensors, regulators watching, contractual SLA that says we don't drop. After 90 days: 5.18 million events ingested, zero dropped, 99.97% uptime. The architecture isn't clever — it's the boring version, with every place I've watched a clever version fail removed.",
+    "toc": [
+      {
+        "id": "problem",
+        "label": "Shape of the problem"
+      },
+      {
+        "id": "topology",
+        "label": "The topology"
+      },
+      {
+        "id": "idempotent",
+        "label": "Idempotent writes"
+      },
+      {
+        "id": "dead-letter",
+        "label": "The DLQ that gets read"
+      },
+      {
+        "id": "backpressure",
+        "label": "Backpressure"
+      },
+      {
+        "id": "observability",
+        "label": "What we watch"
+      },
+      {
+        "id": "audit",
+        "label": "The audit angle"
+      },
+      {
+        "id": "numbers",
+        "label": "The actual numbers"
+      }
+    ],
+    "body": "<p>UCOFY tracks waste and recycling for facilities that have to prove their numbers to regulators. The platform ingests roughly 58,000 IoT events per day from sensors on bins, weighbridges, and trucks. The contract with our customers, written into the SLA, is that we don't drop events. Not \"rarely drop.\" Not \"drop and retry.\" Don't drop. This is the architecture that gets us there.</p>\n\n<h2 id=\"problem\">The shape of the problem</h2>\n\n<p>An IoT pipeline has four distinct failure surfaces, and most teams underestimate three of them:</p>\n\n<ul>\n  <li><strong>The device.</strong> Loses power, loses signal, sends garbage payloads, sends the same payload twice.</li>\n  <li><strong>The transport.</strong> MQTT broker hiccups, certificate rotations, connection storms.</li>\n  <li><strong>The ingestion service.</strong> Crashes mid-message, runs out of memory, deploys mid-flight.</li>\n  <li><strong>The downstream database.</strong> Locks, deadlocks, slow indexes, full disks.</li>\n</ul>\n\n<p>You don't get reliability by hardening one of these. You get it by accepting that all four <em>will</em> fail and designing handoffs that survive any of them failing alone.</p>\n\n<h2 id=\"topology\">The topology</h2>\n\n<p>The pipeline has five stages. Each stage owns its data; failures don't propagate.</p>\n\n<ol>\n  <li><strong>Device → MQTT broker.</strong> Mosquitto with TLS and per-device certificates.</li>\n  <li><strong>Broker → MQTT consumer.</strong> A small Go service subscribes, validates, persists raw payload to Redis.</li>\n  <li><strong>Redis Stream → queue worker pool.</strong> Laravel workers read, parse, and write.</li>\n  <li><strong>Worker → MySQL.</strong> Idempotent writes keyed on <code>device_id + sequence</code>.</li>\n  <li><strong>Worker → dead-letter queue.</strong> On unrecoverable error, payload + error reason go here.</li>\n</ol>\n\n<p>Each arrow is a place where the message is on disk somewhere durable before the previous stage acks. That's the whole reliability trick.</p>\n\n<h2 id=\"idempotent\">Idempotent writes are non-negotiable</h2>\n\n<p>Devices retransmit. Workers retry. Brokers occasionally double-deliver under failover. If your write isn't idempotent, you've got duplicates in regulatory data and you're going to have an awkward call.</p>\n\n<pre><code>INSERT INTO sensor_events\n  (device_id, sequence, payload, recorded_at)\nVALUES (?, ?, ?, ?)\nON DUPLICATE KEY UPDATE\n  -- no-op; the unique key (device_id, sequence)\n  -- protects us from duplicates\n  device_id = device_id;</code></pre>\n\n<p>The <code>(device_id, sequence)</code> unique index is the contract. If a device sends the same event twice, the second write is a no-op. If the worker crashes mid-batch and retries, the already-written rows are no-ops. The pipeline is safe to retry at every stage.</p>\n\n<h2 id=\"dead-letter\">The dead-letter queue that actually gets read</h2>\n\n<p>Most teams have a DLQ. Most teams' DLQs fill up and nobody looks at them. Ours has three things that make it useful:</p>\n\n<ul>\n  <li><strong>Slack notification on first message of the hour.</strong> One notification, not 200. Lets us know to look without spamming.</li>\n  <li><strong>Admin UI page</strong> showing each entry with the parsed payload, the error stack, and the device that produced it.</li>\n  <li><strong>One-click replay</strong> after the underlying bug is fixed. The DLQ feeds back into stage 3.</li>\n</ul>\n\n<blockquote>A dead-letter queue without an operator UI is just a graveyard with extra disk usage.</blockquote>\n\n<h2 id=\"backpressure\">Backpressure: the device doesn't get to crash us</h2>\n\n<p>Every IoT pipeline has a runaway-device scenario. A misconfigured firmware update sends 1,000 events a second from a single sensor. Without backpressure, that sensor takes the whole queue down.</p>\n\n<p>The Go consumer enforces a per-device rate limit at ingest. Above a threshold (10 events/sec sustained per device, configurable), excess goes to a low-priority Redis stream that the workers drain only when the high-priority stream is empty. The misbehaving device gets logged, the operator gets paged, the platform stays up.</p>\n\n<h2 id=\"observability\">What we watch</h2>\n\n<p>Three metrics tell us whether the pipeline is healthy:</p>\n\n<ul>\n  <li><strong>Queue depth at each stage.</strong> Trending up = a downstream stage can't keep up. Alert at 5x the 24-hour median.</li>\n  <li><strong>End-to-end latency.</strong> Time from MQTT publish to MySQL row. Target p95 under 8 seconds. Alert above 30.</li>\n  <li><strong>DLQ count per hour.</strong> Should be near-zero. Anything above 10/hour gets a page.</li>\n</ul>\n\n<p>Prometheus scrapes from every service. Grafana shows the three numbers on one dashboard. The on-call engineer doesn't need to read code to know what's wrong; the dashboard tells them which stage is sick.</p>\n\n<h2 id=\"audit\">The audit angle</h2>\n\n<p>Regulators want to see, for any specific bin on any specific day, the raw sensor events with timestamps and signatures. The system stores raw payloads forever in cold object storage, alongside the parsed rows in MySQL. Recovery from the raw archive takes minutes, not days. We've used it for one regulatory audit so far. It worked.</p>\n\n<h2 id=\"numbers\">The actual numbers</h2>\n\n<p>From the last 90 days of production:</p>\n\n<ul>\n  <li>Events ingested: 5.18 million</li>\n  <li>Events dropped: 0</li>\n  <li>Events DLQ'd and replayed: 412</li>\n  <li>Median end-to-end latency: 2.1s</li>\n  <li>p99 end-to-end latency: 11.4s</li>\n  <li>Pipeline uptime: 99.97% (one 14-minute MQTT broker incident)</li>\n</ul>\n\n<p>The architecture isn't clever. It's the plain version of every reliable pipeline you've read about, minus the parts I've watched fail in production. Boring scales. Clever wakes you up at 2am.</p>",
+    "faq": [
+      {
+        "q": "Why MQTT and not HTTP?",
+        "a": "Devices on cellular connections drop and reconnect constantly. MQTT keeps a long-lived session and resumes cheaply; HTTP would burn a TCP handshake and TLS negotiation per event. At 58k/day from hundreds of devices, that math matters."
+      },
+      {
+        "q": "Why Go for the consumer and Laravel for the workers?",
+        "a": "Go is great at high-throughput, low-latency I/O — perfect for the MQTT bridge. Laravel is great for business logic, validation, queues, and the admin UI. Each tool where it shines, talking through Redis."
+      },
+      {
+        "q": "Can this scale to 10× the current load?",
+        "a": "Yes. The bottleneck at 580k/day would be MySQL writes, which we'd address with horizontal sharding by device_id. The pipeline architecture itself doesn't change."
+      },
+      {
+        "q": "What does the dead-letter UI look like?",
+        "a": "A simple admin page: list of failed events, parsed payload, error stack trace, device that produced it, and a Replay button. We use it about twice a week — usually after we've shipped a fix to a parser bug."
+      }
+    ]
+  },
+  "ar": {
+    "title": "كيف يستقبل UCOFY ٥٨ ألف حدث IoT يومياً دون إسقاط واحد",
+    "excerpt": "MQTT في cluster من queue workers، كتابات idempotent، واستراتيجية dead-letter تُقرأ فعلاً. المعمارية المملة التي جعلت التدقيق التنظيمي ممكناً.",
+    "metaDescription": "MQTT في cluster من queue workers، كتابات idempotent، واستراتيجية dead-letter تُقرأ فعلاً. المعمارية المملة التي جعلت التدقيق التنظيمي ممكناً.",
+    "category": "المعمارية",
+    "thumbLabel": "IoT",
+    "tags": [
+      "IoT",
+      "المعمارية",
+      "MQTT",
+      "Laravel"
+    ],
+    "lead": "٥٨,٠٠٠ حدث يومياً من حساسات إدارة النفايات، الجهات التنظيمية تراقب، SLA تعاقدي يقول إننا لا نُسقط. بعد ٩٠ يوماً: ٥.١٨ مليون حدث مُستقبَل، صفر مُسقَط، ٩٩.٩٧٪ وقت تشغيل. المعمارية ليست ذكية — إنها النسخة المملة، مع إزالة كل مكان شاهدت فيه نسخة ذكية تفشل.",
+    "toc": [
+      {
+        "id": "problem",
+        "label": "شكل المشكلة"
+      },
+      {
+        "id": "topology",
+        "label": "الطوبولوجيا"
+      },
+      {
+        "id": "idempotent",
+        "label": "كتابات Idempotent"
+      },
+      {
+        "id": "dead-letter",
+        "label": "الـ DLQ الذي يُقرأ"
+      },
+      {
+        "id": "backpressure",
+        "label": "الضغط العكسي"
+      },
+      {
+        "id": "observability",
+        "label": "ما نراقبه"
+      },
+      {
+        "id": "audit",
+        "label": "زاوية التدقيق"
+      },
+      {
+        "id": "numbers",
+        "label": "الأرقام الفعلية"
+      }
+    ],
+    "body": "<p>UCOFY tracks waste and recycling for facilities that have to prove their numbers to regulators. The platform ingests roughly 58,000 IoT events per day from sensors on bins, weighbridges, and trucks. The contract with our customers, written into the SLA, is that we don't drop events. Not \"rarely drop.\" Not \"drop and retry.\" Don't drop. This is the architecture that gets us there.</p>\n\n<h2 id=\"problem\">The shape of the problem</h2>\n\n<p>An IoT pipeline has four distinct failure surfaces, and most teams underestimate three of them:</p>\n\n<ul>\n  <li><strong>The device.</strong> Loses power, loses signal, sends garbage payloads, sends the same payload twice.</li>\n  <li><strong>The transport.</strong> MQTT broker hiccups, certificate rotations, connection storms.</li>\n  <li><strong>The ingestion service.</strong> Crashes mid-message, runs out of memory, deploys mid-flight.</li>\n  <li><strong>The downstream database.</strong> Locks, deadlocks, slow indexes, full disks.</li>\n</ul>\n\n<p>You don't get reliability by hardening one of these. You get it by accepting that all four <em>will</em> fail and designing handoffs that survive any of them failing alone.</p>\n\n<h2 id=\"topology\">The topology</h2>\n\n<p>The pipeline has five stages. Each stage owns its data; failures don't propagate.</p>\n\n<ol>\n  <li><strong>Device → MQTT broker.</strong> Mosquitto with TLS and per-device certificates.</li>\n  <li><strong>Broker → MQTT consumer.</strong> A small Go service subscribes, validates, persists raw payload to Redis.</li>\n  <li><strong>Redis Stream → queue worker pool.</strong> Laravel workers read, parse, and write.</li>\n  <li><strong>Worker → MySQL.</strong> Idempotent writes keyed on <code>device_id + sequence</code>.</li>\n  <li><strong>Worker → dead-letter queue.</strong> On unrecoverable error, payload + error reason go here.</li>\n</ol>\n\n<p>Each arrow is a place where the message is on disk somewhere durable before the previous stage acks. That's the whole reliability trick.</p>\n\n<h2 id=\"idempotent\">Idempotent writes are non-negotiable</h2>\n\n<p>Devices retransmit. Workers retry. Brokers occasionally double-deliver under failover. If your write isn't idempotent, you've got duplicates in regulatory data and you're going to have an awkward call.</p>\n\n<pre><code>INSERT INTO sensor_events\n  (device_id, sequence, payload, recorded_at)\nVALUES (?, ?, ?, ?)\nON DUPLICATE KEY UPDATE\n  -- no-op; the unique key (device_id, sequence)\n  -- protects us from duplicates\n  device_id = device_id;</code></pre>\n\n<p>The <code>(device_id, sequence)</code> unique index is the contract. If a device sends the same event twice, the second write is a no-op. If the worker crashes mid-batch and retries, the already-written rows are no-ops. The pipeline is safe to retry at every stage.</p>\n\n<h2 id=\"dead-letter\">The dead-letter queue that actually gets read</h2>\n\n<p>Most teams have a DLQ. Most teams' DLQs fill up and nobody looks at them. Ours has three things that make it useful:</p>\n\n<ul>\n  <li><strong>Slack notification on first message of the hour.</strong> One notification, not 200. Lets us know to look without spamming.</li>\n  <li><strong>Admin UI page</strong> showing each entry with the parsed payload, the error stack, and the device that produced it.</li>\n  <li><strong>One-click replay</strong> after the underlying bug is fixed. The DLQ feeds back into stage 3.</li>\n</ul>\n\n<blockquote>A dead-letter queue without an operator UI is just a graveyard with extra disk usage.</blockquote>\n\n<h2 id=\"backpressure\">Backpressure: the device doesn't get to crash us</h2>\n\n<p>Every IoT pipeline has a runaway-device scenario. A misconfigured firmware update sends 1,000 events a second from a single sensor. Without backpressure, that sensor takes the whole queue down.</p>\n\n<p>The Go consumer enforces a per-device rate limit at ingest. Above a threshold (10 events/sec sustained per device, configurable), excess goes to a low-priority Redis stream that the workers drain only when the high-priority stream is empty. The misbehaving device gets logged, the operator gets paged, the platform stays up.</p>\n\n<h2 id=\"observability\">What we watch</h2>\n\n<p>Three metrics tell us whether the pipeline is healthy:</p>\n\n<ul>\n  <li><strong>Queue depth at each stage.</strong> Trending up = a downstream stage can't keep up. Alert at 5x the 24-hour median.</li>\n  <li><strong>End-to-end latency.</strong> Time from MQTT publish to MySQL row. Target p95 under 8 seconds. Alert above 30.</li>\n  <li><strong>DLQ count per hour.</strong> Should be near-zero. Anything above 10/hour gets a page.</li>\n</ul>\n\n<p>Prometheus scrapes from every service. Grafana shows the three numbers on one dashboard. The on-call engineer doesn't need to read code to know what's wrong; the dashboard tells them which stage is sick.</p>\n\n<h2 id=\"audit\">The audit angle</h2>\n\n<p>Regulators want to see, for any specific bin on any specific day, the raw sensor events with timestamps and signatures. The system stores raw payloads forever in cold object storage, alongside the parsed rows in MySQL. Recovery from the raw archive takes minutes, not days. We've used it for one regulatory audit so far. It worked.</p>\n\n<h2 id=\"numbers\">The actual numbers</h2>\n\n<p>From the last 90 days of production:</p>\n\n<ul>\n  <li>Events ingested: 5.18 million</li>\n  <li>Events dropped: 0</li>\n  <li>Events DLQ'd and replayed: 412</li>\n  <li>Median end-to-end latency: 2.1s</li>\n  <li>p99 end-to-end latency: 11.4s</li>\n  <li>Pipeline uptime: 99.97% (one 14-minute MQTT broker incident)</li>\n</ul>\n\n<p>The architecture isn't clever. It's the plain version of every reliable pipeline you've read about, minus the parts I've watched fail in production. Boring scales. Clever wakes you up at 2am.</p>",
+    "faq": [
+      {
+        "q": "لماذا MQTT وليس HTTP؟",
+        "a": "الأجهزة على اتصالات خلوية تنقطع وتعيد الاتصال باستمرار. MQTT يحتفظ بجلسة طويلة الأمد ويستأنف بثمن بخس؛ HTTP سيحرق TCP handshake و TLS negotiation لكل حدث. عند ٥٨ ألف/يوم من مئات الأجهزة، هذه الرياضيات مهمة."
+      },
+      {
+        "q": "لماذا Go للمستهلك و Laravel للعمال؟",
+        "a": "Go رائع في الإدخال/الإخراج عالي الإنتاج وقليل التأخير — مثالي لـ MQTT bridge. Laravel رائع لمنطق الأعمال والتحقق وقوائم الانتظار وواجهة الإدارة. كل أداة حيث تتألق، تتحدث عبر Redis."
+      },
+      {
+        "q": "هل يمكن أن يتسع هذا لـ ١٠× الحمل الحالي؟",
+        "a": "نعم. الاختناق عند ٥٨٠ ألف/يوم سيكون كتابات MySQL، التي سنعالجها بـ horizontal sharding بـ device_id. معمارية الـ pipeline نفسها لا تتغير."
+      },
+      {
+        "q": "كيف تبدو واجهة dead-letter؟",
+        "a": "صفحة إدارة بسيطة: قائمة الأحداث الفاشلة، الحمولة المُحلَّلة، تتبع الخطأ، الجهاز الذي أنتجها، وزر إعادة تشغيل. نستخدمها مرتين أسبوعياً — عادة بعد أن نشحن إصلاحاً لـ bug في parser."
+      }
+    ],
+    "bodyIsEnglish": true
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "slug": "api-versioning-for-mobile",
+  "status": "published",
+  "date": "2026-07-07",
+  "readMinutes": 10,
+  "tone": "tone-accent",
+  "filterTags": [
+    "architecture",
+    "laravel"
+  ],
+  "targetKeyword": {
+    "en": "API versioning for mobile apps",
+    "ar": "إدارة إصدارات الواجهة البرمجية لتطبيقات الجوال"
+  },
+  "sources": [],
+  "basedOn": [
+    "legacy"
+  ],
+  "en": {
+    "title": "Designing an API your mobile app can outlive",
+    "excerpt": "Web clients update when you deploy. Mobile clients update when the user feels like it — sometimes never. That one difference should change how you design every endpoint, and usually doesn't.",
+    "metaDescription": "Web clients update when you deploy. Mobile clients update when the user feels like it — sometimes never.",
+    "category": "Architecture",
+    "thumbLabel": "API",
+    "tags": [
+      "API",
+      "Laravel",
+      "Mobile",
+      "Versioning"
+    ],
+    "lead": "Eighteen months after launch, 6% of active users were still on a version we shipped in the first quarter. They were not going to update. The API had to keep working for them, and the code had to stay maintainable for us. Here is how I design for that from the start.",
+    "toc": [
+      {
+        "id": "the-tail",
+        "label": "The long tail of old clients"
+      },
+      {
+        "id": "additive",
+        "label": "Additive change is free, everything else is not"
+      },
+      {
+        "id": "versioning",
+        "label": "Version the resource, not the app"
+      },
+      {
+        "id": "shapes",
+        "label": "Response shapes that can grow"
+      },
+      {
+        "id": "errors",
+        "label": "Errors are an interface too"
+      },
+      {
+        "id": "kill",
+        "label": "Forced upgrade, used sparingly"
+      },
+      {
+        "id": "rules",
+        "label": "The contract I write down"
+      }
+    ],
+    "body": "<p>The backend team shipped a clean refactor on a Wednesday. One field moved from a top-level property into a nested object — a genuine improvement, reviewed and approved. Within an hour, support was fielding calls from customers whose app showed an empty screen.</p>\n\n<p>The app version doing the crashing was fourteen months old. It had 4,000 daily users who had auto-update turned off, or an old device, or simply had never opened the store. To them, the app just broke one afternoon for no reason.</p>\n\n<p>This is the fundamental asymmetry of mobile: <strong>you control when the server changes, and you do not control when the client does.</strong> Every API decision follows from that, and most backend teams design as though it were not true because they came from web, where a deploy reaches everyone at once.</p>\n\n<h2 id=\"the-tail\">The long tail is longer than you think</h2>\n\n<p>Before designing anything, instrument it. Log the app version and platform on every request — one middleware, five minutes — and put a chart on the wall showing daily active users by version. The shape of that chart is the single most important input into your API design, and almost nobody has it.</p>\n\n<p>What it typically shows: adoption of a new release is fast for two weeks, then it plateaus, and the tail is long and flat. On consumer apps I have worked on, 5–8% of active users were still on a build over a year old, indefinitely. Those users are not a rounding error. Some of them are your best customers on a device they refuse to replace.</p>\n\n<blockquote>You are not shipping one API. You are operating every API you have ever shipped, simultaneously, until you can prove nobody is using it.</blockquote>\n\n<h2 id=\"additive\">Additive change is free, everything else costs</h2>\n\n<p>The single most useful rule, and it is simple enough to hold in your head during code review:</p>\n\n<ul>\n  <li><strong>Adding</strong> a new field to a response: free. A well-written client ignores what it does not know.</li>\n  <li><strong>Adding</strong> an optional request parameter: free.</li>\n  <li><strong>Adding</strong> a new endpoint: free.</li>\n  <li><strong>Removing</strong> a field, <strong>renaming</strong> anything, <strong>changing a type</strong> (a number becoming a string, an object becoming an array), or <strong>tightening</strong> validation: breaking. All of them. Including the ones that look harmless.</li>\n</ul>\n\n<p>The type change is the sneaky one. An <code>id</code> that was an integer and becomes a string will pass every backend test and crash a strictly-typed Dart or Swift client instantly. So will a nullable field that was never null in practice, the first time it is null in practice.</p>\n\n<p>The corollary is a discipline I ask teams to adopt: <strong>you may add, you may not subtract.</strong> A field that is no longer meaningful keeps being returned with a sensible default until the clients that read it are gone. Yes, the response gets a little uglier over time. That is the correct trade — a slightly ugly response is invisible to users, and a broken client is not.</p>\n\n<h2 id=\"versioning\">Version the resource, not the app</h2>\n\n<p>When you genuinely must break something, version it — but version as narrowly as possible. The instinct is to cut <code>/v2</code> across the whole API. That means duplicating fifty endpoints because one of them changed, and then maintaining both.</p>\n\n<p>What works better is versioning at the resource level. Most of the API stays on <code>/v1</code> forever; the one resource that had to change gets a <code>/v2</code> alongside it:</p>\n\n<pre><code>Route::prefix('v1')-&gt;group(function () {\n    Route::apiResource('orders', V1\\OrderController::class);\n    Route::apiResource('products', ProductController::class);   // shared\n});\n\nRoute::prefix('v2')-&gt;group(function () {\n    Route::apiResource('orders', V2\\OrderController::class);\n    Route::apiResource('products', ProductController::class);   // same controller\n});</code></pre>\n\n<p>The important part is what sits behind those controllers. The domain logic is shared and lives in a service; only the <em>serialisation</em> differs. In Laravel that is two API Resource classes over one model. <code>V1\\OrderResource</code> keeps the old shape, <code>V2\\OrderResource</code> emits the new one, and the business rules are written once.</p>\n\n<p>When that discipline holds, supporting an old version costs almost nothing — it is a serialiser, not a fork. When it does not hold, teams end up with two half-diverged copies of their business logic and a bug that is fixed in one of them.</p>\n\n<h2 id=\"shapes\">Response shapes that can grow</h2>\n\n<p>Some shapes absorb change and some fight it. Three habits that cost nothing on day one and save you a version bump later:</p>\n\n<p><strong>Wrap collections in an object, never return a bare array.</strong> A top-level array has nowhere to put pagination, and you will need pagination.</p>\n\n<pre><code>// no room to grow\n[ { \"id\": 1 }, { \"id\": 2 } ]\n\n// room to grow\n{\n  \"data\": [ { \"id\": 1 }, { \"id\": 2 } ],\n  \"meta\": { \"total\": 2, \"page\": 1 }\n}</code></pre>\n\n<p><strong>Use objects where a scalar might become structured.</strong> A price that is a number today becomes a problem the day you need a currency. <code>{\"amount\": 4500, \"currency\": \"AED\"}</code> from the start is one extra line and one fewer version.</p>\n\n<p><strong>Send enums as strings and treat unknown values as a defined case.</strong> Numeric status codes are impossible to read in a log, and a client that switches exhaustively on an enum crashes the day you add a value. Every client-side enum parse needs an explicit <code>unknown</code> branch — that single habit means adding a new order status is a non-event rather than an incident.</p>\n\n<h2 id=\"errors\">Errors are an interface too</h2>\n\n<p>Teams version their success responses carefully and let errors be whatever the framework produced that day. Then a client tries to show a helpful message and cannot, because the error format changed between endpoints.</p>\n\n<p>One envelope, everywhere, from the first commit:</p>\n\n<pre><code>{\n  \"error\": {\n    \"code\": \"insufficient_stock\",\n    \"message\": \"Only 2 items left in stock.\",\n    \"fields\": { \"quantity\": [\"Maximum available is 2.\"] }\n  }\n}</code></pre>\n\n<p>The <code>code</code> is a stable machine-readable string that never changes once shipped — the client branches on it. The <code>message</code> is human-readable, localised server-side, and safe to display directly. That separation is what lets you improve wording without a release, and it is why I would rather have the server own error copy than the app.</p>\n\n<p>The mistake to avoid: branching client logic on HTTP status alone. A 422 tells you the request was invalid; it does not tell you whether to show a field error, a paywall, or a \"try again in a minute.\" The code does.</p>\n\n<h2 id=\"kill\">Forced upgrade, used sparingly</h2>\n\n<p>Every mobile app needs a minimum-version gate, and it should be built in the first week even though you hope never to use it. A tiny endpoint the app calls on launch returns the minimum supported version and an optional message; below that, the app shows a blocking update screen.</p>\n\n<p>Two rules about it. First, it must be driven by remote configuration, not compiled in — a hard-coded minimum version is useless because the users you need to block are running the build that has it hard-coded. Second, use it for security issues and genuinely impossible-to-support versions only. Every forced upgrade loses you some users permanently, and a product that blocks people twice a year trains them to uninstall.</p>\n\n<p>The softer version is more useful day to day: a dismissible \"update available\" prompt driven by the same endpoint. It moves most of the tail without costing anyone their afternoon.</p>\n\n<h2 id=\"rules\">The contract I write down</h2>\n\n<p>Every project gets a one-page document, in the repository, that says:</p>\n\n<ol>\n  <li><strong>Additive changes ship freely.</strong> Removals, renames and type changes require a new resource version.</li>\n  <li><strong>Versioning is per resource</strong>, in the URL, with shared domain logic and separate serialisers.</li>\n  <li><strong>Collections are wrapped, money is an object, enums are strings</strong> with an unknown case on the client.</li>\n  <li><strong>One error envelope</strong> with a stable code and a server-localised message.</li>\n  <li><strong>Every request logs app version and platform</strong>, and we look at the distribution before deprecating anything.</li>\n  <li><strong>A version is retired</strong> when under 1% of active users remain on it, plus one release cycle.</li>\n  <li><strong>Forced upgrade is remote-controlled</strong> and reserved for security.</li>\n</ol>\n\n<p>It takes an hour to write and it settles about nine arguments before they happen. More importantly, it changes the question in code review from \"does this break anything?\" — which nobody can answer confidently — to \"is this additive?\", which anybody can.</p>",
+    "faq": [
+      {
+        "q": "URL versioning or header versioning?",
+        "a": "URL versioning — /v1/orders. Header-based versioning is more elegant and I have regretted it every time: it is invisible in logs, awkward in a browser, and impossible to explain to a new engineer at 2am. Elegance loses to debuggability here."
+      },
+      {
+        "q": "How long should I support an old version?",
+        "a": "Long enough that fewer than about 1% of active users are on it, then one more release cycle. In practice that is nine to eighteen months for a consumer app. Instrument it — the decision should come from a dashboard, not a guess."
+      },
+      {
+        "q": "Do you build the backend and the app, or one of them?",
+        "a": "Both is common on smaller products. On larger teams I usually own the contract itself — endpoint design, versioning policy, error taxonomy — and review the implementations on each side."
+      },
+      {
+        "q": "Is GraphQL the answer to this?",
+        "a": "It solves the over-fetching part and moves the versioning problem into schema deprecation, which is real work too. If you already have REST and a small team, the patterns in this post are cheaper than a migration."
+      }
+    ]
+  },
+  "ar": {
+    "title": "تصميم واجهة برمجية يستطيع تطبيقك أن يعيش أطول منها",
+    "excerpt": "عملاء الويب يتحدّثون حين تنشر. عملاء الجوال يتحدّثون حين يرغبون — وأحياناً أبداً. هذا الفرق وحده ينبغي أن يغيّر طريقة تصميمك لكل نقطة نهاية، وعادةً لا يفعل.",
+    "metaDescription": "عملاء الويب يتحدّثون حين تنشر. عملاء الجوال يتحدّثون حين يرغبون — وأحياناً أبداً. هذا الفرق وحده ينبغي أن يغيّر طريقة تصميمك لكل نقطة نهاية، وعادةً لا…",
+    "category": "المعمارية",
+    "thumbLabel": "API",
+    "tags": [
+      "API",
+      "Laravel",
+      "الجوال",
+      "الإصدارات"
+    ],
+    "lead": "بعد ثمانية عشر شهراً من الإطلاق، كان ٦٪ من المستخدمين النشطين ما يزالون على نسخة أطلقناها في الربع الأول. لم يكونوا سيحدّثون. كان على الواجهة أن تبقى تعمل لهم، وعلى الكود أن يبقى قابلاً للصيانة لنا. هكذا أصمّم لذلك من البداية.",
+    "toc": [
+      {
+        "id": "the-tail",
+        "label": "الذيل الطويل من العملاء القدامى"
+      },
+      {
+        "id": "additive",
+        "label": "التغيير الإضافي مجاني، وما عداه ليس كذلك"
+      },
+      {
+        "id": "versioning",
+        "label": "أصدِر المورد لا التطبيق"
+      },
+      {
+        "id": "shapes",
+        "label": "أشكال استجابة قابلة للنمو"
+      },
+      {
+        "id": "errors",
+        "label": "الأخطاء واجهة أيضاً"
+      },
+      {
+        "id": "kill",
+        "label": "التحديث الإجباري، باعتدال"
+      },
+      {
+        "id": "rules",
+        "label": "العقد الذي أدوّنه"
+      }
+    ],
+    "body": "<p>أطلق فريق الخلفية إعادة هيكلة نظيفة يوم أربعاء. انتقل حقل واحد من خاصية عليا إلى كائن متداخل — تحسين حقيقي، رُوجع واعتُمد. خلال ساعة، كان الدعم يتلقّى مكالمات من عملاء يظهر لهم التطبيق شاشة فارغة.</p>\n\n<p>نسخة التطبيق التي كانت تنهار عمرها أربعة عشر شهراً. كان لها ٤٬٠٠٠ مستخدم يومي أوقفوا التحديث التلقائي، أو لديهم جهاز قديم، أو ببساطة لم يفتحوا المتجر قط. بالنسبة لهم، انكسر التطبيق ببساطة بعد ظهر يوم ما دون سبب.</p>\n\n<p>هذا هو اللاتماثل الجوهري في الجوال: <strong>أنت تتحكّم بموعد تغيّر الخادم، ولا تتحكّم بموعد تغيّر العميل.</strong> كل قرار في الواجهة ينبع من ذلك، ومعظم فرق الخلفية تصمّم كأن الأمر غير صحيح لأنها قادمة من الويب، حيث تصل النشرة للجميع دفعة واحدة.</p>\n\n<h2 id=\"the-tail\">الذيل الطويل أطول ممّا تظنّ</h2>\n\n<p>قبل تصميم أي شيء، قِس. سجّل نسخة التطبيق والمنصّة في كل طلب — وسيط واحد، خمس دقائق — وضع رسماً على الحائط يعرض المستخدمين النشطين يومياً حسب النسخة. شكل ذلك الرسم هو أهم مُدخل منفرد في تصميم واجهتك، ولا يملكه أحد تقريباً.</p>\n\n<p>ما يظهره عادةً: تبنّي الإصدار الجديد سريع لأسبوعين، ثم يستوي، والذيل طويل ومسطّح. في تطبيقات استهلاكية عملت عليها، كان ٥–٨٪ من المستخدمين النشطين ما يزالون على نسخة عمرها أكثر من سنة، بلا نهاية. هؤلاء ليسوا خطأ تقريب. بعضهم أفضل عملائك على جهاز يرفضون استبداله.</p>\n\n<blockquote>أنت لا تُطلق واجهة واحدة. أنت تُشغّل كل واجهة أطلقتها يوماً، في وقت واحد، إلى أن تثبت أن لا أحد يستخدمها.</blockquote>\n\n<h2 id=\"additive\">التغيير الإضافي مجاني، وما عداه يكلّف</h2>\n\n<p>القاعدة الأنفع على الإطلاق، وبسيطة بما يكفي لتحملها في رأسك أثناء مراجعة الكود:</p>\n\n<ul>\n  <li><strong>إضافة</strong> حقل جديد إلى استجابة: مجاني. العميل المكتوب جيداً يتجاهل ما لا يعرفه.</li>\n  <li><strong>إضافة</strong> معامل طلب اختياري: مجاني.</li>\n  <li><strong>إضافة</strong> نقطة نهاية جديدة: مجاني.</li>\n  <li><strong>حذف</strong> حقل، أو <strong>إعادة تسمية</strong> أي شيء، أو <strong>تغيير نوع</strong> (رقم يصبح نصاً، كائن يصبح مصفوفة)، أو <strong>تشديد</strong> التحقّق: كسر. كلّها. بما فيها التي تبدو غير مؤذية.</li>\n</ul>\n\n<p>تغيير النوع هو الماكر. حقل <code>id</code> كان عدداً صحيحاً فأصبح نصاً سيجتاز كل اختبارات الخلفية ويُسقط عميل Dart أو Swift المكتوب بأنواع صارمة فوراً. وكذلك حقل يقبل NULL لم يكن NULL عملياً قط، أول مرة يكون فيها NULL عملياً.</p>\n\n<p>والنتيجة انضباط أطلب من الفرق تبنّيه: <strong>لك أن تضيف، وليس لك أن تطرح.</strong> الحقل الذي لم يعد ذا معنى يبقى يُعاد بقيمة افتراضية معقولة حتى يختفي العملاء الذين يقرأونه. نعم، تصبح الاستجابة أقبح قليلاً مع الوقت. وهذه هي المقايضة الصحيحة — استجابة قبيحة قليلاً غير مرئية للمستخدمين، والعميل المكسور مرئي.</p>\n\n<h2 id=\"versioning\">أصدِر المورد لا التطبيق</h2>\n\n<p>حين يتحتّم عليك فعلاً كسر شيء، أصدره — لكن بأضيق نطاق ممكن. الغريزة أن تقتطع <code>/v2</code> عبر الواجهة كلّها. وهذا يعني تكرار خمسين نقطة نهاية لأن واحدة منها تغيّرت، ثم صيانة الاثنتين.</p>\n\n<p>ما ينجح أفضل هو الإصدار على مستوى المورد. معظم الواجهة تبقى على <code>/v1</code> إلى الأبد؛ والمورد الوحيد الذي اضطُرّ للتغيير يحصل على <code>/v2</code> بجانبه:</p>\n\n<pre><code>Route::prefix('v1')-&gt;group(function () {\n    Route::apiResource('orders', V1\\OrderController::class);\n    Route::apiResource('products', ProductController::class);   // مشترك\n});\n\nRoute::prefix('v2')-&gt;group(function () {\n    Route::apiResource('orders', V2\\OrderController::class);\n    Route::apiResource('products', ProductController::class);   // نفس المتحكّم\n});</code></pre>\n\n<p>الجزء المهم هو ما يقف خلف هذين المتحكّمين. منطق المجال مشترك ويعيش في خدمة؛ ما يختلف هو <em>التسلسل</em> فقط. في Laravel هذا صنفا API Resource فوق نموذج واحد. <code>V1\\OrderResource</code> يحافظ على الشكل القديم، و<code>V2\\OrderResource</code> يُخرج الجديد، وقواعد العمل مكتوبة مرة واحدة.</p>\n\n<p>حين يصمد هذا الانضباط، لا يكلّف دعم نسخة قديمة شيئاً تقريباً — إنه مُسلسِل لا فرع. وحين لا يصمد، ينتهي الأمر بالفرق إلى نسختين متباعدتين نصفياً من منطق العمل وخطأ مُصلَح في إحداهما فقط.</p>\n\n<h2 id=\"shapes\">أشكال استجابة قابلة للنمو</h2>\n\n<p>بعض الأشكال تمتصّ التغيير وبعضها يقاومه. ثلاث عادات لا تكلّف شيئاً في اليوم الأول وتوفّر عليك ترقية نسخة لاحقاً:</p>\n\n<p><strong>غلّف المجموعات في كائن، ولا تُعِد مصفوفة عارية أبداً.</strong> المصفوفة في المستوى الأعلى ليس فيها مكان لترقيم الصفحات، وستحتاج ترقيم الصفحات.</p>\n\n<pre><code>// لا مجال للنمو\n[ { \"id\": 1 }, { \"id\": 2 } ]\n\n// مجال للنمو\n{\n  \"data\": [ { \"id\": 1 }, { \"id\": 2 } ],\n  \"meta\": { \"total\": 2, \"page\": 1 }\n}</code></pre>\n\n<p><strong>استخدم كائنات حيث قد تصبح القيمة المفردة مركّبة.</strong> سعر هو رقم اليوم يصبح مشكلة يوم تحتاج عملة. <code>{\"amount\": 4500, \"currency\": \"AED\"}</code> من البداية سطر إضافي واحد ونسخة أقل.</p>\n\n<p><strong>أرسل القوائم المعدودة كنصوص وعامل القيم غير المعروفة كحالة معرَّفة.</strong> رموز الحالة الرقمية يستحيل قراءتها في سجلّ، والعميل الذي يتفرّع تفرّعاً شاملاً على قائمة معدودة ينهار يوم تضيف قيمة. كل تحليل لقائمة معدودة في العميل يحتاج فرع <code>unknown</code> صريحاً — هذه العادة وحدها تجعل إضافة حالة طلب جديدة حدثاً عادياً لا حادثة.</p>\n\n<h2 id=\"errors\">الأخطاء واجهة أيضاً</h2>\n\n<p>الفرق تُصدر استجابات النجاح بعناية وتترك الأخطاء لما أنتجه إطار العمل ذلك اليوم. ثم يحاول العميل عرض رسالة مفيدة فلا يستطيع، لأن صيغة الخطأ اختلفت بين نقطتَي نهاية.</p>\n\n<p>غلاف واحد، في كل مكان، من الالتزام الأول:</p>\n\n<pre><code>{\n  \"error\": {\n    \"code\": \"insufficient_stock\",\n    \"message\": \"بقي عنصران فقط في المخزون.\",\n    \"fields\": { \"quantity\": [\"الحد الأقصى المتاح ٢.\"] }\n  }\n}</code></pre>\n\n<p>الـ <code>code</code> نصّ ثابت مقروء آلياً لا يتغيّر بعد إطلاقه — العميل يتفرّع عليه. والـ <code>message</code> مقروء بشرياً، مترجَم في الخادم، وآمن للعرض مباشرة. هذا الفصل هو ما يتيح لك تحسين الصياغة دون إصدار، وهو سبب تفضيلي أن يملك الخادم نصوص الأخطاء لا التطبيق.</p>\n\n<p>الخطأ الواجب تجنّبه: تفريع منطق العميل على حالة HTTP وحدها. الرمز 422 يخبرك أن الطلب غير صالح؛ لا يخبرك إن كان عليك عرض خطأ حقل أم جدار دفع أم \"أعد المحاولة بعد دقيقة\". الـ code يخبرك.</p>\n\n<h2 id=\"kill\">التحديث الإجباري، باعتدال</h2>\n\n<p>كل تطبيق جوال يحتاج بوابة حدّ أدنى للنسخة، ويجب بناؤها في الأسبوع الأول رغم أنك تأمل ألّا تستخدمها أبداً. نقطة نهاية صغيرة يستدعيها التطبيق عند الإقلاع تُعيد أدنى نسخة مدعومة ورسالة اختيارية؛ وتحتها يعرض التطبيق شاشة تحديث حاجبة.</p>\n\n<p>قاعدتان بشأنها. أولاً، يجب أن تُدار بإعداد بعيد لا أن تكون مترجَمة داخل التطبيق — الحدّ الأدنى المكتوب في الكود عديم الفائدة لأن المستخدمين الذين تحتاج حجبهم يشغّلون النسخة التي كُتب فيها. ثانياً، استخدمها للثغرات الأمنية والنسخ التي يستحيل دعمها فعلاً فقط. كل تحديث إجباري يخسرك بعض المستخدمين نهائياً، والمنتج الذي يحجب الناس مرتين في السنة يدرّبهم على حذفه.</p>\n\n<p>النسخة الألطف أنفع يومياً: تنبيه \"يتوفّر تحديث\" قابل للإغلاق يعتمد على نقطة النهاية نفسها. ينقل معظم الذيل دون أن يكلّف أحداً بعد ظهره.</p>\n\n<h2 id=\"rules\">العقد الذي أدوّنه</h2>\n\n<p>كل مشروع يحصل على وثيقة من صفحة واحدة، في المستودع، تقول:</p>\n\n<ol>\n  <li><strong>التغييرات الإضافية تُطلق بحرية.</strong> الحذف وإعادة التسمية وتغيير النوع تتطلّب نسخة مورد جديدة.</li>\n  <li><strong>الإصدار لكل مورد</strong>، في الرابط، بمنطق مجال مشترك ومُسلسِلات منفصلة.</li>\n  <li><strong>المجموعات مغلّفة، والمال كائن، والقوائم المعدودة نصوص</strong> مع حالة غير معروفة في العميل.</li>\n  <li><strong>غلاف خطأ واحد</strong> برمز ثابت ورسالة مترجَمة في الخادم.</li>\n  <li><strong>كل طلب يسجّل نسخة التطبيق والمنصّة</strong>، وننظر إلى التوزيع قبل إهمال أي شيء.</li>\n  <li><strong>النسخة تُتقاعد</strong> حين يبقى عليها أقل من ١٪ من المستخدمين النشطين، زائد دورة إصدار واحدة.</li>\n  <li><strong>التحديث الإجباري يُدار عن بُعد</strong> ومحجوز للأمن.</li>\n</ol>\n\n<p>كتابتها تستغرق ساعة وتحسم نحو تسعة جدالات قبل حدوثها. والأهم أنها تغيّر السؤال في مراجعة الكود من \"هل يكسر هذا شيئاً؟\" — وهو ما لا يستطيع أحد الإجابة عنه بثقة — إلى \"هل هذا إضافي؟\"، وهو ما يستطيعه أي أحد.</p>",
+    "faq": [
+      {
+        "q": "إصدار في الرابط أم في الترويسة؟",
+        "a": "في الرابط — /v1/orders. الإصدار عبر الترويسة أنيق أكثر وقد ندمت عليه في كل مرة: غير مرئي في السجلات، وثقيل في المتصفح، ويستحيل شرحه لمهندس جديد الساعة الثانية فجراً. الأناقة تخسر أمام قابلية التصحيح هنا."
+      },
+      {
+        "q": "كم يجب أن أدعم نسخة قديمة؟",
+        "a": "بما يكفي حتى يبقى عليها أقل من ١٪ تقريباً من المستخدمين النشطين، ثم دورة إصدار واحدة إضافية. عملياً هذا تسعة إلى ثمانية عشر شهراً لتطبيق استهلاكي. قِس الأمر — القرار يجب أن يأتي من لوحة بيانات لا من تخمين."
+      },
+      {
+        "q": "هل تبني الخلفية والتطبيق أم أحدهما؟",
+        "a": "الاثنان معاً شائع في المنتجات الأصغر. في الفرق الأكبر أملك عادةً العقد نفسه — تصميم نقاط النهاية، وسياسة الإصدارات، وتصنيف الأخطاء — وأراجع التنفيذ على كل جانب."
+      },
+      {
+        "q": "هل GraphQL هو الحل لهذا؟",
+        "a": "يحلّ جزء الجلب الزائد وينقل مشكلة الإصدارات إلى إهمال المخطّط، وهو عمل حقيقي أيضاً. إن كان لديك REST أصلاً وفريق صغير، فالأنماط في هذه التدوينة أرخص من ترحيل كامل."
+      }
+    ]
+  }
+}

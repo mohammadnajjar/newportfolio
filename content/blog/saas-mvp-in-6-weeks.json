@@ -1,0 +1,157 @@
+{
+  "slug": "saas-mvp-in-6-weeks",
+  "status": "published",
+  "date": "2026-04-14",
+  "readMinutes": 12,
+  "filterTags": [
+    "architecture",
+    "saas"
+  ],
+  "targetKeyword": {
+    "en": "SaaS MVP development in six weeks",
+    "ar": "بناء منصة SaaS تجريبية في ستة أسابيع"
+  },
+  "sources": [],
+  "basedOn": [
+    "legacy"
+  ],
+  "en": {
+    "title": "How I ship a SaaS MVP in exactly six weeks (and what I cut)",
+    "excerpt": "Six weeks isn't a deadline — it's a forcing function. The real work is deciding what not to build. Here's the exact list of features I cut every time, the three I refuse to compromise on, and why week 5 is the hardest.",
+    "metaDescription": "Six weeks isn't a deadline — it's a forcing function. The real work is deciding what not to build. Here's the exact list of features I cut every time…",
+    "category": "Architecture",
+    "thumbLabel": "Ship in six weeks.",
+    "tags": [
+      "SaaS",
+      "Architecture",
+      "Methodology",
+      "MVP",
+      "Laravel",
+      "Founders"
+    ],
+    "lead": "Six weeks isn't a deadline. It's a forcing function. The real work isn't deciding what to build — it's deciding what not to. After shipping 40+ of these, here's the exact framework, the features I cut every single time, and why week five is always the one that breaks founders.",
+    "toc": [
+      {
+        "id": "skeleton",
+        "label": "The six-week skeleton"
+      },
+      {
+        "id": "cuts",
+        "label": "Things I cut every time"
+      },
+      {
+        "id": "non-negotiables",
+        "label": "The three non-negotiables"
+      },
+      {
+        "id": "week-five",
+        "label": "Why week five is hardest"
+      },
+      {
+        "id": "launch",
+        "label": "Week six — launch week"
+      },
+      {
+        "id": "outside-mvp",
+        "label": "What's outside the MVP"
+      },
+      {
+        "id": "truth",
+        "label": "The uncomfortable truth"
+      }
+    ],
+    "body": "<p>Founders come to me with a spec. The spec is always too long. That's not a criticism — it's physics. You've been thinking about your product for months; I've been thinking about it for an hour. Of course your mental model has more branches than mine.</p>\n\n<p>My job, in the first week, is to prune that tree down to what a paying customer actually needs. Not what a pitch deck needs. Not what <em>future you</em> might need when you have 500 customers. What <em>today's</em> first user — the one who hasn't signed up yet — needs to reach a moment of usefulness.</p>\n\n<h2 id=\"skeleton\">The six-week skeleton</h2>\n\n<p>Every MVP runs on the same backbone. The domain varies, the features vary, the scoreline varies — but the cadence is identical. Six weeks broken into four phases:</p>\n\n<ul>\n  <li><strong>Week 1:</strong> Discovery, cuts, and architecture. No code.</li>\n  <li><strong>Weeks 2–3:</strong> Auth, billing, admin shell. The boring stuff first.</li>\n  <li><strong>Weeks 4–5:</strong> The one feature that matters. The thing a user pays for.</li>\n  <li><strong>Week 6:</strong> Polish, deploy, and the launch checklist.</li>\n</ul>\n\n<p>Notice what's missing: there's no \"design week,\" no \"user testing sprint,\" no \"iterate on feedback.\" Those things happen — but they happen <em>concurrently</em>, not in their own box. A six-week MVP doesn't have the runway for sequential quality gates.</p>\n\n<h2 id=\"cuts\">The things I cut every single time</h2>\n\n<p>Here's the list I bring to every kickoff call. If your spec contains any of these, they're leaving the room. We can add them back in week 7 — after you have paying customers telling you to.</p>\n\n<blockquote>\"But customers will expect it.\" No they won't. They'll expect it if you <em>list</em> it. They won't notice if you don't.</blockquote>\n\n<h3>1. Social login</h3>\n<p>Email + password is fine for an MVP. Sign-in-with-Google costs you a day of integration, a Google Cloud console, an OAuth consent screen that needs review if you go past 100 users, and a dependency that can break on you without warning. Launch with email. Add Google in week 7 if users ask. <em>They will not ask.</em></p>\n\n<h3>2. Password reset by SMS</h3>\n<p>You don't have 1,000 users yet. You have zero. Email password reset is free, it works, and Twilio costs per message. Ship the email flow. Add SMS when the cost per password reset is less than the cost per signup.</p>\n\n<h3>3. In-app notifications</h3>\n<p>Email is a notification system that already exists, has infinite retention, works on every device, and users read. A bell icon with a badge count is half a week of engineering that buys you nothing a weekly digest email doesn't.</p>\n\n<h3>4. Dark mode</h3>\n<p>Nobody has ever canceled a subscription because a SaaS lacked dark mode. It's a week of CSS variables and QA that doesn't convert a single user. Six months from now, when your product has design DNA worth respecting, do it right. Not now.</p>\n\n<h2 id=\"non-negotiables\">The three I refuse to compromise on</h2>\n\n<p>Equally important is the list of things I <em>won't</em> ship without. These are the non-negotiables. Skip any of them and the MVP isn't a product, it's a demo:</p>\n\n<ol>\n  <li><strong>Billing that can actually charge a card.</strong> Not \"billing coming soon.\" Not a Stripe test key. An MVP that can't take money isn't an MVP — it's a prototype with HTML.</li>\n  <li><strong>A password reset flow that actually works.</strong> 30% of your early users will lock themselves out in the first week. If your recovery flow doesn't work, those users are permanently gone.</li>\n  <li><strong>An admin panel you can use without a database client.</strong> Not Forge, not phpMyAdmin, not SSH + MySQL CLI. A real admin panel where you or your support person can see a user, toggle a flag, refund a charge. You will use it every single day.</li>\n</ol>\n\n<h2 id=\"week-five\">Why week five is always the hardest</h2>\n\n<p>In weeks 1–4, everyone's excited. Auth ships. Billing ships. The shell comes together. Founders get their first <em>look, it's real</em> moment. Then week five arrives and reality hits.</p>\n\n<p>Week five is when the one feature that actually matters — the thing your product is <em>for</em> — collides with the time you have left. Every MVP I've ever done, the core feature is more complex than the spec suggested. Not because founders are wrong. Because the spec only captured the happy path, and production is an obstacle course of edge cases.</p>\n\n<pre><code>// The naive spec:\nuser.uploads(receipt)\n  .then(r =&gt; ocr.extract(r))\n  .then(data =&gt; db.save(data))\n\n// The actual week 5 reality:\n// — what if the receipt is a PDF?\n// — what if the photo is upside down?\n// — what if OCR returns 3 possible values?\n// — what if the user uploads the same receipt twice?\n// — what if OCR is down?\n// — what if the user cancels mid-upload?</code></pre>\n\n<p>My rule for week five: <strong>cut every \"nice to have\" in the core feature, no exceptions.</strong> Every founder wants to push back. Every founder wants to keep \"just this one small thing.\" It's never just one small thing — it's the thing that pushes week six into week eight.</p>\n\n<h2 id=\"launch\">Week six — the launch week</h2>\n\n<p>Week six is never about building. If you're still building in week six, you've already slipped. Week six is: deploy, test on real devices, fill the legal pages, set up the transactional emails, run the checkout on a real card, and write the launch post.</p>\n\n<p>I ship on a Wednesday. Not Friday — Friday ships die over the weekend when nobody's watching. Not Monday — Monday is for the team to recover from weekend panic. Wednesday gives you Thursday and Friday to fix what's broken before anyone important is watching.</p>\n\n<h2 id=\"outside-mvp\">What's outside the MVP</h2>\n\n<p>The question I get most is: \"what about all the things we cut?\" The answer: <em>they're in version 1.1.</em> An MVP is not a finished product. It's the smallest possible version of your product that can take money and teach you what you got wrong. Everything else is <em>version 1.1, 1.2, 1.3…</em></p>\n\n<p>If the MVP succeeds, you'll spend the next six months adding back the things you cut — but only the ones that actually mattered. Most of them, it turns out, don't. That's the whole point of the exercise.</p>\n\n<h2 id=\"truth\">The uncomfortable truth</h2>\n\n<p>Six weeks is a constraint, not a promise. I promise a shipped product. I don't promise it'll be <em>your</em> vision of the product. It'll be the smallest version of your product that actually works — and in my experience, that's the version your users prefer anyway.</p>\n\n<p>If you're considering a SaaS MVP and the \"six weeks\" number scares you, that's a good sign. If it sounds comfortable, your spec is too short.</p>",
+    "faq": [
+      {
+        "q": "What if six weeks really isn't enough for my product?",
+        "a": "Then it's not an MVP — it's a v1. We can absolutely build it, but I'll quote it as a 10–14 week engagement instead. The six-week framework only works for a strict subset of \"smallest useful product\" scopes."
+      },
+      {
+        "q": "Do you guarantee the six-week timeline?",
+        "a": "Yes, with a caveat: the timeline assumes you're responsive (replies inside 24h), the scope is genuinely cut to MVP-size, and there are no major mid-project pivots. If the timeline slips because of my work, I keep going free until launch. If it slips because of scope creep, we re-quote."
+      },
+      {
+        "q": "What stack do you use for SaaS MVPs?",
+        "a": "Laravel + Inertia + React on the back end and front end, Tailwind for styling, MySQL for data, Redis for cache and queues, deployed via Forge or Docker on your infrastructure of choice. Boring, proven, fast to ship."
+      },
+      {
+        "q": "Can I see an example of a real six-week MVP?",
+        "a": "Most of them are under NDA, but UCOFY (in the Work section) started as a six-week MVP for a single use case before scaling into the full platform you see now. The first version shipped in 41 days."
+      },
+      {
+        "q": "How much does a SaaS MVP cost?",
+        "a": "Starting at $4,500 for a single-feature MVP. Most engagements land between $5,500 and $7,500 depending on integrations (Stripe, transactional email, third-party APIs). Fixed price, no surprises."
+      }
+    ]
+  },
+  "ar": {
+    "title": "كيف أُطلق منصة SaaS تجريبية في ٦ أسابيع بالضبط (وما الذي أحذفه)",
+    "excerpt": "الستة أسابيع ليست موعداً نهائياً — إنها دالة إجبار. العمل الحقيقي هو تحديد ما لا تبنيه. هذه قائمتي الدقيقة بالميزات التي أحذفها كل مرة، والثلاث التي لا أتنازل عنها، ولماذا الأسبوع الخامس هو الأصعب.",
+    "metaDescription": "الستة أسابيع ليست موعداً نهائياً — إنها دالة إجبار. العمل الحقيقي هو تحديد ما لا تبنيه. هذه قائمتي الدقيقة بالميزات التي أحذفها كل مرة، والثلاث التي لا…",
+    "category": "المعمارية",
+    "thumbLabel": "الإطلاق في ستة أسابيع.",
+    "tags": [
+      "SaaS",
+      "المعمارية",
+      "منهجية",
+      "MVP",
+      "Laravel",
+      "مؤسسون"
+    ],
+    "lead": "الستة أسابيع ليست موعداً نهائياً. إنها دالة إجبار. العمل الحقيقي ليس تحديد ما تبنيه — بل ما لا تبنيه. بعد إطلاق +٤٠ من هذه، إليك الإطار الدقيق، الميزات التي أحذفها في كل مرة، ولماذا الأسبوع الخامس هو الذي يكسر المؤسسين دائماً.",
+    "toc": [
+      {
+        "id": "skeleton",
+        "label": "الهيكل من ستة أسابيع"
+      },
+      {
+        "id": "cuts",
+        "label": "أشياء أحذفها كل مرة"
+      },
+      {
+        "id": "non-negotiables",
+        "label": "الثلاث غير القابلة للتفاوض"
+      },
+      {
+        "id": "week-five",
+        "label": "لماذا الأسبوع الخامس هو الأصعب"
+      },
+      {
+        "id": "launch",
+        "label": "الأسبوع السادس — أسبوع الإطلاق"
+      },
+      {
+        "id": "outside-mvp",
+        "label": "ما خارج الـ MVP"
+      },
+      {
+        "id": "truth",
+        "label": "الحقيقة المزعجة"
+      }
+    ],
+    "body": "<p>Founders come to me with a spec. The spec is always too long. That's not a criticism — it's physics. You've been thinking about your product for months; I've been thinking about it for an hour. Of course your mental model has more branches than mine.</p>\n\n<p>My job, in the first week, is to prune that tree down to what a paying customer actually needs. Not what a pitch deck needs. Not what <em>future you</em> might need when you have 500 customers. What <em>today's</em> first user — the one who hasn't signed up yet — needs to reach a moment of usefulness.</p>\n\n<h2 id=\"skeleton\">The six-week skeleton</h2>\n\n<p>Every MVP runs on the same backbone. The domain varies, the features vary, the scoreline varies — but the cadence is identical. Six weeks broken into four phases:</p>\n\n<ul>\n  <li><strong>Week 1:</strong> Discovery, cuts, and architecture. No code.</li>\n  <li><strong>Weeks 2–3:</strong> Auth, billing, admin shell. The boring stuff first.</li>\n  <li><strong>Weeks 4–5:</strong> The one feature that matters. The thing a user pays for.</li>\n  <li><strong>Week 6:</strong> Polish, deploy, and the launch checklist.</li>\n</ul>\n\n<p>Notice what's missing: there's no \"design week,\" no \"user testing sprint,\" no \"iterate on feedback.\" Those things happen — but they happen <em>concurrently</em>, not in their own box. A six-week MVP doesn't have the runway for sequential quality gates.</p>\n\n<h2 id=\"cuts\">The things I cut every single time</h2>\n\n<p>Here's the list I bring to every kickoff call. If your spec contains any of these, they're leaving the room. We can add them back in week 7 — after you have paying customers telling you to.</p>\n\n<blockquote>\"But customers will expect it.\" No they won't. They'll expect it if you <em>list</em> it. They won't notice if you don't.</blockquote>\n\n<h3>1. Social login</h3>\n<p>Email + password is fine for an MVP. Sign-in-with-Google costs you a day of integration, a Google Cloud console, an OAuth consent screen that needs review if you go past 100 users, and a dependency that can break on you without warning. Launch with email. Add Google in week 7 if users ask. <em>They will not ask.</em></p>\n\n<h3>2. Password reset by SMS</h3>\n<p>You don't have 1,000 users yet. You have zero. Email password reset is free, it works, and Twilio costs per message. Ship the email flow. Add SMS when the cost per password reset is less than the cost per signup.</p>\n\n<h3>3. In-app notifications</h3>\n<p>Email is a notification system that already exists, has infinite retention, works on every device, and users read. A bell icon with a badge count is half a week of engineering that buys you nothing a weekly digest email doesn't.</p>\n\n<h3>4. Dark mode</h3>\n<p>Nobody has ever canceled a subscription because a SaaS lacked dark mode. It's a week of CSS variables and QA that doesn't convert a single user. Six months from now, when your product has design DNA worth respecting, do it right. Not now.</p>\n\n<h2 id=\"non-negotiables\">The three I refuse to compromise on</h2>\n\n<p>Equally important is the list of things I <em>won't</em> ship without. These are the non-negotiables. Skip any of them and the MVP isn't a product, it's a demo:</p>\n\n<ol>\n  <li><strong>Billing that can actually charge a card.</strong> Not \"billing coming soon.\" Not a Stripe test key. An MVP that can't take money isn't an MVP — it's a prototype with HTML.</li>\n  <li><strong>A password reset flow that actually works.</strong> 30% of your early users will lock themselves out in the first week. If your recovery flow doesn't work, those users are permanently gone.</li>\n  <li><strong>An admin panel you can use without a database client.</strong> Not Forge, not phpMyAdmin, not SSH + MySQL CLI. A real admin panel where you or your support person can see a user, toggle a flag, refund a charge. You will use it every single day.</li>\n</ol>\n\n<h2 id=\"week-five\">Why week five is always the hardest</h2>\n\n<p>In weeks 1–4, everyone's excited. Auth ships. Billing ships. The shell comes together. Founders get their first <em>look, it's real</em> moment. Then week five arrives and reality hits.</p>\n\n<p>Week five is when the one feature that actually matters — the thing your product is <em>for</em> — collides with the time you have left. Every MVP I've ever done, the core feature is more complex than the spec suggested. Not because founders are wrong. Because the spec only captured the happy path, and production is an obstacle course of edge cases.</p>\n\n<pre><code>// The naive spec:\nuser.uploads(receipt)\n  .then(r =&gt; ocr.extract(r))\n  .then(data =&gt; db.save(data))\n\n// The actual week 5 reality:\n// — what if the receipt is a PDF?\n// — what if the photo is upside down?\n// — what if OCR returns 3 possible values?\n// — what if the user uploads the same receipt twice?\n// — what if OCR is down?\n// — what if the user cancels mid-upload?</code></pre>\n\n<p>My rule for week five: <strong>cut every \"nice to have\" in the core feature, no exceptions.</strong> Every founder wants to push back. Every founder wants to keep \"just this one small thing.\" It's never just one small thing — it's the thing that pushes week six into week eight.</p>\n\n<h2 id=\"launch\">Week six — the launch week</h2>\n\n<p>Week six is never about building. If you're still building in week six, you've already slipped. Week six is: deploy, test on real devices, fill the legal pages, set up the transactional emails, run the checkout on a real card, and write the launch post.</p>\n\n<p>I ship on a Wednesday. Not Friday — Friday ships die over the weekend when nobody's watching. Not Monday — Monday is for the team to recover from weekend panic. Wednesday gives you Thursday and Friday to fix what's broken before anyone important is watching.</p>\n\n<h2 id=\"outside-mvp\">What's outside the MVP</h2>\n\n<p>The question I get most is: \"what about all the things we cut?\" The answer: <em>they're in version 1.1.</em> An MVP is not a finished product. It's the smallest possible version of your product that can take money and teach you what you got wrong. Everything else is <em>version 1.1, 1.2, 1.3…</em></p>\n\n<p>If the MVP succeeds, you'll spend the next six months adding back the things you cut — but only the ones that actually mattered. Most of them, it turns out, don't. That's the whole point of the exercise.</p>\n\n<h2 id=\"truth\">The uncomfortable truth</h2>\n\n<p>Six weeks is a constraint, not a promise. I promise a shipped product. I don't promise it'll be <em>your</em> vision of the product. It'll be the smallest version of your product that actually works — and in my experience, that's the version your users prefer anyway.</p>\n\n<p>If you're considering a SaaS MVP and the \"six weeks\" number scares you, that's a good sign. If it sounds comfortable, your spec is too short.</p>",
+    "faq": [
+      {
+        "q": "ماذا لو لم تكن الستة أسابيع كافية لمنتجي؟",
+        "a": "إذاً ليست MVP — بل v1. يمكننا بالتأكيد بناءها، لكنني سأقدّر سعرها كارتباط ١٠–١٤ أسبوعاً. إطار الستة أسابيع يعمل فقط لمجموعة فرعية صارمة من نطاقات \"أصغر منتج مفيد\"."
+      },
+      {
+        "q": "هل تضمن جدول الستة أسابيع؟",
+        "a": "نعم، مع تحفظ: الجدول يفترض أنك متجاوب (ردود خلال ٢٤ ساعة)، النطاق محذوف بالفعل لحجم MVP، وليس هناك تحولات كبيرة في منتصف المشروع. إذا انزلق الجدول بسبب عملي، أكمل مجاناً حتى الإطلاق. إذا انزلق بسبب توسّع النطاق، نُعيد التسعير."
+      },
+      {
+        "q": "ما الـ stack الذي تستخدمه لـ SaaS MVPs؟",
+        "a": "Laravel + Inertia + React في الخلفية والواجهة، Tailwind للتصميم، MySQL للبيانات، Redis للكاش وقوائم الانتظار، منشور عبر Forge أو Docker على بنيتك التحتية المختارة. تقليدي، مُجرَّب، سريع للإطلاق."
+      },
+      {
+        "q": "هل يمكنني رؤية مثال على MVP حقيقي مدته ستة أسابيع؟",
+        "a": "معظمها تحت NDA، لكن UCOFY (في قسم الأعمال) بدأ كـ MVP ستة أسابيع لحالة استخدام واحدة قبل أن يتطور إلى المنصة الكاملة التي تراها الآن. النسخة الأولى أُطلقت في ٤١ يوماً."
+      },
+      {
+        "q": "كم تكلفة SaaS MVP؟",
+        "a": "تبدأ من ٤,٥٠٠$ لـ MVP بميزة واحدة. معظم الارتباطات تقع بين ٥,٥٠٠$ و ٧,٥٠٠$ حسب التكاملات (Stripe، البريد المعاملاتي، APIs خارجية). سعر ثابت، لا مفاجآت."
+      }
+    ],
+    "bodyIsEnglish": true
+  }
+}
