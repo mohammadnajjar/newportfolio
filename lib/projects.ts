@@ -1,3 +1,5 @@
+import projectsOverlay from '@/content/projects.json'
+
 export type Tone = '' | 'tone-accent' | 'tone-lime' | 'tone-blue' | 'tone-paper' | 'tone-ink'
 
 export interface ProjectListing {
@@ -651,14 +653,46 @@ function toListing(m: ListingMeta, strings: Record<string, ListingStrings>): Pro
   return { ...m, ...rest, title: title || m.title, tags: tags || m.tags }
 }
 
+// ------------------------------------------------------------------
+// Editable overlay (content/projects.json): order, hidden cards and
+// per-language field edits, written by the radar dashboard / MCP tools.
+// ------------------------------------------------------------------
+interface ProjectsOverlay {
+  order: { featured: string[]; websites: string[] }
+  hidden: string[]
+  overrides: Record<string, Record<string, Record<string, unknown>>>
+}
+const overlay = projectsOverlay as unknown as ProjectsOverlay
+
+function overridesFor(locale: string, slug: string): Record<string, unknown> {
+  return overlay.overrides?.[locale === 'ar' ? 'ar' : 'en']?.[slug] || {}
+}
+
+/** Sort by the overlay order (unknown slugs keep their place after the ordered ones) and drop hidden cards. */
+function arrange<T extends { slug: string }>(items: T[], order: string[] = []): T[] {
+  const rank = (slug: string) => {
+    const i = order.indexOf(slug)
+    return i === -1 ? order.length : i
+  }
+  return items
+    .filter(x => !overlay.hidden?.includes(x.slug))
+    .map((x, i) => ({ x, i }))
+    .sort((a, b) => rank(a.x.slug) - rank(b.x.slug) || a.i - b.i)
+    .map(({ x }) => x)
+}
+
+function withOverrides<T extends { slug: string }>(item: T, locale: string): T {
+  return { ...item, ...overridesFor(locale, item.slug) } as T
+}
+
 export function getAppsAndSaaS(locale: string): ProjectListing[] {
   const s = getStrings(locale)
-  return appsAndSaaSMeta.map(m => toListing(m, s.appsAndSaaS))
+  return arrange(appsAndSaaSMeta.map(m => withOverrides(toListing(m, s.appsAndSaaS), locale)), overlay.order?.featured)
 }
 
 export function getWebsites(locale: string): ProjectListing[] {
   const s = getStrings(locale)
-  return websitesMeta.map(m => toListing(m, s.websites))
+  return arrange(websitesMeta.map(m => withOverrides(toListing(m, s.websites), locale)), overlay.order?.websites)
 }
 
 /** Sites on the Work page. Entries with `image` render as screenshot tiles, the rest as chips. */
@@ -771,8 +805,9 @@ export const websiteChips: { url: string; label: string; image?: string }[] = [
 
 export function getProjectDetails(locale: string): Record<string, ProjectDetail> {
   const s = getStrings(locale)
-  const apps = getAppsAndSaaS(locale)
-  const sites = getWebsites(locale)
+  // Unfiltered: hidden cards keep their case-study pages.
+  const apps = appsAndSaaSMeta.map(m => withOverrides(toListing(m, s.appsAndSaaS), locale))
+  const sites = websitesMeta.map(m => withOverrides(toListing(m, s.websites), locale))
   const unlisted = unlistedMeta.map(m => toListing(m, s.websites))
   const all = [...apps, ...sites, ...unlisted]
 
@@ -868,6 +903,9 @@ export function getProjectDetails(locale: string): Record<string, ProjectDetail>
     role: locale === 'ar' ? 'قائد تقني · مهندس Backend' : 'Tech Lead · Backend Architect',
     liveUrl: 'https://yjoz.com',
   })
+
+  // Dashboard edits apply to case-study pages too.
+  for (const slug of Object.keys(details)) details[slug] = withOverrides(details[slug], locale)
 
   return details
 }
