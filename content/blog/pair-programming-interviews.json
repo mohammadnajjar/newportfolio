@@ -1,0 +1,141 @@
+{
+  "slug": "pair-programming-interviews",
+  "status": "published",
+  "date": "2026-01-18",
+  "readMinutes": 8,
+  "filterTags": [
+    "leadership",
+    "performance"
+  ],
+  "targetKeyword": {
+    "en": "pair programming technical interview",
+    "ar": "مقابلة تقنية بالبرمجة الثنائية"
+  },
+  "sources": [],
+  "basedOn": [
+    "legacy"
+  ],
+  "en": {
+    "title": "The take-home I ditched — and what I ask candidates instead",
+    "excerpt": "Take-homes filter for the wrong skill. Here's the 60-minute pair programming format I've used for the last 30 hires, and why it gets me better signal with less candidate pain.",
+    "metaDescription": "Take-homes filter for the wrong skill. Here's the 60-minute pair programming format I've used for the last 30 hires, and why it gets me better signal…",
+    "category": "Leadership",
+    "thumbLabel": "Hiring",
+    "tags": [
+      "Hiring",
+      "Leadership"
+    ],
+    "lead": "I used to send candidates a take-home. Then I noticed the take-home filtered for unemployed candidates with free Saturdays. The last 30 hires came through a 60-minute pair programming session on a real bug, and the hit rate roughly doubled.",
+    "toc": [
+      {
+        "id": "problem-with-takehome",
+        "label": "What take-homes filter for"
+      },
+      {
+        "id": "format",
+        "label": "The format I use"
+      },
+      {
+        "id": "setup",
+        "label": "The 5 minutes before"
+      },
+      {
+        "id": "what-im-watching",
+        "label": "What I watch for"
+      },
+      {
+        "id": "rubric",
+        "label": "The rubric, written down"
+      },
+      {
+        "id": "objections",
+        "label": "The two objections I get"
+      },
+      {
+        "id": "results",
+        "label": "The results"
+      }
+    ],
+    "body": "<p>I used to send candidates a take-home. The same one we'd been using for years — a small CRUD app, maybe 4–6 hours of work, \"do it on your own time.\" It filtered for something, but I gradually realized it wasn't filtering for the engineer I wanted to hire. The last 30 hires came through a different process. Here it is.</p>\n\n<h2 id=\"problem-with-takehome\">What take-homes actually filter for</h2>\n\n<p>The conventional wisdom is that take-homes are fairer because everyone gets the same problem on their own time. The reality, after running both for years:</p>\n\n<ul>\n  <li><strong>They filter for unemployed candidates.</strong> Senior engineers with full-time jobs and a family don't have a free Saturday. The best people decline.</li>\n  <li><strong>They reward solo perfectionism over collaboration.</strong> The candidate spends 12 hours polishing what should have been a 3-hour exercise. You learn nothing about how they work with others.</li>\n  <li><strong>They're game-able.</strong> Friend-of-friend reviews, AI-assisted polish, ChatGPT — none of which are bad in real work, but all of which obscure the signal.</li>\n  <li><strong>The rubric drifts.</strong> Reviewer fatigue means the third take-home of the week gets a different read than the first.</li>\n</ul>\n\n<p>The take-home filters for \"willing to spend their evenings unpaid.\" That's a real signal — but it's not the one I'm hiring on.</p>\n\n<h2 id=\"format\">The format I use now</h2>\n\n<p>One 60-minute live pair programming session. Real bug from our backlog, severity-low so it's safe to talk about. Candidate drives, I navigate. Tools: their machine, their editor, their Google, their AI — same tools they'd use on the job. We ship the bug fix together and merge it.</p>\n\n<h2 id=\"setup\">The 5 minutes before we start</h2>\n\n<p>I share three things at the start of the call:</p>\n\n<ol>\n  <li>A 200-line code snippet — the relevant module — and a one-paragraph description of the bug.</li>\n  <li>The repo URL with a fresh branch already pulled.</li>\n  <li>\"Use any tool you'd use in your normal workflow. ChatGPT is fine. Stack Overflow is fine. Talking out loud is encouraged.\"</li>\n</ol>\n\n<p>That last one matters. Half of candidates apologize when they Google something. I tell them: <em>I Google things every day. The skill is knowing what to Google.</em></p>\n\n<h2 id=\"what-im-watching\">What I'm actually watching</h2>\n\n<p>The bug fix itself is a side effect. What I'm watching is six things:</p>\n\n<ul>\n  <li><strong>Reading.</strong> When they open the file, do they read the surrounding code, or do they jump straight to the line number I mentioned? Senior engineers read context first.</li>\n  <li><strong>Hypotheses.</strong> Do they form a theory before changing things, or do they print-debug at random? Good engineers narrate: \"I think X is happening, let me verify.\"</li>\n  <li><strong>Verification.</strong> Once they think they have the fix, do they prove it? Tests, repro, manual check — what's their evidence?</li>\n  <li><strong>Communication under uncertainty.</strong> When stuck, do they say \"I'm stuck\" or do they go silent? The first is a signal of someone who works well in a team.</li>\n  <li><strong>Tool fluency.</strong> Not which tool — which level of comfort. Watching someone navigate their own editor for an hour reveals a lot.</li>\n  <li><strong>Disagreement handling.</strong> I plant one moment where I push back on their approach. Do they defend it, capitulate, or genuinely consider and respond? This predicts how they'll act in a code review.</li>\n</ul>\n\n<blockquote>I don't care if they finish. I care how they work. The candidates I've regretted hiring all \"finished\" their take-homes; the candidates I've loved hiring sometimes ran out of time.</blockquote>\n\n<h2 id=\"rubric\">The rubric, written down</h2>\n\n<p>Five lines, scored 1–4 each, written into the same Notion doc every time. Reviewer-drift killer. The lines:</p>\n\n<ol>\n  <li>Could read existing code before changing it</li>\n  <li>Stated hypotheses before testing them</li>\n  <li>Verified the fix before declaring done</li>\n  <li>Communicated naturally under pressure</li>\n  <li>Engaged genuinely with pushback</li>\n</ol>\n\n<p>Total above 14: hire. 11–14: team chat, second opinion. Below 11: pass. The rubric removes most of the bias around \"vibe\" — vibe is real, but it should follow the data, not lead it.</p>\n\n<h2 id=\"objections\">The two objections I get</h2>\n\n<p><strong>\"Pair programming favors extroverts.\"</strong> Genuinely believed this for the first six months. Then I noticed: my best hires include three people who described themselves as \"really uncomfortable being watched code.\" They were uncomfortable. They were also obviously skilled. The format reveals discomfort but doesn't penalize it — the rubric scores how they work, not how relaxed they look.</p>\n\n<p><strong>\"It's hard to scale.\"</strong> Yes. One senior engineer can do 4–5 of these a week, max. We've made the funnel earlier — a 30-minute culture chat first — so we only run pair programming on candidates we genuinely want to hire. That's the trade.</p>\n\n<h2 id=\"results\">The results</h2>\n\n<p>Last 30 hires. Two left in their first year (one personal reasons, one I'd hire again — wrong-team fit, not wrong-skill). One I'd quietly call a mistake. Twenty-seven I'd hire again. Compared to the take-home era, the hit rate roughly doubled.</p>\n\n<p>The format is harder for me. It's also easier for the candidate, more honest, and produces better data. Worth every Saturday I don't get back.</p>",
+    "faq": [
+      {
+        "q": "Do you tell candidates the bug in advance?",
+        "a": "I tell them the file, a one-paragraph description, and the symptom. I don't show the fix or the diff — the work of forming a hypothesis is half the signal."
+      },
+      {
+        "q": "What if the candidate is too nervous to perform?",
+        "a": "I expect nerves. I open with 5 minutes of low-stakes chat, I narrate my own thinking when I navigate, and I explicitly say AI tools and Google are fine. The rubric scores how they work, not how relaxed they look."
+      },
+      {
+        "q": "How do you keep the rubric from drifting across reviewers?",
+        "a": "Same five lines, same Notion template, every time. After every interview I write a single paragraph of evidence per line. Drift mostly comes from missing rubrics, not from broken ones."
+      },
+      {
+        "q": "What about candidates from countries where pair programming is uncommon?",
+        "a": "I explain the format on the scheduling email and again at the start. About 1 in 6 candidates has never paired before; their first 10 minutes are slower, but the signal evens out."
+      }
+    ]
+  },
+  "ar": {
+    "title": "الـ take-home الذي تخليت عنه — وما أسأل به المرشحين بدلاً عنه",
+    "excerpt": "الـ take-homes تُرشّح المهارة الخاطئة. إليك صيغة البرمجة الثنائية لـ ٦٠ دقيقة التي استخدمتها في آخر ٣٠ توظيفاً، ولماذا تعطيني إشارة أفضل بألم أقل للمرشح.",
+    "metaDescription": "الـ take-homes تُرشّح المهارة الخاطئة. إليك صيغة البرمجة الثنائية لـ ٦٠ دقيقة التي استخدمتها في آخر ٣٠ توظيفاً، ولماذا تعطيني إشارة أفضل بألم أقل للمرشح.",
+    "category": "القيادة",
+    "thumbLabel": "التوظيف",
+    "tags": [
+      "التوظيف",
+      "القيادة"
+    ],
+    "lead": "كنت أرسل للمرشحين take-home. ثم لاحظت أن الـ take-home يُرشّح المرشحين العاطلين عن العمل ذوي السبت الفارغ. آخر ٣٠ توظيفاً جاءت عبر جلسة برمجة ثنائية ٦٠ دقيقة على bug حقيقي، ومعدل الإصابة تضاعف تقريباً.",
+    "toc": [
+      {
+        "id": "problem-with-takehome",
+        "label": "ما تُرشّحه الـ take-homes"
+      },
+      {
+        "id": "format",
+        "label": "الصيغة التي أستخدمها"
+      },
+      {
+        "id": "setup",
+        "label": "الـ ٥ دقائق قبل"
+      },
+      {
+        "id": "what-im-watching",
+        "label": "ما أراقبه"
+      },
+      {
+        "id": "rubric",
+        "label": "المعيار، مكتوب"
+      },
+      {
+        "id": "objections",
+        "label": "الاعتراضان اللذان أحصل عليهما"
+      },
+      {
+        "id": "results",
+        "label": "النتائج"
+      }
+    ],
+    "body": "<p>I used to send candidates a take-home. The same one we'd been using for years — a small CRUD app, maybe 4–6 hours of work, \"do it on your own time.\" It filtered for something, but I gradually realized it wasn't filtering for the engineer I wanted to hire. The last 30 hires came through a different process. Here it is.</p>\n\n<h2 id=\"problem-with-takehome\">What take-homes actually filter for</h2>\n\n<p>The conventional wisdom is that take-homes are fairer because everyone gets the same problem on their own time. The reality, after running both for years:</p>\n\n<ul>\n  <li><strong>They filter for unemployed candidates.</strong> Senior engineers with full-time jobs and a family don't have a free Saturday. The best people decline.</li>\n  <li><strong>They reward solo perfectionism over collaboration.</strong> The candidate spends 12 hours polishing what should have been a 3-hour exercise. You learn nothing about how they work with others.</li>\n  <li><strong>They're game-able.</strong> Friend-of-friend reviews, AI-assisted polish, ChatGPT — none of which are bad in real work, but all of which obscure the signal.</li>\n  <li><strong>The rubric drifts.</strong> Reviewer fatigue means the third take-home of the week gets a different read than the first.</li>\n</ul>\n\n<p>The take-home filters for \"willing to spend their evenings unpaid.\" That's a real signal — but it's not the one I'm hiring on.</p>\n\n<h2 id=\"format\">The format I use now</h2>\n\n<p>One 60-minute live pair programming session. Real bug from our backlog, severity-low so it's safe to talk about. Candidate drives, I navigate. Tools: their machine, their editor, their Google, their AI — same tools they'd use on the job. We ship the bug fix together and merge it.</p>\n\n<h2 id=\"setup\">The 5 minutes before we start</h2>\n\n<p>I share three things at the start of the call:</p>\n\n<ol>\n  <li>A 200-line code snippet — the relevant module — and a one-paragraph description of the bug.</li>\n  <li>The repo URL with a fresh branch already pulled.</li>\n  <li>\"Use any tool you'd use in your normal workflow. ChatGPT is fine. Stack Overflow is fine. Talking out loud is encouraged.\"</li>\n</ol>\n\n<p>That last one matters. Half of candidates apologize when they Google something. I tell them: <em>I Google things every day. The skill is knowing what to Google.</em></p>\n\n<h2 id=\"what-im-watching\">What I'm actually watching</h2>\n\n<p>The bug fix itself is a side effect. What I'm watching is six things:</p>\n\n<ul>\n  <li><strong>Reading.</strong> When they open the file, do they read the surrounding code, or do they jump straight to the line number I mentioned? Senior engineers read context first.</li>\n  <li><strong>Hypotheses.</strong> Do they form a theory before changing things, or do they print-debug at random? Good engineers narrate: \"I think X is happening, let me verify.\"</li>\n  <li><strong>Verification.</strong> Once they think they have the fix, do they prove it? Tests, repro, manual check — what's their evidence?</li>\n  <li><strong>Communication under uncertainty.</strong> When stuck, do they say \"I'm stuck\" or do they go silent? The first is a signal of someone who works well in a team.</li>\n  <li><strong>Tool fluency.</strong> Not which tool — which level of comfort. Watching someone navigate their own editor for an hour reveals a lot.</li>\n  <li><strong>Disagreement handling.</strong> I plant one moment where I push back on their approach. Do they defend it, capitulate, or genuinely consider and respond? This predicts how they'll act in a code review.</li>\n</ul>\n\n<blockquote>I don't care if they finish. I care how they work. The candidates I've regretted hiring all \"finished\" their take-homes; the candidates I've loved hiring sometimes ran out of time.</blockquote>\n\n<h2 id=\"rubric\">The rubric, written down</h2>\n\n<p>Five lines, scored 1–4 each, written into the same Notion doc every time. Reviewer-drift killer. The lines:</p>\n\n<ol>\n  <li>Could read existing code before changing it</li>\n  <li>Stated hypotheses before testing them</li>\n  <li>Verified the fix before declaring done</li>\n  <li>Communicated naturally under pressure</li>\n  <li>Engaged genuinely with pushback</li>\n</ol>\n\n<p>Total above 14: hire. 11–14: team chat, second opinion. Below 11: pass. The rubric removes most of the bias around \"vibe\" — vibe is real, but it should follow the data, not lead it.</p>\n\n<h2 id=\"objections\">The two objections I get</h2>\n\n<p><strong>\"Pair programming favors extroverts.\"</strong> Genuinely believed this for the first six months. Then I noticed: my best hires include three people who described themselves as \"really uncomfortable being watched code.\" They were uncomfortable. They were also obviously skilled. The format reveals discomfort but doesn't penalize it — the rubric scores how they work, not how relaxed they look.</p>\n\n<p><strong>\"It's hard to scale.\"</strong> Yes. One senior engineer can do 4–5 of these a week, max. We've made the funnel earlier — a 30-minute culture chat first — so we only run pair programming on candidates we genuinely want to hire. That's the trade.</p>\n\n<h2 id=\"results\">The results</h2>\n\n<p>Last 30 hires. Two left in their first year (one personal reasons, one I'd hire again — wrong-team fit, not wrong-skill). One I'd quietly call a mistake. Twenty-seven I'd hire again. Compared to the take-home era, the hit rate roughly doubled.</p>\n\n<p>The format is harder for me. It's also easier for the candidate, more honest, and produces better data. Worth every Saturday I don't get back.</p>",
+    "faq": [
+      {
+        "q": "هل تخبر المرشحين بالـ bug مسبقاً؟",
+        "a": "أخبرهم بالملف، وصف فقرة واحدة، والعرَض. لا أُري الإصلاح أو الـ diff — عمل تكوين فرضية هو نصف الإشارة."
+      },
+      {
+        "q": "ماذا لو كان المرشح متوتراً جداً للأداء؟",
+        "a": "أتوقع التوتر. أفتح بـ ٥ دقائق من حديث منخفض المخاطر، أسرد تفكيري الخاص عندما أتنقل، وأقول صراحة إن أدوات AI و Google جيدة. المعيار يقيّم كيف يعملون، لا كيف يبدون مرتاحين."
+      },
+      {
+        "q": "كيف تمنع المعيار من الانجراف عبر المُقيّمين؟",
+        "a": "نفس الخمسة أسطر، نفس قالب Notion، كل مرة. بعد كل مقابلة أكتب فقرة واحدة من الأدلة لكل سطر. الانجراف يأتي في الغالب من المعايير المفقودة، لا من المكسورة."
+      },
+      {
+        "q": "ماذا عن المرشحين من بلدان حيث البرمجة الثنائية غير شائعة؟",
+        "a": "أشرح الصيغة في بريد الجدولة ومرة أخرى في البداية. حوالي ١ من ٦ مرشحين لم يبرمج بشكل ثنائي من قبل؛ أول ١٠ دقائق لهم أبطأ، لكن الإشارة تتعادل."
+      }
+    ],
+    "bodyIsEnglish": true
+  }
+}

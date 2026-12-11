@@ -1,0 +1,144 @@
+{
+  "slug": "flutter-release-pipeline",
+  "status": "published",
+  "date": "2026-06-16",
+  "readMinutes": 9,
+  "tone": "tone-lime",
+  "filterTags": [
+    "flutter"
+  ],
+  "targetKeyword": {
+    "en": "Flutter CI/CD release pipeline",
+    "ar": "خط إصدار Flutter والتكامل المستمر"
+  },
+  "sources": [],
+  "basedOn": [
+    "legacy"
+  ],
+  "en": {
+    "title": "The Flutter release pipeline I set up on day one of every project",
+    "excerpt": "Not on day ninety, when the client asks why the build is broken and the only person with the signing key is on holiday. Flavors, signing, CI, versioning and staged rollout — about a day of work.",
+    "metaDescription": "Not on day ninety, when the client asks why the build is broken and the only person with the signing key is on holiday.",
+    "category": "Flutter",
+    "thumbLabel": "CI/CD",
+    "tags": [
+      "Flutter",
+      "CI/CD",
+      "Fastlane",
+      "Release"
+    ],
+    "lead": "A mobile release is the one part of the stack you cannot hotfix. Get it wrong and you wait for review, then you wait for users to update. Here is the pipeline I build before writing a single screen, and why it goes in first.",
+    "toc": [
+      {
+        "id": "day-one",
+        "label": "Why day one"
+      },
+      {
+        "id": "flavors",
+        "label": "Flavors before features"
+      },
+      {
+        "id": "signing",
+        "label": "Signing keys are an org problem"
+      },
+      {
+        "id": "pipeline",
+        "label": "The pipeline itself"
+      },
+      {
+        "id": "versioning",
+        "label": "Versioning that survives a hotfix"
+      },
+      {
+        "id": "rollout",
+        "label": "Staged rollout and the kill switch"
+      },
+      {
+        "id": "rules",
+        "label": "What it costs, what it saves"
+      }
+    ],
+    "body": "<p>The client asked for a build on a Thursday afternoon. The lead developer had left two months earlier. The keystore was on his laptop. The Play Console account was registered to an email address nobody had access to. Shipping a one-line copy fix took eleven days.</p>\n\n<p>I have seen versions of that story on four different projects. It is never a technical problem — every part of it is trivially solvable in advance and nearly impossible to solve under pressure. So the release pipeline is now the first thing I build on any Flutter project, before the first screen, before the state management argument, before anyone has decided what the app does.</p>\n\n<h2 id=\"day-one\">Why day one and not day ninety</h2>\n\n<p>Backend and web let you fix things forward. If a deploy is broken you deploy again, and the fix reaches every user in seconds. Mobile does not work like that. Between you and the user there is a review queue, a store rollout, and a user who may not update for weeks. Every mistake is expensive in a way web mistakes are not.</p>\n\n<p>Setting the pipeline up on day one also forces decisions that get much harder later: what the environments are called, who owns the signing keys, how versions are numbered, what \"released\" means. Making those decisions when the app is empty costs an afternoon. Making them when there are 40,000 installs costs a migration.</p>\n\n<blockquote>The first build you should automate is the one that does nothing. If you cannot ship an empty app to TestFlight from CI, you cannot ship a real one.</blockquote>\n\n<h2 id=\"flavors\">Flavors before features</h2>\n\n<p>Three environments, always: <code>dev</code>, <code>staging</code>, <code>prod</code>. Separate bundle identifiers, separate app names, separate icons. Not \"we will add staging later\" — later means a config flag that someone flips by hand and forgets, and eventually a production build pointed at the staging database.</p>\n\n<p>What separates them properly:</p>\n\n<ul>\n  <li><strong>Distinct application IDs</strong> — <code>com.client.app.dev</code>, <code>.staging</code>, and the real one. All three install side by side on one device, which is the whole point. A tester can compare behaviour without uninstalling anything.</li>\n  <li><strong>Visually distinguishable builds.</strong> A coloured banner and a different icon. This sounds cosmetic until someone files a bug report against staging thinking it is production, which happens on every project that skips it.</li>\n  <li><strong>Compile-time configuration</strong> via <code>--dart-define</code>, not a checked-in JSON file. Secrets live in CI, get injected at build time, and never enter the repository.</li>\n</ul>\n\n<pre><code>flutter build appbundle \\\n  --flavor prod \\\n  --dart-define=API_BASE=https://api.client.com \\\n  --dart-define=SENTRY_DSN=$SENTRY_DSN \\\n  --release</code></pre>\n\n<p>One rule I hold to without exception: a debug build must be physically incapable of talking to the production API. Not \"should not\" — cannot. The base URL is compiled in per flavor. That single constraint has prevented more production data incidents than every code review I have ever done.</p>\n\n<h2 id=\"signing\">Signing keys are an org problem wearing a technical costume</h2>\n\n<p>The Android keystore cannot be regenerated. Lose it and you cannot update your app, ever — you publish a new listing and start from zero installs. This is the single highest-consequence artefact in a mobile project and it routinely lives on one laptop.</p>\n\n<p>What I do on day one, every time:</p>\n\n<ol>\n  <li>Generate the keystore and put it in the <strong>client's</strong> password manager, not mine. It is their asset.</li>\n  <li>Enable Play App Signing so Google holds the upload key's counterpart. This is a real safety net and it is free.</li>\n  <li>For iOS, use App Store Connect API keys rather than a personal Apple ID. People leave companies; API keys do not have opinions about it.</li>\n  <li>Store the CI copies as encrypted secrets, base64-encoded, injected at build time and never written to a log.</li>\n  <li>Write down, in the repository README, exactly where each credential lives and who can grant access. Three lines. It is the most-read documentation on the project.</li>\n</ol>\n\n<p>Fastlane Match is worth it if you have more than one developer on iOS. Below that, the API key plus a documented location is enough.</p>\n\n<h2 id=\"pipeline\">The pipeline itself</h2>\n\n<p>Four triggers, and nothing else:</p>\n\n<ul>\n  <li><strong>On every pull request</strong> — analyze, test, and build a debug APK. No signing, no upload. This must finish in under five minutes or people will start ignoring it.</li>\n  <li><strong>On merge to main</strong> — build the staging flavor, upload to Firebase App Distribution, notify the team channel with the changelog from the commits.</li>\n  <li><strong>On a version tag</strong> — build the production flavor for both platforms, upload to TestFlight and the Play internal track. Never straight to production.</li>\n  <li><strong>Manual promotion</strong> — a human moves the build from internal to production. This step is deliberately not automated. The person who presses it is accepting responsibility for a release that reaches real users.</li>\n</ul>\n\n<p>The analyze step is stricter than most teams are comfortable with, and it should be:</p>\n\n<pre><code>flutter analyze --fatal-infos --fatal-warnings\ndart format --set-exit-if-changed .\nflutter test --coverage</code></pre>\n\n<p><code>--fatal-infos</code> is the one people push back on. Turn it on anyway, on day one, when there are no violations to fix. Turning it on at month six means a 400-file pull request that nobody reviews.</p>\n\n<h2 id=\"versioning\">Versioning that survives a hotfix at 11pm</h2>\n\n<p>Flutter's <code>pubspec.yaml</code> version has two halves — <code>1.4.2+218</code> — and they serve different masters. The name is for humans and the store listing; the build number is for the store's uniqueness constraint and must increase forever, across both platforms, without exception.</p>\n\n<p>Derive the build number from CI rather than committing it. The run number works. So does a monotonic counter. What does not work is a developer editing it by hand, because two people will pick the same number in the same week and the second upload will be rejected with a message that takes forty minutes to understand.</p>\n\n<p>The name gets bumped in a single commit that also creates the tag. That commit is the release: one tag, one build number, one changelog entry. When someone asks \"what is in 1.4.2,\" the answer is a git range, not a Slack search.</p>\n\n<h2 id=\"rollout\">Staged rollout and the kill switch</h2>\n\n<p>Never release to 100% on day one. Both stores support staged rollout; the pattern I use is 5% for 24 hours, 20% for another day, then full. Watch the crash-free rate rather than the review score — reviews lag by days, crash rates move in minutes.</p>\n\n<p>The complement to staged rollout is a remote kill switch, and it is fifteen minutes of work. A single remote-config flag per risky feature, checked at the point of use, defaulting to <em>on</em> if the config fetch fails. When a feature misbehaves in the wild, you turn it off for everyone in thirty seconds instead of waiting two days for a review.</p>\n\n<p>On a delivery app I worked on, a payment screen change caused crashes on a specific Android version we had no device for. Remote config disabled the new screen inside four minutes of the first crash alert. The fix shipped three days later, calmly, in a normal release.</p>\n\n<h2 id=\"rules\">What it costs and what it saves</h2>\n\n<p>The whole setup is roughly one focused day on a new project. In exchange:</p>\n\n<ol>\n  <li><strong>Anyone can ship.</strong> Bus factor on releases goes from one to the whole team.</li>\n  <li><strong>Testers get builds automatically</strong>, which removes the most common source of \"waiting on the developer.\"</li>\n  <li><strong>Production data cannot be reached by a debug build</strong>, by construction rather than by discipline.</li>\n  <li><strong>A bad release affects 5% of users</strong> for a day instead of everyone for a week.</li>\n  <li><strong>The keys survive people leaving</strong>, which is the failure mode that actually ends projects.</li>\n</ol>\n\n<p>None of it is impressive engineering. It is the boring infrastructure that makes the interesting work shippable, and it is worth exactly nothing until the Thursday afternoon when it is worth everything.</p>",
+    "faq": [
+      {
+        "q": "Codemagic, Bitrise, or GitHub Actions?",
+        "a": "GitHub Actions with a macOS runner for most teams — you already have the repository there and the cost is predictable. Codemagic is genuinely nicer for Flutter specifically and worth it if nobody on the team wants to own CI. The pipeline shape in this post is the same on all three."
+      },
+      {
+        "q": "Do I need Fastlane if I use a hosted CI?",
+        "a": "Yes, and I would use it even locally. Fastlane is what makes the build reproducible on a laptop and on CI with the same command. The day CI is down and you need to ship, you will be glad the command works on a machine you can touch."
+      },
+      {
+        "q": "How long does this take to set up?",
+        "a": "One focused day for a new project, two to three for an existing one where signing and versioning have already drifted. It is the cheapest insurance in mobile development."
+      },
+      {
+        "q": "Can you set this up for our team?",
+        "a": "Yes — it is a common first engagement, often before any feature work. I set up the pipeline, run one real release end to end with your engineers watching, and leave a runbook that covers key rotation and the emergency path."
+      }
+    ]
+  },
+  "ar": {
+    "title": "خطّ إصدار Flutter الذي أُعدّه في اليوم الأول من كل مشروع",
+    "excerpt": "لا في اليوم التسعين، حين يسأل العميل لماذا انكسر البناء ويكون الشخص الوحيد الذي يملك مفتاح التوقيع في إجازة. النكهات، والتوقيع، والتكامل المستمر، والترقيم، والطرح المتدرّج — يوم عمل تقريباً.",
+    "metaDescription": "لا في اليوم التسعين، حين يسأل العميل لماذا انكسر البناء ويكون الشخص الوحيد الذي يملك مفتاح التوقيع في إجازة.",
+    "category": "Flutter",
+    "thumbLabel": "CI/CD",
+    "tags": [
+      "Flutter",
+      "CI/CD",
+      "Fastlane",
+      "الإصدار"
+    ],
+    "lead": "إصدار تطبيق الجوال هو الجزء الوحيد من المنظومة الذي لا تستطيع إصلاحه بترقيع سريع. أخطئ فيه وستنتظر المراجعة، ثم تنتظر المستخدمين ليحدّثوا. هذا هو الخطّ الذي أبنيه قبل كتابة شاشة واحدة، ولماذا يأتي أولاً.",
+    "toc": [
+      {
+        "id": "day-one",
+        "label": "لماذا اليوم الأول"
+      },
+      {
+        "id": "flavors",
+        "label": "النكهات قبل الميزات"
+      },
+      {
+        "id": "signing",
+        "label": "مفاتيح التوقيع مشكلة تنظيمية"
+      },
+      {
+        "id": "pipeline",
+        "label": "الخطّ نفسه"
+      },
+      {
+        "id": "versioning",
+        "label": "ترقيم يصمد أمام إصلاح عاجل"
+      },
+      {
+        "id": "rollout",
+        "label": "الطرح المتدرّج ومفتاح الإيقاف"
+      },
+      {
+        "id": "rules",
+        "label": "ما يكلّفه وما يوفّره"
+      }
+    ],
+    "body": "<p>طلب العميل نسخة بعد ظهر يوم خميس. كان المطوّر الرئيسي قد غادر قبل شهرين. ملف المفاتيح على حاسوبه المحمول. وحساب Play Console مسجّل ببريد لا يملك أحد الوصول إليه. استغرق إطلاق تصحيح نصّي من سطر واحد أحد عشر يوماً.</p>\n\n<p>رأيت نسخاً من هذه القصة في أربعة مشاريع مختلفة. لم تكن يوماً مشكلة تقنية — كل جزء منها قابل للحلّ ببساطة مسبقاً، ويكاد يستحيل حلّه تحت الضغط. لذا صار خطّ الإصدار أول شيء أبنيه في أي مشروع Flutter، قبل الشاشة الأولى، وقبل الجدال حول إدارة الحالة، وقبل أن يقرّر أحد ماذا يفعل التطبيق.</p>\n\n<h2 id=\"day-one\">لماذا اليوم الأول لا اليوم التسعون</h2>\n\n<p>الخلفية والويب يسمحان لك بالإصلاح إلى الأمام. إن انكسر نشر، تنشر مجدداً، ويصل الإصلاح لكل مستخدم خلال ثوانٍ. الجوال لا يعمل هكذا. بينك وبين المستخدم صفّ مراجعة، وطرح في المتجر، ومستخدم قد لا يحدّث لأسابيع. كل خطأ مكلف بطريقة لا تكون بها أخطاء الويب.</p>\n\n<p>إعداد الخطّ في اليوم الأول يفرض أيضاً قرارات تصبح أصعب بكثير لاحقاً: ماذا تُسمّى البيئات، ومن يملك مفاتيح التوقيع، وكيف تُرقّم الإصدارات، وماذا تعني كلمة \"أُصدر\". اتخاذ تلك القرارات والتطبيق فارغ يكلّف بعد ظهر يوم. اتخاذها وهناك ٤٠٬٠٠٠ تثبيت يكلّف ترحيلاً.</p>\n\n<blockquote>أول بناء يجب أن تؤتمته هو الذي لا يفعل شيئاً. إن لم تستطع إطلاق تطبيق فارغ إلى TestFlight من CI، فلن تستطيع إطلاق تطبيق حقيقي.</blockquote>\n\n<h2 id=\"flavors\">النكهات قبل الميزات</h2>\n\n<p>ثلاث بيئات، دائماً: <code>dev</code> و<code>staging</code> و<code>prod</code>. معرّفات حزم منفصلة، أسماء تطبيق منفصلة، أيقونات منفصلة. لا \"سنضيف staging لاحقاً\" — لاحقاً تعني راية إعداد يقلبها أحدهم يدوياً ثم ينسى، وفي النهاية نسخة إنتاج موجّهة إلى قاعدة بيانات الاختبار.</p>\n\n<p>ما يفصلها فصلاً صحيحاً:</p>\n\n<ul>\n  <li><strong>معرّفات تطبيق مختلفة</strong> — <code>com.client.app.dev</code> و<code>.staging</code> والحقيقي. الثلاثة تُثبَّت جنباً إلى جنب على جهاز واحد، وهذا هو المقصود كلّه. يستطيع المختبِر مقارنة السلوك دون إزالة أي شيء.</li>\n  <li><strong>نسخ قابلة للتمييز بصرياً.</strong> شريط ملوّن وأيقونة مختلفة. يبدو تجميلياً إلى أن يفتح أحدهم بلاغ خطأ على staging ظنّاً أنها الإنتاج، وهو ما يحدث في كل مشروع يتخطّى ذلك.</li>\n  <li><strong>إعداد وقت الترجمة</strong> عبر <code>--dart-define</code>، لا ملف JSON محفوظ في المستودع. الأسرار تعيش في CI، وتُحقن وقت البناء، ولا تدخل المستودع أبداً.</li>\n</ul>\n\n<pre><code>flutter build appbundle \\\n  --flavor prod \\\n  --dart-define=API_BASE=https://api.client.com \\\n  --dart-define=SENTRY_DSN=$SENTRY_DSN \\\n  --release</code></pre>\n\n<p>قاعدة ألتزم بها دون استثناء: يجب أن تكون نسخة التطوير عاجزة فيزيائياً عن مخاطبة واجهة الإنتاج. لا \"ينبغي ألّا\" — بل \"لا تستطيع\". الرابط الأساسي مترجَم داخلها لكل نكهة. هذا القيد الواحد منع حوادث بيانات إنتاج أكثر مما منعت كل مراجعات الكود التي أجريتها.</p>\n\n<h2 id=\"signing\">مفاتيح التوقيع مشكلة تنظيمية بلباس تقني</h2>\n\n<p>ملف مفاتيح أندرويد لا يمكن إعادة توليده. افقده ولن تستطيع تحديث تطبيقك، أبداً — تنشر قائمة جديدة وتبدأ من صفر تثبيت. هذا أعلى القطع الأثرية عاقبةً في مشروع جوال، وهو يعيش عادةً على حاسوب محمول واحد.</p>\n\n<p>ما أفعله في اليوم الأول، في كل مرة:</p>\n\n<ol>\n  <li>أولّد ملف المفاتيح وأضعه في مدير كلمات مرور <strong>العميل</strong>، لا مديري. إنه أصل يخصّه.</li>\n  <li>أفعّل Play App Signing ليحتفظ Google بنظير مفتاح الرفع. شبكة أمان حقيقية ومجانية.</li>\n  <li>على iOS، أستخدم مفاتيح App Store Connect API بدل حساب Apple شخصي. الناس يغادرون الشركات؛ ومفاتيح الواجهة ليس لديها رأي في ذلك.</li>\n  <li>أخزّن نسخ CI كأسرار مشفّرة، مرمّزة بـ base64، تُحقن وقت البناء ولا تُكتب في سجلّ أبداً.</li>\n  <li>أدوّن، في ملف README بالمستودع، أين يعيش كل اعتماد بالضبط ومن يستطيع منح الوصول. ثلاثة أسطر. وهي أكثر توثيق يُقرأ في المشروع.</li>\n</ol>\n\n<p>Fastlane Match يستحق إن كان لديك أكثر من مطوّر واحد على iOS. تحت ذلك، مفتاح الواجهة مع موقع موثّق يكفي.</p>\n\n<h2 id=\"pipeline\">الخطّ نفسه</h2>\n\n<p>أربعة مُطلِقات، ولا شيء غيرها:</p>\n\n<ul>\n  <li><strong>على كل طلب دمج</strong> — تحليل واختبار وبناء APK للتطوير. لا توقيع ولا رفع. يجب أن ينتهي في أقل من خمس دقائق وإلا بدأ الناس بتجاهله.</li>\n  <li><strong>عند الدمج في main</strong> — بناء نكهة staging، ورفع إلى Firebase App Distribution، وإشعار قناة الفريق بسجلّ التغييرات من الالتزامات.</li>\n  <li><strong>على وسم إصدار</strong> — بناء نكهة الإنتاج للمنصّتين، ورفع إلى TestFlight ومسار Play الداخلي. لا إلى الإنتاج مباشرة أبداً.</li>\n  <li><strong>ترقية يدوية</strong> — إنسان ينقل النسخة من الداخلي إلى الإنتاج. هذه الخطوة غير مؤتمتة عن قصد. من يضغطها يقبل مسؤولية إصدار يصل لمستخدمين حقيقيين.</li>\n</ul>\n\n<p>خطوة التحليل أشدّ ممّا يرتاح له معظم الفرق، وهكذا يجب أن تكون:</p>\n\n<pre><code>flutter analyze --fatal-infos --fatal-warnings\ndart format --set-exit-if-changed .\nflutter test --coverage</code></pre>\n\n<p><code>--fatal-infos</code> هو ما يعترض عليه الناس. فعّله على أي حال، في اليوم الأول، حين لا تكون هناك مخالفات لإصلاحها. تفعيله في الشهر السادس يعني طلب دمج بأربعمئة ملف لا يراجعه أحد.</p>\n\n<h2 id=\"versioning\">ترقيم يصمد أمام إصلاح عاجل الساعة الحادية عشرة ليلاً</h2>\n\n<p>لإصدار Flutter في <code>pubspec.yaml</code> نصفان — <code>1.4.2+218</code> — ويخدمان سيّدين مختلفين. الاسم للبشر ولقائمة المتجر؛ ورقم البناء لقيد التفرّد في المتجر ويجب أن يزيد إلى الأبد، عبر المنصّتين، دون استثناء.</p>\n\n<p>اشتقّ رقم البناء من CI بدل حفظه في المستودع. رقم التشغيل يفي بالغرض. وكذلك عدّاد رتيب. ما لا يفي هو مطوّر يعدّله يدوياً، لأن شخصين سيختاران الرقم نفسه في الأسبوع نفسه وسيُرفض الرفع الثاني برسالة تحتاج أربعين دقيقة لفهمها.</p>\n\n<p>الاسم يُرفع في التزام واحد يُنشئ الوسم أيضاً. ذلك الالتزام هو الإصدار: وسم واحد، ورقم بناء واحد، ومدخل سجلّ تغييرات واحد. وحين يسأل أحدهم \"ماذا في 1.4.2\"، تكون الإجابة مدى git، لا بحثاً في Slack.</p>\n\n<h2 id=\"rollout\">الطرح المتدرّج ومفتاح الإيقاف</h2>\n\n<p>لا تُصدر لـ ١٠٠٪ في اليوم الأول أبداً. المتجران يدعمان الطرح المتدرّج؛ والنمط الذي أستخدمه ٥٪ لأربع وعشرين ساعة، ثم ٢٠٪ ليوم آخر، ثم الكامل. راقب معدّل الجلسات الخالية من الانهيار بدل تقييم المراجعات — المراجعات تتأخّر أياماً، ومعدّلات الانهيار تتحرّك خلال دقائق.</p>\n\n<p>مكمّل الطرح المتدرّج هو مفتاح إيقاف عن بُعد، وهو خمس عشرة دقيقة عمل. راية إعداد بعيدة واحدة لكل ميزة خطرة، تُفحص عند نقطة الاستخدام، وقيمتها الافتراضية <em>مفعّلة</em> إن فشل جلب الإعداد. حين تسيء ميزة التصرّف في البرّية، تُطفئها للجميع خلال ثلاثين ثانية بدل انتظار يومين للمراجعة.</p>\n\n<p>في تطبيق توصيل عملت عليه، سبّب تغيير في شاشة الدفع انهيارات على إصدار أندرويد محدّد لم يكن لدينا جهاز به. عطّل الإعداد البعيد الشاشة الجديدة خلال أربع دقائق من أول تنبيه انهيار. وصدر الإصلاح بعد ثلاثة أيام، بهدوء، في إصدار عادي.</p>\n\n<h2 id=\"rules\">ما يكلّفه وما يوفّره</h2>\n\n<p>الإعداد كلّه يوم واحد مركّز تقريباً في مشروع جديد. وفي المقابل:</p>\n\n<ol>\n  <li><strong>أي شخص يستطيع الإطلاق.</strong> عامل الخطر على الإصدارات ينتقل من شخص واحد إلى الفريق كلّه.</li>\n  <li><strong>المختبِرون يحصلون على النسخ تلقائياً</strong>، وهذا يزيل أكثر مصادر \"ننتظر المطوّر\" شيوعاً.</li>\n  <li><strong>بيانات الإنتاج لا يمكن لنسخة تطوير الوصول إليها</strong>، بحكم البناء لا بحكم الانضباط.</li>\n  <li><strong>الإصدار السيّئ يصيب ٥٪ من المستخدمين</strong> ليوم بدل الجميع لأسبوع.</li>\n  <li><strong>المفاتيح تنجو من مغادرة الأشخاص</strong>، وهو نمط الفشل الذي ينهي المشاريع فعلاً.</li>\n</ol>\n\n<p>لا شيء من هذا هندسة مبهرة. إنها البنية المملّة التي تجعل العمل الممتع قابلاً للإطلاق، ولا تساوي شيئاً على الإطلاق إلى أن يأتي بعد ظهر ذلك الخميس الذي تساوي فيه كل شيء.</p>",
+    "faq": [
+      {
+        "q": "Codemagic أم Bitrise أم GitHub Actions؟",
+        "a": "GitHub Actions مع منفّذ macOS لمعظم الفرق — المستودع عندك هناك أصلاً والتكلفة متوقّعة. Codemagic ألطف فعلاً لـ Flutter تحديداً ويستحق إن لم يرغب أحد في الفريق بامتلاك التكامل المستمر. شكل الخطّ في هذه التدوينة نفسه على الثلاثة."
+      },
+      {
+        "q": "هل أحتاج Fastlane إن كنت أستخدم CI مستضافاً؟",
+        "a": "نعم، وسأستخدمه حتى محلياً. Fastlane هو ما يجعل البناء قابلاً لإعادة الإنتاج على حاسوب محمول وعلى CI بالأمر نفسه. يوم يتعطّل CI وتحتاج للإطلاق، ستكون سعيداً بأن الأمر يعمل على جهاز تستطيع لمسه."
+      },
+      {
+        "q": "كم يستغرق إعداد هذا؟",
+        "a": "يوم واحد مركّز لمشروع جديد، ويومان إلى ثلاثة لمشروع قائم انحرف فيه التوقيع والترقيم أصلاً. إنه أرخص تأمين في تطوير الجوال."
+      },
+      {
+        "q": "هل يمكنك إعداد هذا لفريقنا؟",
+        "a": "نعم — ارتباط أول شائع، غالباً قبل أي عمل على الميزات. أُعدّ الخطّ، وأنفّذ إصداراً حقيقياً واحداً من طرف إلى طرف ومهندسوكم يراقبون، وأترك دليل تشغيل يغطّي تدوير المفاتيح والمسار الطارئ."
+      }
+    ]
+  }
+}

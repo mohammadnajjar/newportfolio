@@ -1,13 +1,11 @@
 /**
- * Posts stored as files in content/blog/<slug>.json.
+ * Blog posts stored as files in content/blog/<slug>.json, one file per post.
  *
- * This is where the radar (radar/, .claude/skills/najjar-radar) writes new
- * articles, so new posts never need code changes. Older posts still live in
- * lib/blog-posts.ts; both sources are merged there.
+ * Every post lives here, so adding or editing a post never needs a code
+ * change. lib/blog-posts.ts is a thin layer on top of this loader.
  *
  * Only files with "status": "published" reach the site. Drafts stay in the
- * repo for review. The format is documented in radar/README.md and checked by
- * `npm run radar:check`.
+ * repo for review.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -24,6 +22,8 @@ export interface ContentPostLocale {
   toc: TOCEntry[]
   body: string
   faq: { q: string; a: string }[]
+  /** Set on `ar` while the body is still the English HTML awaiting translation. */
+  bodyIsEnglish?: boolean
 }
 
 export interface ContentPostFile {
@@ -31,6 +31,8 @@ export interface ContentPostFile {
   status: 'draft' | 'published'
   /** ISO date, e.g. 2026-12-11 */
   date: string
+  /** ISO date of the last meaningful refresh; defaults to date */
+  updated?: string
   readMinutes: number
   tone?: BlogPostFull['tone']
   filterTags: string[]
@@ -43,12 +45,19 @@ export interface ContentPostFile {
   ar: ContentPostLocale
 }
 
-export type ContentPost = BlogPostFull & { metaDescription: string; sources: { title: string; url: string }[] }
+export type ContentPost = BlogPostFull & {
+  metaDescription: string
+  sources: { title: string; url: string }[]
+  isoDate: string
+  isoUpdated: string
+  /** Language the body HTML is written in (an Arabic page may still carry the English body). */
+  bodyLang: 'en' | 'ar'
+}
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'blog')
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-/** 2026-12-11 -> '11 Dec 2026', the display format the older posts use. */
+/** 2026-12-11 -> '11 Dec 2026', the display format toIsoDate() parses back. */
 function displayDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number)
   return `${String(d).padStart(2, '0')} ${MONTHS[m - 1]} ${y}`
@@ -56,6 +65,7 @@ function displayDate(iso: string): string {
 
 let cache: ContentPostFile[] | null = null
 
+/** Published post files, featured first, then newest first (the live listing order). */
 export function readContentPostFiles(): ContentPostFile[] {
   if (cache) return cache
   if (!fs.existsSync(CONTENT_DIR)) return (cache = [])
@@ -64,7 +74,7 @@ export function readContentPostFiles(): ContentPostFile[] {
     .filter(f => f.endsWith('.json'))
     .map(f => JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, f), 'utf8')) as ContentPostFile)
     .filter(p => p.status === 'published')
-    .sort((a, b) => b.date.localeCompare(a.date))
+    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.date.localeCompare(a.date))
   return cache
 }
 
@@ -84,12 +94,16 @@ export function getContentPosts(locale: string): ContentPost[] {
       thumbLabel: l.thumbLabel,
       filterTags: file.filterTags,
       tags: l.tags,
-      featured: false,
+      featured: !!file.featured,
+      published: true,
       lead: l.lead,
       toc: l.toc,
       body: l.body,
       faq: l.faq,
       sources: file.sources,
+      isoDate: file.date,
+      isoUpdated: file.updated || file.date,
+      bodyLang: isAr && !l.bodyIsEnglish ? 'ar' : 'en',
     }
   })
 }

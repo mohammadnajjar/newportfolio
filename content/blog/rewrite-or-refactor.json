@@ -1,0 +1,153 @@
+{
+  "slug": "rewrite-or-refactor",
+  "status": "published",
+  "date": "2026-07-24",
+  "readMinutes": 13,
+  "filterTags": [
+    "leadership",
+    "architecture"
+  ],
+  "featured": true,
+  "targetKeyword": {
+    "en": "rewrite or refactor legacy code",
+    "ar": "إعادة كتابة أم إعادة هيكلة الكود القديم"
+  },
+  "sources": [],
+  "basedOn": [
+    "legacy"
+  ],
+  "en": {
+    "title": "Rewrite or refactor: the four questions I ask before anyone touches the codebase",
+    "excerpt": "Every engineer who inherits a legacy system wants to rewrite it. Sometimes they are right. Usually the honest answer is uncomfortable, and it takes four questions and about a week of evidence to find it.",
+    "metaDescription": "Every engineer who inherits a legacy system wants to rewrite it. Sometimes they are right. Usually the honest answer is uncomfortable, and it takes four…",
+    "category": "Leadership",
+    "thumbLabel": "Rewrite or refactor.",
+    "tags": [
+      "Leadership",
+      "Technical Debt",
+      "Architecture",
+      "Strategy"
+    ],
+    "lead": "I have been called in for the rewrite conversation maybe twenty times. I have recommended a full rewrite twice. Both were right. Here is the process I use to tell those two apart from the other eighteen — and what I do instead the rest of the time.",
+    "toc": [
+      {
+        "id": "the-meeting",
+        "label": "The meeting always sounds the same"
+      },
+      {
+        "id": "q1",
+        "label": "Q1: Who is asking, and what do they actually want?"
+      },
+      {
+        "id": "q2",
+        "label": "Q2: What is broken — the code or the model?"
+      },
+      {
+        "id": "q3",
+        "label": "Q3: Can you afford to run two systems?"
+      },
+      {
+        "id": "q4",
+        "label": "Q4: What happens if you do nothing for a year?"
+      },
+      {
+        "id": "strangler",
+        "label": "What I recommend instead, most of the time"
+      },
+      {
+        "id": "rewrite",
+        "label": "The two times I said rewrite"
+      },
+      {
+        "id": "decision",
+        "label": "Making the decision in public"
+      }
+    ],
+    "body": "<p>Somebody hands you a codebase. It is four years old, it has one test file, and the deploy process is a document titled <em>DEPLOY_STEPS_FINAL_v3.docx</em>. Within a week, an engineer will say the sentence: \"honestly, it would be faster to rewrite it.\"</p>\n\n<p>They believe it. They are usually wrong, and they are wrong for an interesting reason — they can see all the complexity of the old system and none of the complexity of the new one, because the new one does not exist yet. The ugly code in front of them encodes four years of edge cases, regulatory quirks and hard-won bug fixes, and none of that is written down anywhere else.</p>\n\n<p>But not always. Twice I have recommended a full rewrite and both times it was correct. The difference between those two projects and the eighteen others was never how bad the code looked. Here are the four questions that actually separate them.</p>\n\n<h2 id=\"the-meeting\">The meeting always sounds the same</h2>\n\n<p>The pattern is consistent enough to be a diagnostic. A founder or CTO says velocity has collapsed, the team says the architecture is the problem, and somebody has already estimated the rewrite at three months. That estimate is the tell — it is always three months, and it is never three months.</p>\n\n<p>Before answering, I refuse to answer. The first thing I do is stop the conversation from being about technology, because at this stage it is not a technical question at all. It is a question about risk, money, and what the business needs to be able to do next year. The code is evidence, not the subject.</p>\n\n<blockquote>\"Should we rewrite?\" is never the real question. The real question is \"what is the cheapest way to get the capability we are missing?\" — and rewriting is one of the more expensive answers.</blockquote>\n\n<h2 id=\"q1\">Question 1: Who is asking, and what do they actually want?</h2>\n\n<p>Rewrites are proposed by people, and people have reasons that are not always the reason they give. This is not cynicism — it is just that the stated reason is usually a symptom of something more specific and more fixable.</p>\n\n<p>What I hear, and what it usually means:</p>\n\n<ul>\n  <li><strong>\"The code is unmaintainable.\"</strong> Sometimes true. Frequently it means one engineer is afraid to touch one module because they do not understand it and nobody has time to explain it. That is a knowledge problem with a one-week fix, not an architecture problem with a nine-month fix.</li>\n  <li><strong>\"We can't move fast anymore.\"</strong> Ask <em>where</em> the time goes. On more than half the projects I have assessed, the bottleneck was the release process, not the code — a two-hour manual deploy and no staging environment will destroy velocity in a codebase of any quality.</li>\n  <li><strong>\"It won't scale.\"</strong> Ask for the number. Sometimes there is a real load projection and a real ceiling. More often \"won't scale\" means \"I read that this pattern does not scale,\" about a system serving 200 requests a minute that will never see 2,000.</li>\n  <li><strong>\"Nobody wants to work on it.\"</strong> This one is real and it is frequently the strongest argument on the list. If you cannot hire, and your best engineer is bored enough to leave, that is a genuine business cost — but it is a hiring and morale problem, and a rewrite is an expensive and unreliable way to solve one.</li>\n</ul>\n\n<p>I interview the engineers separately from the leadership, and I ask everyone the same question: \"if you could change exactly one thing about this system, what would it be?\" When four people give four different answers, there is no shared understanding of the problem, and starting a rewrite in that state is how you get a new system with the same problems plus a migration.</p>\n\n<h2 id=\"q2\">Question 2: What is broken — the code or the model?</h2>\n\n<p>This is the technical heart of it, and it is the one question where the answer really does determine the strategy.</p>\n\n<p><strong>Bad code</strong> is a 900-line controller, no tests, duplicated logic, terrible names, a god object. It is ugly and it is slow to work in — and it is also completely fixable, incrementally, by ordinary engineers, one file at a time, while the system keeps running. Bad code is not a reason to rewrite. It is a reason to refactor, and refactoring has a property rewriting does not: you can stop halfway and still be better off.</p>\n\n<p><strong>A broken domain model</strong> is different. This is when the fundamental concepts in the system do not match the business anymore. The classic: a system built for one customer per account that now has to support teams, and \"user\" and \"account\" are the same table. Or a booking system where the schema assumes one item per order and the business has been selling bundles for two years via a workaround involving a comma-separated string.</p>\n\n<p>You can refactor bad code. You cannot refactor a wrong model without changing the model — and changing the model touches everything, which is what a rewrite is, whether or not you call it one.</p>\n\n<p>The test I use is concrete: <strong>take the three features on next year's roadmap and try to describe how you would build them in the current model.</strong> If the answer is \"it is a lot of work but I can see it,\" the model is fine and you have a code problem. If the answer requires a phrase like \"we would have to fake it by,\" the model is the problem, and no amount of clean code will save you.</p>\n\n<h2 id=\"q3\">Question 3: Can you afford to run two systems?</h2>\n\n<p>This is the question that kills most rewrites, and it is almost never asked in the first meeting.</p>\n\n<p>A rewrite is not \"stop building the old thing, build the new thing.\" The old system has customers on it. It needs bug fixes, security patches, and — this is the part that surprises people — <em>new features</em>, because the business does not stop for nine months. So for the entire duration you are running two codebases, and every feature gets built twice or deliberately withheld from one of them.</p>\n\n<p>Concretely, ask the team:</p>\n\n<ol>\n  <li>Who maintains the old system during the rewrite? Name the person. If the answer is \"we all will, a bit,\" the rewrite will take twice the estimate.</li>\n  <li>What happens to the roadmap for the duration? If the answer is \"we pause it,\" go and ask sales and the founder whether that is true. It is usually not true, and the moment a big customer asks for something, the rewrite loses.</li>\n  <li>What is the data migration plan? Not \"we will write a script\" — how many tables, how much of the data is dirty, and who decides what happens to records that do not map cleanly? On one project this single question added four months to an estimate the moment we counted the tables.</li>\n</ol>\n\n<p>A team of five can genuinely sustain a rewrite alongside a live system. A team of two cannot, and the honest thing to tell a two-person team is not \"you are wrong about the architecture\" — it is \"you are right and you still cannot afford it this year.\"</p>\n\n<h2 id=\"q4\">Question 4: What happens if you do nothing for a year?</h2>\n\n<p>The last question is the one that reframes everything, and I ask it deliberately at the end.</p>\n\n<p>Sometimes the honest answer is: nothing much. The system is unpleasant, the team is mildly unhappy, and the business grows 40% anyway. That is a real answer and it means the rewrite is a preference, not a need. Preferences are allowed — but they should be funded as preferences, competing against everything else the money could buy.</p>\n\n<p>Sometimes the answer is specific and alarming: the framework is two major versions past end-of-life and there are unpatched CVEs; the only person who understands the billing module is leaving in March; the compliance regime changes in Q2 and the system cannot produce the required audit trail. Those are not preferences. Those are deadlines with dates on them, and they change the calculus entirely — not always toward a rewrite, but always toward doing something specific and soon.</p>\n\n<p>The value of this question is that it converts an aesthetic argument into a schedule. Engineers arguing about architecture rarely convince a CFO. \"The framework loses security support in November\" always does.</p>\n\n<h2 id=\"strangler\">What I recommend instead, most of the time</h2>\n\n<p>Eighteen times out of twenty, the recommendation is some version of the same plan. It is unglamorous and it works.</p>\n\n<p><strong>First, fix the feedback loop.</strong> Before touching any application code: a real staging environment, a one-command deploy, and enough error tracking to know what is actually failing in production. This is usually two weeks and it changes the team's mood more than any refactor. You cannot safely change a system you cannot observe, and you cannot move quickly in one you are afraid to deploy.</p>\n\n<p><strong>Second, put a test harness around the parts you are going to change.</strong> Not 80% coverage — that is a fantasy on a legacy codebase and a waste of the budget. Characterisation tests on the five flows that make money. They do not need to be pretty. They need to fail when checkout breaks.</p>\n\n<p><strong>Third, strangle the worst module.</strong> Pick the single piece with the most pain per line — usually the one everyone avoids — and build its replacement behind an interface, routing traffic to the new implementation gradually. Ship it. Then pick the next one. Each step is independently valuable, independently reversible, and independently shippable, which means the project survives a change in priorities. A rewrite does not.</p>\n\n<p><strong>Fourth, do the model fix surgically if you need one.</strong> A wrong domain model does not always require a full rewrite; often it requires one hard, focused migration of the two or three core tables, done with expand-contract, while everything around it stays put. That is six weeks of frightening work rather than nine months of hopeful work.</p>\n\n<p>The result after six months is a system that is meaningfully better, has never been down for it, and never required anyone to bet their job on a date nine months out.</p>\n\n<h2 id=\"rewrite\">The two times I said rewrite</h2>\n\n<p>Both had the same three properties, and I now treat them as the bar.</p>\n\n<p>The <strong>first</strong> was a system whose domain model was wrong in a way that touched every table — built for single-tenant, sold as multi-tenant, with tenancy faked by prefixing strings. Every new feature had to carry the workaround, and a data leak between tenants was a matter of when. The model was wrong, the business had changed permanently, and the workaround had a security consequence. The rewrite took seven months against a three-month estimate, which is the normal ratio, and it was still the right call.</p>\n\n<p>The <strong>second</strong> was smaller and clearer: a mobile app on a framework that had been abandoned by its maintainers, with no upgrade path to the current OS version. It was going to stop working on new devices on a date we could look up. That is not a judgement call — it is a countdown.</p>\n\n<p>What both had in common: the problem was structural rather than aesthetic, there was an external deadline the business could not argue with, and the team had the capacity to run two systems. Take away any one of those three and I would have said no.</p>\n\n<h2 id=\"decision\">Making the decision in public</h2>\n\n<p>However it goes, the decision gets written down — one page, shared with everyone from the founder to the newest engineer. What we decided, the four answers we based it on, what we explicitly chose not to do, and what would have to change for us to revisit it.</p>\n\n<p>That last part matters more than it sounds. Rewrites do not usually get rejected once; they get proposed again every four months by a different person who was not in the room. A written decision with named triggers — \"we revisit this if hiring stalls, or if the Q2 compliance change lands the way we expect\" — converts a recurring argument into a scheduled review.</p>\n\n<p>And when the answer is no, say the other half out loud too: the code really is bad, the frustration is legitimate, and here is the money and time being spent on it instead. Engineers do not need to win the argument. They need to know somebody heard it and did something.</p>",
+    "faq": [
+      {
+        "q": "How long does the assessment take?",
+        "a": "About a week for a mid-sized codebase. Three days reading code and git history, a day of interviews with the engineers and one or two people from support or ops, and a day to write it up. The output is a document, not a slide deck."
+      },
+      {
+        "q": "Will you tell us what we want to hear?",
+        "a": "No, and that is most of the value. I have told two clients that their architecture was fine and the problem was that nobody owned deployment. Neither engagement was fun and both were the correct answer."
+      },
+      {
+        "q": "Can you lead the migration if we decide to do it?",
+        "a": "Yes — usually as a fractional lead alongside the existing team rather than instead of them. The team that has to live with the result should be the team that builds it; my job is sequencing, guardrails, and being the one who says no to scope creep."
+      },
+      {
+        "q": "What if the original developers are gone?",
+        "a": "That is the common case, and it changes the assessment more than it changes the answer. With nobody to interview, the git history and the support inbox become the primary sources — and they are often more honest anyway."
+      }
+    ]
+  },
+  "ar": {
+    "title": "إعادة كتابة أم إعادة هيكلة: الأسئلة الأربعة التي أطرحها قبل أن يلمس أحد الكود",
+    "excerpt": "كل مهندس يرث نظاماً قديماً يريد إعادة كتابته. أحياناً يكون محقّاً. وغالباً تكون الإجابة الصادقة غير مريحة، وتحتاج أربعة أسئلة وأسبوعاً من الأدلة للوصول إليها.",
+    "metaDescription": "كل مهندس يرث نظاماً قديماً يريد إعادة كتابته. أحياناً يكون محقّاً. وغالباً تكون الإجابة الصادقة غير مريحة، وتحتاج أربعة أسئلة وأسبوعاً من الأدلة للوصول…",
+    "category": "القيادة",
+    "thumbLabel": "إعادة كتابة أم هيكلة.",
+    "tags": [
+      "القيادة",
+      "الدين التقني",
+      "المعمارية",
+      "الاستراتيجية"
+    ],
+    "lead": "استُدعيت إلى محادثة إعادة الكتابة نحو عشرين مرة. أوصيت بإعادة كتابة كاملة مرتين. وكانت الاثنتان صحيحتين. هذه هي العملية التي أستخدمها لتمييز تلك المرتين عن الثماني عشرة الأخرى — وما أفعله بدلاً من ذلك في بقية الحالات.",
+    "toc": [
+      {
+        "id": "the-meeting",
+        "label": "الاجتماع يبدو دائماً نفسه"
+      },
+      {
+        "id": "q1",
+        "label": "س١: من يسأل، وماذا يريد فعلاً؟"
+      },
+      {
+        "id": "q2",
+        "label": "س٢: ما المكسور — الكود أم النموذج؟"
+      },
+      {
+        "id": "q3",
+        "label": "س٣: هل تحتمل تشغيل نظامين؟"
+      },
+      {
+        "id": "q4",
+        "label": "س٤: ماذا يحدث إن لم تفعل شيئاً لعام؟"
+      },
+      {
+        "id": "strangler",
+        "label": "ما أوصي به بدلاً من ذلك، غالباً"
+      },
+      {
+        "id": "rewrite",
+        "label": "المرّتان اللتان قلت فيهما أعِد الكتابة"
+      },
+      {
+        "id": "decision",
+        "label": "اتخاذ القرار علناً"
+      }
+    ],
+    "body": "<p>يسلّمك أحدهم قاعدة كود. عمرها أربع سنوات، فيها ملف اختبار واحد، وعملية النشر وثيقة عنوانها <em>DEPLOY_STEPS_FINAL_v3.docx</em>. خلال أسبوع، سيقول مهندس الجملة: \"بصراحة، إعادة كتابته ستكون أسرع\".</p>\n\n<p>هو يصدّق ذلك. وهو مخطئ عادةً، ومخطئ لسبب مثير للاهتمام — يرى كل تعقيد النظام القديم ولا يرى شيئاً من تعقيد الجديد، لأن الجديد لم يوجد بعد. الكود القبيح أمامه يشفّر أربع سنوات من الحالات الحدّية والغرائب التنظيمية وإصلاحات أخطاء دُفع ثمنها غالياً، ولا شيء من ذلك مكتوب في مكان آخر.</p>\n\n<p>لكن ليس دائماً. مرتين أوصيت بإعادة كتابة كاملة وكانت الاثنتان صحيحتين. والفرق بين ذينك المشروعين والثمانية عشر الآخرين لم يكن يوماً مدى قبح الكود. هذه هي الأسئلة الأربعة التي تفصلها فعلاً.</p>\n\n<h2 id=\"the-meeting\">الاجتماع يبدو دائماً نفسه</h2>\n\n<p>النمط ثابت بما يكفي ليكون أداة تشخيص. مؤسّس أو مدير تقني يقول إن السرعة انهارت، والفريق يقول إن المعمارية هي المشكلة، وأحدهم قدّر إعادة الكتابة أصلاً بثلاثة أشهر. ذلك التقدير هو الدليل — دائماً ثلاثة أشهر، ولا يكون أبداً ثلاثة أشهر.</p>\n\n<p>قبل الإجابة، أرفض الإجابة. أول ما أفعله هو منع المحادثة من أن تكون عن التقنية، لأنها في هذه المرحلة ليست سؤالاً تقنياً إطلاقاً. إنها سؤال عن المخاطرة والمال وما يحتاج العمل أن يكون قادراً عليه العام القادم. الكود دليل لا موضوع.</p>\n\n<blockquote>\"هل نعيد الكتابة؟\" ليس السؤال الحقيقي أبداً. السؤال الحقيقي هو \"ما أرخص طريقة للحصول على القدرة الناقصة؟\" — وإعادة الكتابة من أغلى الإجابات.</blockquote>\n\n<h2 id=\"q1\">السؤال ١: من يسأل، وماذا يريد فعلاً؟</h2>\n\n<p>إعادة الكتابة يقترحها أشخاص، وللأشخاص أسباب ليست دائماً السبب الذي يذكرونه. هذه ليست سخرية — إنما السبب المعلَن عادةً عَرَض لشيء أكثر تحديداً وأسهل إصلاحاً.</p>\n\n<p>ما أسمعه، وما يعنيه عادةً:</p>\n\n<ul>\n  <li><strong>\"الكود غير قابل للصيانة.\"</strong> صحيح أحياناً. وكثيراً يعني أن مهندساً واحداً يخاف لمس وحدة واحدة لأنه لا يفهمها ولا أحد لديه وقت لشرحها. هذه مشكلة معرفة إصلاحها أسبوع، لا مشكلة معمارية إصلاحها تسعة أشهر.</li>\n  <li><strong>\"لم نعد نستطيع التحرّك بسرعة.\"</strong> اسأل <em>أين</em> يذهب الوقت. في أكثر من نصف المشاريع التي قيّمتها، كان العنق عملية الإصدار لا الكود — نشر يدوي بساعتين وغياب بيئة اختبار سيدمّران السرعة في قاعدة كود مهما كانت جودتها.</li>\n  <li><strong>\"لن يتوسّع.\"</strong> اطلب الرقم. أحياناً يوجد توقّع حِمل حقيقي وسقف حقيقي. وغالباً \"لن يتوسّع\" تعني \"قرأت أن هذا النمط لا يتوسّع\"، عن نظام يخدم ٢٠٠ طلب في الدقيقة ولن يرى ٢٬٠٠٠ أبداً.</li>\n  <li><strong>\"لا أحد يريد العمل عليه.\"</strong> هذه حقيقية وكثيراً ما تكون أقوى حجّة في القائمة. إن لم تستطع التوظيف، وكان أفضل مهندسيك مللاً بما يكفي ليغادر، فتلك تكلفة عمل حقيقية — لكنها مشكلة توظيف ومعنويات، وإعادة الكتابة طريقة باهظة وغير موثوقة لحلّها.</li>\n</ul>\n\n<p>أقابل المهندسين بمعزل عن القيادة، وأسأل الجميع السؤال نفسه: \"لو استطعت تغيير شيء واحد بالضبط في هذا النظام، ما هو؟\" حين يعطي أربعة أشخاص أربع إجابات مختلفة، فلا يوجد فهم مشترك للمشكلة، وبدء إعادة كتابة في تلك الحالة هو كيف تحصل على نظام جديد بالمشاكل نفسها زائد ترحيل.</p>\n\n<h2 id=\"q2\">السؤال ٢: ما المكسور — الكود أم النموذج؟</h2>\n\n<p>هذا هو القلب التقني للأمر، وهو السؤال الوحيد الذي تحدّد إجابته الاستراتيجية فعلاً.</p>\n\n<p><strong>الكود السيّئ</strong> هو متحكّم من ٩٠٠ سطر، بلا اختبارات، بمنطق مكرّر، وأسماء فظيعة، وكائن إله. قبيح وبطيء العمل فيه — وهو أيضاً قابل للإصلاح تماماً، تدريجياً، بمهندسين عاديين، ملفاً ملفاً، والنظام يعمل. الكود السيّئ ليس سبباً لإعادة الكتابة. إنه سبب لإعادة الهيكلة، ولإعادة الهيكلة خاصية لا تملكها إعادة الكتابة: تستطيع التوقّف في المنتصف وتبقى في وضع أفضل.</p>\n\n<p><strong>نموذج المجال المكسور</strong> شيء آخر. هذا حين تكون المفاهيم الأساسية في النظام لم تعد تطابق العمل. الكلاسيكي: نظام بُني لعميل واحد لكل حساب وصار عليه دعم فرق، و\"المستخدم\" و\"الحساب\" الجدول نفسه. أو نظام حجز يفترض مخطّطه عنصراً واحداً لكل طلب والعمل يبيع حزماً منذ سنتين عبر التفاف يتضمّن نصّاً مفصولاً بفواصل.</p>\n\n<p>تستطيع إعادة هيكلة كود سيّئ. ولا تستطيع إعادة هيكلة نموذج خاطئ دون تغيير النموذج — وتغيير النموذج يمسّ كل شيء، وهذا هو تعريف إعادة الكتابة، سمّيتها كذلك أم لا.</p>\n\n<p>الاختبار الذي أستخدمه ملموس: <strong>خذ الميزات الثلاث في خارطة طريق العام القادم وحاول وصف كيف ستبنيها في النموذج الحالي.</strong> إن كانت الإجابة \"عمل كثير لكنني أراه\"، فالنموذج سليم ولديك مشكلة كود. وإن احتاجت الإجابة عبارة مثل \"سنضطر لتزييفه بـ\"، فالنموذج هو المشكلة، ولن ينقذك أي قدر من الكود النظيف.</p>\n\n<h2 id=\"q3\">السؤال ٣: هل تحتمل تشغيل نظامين؟</h2>\n\n<p>هذا هو السؤال الذي يقتل معظم عمليات إعادة الكتابة، ولا يُطرح تقريباً في الاجتماع الأول.</p>\n\n<p>إعادة الكتابة ليست \"توقّف عن بناء القديم وابنِ الجديد\". النظام القديم عليه عملاء. يحتاج إصلاح أخطاء وترقيعات أمنية، و — وهذا ما يفاجئ الناس — <em>ميزات جديدة</em>، لأن العمل لا يتوقّف تسعة أشهر. فطوال المدة أنت تشغّل قاعدتَي كود، وكل ميزة تُبنى مرتين أو تُحجب عمداً عن إحداهما.</p>\n\n<p>عملياً، اسأل الفريق:</p>\n\n<ol>\n  <li>من يصون النظام القديم أثناء إعادة الكتابة؟ سمِّ الشخص. إن كانت الإجابة \"كلّنا، قليلاً\"، فإعادة الكتابة ستستغرق ضعف التقدير.</li>\n  <li>ماذا يحدث لخارطة الطريق طوال المدة؟ إن كانت الإجابة \"نوقفها\"، فاذهب واسأل المبيعات والمؤسّس إن كان ذلك صحيحاً. غالباً ليس صحيحاً، وفي اللحظة التي يطلب فيها عميل كبير شيئاً، تخسر إعادة الكتابة.</li>\n  <li>ما خطّة ترحيل البيانات؟ ليس \"سنكتب سكربتاً\" — كم جدولاً، وكم من البيانات متّسخ، ومن يقرّر ما يحدث للسجلات التي لا تنطبق بنظافة؟ في أحد المشاريع أضاف هذا السؤال وحده أربعة أشهر إلى التقدير في اللحظة التي عددنا فيها الجداول.</li>\n</ol>\n\n<p>فريق من خمسة يستطيع فعلاً تحمّل إعادة كتابة إلى جانب نظام حيّ. فريق من اثنين لا يستطيع، والشيء الصادق الذي تقوله لفريق من شخصين ليس \"أنتما مخطئان بشأن المعمارية\" — بل \"أنتما محقّان ومع ذلك لا تحتملان ذلك هذا العام\".</p>\n\n<h2 id=\"q4\">السؤال ٤: ماذا يحدث إن لم تفعل شيئاً لعام؟</h2>\n\n<p>السؤال الأخير هو الذي يعيد تأطير كل شيء، وأطرحه في النهاية عن قصد.</p>\n\n<p>أحياناً تكون الإجابة الصادقة: لا شيء يُذكر. النظام مزعج، والفريق غير سعيد قليلاً، والعمل ينمو ٤٠٪ على أي حال. تلك إجابة حقيقية وتعني أن إعادة الكتابة تفضيل لا حاجة. التفضيلات مسموحة — لكن يجب تمويلها كتفضيلات، تنافس كل ما يمكن أن يشتريه ذلك المال.</p>\n\n<p>وأحياناً تكون الإجابة محدّدة ومقلقة: إطار العمل متأخّر إصدارين رئيسيين عن نهاية الدعم وفيه ثغرات غير مرقّعة؛ الشخص الوحيد الذي يفهم وحدة الفوترة سيغادر في مارس؛ نظام الامتثال يتغيّر في الربع الثاني والنظام لا يستطيع إنتاج مسار التدقيق المطلوب. تلك ليست تفضيلات. تلك مواعيد نهائية بتواريخ، وهي تغيّر الحساب تماماً — لا دائماً نحو إعادة الكتابة، لكن دائماً نحو فعل شيء محدّد وقريب.</p>\n\n<p>قيمة هذا السؤال أنه يحوّل جدالاً جمالياً إلى جدول زمني. المهندسون المتجادلون حول المعمارية نادراً ما يقنعون مديراً مالياً. أما \"إطار العمل يفقد الدعم الأمني في نوفمبر\" فيقنعه دائماً.</p>\n\n<h2 id=\"strangler\">ما أوصي به بدلاً من ذلك، غالباً</h2>\n\n<p>في ثمانية عشر من كل عشرين، تكون التوصية نسخة ما من الخطة نفسها. غير برّاقة وتعمل.</p>\n\n<p><strong>أولاً، أصلح حلقة التغذية الراجعة.</strong> قبل لمس أي كود تطبيق: بيئة اختبار حقيقية، ونشر بأمر واحد، وتتبّع أخطاء يكفي لمعرفة ما يفشل فعلاً في الإنتاج. هذا عادةً أسبوعان ويغيّر مزاج الفريق أكثر من أي إعادة هيكلة. لا تستطيع تغيير نظام بأمان وأنت لا تراه، ولا تستطيع التحرّك بسرعة في نظام تخاف نشره.</p>\n\n<p><strong>ثانياً، ضع إطار اختبار حول الأجزاء التي ستغيّرها.</strong> لا تغطية ٨٠٪ — تلك خيال في كود قديم وهدر للميزانية. اختبارات توصيف على المسارات الخمسة التي تجني المال. لا حاجة لأن تكون جميلة. حاجتها أن تفشل حين تنكسر عملية الدفع.</p>\n\n<p><strong>ثالثاً، اخنق أسوأ وحدة.</strong> اختر القطعة ذات الألم الأكبر لكل سطر — عادةً التي يتجنّبها الجميع — وابنِ بديلها خلف واجهة، موجّهاً الحركة إلى التنفيذ الجديد تدريجياً. أطلقها. ثم اختر التالية. كل خطوة قيّمة باستقلال، وقابلة للتراجع باستقلال، وقابلة للإطلاق باستقلال، ما يعني أن المشروع ينجو من تغيّر الأولويات. إعادة الكتابة لا تنجو.</p>\n\n<p><strong>رابعاً، أصلح النموذج جراحياً إن احتجت.</strong> نموذج المجال الخاطئ لا يتطلّب دائماً إعادة كتابة كاملة؛ غالباً يتطلّب ترحيلاً واحداً صعباً ومركّزاً للجداول الأساسية الثلاثة، بالتوسيع والانكماش، وكل ما حوله يبقى مكانه. ذلك ستة أسابيع من العمل المخيف بدل تسعة أشهر من العمل المتفائل.</p>\n\n<p>النتيجة بعد ستة أشهر نظام أفضل بشكل ملموس، لم يتوقّف يوماً بسبب ذلك، ولم يتطلّب من أحد أن يراهن بوظيفته على تاريخ بعد تسعة أشهر.</p>\n\n<h2 id=\"rewrite\">المرّتان اللتان قلت فيهما أعِد الكتابة</h2>\n\n<p>كان لكلتيهما الخصائص الثلاث نفسها، وأنا الآن أعاملها كالحدّ الأدنى.</p>\n\n<p><strong>الأولى</strong> كانت نظاماً نموذج مجاله خاطئ بطريقة تمسّ كل جدول — بُني لمستأجر واحد، وبيع كمتعدّد المستأجرين، والاستئجار مزيّف ببادئات نصّية. كل ميزة جديدة كان عليها حمل الالتفاف، وتسرّب البيانات بين المستأجرين مسألة وقت. النموذج كان خاطئاً، والعمل تغيّر نهائياً، وللالتفاف عاقبة أمنية. استغرقت إعادة الكتابة سبعة أشهر مقابل تقدير بثلاثة، وهي النسبة الطبيعية، ومع ذلك كانت القرار الصحيح.</p>\n\n<p><strong>الثانية</strong> كانت أصغر وأوضح: تطبيق جوال على إطار عمل هجره صانعوه، بلا مسار ترقية إلى إصدار نظام التشغيل الحالي. كان سيتوقّف عن العمل على الأجهزة الجديدة في تاريخ نستطيع البحث عنه. ذلك ليس حكماً تقديرياً — إنه عدّ تنازلي.</p>\n\n<p>ما اشتركت فيه الحالتان: المشكلة بنيوية لا جمالية، وهناك موعد نهائي خارجي لا يستطيع العمل مجادلته، وللفريق قدرة على تشغيل نظامين. أزل أياً من الثلاثة وكنت سأقول لا.</p>\n\n<h2 id=\"decision\">اتخاذ القرار علناً</h2>\n\n<p>مهما كانت النتيجة، يُدوَّن القرار — صفحة واحدة، تُشارَك مع الجميع من المؤسّس إلى أحدث مهندس. ما قرّرناه، والإجابات الأربع التي بنينا عليها، وما اخترنا صراحةً ألّا نفعله، وما الذي يجب أن يتغيّر لنعيد النظر.</p>\n\n<p>الجزء الأخير أهم مما يبدو. إعادة الكتابة لا تُرفض مرة واحدة عادةً؛ بل يُعاد اقتراحها كل أربعة أشهر من شخص مختلف لم يكن في الغرفة. قرار مكتوب بمُطلِقات مسمّاة — \"نعيد النظر إن تعثّر التوظيف، أو إن جاء تغيير الامتثال في الربع الثاني كما نتوقّع\" — يحوّل جدالاً متكرّراً إلى مراجعة مجدولة.</p>\n\n<p>وحين تكون الإجابة لا، قل النصف الآخر بصوت عالٍ أيضاً: الكود سيّئ فعلاً، والإحباط مشروع، وهذا هو المال والوقت الذي يُنفق عليه بدلاً من ذلك. المهندسون لا يحتاجون كسب الجدال. يحتاجون معرفة أن أحداً سمعه وفعل شيئاً.</p>",
+    "faq": [
+      {
+        "q": "كم يستغرق التقييم؟",
+        "a": "نحو أسبوع لقاعدة كود متوسطة الحجم. ثلاثة أيام قراءة للكود وتاريخ git، ويوم مقابلات مع المهندسين وشخص أو اثنين من الدعم أو العمليات، ويوم للكتابة. المخرَج وثيقة، لا عرض شرائح."
+      },
+      {
+        "q": "هل ستقول لنا ما نريد سماعه؟",
+        "a": "لا، وهذا معظم القيمة. أخبرت عميلين أن معماريتهما سليمة وأن المشكلة أن لا أحد يملك عملية النشر. لم يكن أي من الارتباطين ممتعاً، وكلاهما كان الإجابة الصحيحة."
+      },
+      {
+        "q": "هل يمكنك قيادة الترحيل إن قرّرنا القيام به؟",
+        "a": "نعم — عادةً كقائد بدوام جزئي إلى جانب الفريق القائم لا بدلاً منه. الفريق الذي سيعيش مع النتيجة يجب أن يكون الفريق الذي يبنيها؛ ودوري هو الترتيب، وحواجز الأمان، وأن أكون من يقول لا لتضخّم النطاق."
+      },
+      {
+        "q": "ماذا لو غادر المطوّرون الأصليون؟",
+        "a": "هذه هي الحالة الشائعة، وهي تغيّر التقييم أكثر مما تغيّر الإجابة. مع عدم وجود أحد لمقابلته، يصبح تاريخ git وصندوق الدعم المصدرين الأساسيين — وهما غالباً أصدق على أي حال."
+      }
+    ]
+  }
+}

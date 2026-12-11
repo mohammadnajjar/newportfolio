@@ -1,0 +1,142 @@
+{
+  "slug": "flutter-offline-sync",
+  "status": "published",
+  "date": "2026-03-21",
+  "readMinutes": 11,
+  "filterTags": [
+    "flutter"
+  ],
+  "targetKeyword": {
+    "en": "Flutter offline-first sync",
+    "ar": "مزامنة Flutter دون اتصال"
+  },
+  "sources": [],
+  "basedOn": [
+    "legacy"
+  ],
+  "en": {
+    "title": "Offline-first Flutter: the sync strategy that actually holds up in the field",
+    "excerpt": "Drivers go underground. Delivery riders lose signal for 40 minutes. The naive \"cache and retry\" approach corrupts data. Here's the conflict resolution model I trust.",
+    "metaDescription": "Drivers go underground. Delivery riders lose signal for 40 minutes. The naive \"cache and retry\" approach corrupts data.",
+    "category": "Flutter",
+    "thumbLabel": "Flutter",
+    "tags": [
+      "Flutter",
+      "Mobile",
+      "Offline"
+    ],
+    "lead": "Drivers go underground. Delivery riders lose signal for 40 minutes. The naive cache-and-retry approach corrupts data. After three production sync layers — and one painful rewrite — here's the conflict-resolution model I trust on every mobile project now.",
+    "toc": [
+      {
+        "id": "model",
+        "label": "The mental model"
+      },
+      {
+        "id": "storage",
+        "label": "Storage: SQLite"
+      },
+      {
+        "id": "conflicts",
+        "label": "Conflict resolution"
+      },
+      {
+        "id": "sync-worker",
+        "label": "The sync worker"
+      },
+      {
+        "id": "clock-skew",
+        "label": "Clock skew is real"
+      },
+      {
+        "id": "ux",
+        "label": "What the UI shows"
+      },
+      {
+        "id": "testing",
+        "label": "How I test it"
+      }
+    ],
+    "body": "<p>The first delivery app I built assumed the rider had signal. They didn't. Not in basement loading docks, not in the metro tunnels, not in some of the older buildings in Deira. The naive approach — cache the request, retry when online — corrupted three days of orders before we noticed. This is what I do now instead.</p>\n\n<h2 id=\"model\">The mental model: every action is an event</h2>\n\n<p>Stop thinking about screens and forms. Start thinking about events. When the rider taps \"delivered,\" that's not an HTTP call — it's an event that <em>describes</em> what happened. The event gets persisted locally first, with a UUID, a timestamp, and the rider's device clock. The HTTP call is a separate concern that may or may not succeed.</p>\n\n<pre><code>class DeliveryEvent {\n  final String id;            // UUID v4, generated on device\n  final String orderId;\n  final EventType type;       // delivered, refused, partial\n  final DateTime occurredAt;  // device time\n  final Map&lt;String, dynamic&gt; payload;\n  SyncStatus status;          // pending, synced, conflict\n}</code></pre>\n\n<p>Once the event is on disk, the UI can confirm it instantly. The sync layer takes over from there. The user never waits for the network.</p>\n\n<h2 id=\"storage\">Storage: SQLite, not Hive</h2>\n\n<p>I've used Hive, Isar, ObjectBox, SQLite. For sync workloads I always come back to SQLite (via <code>drift</code>). Reason: I need transactions, indexes, and the ability to query \"all unsynced events older than 5 minutes\" cheaply. NoSQL stores give you none of those at the speed SQLite does.</p>\n\n<p>The schema is two tables. <code>events</code> holds the queue. <code>state</code> holds the last-known-server view that the UI renders from. Writes go to <code>events</code>. Reads come from <code>state</code>. The sync worker reconciles the two.</p>\n\n<h2 id=\"conflicts\">Conflict resolution: the part everyone gets wrong</h2>\n\n<p>Two riders both mark order #4421 as delivered, three minutes apart, both offline. Their phones come online at different times. What's the truth?</p>\n\n<p>The naive answer is \"last write wins\" — and it's the answer that has burned me three times. Last-write-wins by device clock means you're trusting unsynchronized clocks; one rider with a wrong timezone setting can wipe out a colleague's work.</p>\n\n<p>The model that holds up:</p>\n\n<ul>\n  <li><strong>Server timestamp wins for ordering.</strong> The device timestamp is metadata; the order is decided by when the server received the event.</li>\n  <li><strong>Idempotent operations only.</strong> Every event has a UUID. The server stores it. A duplicate UUID is a no-op, not an error.</li>\n  <li><strong>Conflicts are surfaced, not silenced.</strong> If two events for the same order disagree (one \"delivered,\" one \"refused\"), the dispatcher gets a notification. A human resolves it.</li>\n</ul>\n\n<blockquote>Silent conflict resolution is a bug that takes six months to find. Loud conflict resolution is a Slack notification that takes a minute to fix.</blockquote>\n\n<h2 id=\"sync-worker\">The sync worker</h2>\n\n<p>One isolate, one job: drain the queue. Algorithm:</p>\n\n<ol>\n  <li>Listen to connectivity changes via <code>connectivity_plus</code>.</li>\n  <li>On reconnect, fetch up to 50 pending events sorted by <code>occurredAt</code>.</li>\n  <li>POST them to <code>/sync/events</code> in a single batch with their UUIDs.</li>\n  <li>Server returns the canonical state. Update local <code>state</code> table inside a transaction.</li>\n  <li>Mark events <code>synced</code>. Drop them after 7 days.</li>\n</ol>\n\n<p>The batching matters. A rider coming up from a metro tunnel after 40 minutes has 60–80 queued events. Sending them one-at-a-time over a flaky 4G connection is a death-march of TCP handshakes. One batched POST gets through.</p>\n\n<h2 id=\"clock-skew\">Clock skew is real</h2>\n\n<p>Device clocks are wrong. I have logs of riders whose phones think it's two days in the future. The fix: at every successful sync response, the server returns its own UTC time. The client computes the offset and uses <em>that</em> for \"now\" in subsequent events. The device clock becomes a hint, not a source of truth.</p>\n\n<h2 id=\"ux\">What the UI shows</h2>\n\n<p>Three states the user must always see:</p>\n\n<ul>\n  <li><strong>✓ Synced</strong> — green, no badge, normal.</li>\n  <li><strong>↻ 12 pending</strong> — yellow, count badge, never blocking.</li>\n  <li><strong>⚠ Conflict on order #4421</strong> — red, tappable, opens a resolution screen.</li>\n</ul>\n\n<p>The thing that builds rider trust isn't the sync engine itself. It's the count badge. They know, at a glance, that the app remembers what they did. Without that, they re-tap the button \"just to be sure,\" which is its own kind of corruption.</p>\n\n<h2 id=\"testing\">How I test it</h2>\n\n<p>The bug surface is huge and most of it is timing. I test three scenarios on every release:</p>\n\n<ol>\n  <li>Airplane mode for 30 minutes, complete 40 deliveries, reconnect. All 40 must arrive in order.</li>\n  <li>Two devices, same rider account, same order, both offline, both mark complete. Server gets the conflict, dispatcher resolves it.</li>\n  <li>Mid-sync force-quit. Reopen. The half-synced batch must finish, not duplicate.</li>\n</ol>\n\n<p>If you can't reproduce those three on a Saturday afternoon with two test phones, your sync layer isn't ready for production.</p>",
+    "faq": [
+      {
+        "q": "Why SQLite over Hive or Isar?",
+        "a": "Transactions, indexes, and complex queries. Sync workloads need all three. Hive and Isar are great for simple key-value caches; SQLite is the right tool when you need \"give me all unsynced events from device X older than 5 minutes\" cheaply."
+      },
+      {
+        "q": "How big does the local DB get?",
+        "a": "On a delivery rider device with 1,000 events/day, the events table stays under 10MB if you drop synced events after 7 days. The state table is whatever the app needs — usually a few hundred kilobytes."
+      },
+      {
+        "q": "What about end-to-end encryption?",
+        "a": "I default to platform secure storage (Keychain / Keystore) for keys and SQLCipher for the DB on apps that handle sensitive data. Most logistics apps don't need it; healthcare and finance do."
+      },
+      {
+        "q": "Does this work for collaborative apps (Google Docs-style)?",
+        "a": "Different problem. Last-write-wins doesn't fit there — you need CRDTs or operational transforms. The pattern in this article is for transactional event streams, which is most logistics, ops, and field-service apps."
+      }
+    ]
+  },
+  "ar": {
+    "title": "Flutter يعمل دون اتصال: استراتيجية المزامنة التي تصمد فعلاً في الميدان",
+    "excerpt": "السائقون يدخلون تحت الأرض. سائقو التوصيل يفقدون الإشارة لـ ٤٠ دقيقة. النهج الساذج \"احفظ مؤقتاً وأعد المحاولة\" يفسد البيانات. إليك نموذج حل التعارضات الذي أثق به.",
+    "metaDescription": "السائقون يدخلون تحت الأرض. سائقو التوصيل يفقدون الإشارة لـ ٤٠ دقيقة. النهج الساذج \"احفظ مؤقتاً وأعد المحاولة\" يفسد البيانات.",
+    "category": "Flutter",
+    "thumbLabel": "Flutter",
+    "tags": [
+      "Flutter",
+      "جوال",
+      "دون اتصال"
+    ],
+    "lead": "السائقون يدخلون تحت الأرض. سائقو التوصيل يفقدون الإشارة لـ ٤٠ دقيقة. النهج الساذج للحفظ المؤقت وإعادة المحاولة يفسد البيانات. بعد ثلاث طبقات مزامنة إنتاجية — وإعادة كتابة مؤلمة واحدة — إليك نموذج حل التعارضات الذي أثق به في كل مشروع جوال الآن.",
+    "toc": [
+      {
+        "id": "model",
+        "label": "النموذج الذهني"
+      },
+      {
+        "id": "storage",
+        "label": "التخزين: SQLite"
+      },
+      {
+        "id": "conflicts",
+        "label": "حل التعارضات"
+      },
+      {
+        "id": "sync-worker",
+        "label": "عامل المزامنة"
+      },
+      {
+        "id": "clock-skew",
+        "label": "انحراف الساعة حقيقي"
+      },
+      {
+        "id": "ux",
+        "label": "ما تعرضه الواجهة"
+      },
+      {
+        "id": "testing",
+        "label": "كيف أختبره"
+      }
+    ],
+    "body": "<p>The first delivery app I built assumed the rider had signal. They didn't. Not in basement loading docks, not in the metro tunnels, not in some of the older buildings in Deira. The naive approach — cache the request, retry when online — corrupted three days of orders before we noticed. This is what I do now instead.</p>\n\n<h2 id=\"model\">The mental model: every action is an event</h2>\n\n<p>Stop thinking about screens and forms. Start thinking about events. When the rider taps \"delivered,\" that's not an HTTP call — it's an event that <em>describes</em> what happened. The event gets persisted locally first, with a UUID, a timestamp, and the rider's device clock. The HTTP call is a separate concern that may or may not succeed.</p>\n\n<pre><code>class DeliveryEvent {\n  final String id;            // UUID v4, generated on device\n  final String orderId;\n  final EventType type;       // delivered, refused, partial\n  final DateTime occurredAt;  // device time\n  final Map&lt;String, dynamic&gt; payload;\n  SyncStatus status;          // pending, synced, conflict\n}</code></pre>\n\n<p>Once the event is on disk, the UI can confirm it instantly. The sync layer takes over from there. The user never waits for the network.</p>\n\n<h2 id=\"storage\">Storage: SQLite, not Hive</h2>\n\n<p>I've used Hive, Isar, ObjectBox, SQLite. For sync workloads I always come back to SQLite (via <code>drift</code>). Reason: I need transactions, indexes, and the ability to query \"all unsynced events older than 5 minutes\" cheaply. NoSQL stores give you none of those at the speed SQLite does.</p>\n\n<p>The schema is two tables. <code>events</code> holds the queue. <code>state</code> holds the last-known-server view that the UI renders from. Writes go to <code>events</code>. Reads come from <code>state</code>. The sync worker reconciles the two.</p>\n\n<h2 id=\"conflicts\">Conflict resolution: the part everyone gets wrong</h2>\n\n<p>Two riders both mark order #4421 as delivered, three minutes apart, both offline. Their phones come online at different times. What's the truth?</p>\n\n<p>The naive answer is \"last write wins\" — and it's the answer that has burned me three times. Last-write-wins by device clock means you're trusting unsynchronized clocks; one rider with a wrong timezone setting can wipe out a colleague's work.</p>\n\n<p>The model that holds up:</p>\n\n<ul>\n  <li><strong>Server timestamp wins for ordering.</strong> The device timestamp is metadata; the order is decided by when the server received the event.</li>\n  <li><strong>Idempotent operations only.</strong> Every event has a UUID. The server stores it. A duplicate UUID is a no-op, not an error.</li>\n  <li><strong>Conflicts are surfaced, not silenced.</strong> If two events for the same order disagree (one \"delivered,\" one \"refused\"), the dispatcher gets a notification. A human resolves it.</li>\n</ul>\n\n<blockquote>Silent conflict resolution is a bug that takes six months to find. Loud conflict resolution is a Slack notification that takes a minute to fix.</blockquote>\n\n<h2 id=\"sync-worker\">The sync worker</h2>\n\n<p>One isolate, one job: drain the queue. Algorithm:</p>\n\n<ol>\n  <li>Listen to connectivity changes via <code>connectivity_plus</code>.</li>\n  <li>On reconnect, fetch up to 50 pending events sorted by <code>occurredAt</code>.</li>\n  <li>POST them to <code>/sync/events</code> in a single batch with their UUIDs.</li>\n  <li>Server returns the canonical state. Update local <code>state</code> table inside a transaction.</li>\n  <li>Mark events <code>synced</code>. Drop them after 7 days.</li>\n</ol>\n\n<p>The batching matters. A rider coming up from a metro tunnel after 40 minutes has 60–80 queued events. Sending them one-at-a-time over a flaky 4G connection is a death-march of TCP handshakes. One batched POST gets through.</p>\n\n<h2 id=\"clock-skew\">Clock skew is real</h2>\n\n<p>Device clocks are wrong. I have logs of riders whose phones think it's two days in the future. The fix: at every successful sync response, the server returns its own UTC time. The client computes the offset and uses <em>that</em> for \"now\" in subsequent events. The device clock becomes a hint, not a source of truth.</p>\n\n<h2 id=\"ux\">What the UI shows</h2>\n\n<p>Three states the user must always see:</p>\n\n<ul>\n  <li><strong>✓ Synced</strong> — green, no badge, normal.</li>\n  <li><strong>↻ 12 pending</strong> — yellow, count badge, never blocking.</li>\n  <li><strong>⚠ Conflict on order #4421</strong> — red, tappable, opens a resolution screen.</li>\n</ul>\n\n<p>The thing that builds rider trust isn't the sync engine itself. It's the count badge. They know, at a glance, that the app remembers what they did. Without that, they re-tap the button \"just to be sure,\" which is its own kind of corruption.</p>\n\n<h2 id=\"testing\">How I test it</h2>\n\n<p>The bug surface is huge and most of it is timing. I test three scenarios on every release:</p>\n\n<ol>\n  <li>Airplane mode for 30 minutes, complete 40 deliveries, reconnect. All 40 must arrive in order.</li>\n  <li>Two devices, same rider account, same order, both offline, both mark complete. Server gets the conflict, dispatcher resolves it.</li>\n  <li>Mid-sync force-quit. Reopen. The half-synced batch must finish, not duplicate.</li>\n</ol>\n\n<p>If you can't reproduce those three on a Saturday afternoon with two test phones, your sync layer isn't ready for production.</p>",
+    "faq": [
+      {
+        "q": "لماذا SQLite بدلاً من Hive أو Isar؟",
+        "a": "المعاملات والفهارس والاستعلامات المعقدة. أحمال المزامنة تحتاج الثلاثة. Hive و Isar رائعتان للكاش البسيط مفتاح-قيمة؛ SQLite الأداة الصحيحة عندما تحتاج \"أعطني كل الأحداث غير المتزامنة من الجهاز X الأقدم من ٥ دقائق\" بسرعة."
+      },
+      {
+        "q": "كم يصبح حجم قاعدة البيانات المحلية؟",
+        "a": "على جهاز سائق توصيل بـ ١,٠٠٠ حدث/يوم، جدول الأحداث يبقى تحت ١٠ ميجا إذا حذفت الأحداث المتزامنة بعد ٧ أيام. جدول الحالة هو ما يحتاجه التطبيق — عادة بضع مئات من الكيلوبايت."
+      },
+      {
+        "q": "ماذا عن التشفير من طرف لطرف؟",
+        "a": "أستخدم افتراضياً تخزين المنصة الآمن (Keychain / Keystore) للمفاتيح و SQLCipher لقاعدة البيانات على التطبيقات التي تتعامل مع بيانات حساسة. معظم تطبيقات الخدمات اللوجستية لا تحتاجه؛ الرعاية الصحية والمالية تحتاج."
+      },
+      {
+        "q": "هل يعمل هذا للتطبيقات التعاونية (نمط Google Docs)؟",
+        "a": "مشكلة مختلفة. Last-write-wins لا يناسب هناك — تحتاج CRDTs أو operational transforms. النمط في هذه المقالة لتدفقات الأحداث المعاملاتية، وهي معظم تطبيقات الخدمات اللوجستية والعمليات والخدمة الميدانية."
+      }
+    ],
+    "bodyIsEnglish": true
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "slug": "payments-in-the-gulf",
+  "status": "published",
+  "date": "2026-05-28",
+  "readMinutes": 12,
+  "filterTags": [
+    "architecture",
+    "saas"
+  ],
+  "targetKeyword": {
+    "en": "payment gateway integration UAE and Saudi Arabia",
+    "ar": "ربط بوابات الدفع في الإمارات والسعودية"
+  },
+  "sources": [],
+  "basedOn": [
+    "legacy"
+  ],
+  "en": {
+    "title": "Taking payments in the Gulf: what nobody tells you before the first live transaction",
+    "excerpt": "The integration takes a week. The merchant account takes six. Here is the part of regional payments that lives outside the SDK — schemes, 3-D Secure, reconciliation, VAT, and the failure modes that only show up in production.",
+    "metaDescription": "The integration takes a week. The merchant account takes six. Here is the part of regional payments that lives outside the SDK — schemes, 3-D Secure…",
+    "category": "Architecture",
+    "thumbLabel": "Payments",
+    "tags": [
+      "Payments",
+      "SaaS",
+      "UAE",
+      "Compliance",
+      "Architecture"
+    ],
+    "lead": "I have shipped payments for SaaS products, marketplaces and a delivery platform across the UAE and Saudi. The code is the easy part. What costs teams their launch date is everything around it — and almost none of it is in the documentation.",
+    "toc": [
+      {
+        "id": "first-decline",
+        "label": "The first live decline"
+      },
+      {
+        "id": "provider",
+        "label": "Choosing a provider is choosing a constraint"
+      },
+      {
+        "id": "schemes",
+        "label": "Cards are not one thing"
+      },
+      {
+        "id": "threeds",
+        "label": "3-D Secure changes your architecture"
+      },
+      {
+        "id": "webhooks",
+        "label": "The webhook is the source of truth"
+      },
+      {
+        "id": "reconciliation",
+        "label": "Reconciliation, or how you find out you were wrong"
+      },
+      {
+        "id": "tax",
+        "label": "VAT, invoices, and the boring legal layer"
+      },
+      {
+        "id": "checklist",
+        "label": "Pre-launch checklist"
+      }
+    ],
+    "body": "<p>The integration was finished on a Thursday. Sandbox transactions were clean, the test cards behaved, the code was reviewed and merged. We went live on Sunday morning and the first real transaction failed. So did the second. The eleventh succeeded.</p>\n\n<p>Nothing was wrong with the code. The merchant account had been provisioned for one card scheme and the customers were paying with another. That is the shape of almost every payments problem I have run into in this region: the software is fine, and the software was never the hard part.</p>\n\n<p>This is the briefing I now give every founder before we write a line of payment code.</p>\n\n<h2 id=\"first-decline\">The first live decline is a business event, not a bug</h2>\n\n<p>In sandbox, declines are things you trigger on purpose with a magic card number. In production, declines are 8–15% of attempts on a consumer product and each one is a customer deciding whether to try again. The single highest-leverage thing you can build is not a retry — it is a decline reason surfaced in language a human understands, plus one obvious alternative path.</p>\n\n<p>Providers return a raw decline code that you must never show the user. Map them into three buckets and treat each differently:</p>\n\n<ul>\n  <li><strong>Retry might work</strong> — issuer timeout, temporary network failure, \"do not honour\" on a first attempt. Offer the same card again, once.</li>\n  <li><strong>Retry will never work</strong> — expired card, invalid number, blocked account. Ask for a different card immediately; do not let them press the button four times.</li>\n  <li><strong>Retry needs the customer to act elsewhere</strong> — insufficient funds, limit exceeded, bank block on international merchants. This last one is extremely common in the Gulf and the fix is a message that says \"your bank blocked the payment, call them or use a different card,\" not \"payment failed.\"</li>\n</ul>\n\n<p>On one delivery product, replacing a generic error with mapped messaging recovered about 4% of failed checkouts within a week. No infrastructure changed.</p>\n\n<h2 id=\"provider\">Choosing a provider is choosing a constraint</h2>\n\n<p>You are not picking an API. You are picking who your acquiring bank is, what settlement cycle you get, which schemes you can accept, and how long onboarding takes. Ranked by what actually matters:</p>\n\n<ol>\n  <li><strong>Can they onboard your entity, in your jurisdiction, for your business model?</strong> A marketplace holding funds on behalf of sellers is a different regulatory animal from a SaaS charging its own customers. Say the words \"marketplace\" and \"split payouts\" in the first call, not the fifth.</li>\n  <li><strong>Which local schemes do they support?</strong> If you sell to consumers in Saudi Arabia and cannot accept mada, you have excluded a large share of the market before you start.</li>\n  <li><strong>What is the settlement cycle?</strong> T+2 versus T+7 is a working capital difference that founders feel and engineers never think about.</li>\n  <li><strong>Developer experience.</strong> Last, deliberately. A great SDK on a provider that cannot onboard you is worth nothing.</li>\n</ol>\n\n<blockquote>Start the merchant account application the same week you start the project. It is the longest-lead item and it is never on the engineering plan.</blockquote>\n\n<p>In practice, international SaaS with a global customer base usually lands on Stripe or Checkout.com. Consumer products with heavy local card usage often do measurably better with a regional acquirer. If it is close, run both — a payment abstraction with two providers behind it is maybe three extra days of work and gives you a fallback the first time one of them has an incident.</p>\n\n<h2 id=\"schemes\">Cards are not one thing</h2>\n\n<p>\"We accept cards\" hides a lot. Visa and Mastercard are the baseline. Beyond that, the region has domestic schemes that behave differently, settle differently, and sometimes require a separate acquiring relationship. Saudi's mada is the obvious one; there are others depending on the market.</p>\n\n<p>The practical implications for your code are small but not zero: some schemes do not support the same set of operations. Partial refunds, delayed capture, and recurring charges are not uniformly available. If your product depends on authorise-now-capture-later — a marketplace holding an authorisation until the seller ships — verify that on every scheme you accept, in production, before you design the flow around it. I have seen a product get to launch week before discovering that delayed capture was not available on the one scheme half its customers used.</p>\n\n<h2 id=\"threeds\">3-D Secure is not a checkbox, it is an architecture decision</h2>\n\n<p>Strong customer authentication is enforced widely in the region, and it changes the shape of your checkout in ways teams consistently underestimate. The moment 3DS enters the picture, your payment flow becomes asynchronous and multi-device.</p>\n\n<p>The customer leaves your site. They go to a bank page. They may be redirected to a banking app. They may switch from desktop to phone to get an OTP. They may never come back. Any design that assumes \"user clicks pay, we get a result in the same request\" is already broken.</p>\n\n<p>What this means concretely:</p>\n\n<ul>\n  <li>The order must be created and persisted <strong>before</strong> the redirect, in a <code>pending_payment</code> state with your own reference attached.</li>\n  <li>The return URL is a hint, not a result. Treat it as \"come back and look at your order,\" never as \"payment succeeded.\"</li>\n  <li>You need a timeout path. An order that has been <code>pending_payment</code> for 30 minutes needs a decision — usually cancel and release inventory, but that is a product call, and it needs to be made before launch rather than during the first incident.</li>\n</ul>\n\n<h2 id=\"webhooks\">The webhook is the source of truth</h2>\n\n<p>Everything about the money model follows from one rule: the server-to-server webhook is the only event you trust. Not the redirect, not the JavaScript callback, not the response body of the charge call.</p>\n\n<p>A webhook handler that will survive production has four properties:</p>\n\n<pre><code>public function handle(Request $request)\n{\n    // 1. verify the signature before parsing anything\n    $this-&gt;verifySignature($request);\n\n    // 2. persist raw, immediately, before any business logic\n    $event = WebhookEvent::create([\n        'provider'    =&gt; 'checkout',\n        'external_id' =&gt; $request-&gt;input('id'),\n        'payload'     =&gt; $request-&gt;getContent(),\n    ]);\n\n    // 3. process asynchronously so the provider always gets a 200\n    ProcessPaymentEvent::dispatch($event-&gt;id);\n\n    return response()-&gt;noContent();\n}</code></pre>\n\n<p>And the fourth property lives in the job: <strong>idempotency</strong>. Providers retry webhooks, sometimes for days, sometimes out of order. A unique index on <code>(provider, external_id)</code> plus a conditional state transition — <code>where('status', 'pending_payment')-&gt;update(...)</code> — turns duplicate delivery from an incident into a no-op.</p>\n\n<p>Store the raw payload forever. The first time a customer disputes a charge from four months ago, that table is the difference between a five-minute answer and a two-day investigation.</p>\n\n<h2 id=\"reconciliation\">Reconciliation, or how you find out you were wrong</h2>\n\n<p>This is the part that gets skipped and it is the part I would keep if I could only keep one. Every provider gives you a daily settlement file: what actually moved, net of fees, refunds and chargebacks. A nightly job that compares that file against your own <code>payments</code> table is perhaps two days of work and it is your entire safety net.</p>\n\n<p>It catches, reliably: webhooks that never arrived, payments captured but never marked paid, refunds issued in the provider dashboard by a support agent and never reflected in your system, and fee calculations that quietly differ from your assumptions. On one platform, the first reconciliation run surfaced 61 transactions over four months that had settled with the bank but shown as failed to the customer. Every one of those was a person who had been charged and told it did not work.</p>\n\n<p>The output should be a short daily message: matched count, unmatched count, and total variance. When variance is zero, nobody reads it. When it is not, somebody does.</p>\n\n<h2 id=\"tax\">VAT, invoices, and the boring legal layer</h2>\n\n<p>Tax handling is not a payments concern until it very suddenly is. VAT is 5% in the UAE and 15% in Saudi Arabia, and the rules on what is zero-rated, exempt or out of scope depend on where your customer is and whether they are a business. Do not invent this logic from a blog post — mine included. Get it from the client's accountant and encode exactly what they tell you.</p>\n\n<p>What engineering owns is narrower and non-negotiable: invoice numbers must be sequential and gapless, invoices must be immutable once issued (a correction is a credit note, never an edit), and the tax amount must be stored on the record at the time of the transaction rather than recomputed later from a rate table that will change. In Saudi Arabia, e-invoicing requirements add a whole integration of their own — treat it as a project line item, not a detail.</p>\n\n<h2 id=\"checklist\">Pre-launch checklist</h2>\n\n<ol>\n  <li><strong>Merchant account applied for in week one</strong>, with the business model described accurately.</li>\n  <li><strong>Every scheme you accept tested with a real card</strong> in production, including refund and partial refund.</li>\n  <li><strong>Orders persisted before redirect</strong>, with a timeout path for abandoned 3DS flows.</li>\n  <li><strong>Webhooks verified, stored raw, processed async, idempotent.</strong></li>\n  <li><strong>Nightly reconciliation</strong> against the settlement file, with a daily variance report.</li>\n  <li><strong>Refund path that support can use</strong> without an engineer.</li>\n  <li><strong>Decline reasons mapped</strong> to human language with an alternative action.</li>\n  <li><strong>Invoice numbering sequential and immutable</strong>, tax stored per transaction.</li>\n</ol>\n\n<p>None of this is exotic. It is roughly two weeks of engineering on top of the integration itself, and it is the difference between a payment system you can operate and one that quietly loses money in ways you will only discover from an angry customer. The teams that skip it do not save two weeks — they spend them later, under pressure, with someone's revenue on the line.</p>",
+    "faq": [
+      {
+        "q": "How long does a payments integration actually take?",
+        "a": "The technical work is one to two weeks for a standard hosted checkout, three to four if you need saved cards, subscriptions and refunds. The merchant account, KYC and go-live approval routinely take four to eight weeks and run in parallel — start them on day one, not after the code works."
+      },
+      {
+        "q": "Can I just use Stripe in the UAE?",
+        "a": "Often yes, and it is usually the fastest path for a SaaS with international customers. It is worth checking local card acceptance rates against a regional acquirer for your specific customer base — for consumer products with heavy local card usage, a regional provider frequently converts better."
+      },
+      {
+        "q": "Do you build the payment integration or advise on it?",
+        "a": "Both, depending on where the team is. If you have engineers, I usually design the money model — states, webhooks, reconciliation — and review the implementation. If you do not, I build it end to end and hand over the runbook."
+      },
+      {
+        "q": "What is the most common mistake you see?",
+        "a": "Treating the redirect back from the payment page as confirmation of payment. It is not. The only trustworthy signal is the server-to-server webhook, verified, and reconciled against the provider's settlement file."
+      }
+    ]
+  },
+  "ar": {
+    "title": "استقبال المدفوعات في الخليج: ما لا يخبرك به أحد قبل أول عملية حقيقية",
+    "excerpt": "الربط التقني يستغرق أسبوعاً. حساب التاجر يستغرق ستة. هذا هو الجزء من المدفوعات الإقليمية الذي يعيش خارج الـ SDK — الشبكات، و3-D Secure، والتسوية، وضريبة القيمة المضافة، وأنماط الفشل التي لا تظهر إلا في الإنتاج.",
+    "metaDescription": "الربط التقني يستغرق أسبوعاً. حساب التاجر يستغرق ستة. هذا هو الجزء من المدفوعات الإقليمية الذي يعيش خارج الـ SDK — الشبكات، و3-D Secure، والتسوية، وضريبة…",
+    "category": "المعمارية",
+    "thumbLabel": "المدفوعات",
+    "tags": [
+      "المدفوعات",
+      "SaaS",
+      "الإمارات",
+      "الامتثال",
+      "المعمارية"
+    ],
+    "lead": "أطلقت أنظمة دفع لمنتجات SaaS ومنصّات وسيطة ومنصّة توصيل في الإمارات والسعودية. الكود هو الجزء السهل. ما يكلّف الفرق موعد إطلاقها هو كل ما حوله — ولا شيء منه تقريباً موجود في التوثيق.",
+    "toc": [
+      {
+        "id": "first-decline",
+        "label": "أول رفض حقيقي"
+      },
+      {
+        "id": "provider",
+        "label": "اختيار المزوّد اختيار قيد"
+      },
+      {
+        "id": "schemes",
+        "label": "البطاقات ليست شيئاً واحداً"
+      },
+      {
+        "id": "threeds",
+        "label": "3-D Secure يغيّر معماريتك"
+      },
+      {
+        "id": "webhooks",
+        "label": "الـ webhook هو مصدر الحقيقة"
+      },
+      {
+        "id": "reconciliation",
+        "label": "التسوية، أو كيف تكتشف أنك كنت مخطئاً"
+      },
+      {
+        "id": "tax",
+        "label": "الضريبة والفواتير والطبقة القانونية المملّة"
+      },
+      {
+        "id": "checklist",
+        "label": "قائمة ما قبل الإطلاق"
+      }
+    ],
+    "body": "<p>انتهى الربط يوم خميس. معاملات البيئة التجريبية كانت نظيفة، وبطاقات الاختبار تصرّفت كما يجب، والكود رُوجع ودُمج. أطلقنا صباح الأحد ففشلت أول عملية حقيقية. وفشلت الثانية. ونجحت الحادية عشرة.</p>\n\n<p>لم يكن في الكود خطأ. كان حساب التاجر مهيّأً لشبكة بطاقات واحدة، والعملاء يدفعون بشبكة أخرى. هذا هو شكل كل مشكلة مدفوعات واجهتها تقريباً في هذه المنطقة: البرمجيات بخير، والبرمجيات لم تكن يوماً الجزء الصعب.</p>\n\n<p>هذا هو الإيجاز الذي أقدّمه الآن لكل مؤسس قبل أن نكتب سطراً واحداً من كود الدفع.</p>\n\n<h2 id=\"first-decline\">أول رفض حقيقي حدث تجاري لا خلل برمجي</h2>\n\n<p>في البيئة التجريبية، الرفض شيء تُطلقه عمداً برقم بطاقة سحري. في الإنتاج، الرفض يمثّل ٨–١٥٪ من المحاولات في منتج استهلاكي، وكل واحد منها عميل يقرّر ما إذا كان سيحاول ثانية. أعلى شيء مردوداً يمكنك بناؤه ليس إعادة المحاولة — بل سبب رفض معروض بلغة يفهمها إنسان، مع مسار بديل واضح واحد.</p>\n\n<p>المزوّدون يعيدون رمز رفض خاماً يجب ألّا تعرضه للمستخدم أبداً. صنّفها في ثلاث سلال وعامل كل واحدة بطريقتها:</p>\n\n<ul>\n  <li><strong>إعادة المحاولة قد تنجح</strong> — انتهاء مهلة المُصدر، عطل شبكة مؤقّت، \"لا تُكرم\" في محاولة أولى. اعرض البطاقة نفسها مرة واحدة أخرى.</li>\n  <li><strong>إعادة المحاولة لن تنجح أبداً</strong> — بطاقة منتهية، رقم غير صالح، حساب محظور. اطلب بطاقة مختلفة فوراً؛ لا تدعه يضغط الزر أربع مرات.</li>\n  <li><strong>إعادة المحاولة تتطلّب تصرّفاً من العميل في مكان آخر</strong> — رصيد غير كافٍ، تجاوز حد، حظر من البنك على التجّار الدوليين. الأخيرة شائعة جداً في الخليج، والحل رسالة تقول \"بنكك حظر العملية، اتصل بهم أو استخدم بطاقة أخرى\"، لا \"فشل الدفع\".</li>\n</ul>\n\n<p>في أحد منتجات التوصيل، استعاد استبدال خطأ عام برسائل مُصنّفة نحو ٤٪ من عمليات الدفع الفاشلة خلال أسبوع. ولم تتغيّر أي بنية تحتية.</p>\n\n<h2 id=\"provider\">اختيار المزوّد هو اختيار قيد</h2>\n\n<p>أنت لا تختار واجهة برمجية. أنت تختار من سيكون بنكك المستحوذ، وأي دورة تسوية ستحصل عليها، وأي شبكات تستطيع قبولها، وكم يستغرق التسجيل. مرتّبة بحسب ما يهمّ فعلاً:</p>\n\n<ol>\n  <li><strong>هل يستطيعون تسجيل كيانك، في نطاقك القضائي، لنموذج عملك؟</strong> منصّة وسيطة تحتفظ بأموال نيابةً عن بائعين كائن تنظيمي مختلف تماماً عن SaaS يحصّل من عملائه. قل كلمتَي \"منصّة وسيطة\" و\"تقسيم المدفوعات\" في المكالمة الأولى، لا الخامسة.</li>\n  <li><strong>أي شبكات محلية يدعمون؟</strong> إن كنت تبيع لمستهلكين في السعودية ولا تستطيع قبول مدى، فقد استبعدت شريحة كبيرة من السوق قبل أن تبدأ.</li>\n  <li><strong>ما دورة التسوية؟</strong> الفرق بين T+2 وT+7 فرق في رأس المال العامل يشعر به المؤسّس ولا يفكّر فيه المهندسون أبداً.</li>\n  <li><strong>تجربة المطوّر.</strong> أخيراً، وعن قصد. SDK ممتاز عند مزوّد لا يستطيع تسجيلك لا يساوي شيئاً.</li>\n</ol>\n\n<blockquote>ابدأ طلب حساب التاجر في الأسبوع نفسه الذي تبدأ فيه المشروع. إنه البند الأطول مهلةً، ولا يكون أبداً على خطة الهندسة.</blockquote>\n\n<p>عملياً، منتجات SaaS الدولية بقاعدة عملاء عالمية تستقرّ عادةً على Stripe أو Checkout.com. والمنتجات الاستهلاكية ذات الاستخدام المحلي الكثيف للبطاقات كثيراً ما تحقّق نتائج أفضل قياساً مع مستحوذ إقليمي. إن كان الفارق ضئيلاً، شغّل الاثنين — طبقة تجريد للدفع خلفها مزوّدان تكلّف ثلاثة أيام إضافية تقريباً وتعطيك خطة بديلة أول مرة يتعطّل أحدهما.</p>\n\n<h2 id=\"schemes\">البطاقات ليست شيئاً واحداً</h2>\n\n<p>عبارة \"نقبل البطاقات\" تخفي الكثير. Visa وMastercard هما الأساس. وراء ذلك، للمنطقة شبكات محلية تتصرّف بشكل مختلف، وتسوّي بشكل مختلف، وأحياناً تتطلّب علاقة استحواذ منفصلة. مدى في السعودية هي الأوضح؛ وهناك غيرها بحسب السوق.</p>\n\n<p>الآثار العملية على كودك صغيرة لكنها ليست صفراً: بعض الشبكات لا تدعم المجموعة نفسها من العمليات. الاسترداد الجزئي، والحجز المؤجّل، والخصم المتكرّر ليست متاحة بشكل موحّد. إن كان منتجك يعتمد على \"احجز الآن واخصم لاحقاً\" — منصّة وسيطة تحتفظ بحجز حتى يشحن البائع — فتحقّق من ذلك على كل شبكة تقبلها، في الإنتاج، قبل أن تصمّم التدفّق حولها. رأيت منتجاً يصل إلى أسبوع الإطلاق قبل أن يكتشف أن الخصم المؤجّل غير متاح على الشبكة التي يستخدمها نصف عملائه.</p>\n\n<h2 id=\"threeds\">3-D Secure ليس خانة اختيار، بل قرار معماري</h2>\n\n<p>المصادقة القوية للعميل مطبّقة على نطاق واسع في المنطقة، وهي تغيّر شكل صفحة الدفع لديك بطرق يستهين بها الفرق باستمرار. في اللحظة التي يدخل فيها 3DS، يصبح تدفّق الدفع لديك غير متزامن ومتعدّد الأجهزة.</p>\n\n<p>العميل يغادر موقعك. يذهب إلى صفحة بنك. قد يُحوّل إلى تطبيق مصرفي. قد ينتقل من الحاسوب إلى الهاتف ليحصل على رمز التحقّق. قد لا يعود أبداً. أي تصميم يفترض \"المستخدم يضغط ادفع فنحصل على نتيجة في الطلب نفسه\" مكسور أصلاً.</p>\n\n<p>ما يعنيه هذا عملياً:</p>\n\n<ul>\n  <li>يجب إنشاء الطلب وحفظه <strong>قبل</strong> إعادة التوجيه، بحالة <code>pending_payment</code> ومعه مرجعك الخاص.</li>\n  <li>رابط العودة تلميح لا نتيجة. عامله كـ\"عُد وانظر إلى طلبك\"، لا كـ\"نجح الدفع\".</li>\n  <li>تحتاج مساراً لانتهاء المهلة. طلب بقي <code>pending_payment</code> ثلاثين دقيقة يحتاج قراراً — غالباً الإلغاء وتحرير المخزون، لكنه قرار منتج، ويجب اتخاذه قبل الإطلاق لا أثناء أول حادثة.</li>\n</ul>\n\n<h2 id=\"webhooks\">الـ webhook هو مصدر الحقيقة</h2>\n\n<p>كل شيء في نموذج المال ينبع من قاعدة واحدة: الـ webhook من خادم إلى خادم هو الحدث الوحيد الذي تثق به. لا إعادة التوجيه، ولا نداء JavaScript، ولا جسم استجابة نداء الخصم.</p>\n\n<p>معالج webhook سيصمد في الإنتاج له أربع خصائص:</p>\n\n<pre><code>public function handle(Request $request)\n{\n    // ١. تحقّق من التوقيع قبل تحليل أي شيء\n    $this-&gt;verifySignature($request);\n\n    // ٢. احفظ الخام فوراً، قبل أي منطق عمل\n    $event = WebhookEvent::create([\n        'provider'    =&gt; 'checkout',\n        'external_id' =&gt; $request-&gt;input('id'),\n        'payload'     =&gt; $request-&gt;getContent(),\n    ]);\n\n    // ٣. عالج بشكل غير متزامن ليحصل المزوّد دائماً على 200\n    ProcessPaymentEvent::dispatch($event-&gt;id);\n\n    return response()-&gt;noContent();\n}</code></pre>\n\n<p>والخاصية الرابعة تعيش داخل المهمة: <strong>أمان التكرار</strong>. المزوّدون يعيدون إرسال الـ webhooks، أحياناً لأيام، وأحياناً خارج الترتيب. فهرس فريد على <code>(provider, external_id)</code> مع انتقال حالة مشروط — <code>where('status', 'pending_payment')-&gt;update(...)</code> — يحوّل التسليم المكرّر من حادثة إلى لا شيء.</p>\n\n<p>احفظ الحمولة الخام إلى الأبد. أول مرة يعترض فيها عميل على خصم قبل أربعة أشهر، ذلك الجدول هو الفرق بين إجابة في خمس دقائق وتحقيق في يومين.</p>\n\n<h2 id=\"reconciliation\">التسوية، أو كيف تكتشف أنك كنت مخطئاً</h2>\n\n<p>هذا هو الجزء الذي يُتخطّى، وهو الجزء الذي سأبقيه لو لم يكن بوسعي إبقاء غيره. كل مزوّد يعطيك ملف تسوية يومياً: ما تحرّك فعلاً، صافي الرسوم والاستردادات والمبالغ المستردّة قسراً. مهمة ليلية تقارن ذلك الملف بجدول <code>payments</code> عندك تكلّف يومين تقريباً وهي شبكة أمانك كلّها.</p>\n\n<p>تلتقط، بموثوقية: webhooks لم تصل أبداً، ومدفوعات خُصمت ولم تُعلّم كمدفوعة، واستردادات نفّذها موظّف دعم من لوحة المزوّد ولم تنعكس في نظامك، وحسابات رسوم تختلف بهدوء عن افتراضاتك. في إحدى المنصّات، كشف أول تشغيل للتسوية عن ٦١ عملية على مدى أربعة أشهر سُوّيت مع البنك لكنها ظهرت للعميل كفاشلة. كل واحدة منها إنسان خُصم منه وقيل له إن العملية لم تنجح.</p>\n\n<p>يجب أن تكون المخرجات رسالة يومية قصيرة: عدد المتطابق، وعدد غير المتطابق، وإجمالي الفرق. حين يكون الفرق صفراً لا يقرأها أحد. وحين لا يكون، يقرأها أحدهم.</p>\n\n<h2 id=\"tax\">الضريبة والفواتير والطبقة القانونية المملّة</h2>\n\n<p>معالجة الضريبة ليست شأناً من شؤون الدفع إلى أن تصبح كذلك فجأة. ضريبة القيمة المضافة ٥٪ في الإمارات و١٥٪ في السعودية، والقواعد حول ما هو خاضع بنسبة صفر أو معفى أو خارج النطاق تعتمد على مكان عميلك وما إذا كان منشأة. لا تخترع هذا المنطق من تدوينة — بما فيها هذه. خذه من محاسب العميل وبرمج بالضبط ما يقوله لك.</p>\n\n<p>ما تملكه الهندسة أضيق وغير قابل للتفاوض: أرقام الفواتير يجب أن تكون متسلسلة وبلا فجوات، والفواتير يجب أن تكون غير قابلة للتعديل بعد إصدارها (التصحيح إشعار دائن، لا تعديل)، ومبلغ الضريبة يجب أن يُخزَّن على السجل وقت العملية بدل إعادة حسابه لاحقاً من جدول نِسَب سيتغيّر. في السعودية، تضيف متطلّبات الفوترة الإلكترونية تكاملاً كاملاً بحدّ ذاته — عامله كبند مشروع، لا كتفصيل.</p>\n\n<h2 id=\"checklist\">قائمة ما قبل الإطلاق</h2>\n\n<ol>\n  <li><strong>طلب حساب التاجر مقدَّم في الأسبوع الأول</strong>، مع وصف دقيق لنموذج العمل.</li>\n  <li><strong>كل شبكة تقبلها مُختبَرة ببطاقة حقيقية</strong> في الإنتاج، بما في ذلك الاسترداد والاسترداد الجزئي.</li>\n  <li><strong>الطلبات محفوظة قبل إعادة التوجيه</strong>، مع مسار مهلة لتدفّقات 3DS المهجورة.</li>\n  <li><strong>الـ webhooks متحقَّق منها، محفوظة خاماً، معالَجة لا تزامنياً، آمنة التكرار.</strong></li>\n  <li><strong>تسوية ليلية</strong> مقابل ملف التسوية، مع تقرير فروقات يومي.</li>\n  <li><strong>مسار استرداد يستطيع الدعم استخدامه</strong> بدون مهندس.</li>\n  <li><strong>أسباب الرفض مترجمة</strong> إلى لغة بشرية مع إجراء بديل.</li>\n  <li><strong>ترقيم الفواتير متسلسل وغير قابل للتعديل</strong>، والضريبة مخزّنة لكل عملية.</li>\n</ol>\n\n<p>لا شيء من هذا غريب. إنه أسبوعان من الهندسة تقريباً فوق الربط نفسه، وهو الفرق بين نظام دفع تستطيع تشغيله ونظام يخسر المال بهدوء بطرق لن تكتشفها إلا من عميل غاضب. الفرق التي تتخطّاه لا توفّر أسبوعين — بل تنفقهما لاحقاً، تحت الضغط، وإيرادات أحدهم على المحكّ.</p>",
+    "faq": [
+      {
+        "q": "كم يستغرق ربط المدفوعات فعلاً؟",
+        "a": "العمل التقني أسبوع إلى أسبوعين لصفحة دفع مستضافة قياسية، وثلاثة إلى أربعة إن احتجت بطاقات محفوظة واشتراكات واسترداداً. حساب التاجر وإجراءات اعرف عميلك والموافقة على التشغيل تستغرق عادةً أربعة إلى ثمانية أسابيع وتسير بالتوازي — ابدأها في اليوم الأول، لا بعد أن يعمل الكود."
+      },
+      {
+        "q": "هل أستطيع استخدام Stripe في الإمارات فقط؟",
+        "a": "غالباً نعم، وهو عادةً أسرع طريق لمنتج SaaS بعملاء دوليين. يستحق الأمر مقارنة معدلات قبول البطاقات المحلية مع مستحوذ إقليمي لقاعدة عملائك تحديداً — للمنتجات الاستهلاكية ذات الاستخدام المحلي الكثيف للبطاقات، كثيراً ما يحقّق المزوّد الإقليمي تحويلاً أفضل."
+      },
+      {
+        "q": "هل تبني ربط المدفوعات أم تستشير فيه؟",
+        "a": "الاثنان، حسب موقع الفريق. إن كان لديك مهندسون، أصمّم عادةً نموذج المال — الحالات، الـ webhooks، التسوية — وأراجع التنفيذ. إن لم يكن، أبنيه من طرف إلى طرف وأسلّم دليل التشغيل."
+      },
+      {
+        "q": "ما أكثر خطأ تراه؟",
+        "a": "معاملة العودة من صفحة الدفع كتأكيد للدفع. ليست كذلك. الإشارة الوحيدة الجديرة بالثقة هي الـ webhook من خادم إلى خادم، متحقَّقاً منه، ومسوّى مقابل ملف التسوية عند المزوّد."
+      }
+    ]
+  }
+}

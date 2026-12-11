@@ -62,6 +62,20 @@ export default async function ContactPage({ params }: PageProps) {
                   <div className="val">linkedin.com/in/mglnaj</div>
                 </div>
               </a>
+              <a href="https://github.com/mohammadnajjar" target="_blank" rel="noopener noreferrer" className="contact-channel">
+                <div className="contact-channel-icon">G</div>
+                <div className="contact-channel-body">
+                  <div className="lbl">{t('channels.githubLabel')}</div>
+                  <div className="val">github.com/mohammadnajjar</div>
+                </div>
+              </a>
+              <a href="https://mohammadnajjar.com" target="_blank" rel="noopener noreferrer" className="contact-channel">
+                <div className="contact-channel-icon">S</div>
+                <div className="contact-channel-body">
+                  <div className="lbl">{t('channels.websiteLabel')}</div>
+                  <div className="val">mohammadnajjar.com</div>
+                </div>
+              </a>
               <a href="https://cal.com/mohammadnajjar" target="_blank" rel="noopener noreferrer" className="contact-channel">
                 <div className="contact-channel-icon">C</div>
                 <div className="contact-channel-body">
