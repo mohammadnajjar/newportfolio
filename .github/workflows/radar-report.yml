@@ -1,0 +1,47 @@
+name: Radar monthly search report
+
+on:
+  schedule:
+    - cron: '0 6 2 * *' # 06:00 UTC on the 2nd of each month
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Skip until Search Console access is set up (issue #17)
+        id: ready
+        env:
+          SA: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$SA" ]; then echo "GSC_SERVICE_ACCOUNT_JSON secret not set, skipping."; echo "ok=false" >> "$GITHUB_OUTPUT"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Build report
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+        run: node radar/report.mjs --month "$(date -u -d 'last month' +%Y-%m)"
+
+      - name: Open a PR with the report
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          month="$(date -u -d 'last month' +%Y-%m)"
+          branch="radar/report-$month"
+          git config user.name "najjar-radar"
+          git config user.email "radar@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add radar/reports
+          git commit -m "radar: search report $month" || exit 0
+          git push -u origin "$branch"
+          gh pr create --title "radar: search report $month" --body "Monthly Search Console report. Quick wins feed issue #34, rising queries feed the next radar run." --label seo
