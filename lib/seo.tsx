@@ -128,6 +128,27 @@ export function websiteJsonLd() {
   }
 }
 
+export const PERSON_ID = `${appConfig.site.url}/#person`
+
+/** Author reference used by BlogPosting and other page-level schema. */
+export function personRef() {
+  return { '@type': 'Person', '@id': PERSON_ID, name: appConfig.author.name, url: `${appConfig.site.url}/` }
+}
+
+/** BreadcrumbList from [name, path] pairs (paths without locale prefix, '' = home). */
+export function breadcrumbJsonLd(locale: string, items: Array<[string, string]>) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map(([name, path], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: absoluteUrl(locale, path),
+    })),
+  }
+}
+
 export function JsonLd({ data }: { data: object | object[] }) {
   return (
     <script

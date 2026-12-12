@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { buildMetadata } from '@/lib/seo'
+import { JsonLd, absoluteUrl, buildMetadata, personRef } from '@/lib/seo'
 import { appConfig } from '@/config/app.config'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
@@ -28,6 +28,17 @@ export default async function BlogPage({ params }: PageProps) {
 
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Blog',
+          url: absoluteUrl(locale, 'blog'),
+          name: t('metaTitle'),
+          inLanguage: locale,
+          author: personRef(),
+          blogPost: posts.map(p => ({ '@type': 'BlogPosting', headline: p.title, url: absoluteUrl(locale, `blog/${p.slug}`) })),
+        }}
+      />
       <SiteTicker items={t('ticker')} />
       <SiteNav active="blog" />
 

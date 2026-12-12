@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Link } from '@/lib/i18n/navigation'
 import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
 import { getProjectDetails } from '@/lib/projects'
-import { buildMetadata } from '@/lib/seo'
+import { JsonLd, breadcrumbJsonLd, buildMetadata } from '@/lib/seo'
 
 // Same inline styles as the live export: screenshots fill their aspect-ratio box
 const fillImage = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' } as const
@@ -38,9 +38,17 @@ export default async function ProjectPage({ params }: PageProps) {
   const t = await getTranslations('project')
 
   const nextHref = `/projects/${p.next.slug}`
+  const tNav = await getTranslations('nav')
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd(locale, [
+          [locale === 'ar' ? 'الرئيسية' : 'Home', ''],
+          [tNav('work'), 'work'],
+          [p.title, `projects/${slug}`],
+        ])}
+      />
       <SiteTicker items={p.tickerItems} />
       <SiteNav active="work" />
 

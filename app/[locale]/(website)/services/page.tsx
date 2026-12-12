@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { buildMetadata } from '@/lib/seo'
+import { JsonLd, PERSON_ID, absoluteUrl, buildMetadata } from '@/lib/seo'
+import { appConfig } from '@/config/app.config'
 import { Link } from '@/lib/i18n/navigation'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
@@ -61,6 +62,28 @@ export default async function ServicesPage({ params }: PageProps) {
 
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'ProfessionalService',
+          '@id': `${appConfig.site.url}/#service`,
+          name: `${appConfig.author.name} · ${appConfig.author.role}`,
+          url: absoluteUrl(locale, 'services'),
+          image: `${appConfig.site.url}/og.png`,
+          email: appConfig.contact.email,
+          address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' },
+          areaServed: [{ '@type': 'City', name: 'Dubai' }, { '@type': 'Country', name: 'United Arab Emirates' }],
+          founder: { '@id': PERSON_ID },
+          hasOfferCatalog: {
+            '@type': 'OfferCatalog',
+            name: t('metaTitle'),
+            itemListElement: services.map(svc => ({
+              '@type': 'Offer',
+              itemOffered: { '@type': 'Service', name: svc.title, description: svc.desc, provider: { '@id': PERSON_ID } },
+            })),
+          },
+        }}
+      />
       <SiteTicker items={t('ticker')} />
       <SiteNav active="services" />
 

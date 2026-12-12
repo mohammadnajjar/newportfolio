@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { buildMetadata } from '@/lib/seo'
+import { JsonLd, PERSON_ID, absoluteUrl, buildMetadata } from '@/lib/seo'
 import { Link } from '@/lib/i18n/navigation'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
@@ -25,6 +25,16 @@ export default async function ContactPage({ params }: PageProps) {
 
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'ContactPage',
+          url: absoluteUrl(locale, 'contact'),
+          inLanguage: locale,
+          about: { '@id': PERSON_ID },
+          mainEntity: { '@id': PERSON_ID },
+        }}
+      />
       <SiteTicker items={t('ticker')} />
       <SiteNav active="contact" />
 
