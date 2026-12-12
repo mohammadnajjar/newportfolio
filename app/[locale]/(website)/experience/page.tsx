@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { buildMetadata } from '@/lib/seo'
+import { JsonLd, absoluteUrl, buildMetadata, personJsonLd } from '@/lib/seo'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
@@ -48,6 +48,7 @@ export default async function ExperiencePage({ params }: PageProps) {
 
   return (
     <>
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personJsonLd(), url: absoluteUrl(locale, 'experience') }} />
       <SiteTicker items={t('ticker')} />
       <SiteNav active="experience" />
 
