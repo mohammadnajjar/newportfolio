@@ -17,9 +17,21 @@
     { "keyword": "multi-tenant laravel", "lang": "en", "cluster": "laravel", "page": "/blog/multi-tenant-laravel/" },
     { "keyword": "laravel modular monolith", "lang": "en", "cluster": "laravel", "page": "/blog/laravel-modular-monolith-vertical-saas/" },
     { "keyword": "ai agents for business gcc", "lang": "en", "cluster": "ai", "page": "/blog/ai-agents-business-gcc-where-authority-stops/" },
-    { "keyword": "ai voice agent telesales", "lang": "en", "cluster": "ai", "page": null },
+    { "keyword": "ai voice agent telesales", "lang": "en", "cluster": "ai", "page": "/blog/ai-voice-agent-telesales-gemini-live-pilot/" },
     { "keyword": "وكلاء الذكاء الاصطناعي للشركات", "lang": "ar", "cluster": "ai", "page": "/ar/blog/ai-agents-business-gcc-where-authority-stops/" },
     { "keyword": "payment gateway integration gulf", "lang": "en", "cluster": "integration", "page": "/blog/payments-in-the-gulf/" },
-    { "keyword": "zero downtime migration mysql", "lang": "en", "cluster": "laravel", "page": "/blog/zero-downtime-migrations/" }
+    { "keyword": "zero downtime migration mysql", "lang": "en", "cluster": "laravel", "page": "/blog/zero-downtime-migrations/" },
+    { "keyword": "محمد نجار", "lang": "ar", "cluster": "brand", "page": "/ar/" },
+    { "keyword": "محمد نجار مهندس حلول", "lang": "ar", "cluster": "brand", "page": "/ar/" },
+    { "keyword": "محمد نجار دبي", "lang": "ar", "cluster": "brand", "page": "/ar/experience/" },
+    { "keyword": "mohammad najjar dubai", "lang": "en", "cluster": "brand", "page": "/" },
+    { "keyword": "mohammad najjar laravel", "lang": "en", "cluster": "brand", "page": "/" },
+    { "keyword": "laravel developer dubai", "lang": "en", "cluster": "laravel", "page": "/services/" },
+    { "keyword": "technical lead dubai", "lang": "en", "cluster": "brand", "page": "/experience/" },
+    { "keyword": "مهندس حلول في دبي", "lang": "ar", "cluster": "brand", "page": "/ar/experience/" },
+    { "keyword": "مطور Laravel في دبي", "lang": "ar", "cluster": "laravel", "page": "/ar/services/" },
+    { "keyword": "go vs laravel", "lang": "en", "cluster": "laravel", "page": "/blog/go-vs-laravel-api-architect-decision-guide/" },
+    { "keyword": "rust for business applications", "lang": "en", "cluster": "architecture", "page": "/blog/rust-for-business-applications-2026-evaluation/" },
+    { "keyword": "mcp server for business", "lang": "en", "cluster": "ai", "page": "/blog/mcp-server-for-business-workflows/" }
   ]
 }
