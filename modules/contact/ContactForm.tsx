@@ -2,7 +2,8 @@
 
 import { Suspense, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { HONEYPOT, submitLead } from '@/lib/leads'
 
 function ContactFormInner() {
   const t = useTranslations('contactPage.form')
@@ -20,6 +21,8 @@ function ContactFormInner() {
 
   const preSelectedService = serviceMap[slug] || ''
   const [submitted, setSubmitted] = useState(false)
+  const [sending, setSending] = useState(false)
+  const LANG = useLocale() === 'ar' ? 'ar' : 'en'
   const [service, setService] = useState(preSelectedService)
 
   const budgetOptions = t.raw('budgetOptions') as string[]
@@ -28,11 +31,17 @@ function ContactFormInner() {
   return (
     <form
       className="contact-form"
-      onSubmit={e => {
+      onSubmit={async e => {
         e.preventDefault()
-        setSubmitted(true)
+        if (sending) return
+        setSending(true)
+        const result = await submitLead(e.currentTarget, LANG)
+        setSending(false)
+        if (result === 'sent') setSubmitted(true)
       }}
     >
+      <input type="text" name={HONEYPOT} tabIndex={-1} autoComplete="off" aria-hidden="true"
+        style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, opacity: 0 }} />
       <h2>{t('title')}</h2>
       <p>{t('subtitle')}</p>
 
@@ -116,7 +125,7 @@ function ContactFormInner() {
         />
       </div>
 
-      <button type="submit">
+      <button type="submit" disabled={sending} aria-busy={sending}>
         {submitted ? t('submitted') : t('submit')} <span className="arrow">↗</span>
       </button>
 
