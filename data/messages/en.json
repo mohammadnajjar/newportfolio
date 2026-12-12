@@ -48,7 +48,7 @@
     "free": "Free"
   },
   "home": {
-    "metaTitle": "Mohammad Najjar · Solution Architect & Technical Lead · Dubai",
+    "metaTitle": "Mohammad Najjar · Solution Architect & Technical Lead, Dubai",
     "metaDesc": "Solution Architect and Technical Lead in Dubai. 120+ production projects across SaaS, ERP, CRM and enterprise integrations for 14+ industries in the GCC.",
     "ticker": "SOLUTION ARCHITECT · TECH LEAD | 120+ SHIPPED PROJECTS | LARAVEL · .NET · REACT · NEXT.JS | DUBAI · GMT+4",
     "hero": {
@@ -1404,7 +1404,7 @@
   },
   "blogPage": {
     "metaTitle": "Blog",
-    "metaDesc": "Notes from the build — Mohammad Najjar writes about SaaS architecture, Laravel at scale, Flutter in production, team leadership, and hard-won lessons from shipping 120+ projects.",
+    "metaDesc": "Mohammad Najjar writes about SaaS architecture, Laravel at scale, Flutter in production, team leadership, and lessons from shipping 120+ projects.",
     "ticker": "NOTES FROM THE BUILD | SAAS · LARAVEL · FLUTTER · LEADERSHIP | NEW POSTS EVERY TWO WEEKS | WRITTEN FROM DUBAI",
     "header": {
       "eyebrow": "The blog",
