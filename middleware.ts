@@ -10,8 +10,8 @@ const INTERNAL = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/i
 /** Public origin for redirects: never the proxy's internal address. */
 function publicOrigin(request: NextRequest, candidate: URL): string {
   if (!INTERNAL.test(candidate.hostname)) {
-    // Behind the TLS-terminating proxy Next sees http; keep the scheme the visitor used.
-    const proto = request.headers.get('x-forwarded-proto')?.split(',')[0].trim() || candidate.protocol.replace(':', '')
+    // Behind the TLS-terminating proxy Next sees http; the public site is always https.
+    const proto = request.headers.get('x-forwarded-proto')?.split(',')[0].trim() || 'https'
     return `${proto}://${candidate.host}`
   }
   const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0].trim()
