@@ -32,6 +32,12 @@
     { "keyword": "مطور Laravel في دبي", "lang": "ar", "cluster": "laravel", "page": "/ar/blog/laravel-developer-dubai-hiring-guide/" },
     { "keyword": "go vs laravel", "lang": "en", "cluster": "laravel", "page": "/blog/go-vs-laravel-api-architect-decision-guide/" },
     { "keyword": "rust for business applications", "lang": "en", "cluster": "architecture", "page": "/blog/rust-for-business-applications-2026-evaluation/" },
-    { "keyword": "mcp server for business", "lang": "en", "cluster": "ai", "page": "/blog/mcp-server-for-business-workflows/" }
+    { "keyword": "mcp server for business", "lang": "en", "cluster": "ai", "page": "/blog/mcp-server-for-business-workflows/" },
+    { "keyword": "go rest api tutorial", "lang": "en", "cluster": "tutorials", "page": "/blog/go-rest-api-tutorial-step-by-step/" },
+    { "keyword": "شرح بناء REST API بلغة Go", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/go-rest-api-tutorial-step-by-step/" },
+    { "keyword": "rust axum api tutorial", "lang": "en", "cluster": "tutorials", "page": "/blog/rust-axum-api-tutorial/" },
+    { "keyword": "شرح بناء API بلغة Rust باستخدام Axum", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/rust-axum-api-tutorial/" },
+    { "keyword": "mcp server tutorial", "lang": "en", "cluster": "tutorials", "page": "/blog/mcp-server-tutorial-typescript/" },
+    { "keyword": "شرح بناء MCP Server", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/mcp-server-tutorial-typescript/" }
   ]
 }
