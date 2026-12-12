@@ -27,7 +27,7 @@
       "Architecture",
       "Multi-tenant"
     ],
-    "lead": "Row-level isolation, shared schema, zero dual-writes. Five years of multi-tenant mistakes condensed into one migration, one middleware, one global scope. The pattern I'd ship on day one of every Laravel SaaS — and the escape hatches that prevent the worst bug in the genre.",
+    "lead": "Row-level isolation, shared schema, zero dual-writes. Five years of multi-tenant mistakes condensed into one migration, one middleware, one global scope. The multi-tenant Laravel architecture I'd ship on day one of every SaaS, and the escape hatches that prevent the worst bug in the genre.",
     "toc": [
       {
         "id": "why-shared",
@@ -93,7 +93,7 @@
       "المعمارية",
       "Multi-tenant"
     ],
-    "lead": "أستخدم عزلاً على مستوى الصف داخل schema مشترك: عمود tenant_id في كل جدول، وmiddleware يحدد المستأجر، وglobal scope يقيّد كل قراءة ويملأ كل كتابة. هذا ما أشحنه في اليوم الأول من كل Laravel SaaS، مع مخارج صريحة تمنع تسرب البيانات بين المستأجرين.",
+    "lead": "أستخدم عزلاً على مستوى الصف داخل schema مشترك: عمود tenant_id في كل جدول، وmiddleware يحدد المستأجر، وglobal scope يقيّد كل قراءة ويملأ كل كتابة. هذه معمارية Laravel متعددة المستأجرين التي أعتمدها من اليوم الأول في كل منصة SaaS، مع مخارج صريحة تمنع تسرب البيانات بين المستأجرين.",
     "toc": [
       {
         "id": "why-shared",

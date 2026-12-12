@@ -18,8 +18,8 @@
   ],
   "en": {
     "title": "Laravel performance optimization: from 8 seconds to 600 ms",
-    "excerpt": "The dashboard was slow and the client was patient — until they weren't. Here's the real profiling log, the five bottlenecks we found, and the fixes that actually moved the needle.",
-    "metaDescription": "The dashboard was slow and the client was patient — until they weren't. Here's the real profiling log, the five bottlenecks we found, and the fixes that…",
+    "excerpt": "The dashboard was slow and the client was patient, until they weren't. Here's the real profiling log, the five bottlenecks we found, and the fixes that actually moved the needle.",
+    "metaDescription": "Laravel performance optimization in practice: the real profiling log, the five bottlenecks we found, and the fixes that took a dashboard from 8s to 600ms.",
     "category": "Performance",
     "thumbLabel": "Laravel",
     "tags": [
@@ -28,7 +28,7 @@
       "MySQL",
       "Profiling"
     ],
-    "lead": "8.1 seconds to 600 milliseconds in 48 hours. No rewrite, no new infrastructure, no team changes. Just five surgical fixes in the right order. The actual queries, the actual numbers, the actual order of operations.",
+    "lead": "This Laravel performance optimization took a dashboard from 8.1 seconds to 600 milliseconds in 48 hours. No rewrite, no new infrastructure, no team changes. Just five surgical fixes in the right order. The actual queries, the actual numbers, the actual order of operations.",
     "toc": [
       {
         "id": "baseline",
@@ -91,7 +91,7 @@
       "MySQL",
       "تحليل الأداء"
     ],
-    "lead": "نزل زمن التحميل من ٨٫١ ثانية إلى ٦٠٠ مللي ثانية خلال ٤٨ ساعة، دون إعادة كتابة أو بنية تحتية جديدة أو تغيير في الفريق. خمسة إصلاحات محددة بالترتيب الصحيح، مع الاستعلامات والأرقام الفعلية.",
+    "lead": "بفضل تحسين أداء Laravel نزل زمن التحميل من ٨٫١ ثانية إلى ٦٠٠ مللي ثانية خلال ٤٨ ساعة، دون إعادة كتابة أو بنية تحتية جديدة أو تغيير في الفريق. خمسة إصلاحات محددة بالترتيب الصحيح، مع الاستعلامات والأرقام الفعلية.",
     "toc": [
       {
         "id": "baseline",

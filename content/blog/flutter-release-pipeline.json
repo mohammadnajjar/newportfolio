@@ -17,7 +17,7 @@
   ],
   "en": {
     "title": "Flutter CI/CD release pipeline: what I set up on day one",
-    "excerpt": "Not on day ninety, when the client asks why the build is broken and the only person with the signing key is on holiday. Flavors, signing, CI, versioning and staged rollout — about a day of work.",
+    "excerpt": "Not on day ninety, when the client asks why the build is broken and the only person with the signing key is on holiday. Flavors, signing, CI, versioning and staged rollout: about a day of work.",
     "metaDescription": "Not on day ninety, when the client asks why the build is broken and the only person with the signing key is on holiday.",
     "category": "Flutter",
     "thumbLabel": "CI/CD",
@@ -27,7 +27,7 @@
       "Fastlane",
       "Release"
     ],
-    "lead": "A mobile release is the one part of the stack you cannot hotfix. Get it wrong and you wait for review, then you wait for users to update. Here is the pipeline I build before writing a single screen, and why it goes in first.",
+    "lead": "A mobile release is the one part of the stack you cannot hotfix. Get it wrong and you wait for review, then you wait for users to update. Here is the Flutter CI/CD release pipeline I build before writing a single screen, and why it goes in first.",
     "toc": [
       {
         "id": "day-one",
@@ -80,7 +80,7 @@
   },
   "ar": {
     "title": "خط إصدار Flutter والتكامل المستمر: ما أُعدّه في اليوم الأول من كل مشروع",
-    "excerpt": "لا في اليوم التسعين، حين يسأل العميل لماذا انكسر البناء ويكون الشخص الوحيد الذي يملك مفتاح التوقيع في إجازة. النكهات، والتوقيع، والتكامل المستمر، والترقيم، والطرح المتدرّج — يوم عمل تقريباً.",
+    "excerpt": "لا في اليوم التسعين، حين يسأل العميل لماذا انكسر البناء ويكون الشخص الوحيد الذي يملك مفتاح التوقيع في إجازة. النكهات، والتوقيع، والتكامل المستمر، والترقيم، والطرح المتدرّج، وكلها في يوم عمل تقريباً.",
     "metaDescription": "لا في اليوم التسعين، حين يسأل العميل لماذا انكسر البناء ويكون الشخص الوحيد الذي يملك مفتاح التوقيع في إجازة.",
     "category": "Flutter",
     "thumbLabel": "CI/CD",
@@ -90,7 +90,7 @@
       "Fastlane",
       "الإصدار"
     ],
-    "lead": "إصدار تطبيق الجوال هو الجزء الوحيد من المنظومة الذي لا تستطيع إصلاحه بترقيع سريع. أخطئ فيه وستنتظر المراجعة، ثم تنتظر المستخدمين ليحدّثوا. هذا هو الخطّ الذي أبنيه قبل كتابة شاشة واحدة، ولماذا يأتي أولاً.",
+    "lead": "إصدار تطبيق الجوال هو الجزء الوحيد من المنظومة الذي لا تستطيع إصلاحه بترقيع سريع. أخطئ فيه وستنتظر المراجعة، ثم تنتظر المستخدمين ليحدّثوا. هذا هو خط إصدار Flutter والتكامل المستمر الذي أبنيه قبل كتابة شاشة واحدة، ولماذا يأتي أولاً.",
     "toc": [
       {
         "id": "day-one",

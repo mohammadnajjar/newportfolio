@@ -17,8 +17,8 @@
   ],
   "en": {
     "title": "SaaS MVP development in six weeks: what I build and what I cut",
-    "excerpt": "Six weeks isn't a deadline — it's a forcing function. The real work is deciding what not to build. Here's the exact list of features I cut every time, the three I refuse to compromise on, and why week 5 is the hardest.",
-    "metaDescription": "Six weeks isn't a deadline — it's a forcing function. The real work is deciding what not to build. Here's the exact list of features I cut every time…",
+    "excerpt": "Six weeks isn't a deadline: it's a forcing function. The real work is deciding what not to build. Here's the exact list of features I cut every time, the three I refuse to compromise on, and why week 5 is the hardest.",
+    "metaDescription": "SaaS MVP development in six weeks: the features I cut every time, the three I refuse to compromise on, and why week 5 is the hardest.",
     "category": "Architecture",
     "thumbLabel": "Ship in six weeks.",
     "tags": [
@@ -29,7 +29,7 @@
       "Laravel",
       "Founders"
     ],
-    "lead": "Six weeks isn't a deadline. It's a forcing function. The real work isn't deciding what to build — it's deciding what not to. After shipping 40+ of these, here's the exact framework, the features I cut every single time, and why week five is always the one that breaks founders.",
+    "lead": "Six weeks isn't a deadline. It's a forcing function. The real work isn't deciding what to build — it's deciding what not to. After shipping 40+ of these, here's my exact framework for SaaS MVP development in six weeks, the features I cut every single time, and why week five is always the one that breaks founders.",
     "toc": [
       {
         "id": "skeleton",
@@ -98,7 +98,7 @@
       "Laravel",
       "مؤسسون"
     ],
-    "lead": "الستة أسابيع قيد وليست موعداً نهائياً فقط. الصعب ليس اختيار ما تبنيه، بل اختيار ما لا تبنيه. بعد أكثر من ٤٠ إطلاقاً، هذا هو الإطار الذي أعتمده، والميزات التي أحذفها دائماً، وسبب كسر الأسبوع الخامس لكثير من المؤسسين.",
+    "lead": "الستة أسابيع قيد وليست موعداً نهائياً فقط. الصعب ليس اختيار ما تبنيه، بل اختيار ما لا تبنيه. بعد أكثر من ٤٠ إطلاقاً، هذا هو الإطار الذي أعتمده في بناء منصة SaaS تجريبية في ستة أسابيع، والميزات التي أحذفها دائماً، وسبب كسر الأسبوع الخامس لكثير من المؤسسين.",
     "toc": [
       {
         "id": "skeleton",

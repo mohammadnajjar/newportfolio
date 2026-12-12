@@ -17,8 +17,8 @@
   ],
   "en": {
     "title": "Arabic RTL web app development: bilingual apps that don't suffer",
-    "excerpt": "A proper RTL implementation isn't a flip — it's a design decision baked in from day one. The five patterns I use on every Arabic project.",
-    "metaDescription": "A proper RTL implementation isn't a flip — it's a design decision baked in from day one. The five patterns I use on every Arabic project.",
+    "excerpt": "A proper RTL implementation isn't a flip: it's a design decision baked in from day one. The five patterns I use on every Arabic project.",
+    "metaDescription": "A proper RTL implementation isn't a flip: it's a design decision baked in from day one. The five patterns I use on every Arabic project.",
     "category": "Architecture",
     "thumbLabel": "RTL",
     "tags": [
@@ -26,7 +26,7 @@
       "Arabic",
       "i18n"
     ],
-    "lead": "Six years of bilingual Arabic-English apps. The first one took six months and I redid the layout twice. The most recent ones add a week of work to an English-only build. The difference isn't talent — it's five patterns, baked in from day one. Bolt them on at the end and you suffer.",
+    "lead": "Six years of Arabic RTL web app development, all of it bilingual Arabic-English. The first one took six months and I redid the layout twice. The most recent ones add a week of work to an English-only build. The difference isn't talent — it's five patterns, baked in from day one. Bolt them on at the end and you suffer.",
     "toc": [
       {
         "id": "not-flip",
@@ -92,7 +92,7 @@
       "العربية",
       "i18n"
     ],
-    "lead": "بعد ست سنوات من بناء تطبيقات عربية وإنجليزية، الفرق بين مشروع يستغرق ستة أشهر وآخر يضيف أسبوعاً واحداً هو خمسة أنماط تُعتمد من اليوم الأول. إن أضفت RTL في نهاية المشروع ستعيد التخطيط أكثر من مرة.",
+    "lead": "بعد ست سنوات من تطوير تطبيقات ويب عربية RTL ثنائية اللغة، الفرق بين مشروع يستغرق ستة أشهر وآخر يضيف أسبوعاً واحداً هو خمسة أنماط تُعتمد من اليوم الأول. إن أضفت RTL في نهاية المشروع ستعيد التخطيط أكثر من مرة.",
     "toc": [
       {
         "id": "not-flip",

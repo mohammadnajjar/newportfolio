@@ -18,8 +18,8 @@
   ],
   "en": {
     "title": "Laravel queues in production: five rules for jobs that survive",
-    "excerpt": "Everything slow eventually gets pushed to a queue — and that is exactly where the bugs go to hide. Idempotency, poison messages, dead letters, and the one metric that tells you the truth.",
-    "metaDescription": "Everything slow eventually gets pushed to a queue — and that is exactly where the bugs go to hide. Idempotency, poison messages, dead letters, and the…",
+    "excerpt": "Everything slow eventually gets pushed to a queue, and that is exactly where the bugs go to hide. Idempotency, poison messages, dead letters, and the one metric that tells you the truth.",
+    "metaDescription": "Laravel queues in production: idempotency, poison messages, dead letters, and the one metric that tells you the truth about your jobs.",
     "category": "Architecture",
     "thumbLabel": "Queues",
     "tags": [
@@ -28,7 +28,7 @@
       "Redis",
       "Reliability"
     ],
-    "lead": "A queue moves work out of the request cycle. It does not make the work correct, and it does not make it visible. Here are the five rules I apply to every Laravel job I have shipped in the last four years, and the incident that taught me each one.",
+    "lead": "A queue moves work out of the request cycle. It does not make the work correct, and it does not make it visible. Here are the five rules I apply to Laravel queues in production, on every job I have shipped in the last four years, and the incident that taught me each one.",
     "toc": [
       {
         "id": "trash-can",
@@ -81,8 +81,8 @@
   },
   "ar": {
     "title": "طوابير المهام في Laravel في الإنتاج: خمس قواعد لمهام تصمد",
-    "excerpt": "كل شيء بطيء ينتهي به المطاف في طابور المهام — وهناك بالضبط تختبئ الأخطاء. التكرار الآمن، الرسائل السامة، الرسائل الميتة، والمقياس الوحيد الذي يقول لك الحقيقة.",
-    "metaDescription": "كل شيء بطيء ينتهي به المطاف في طابور المهام — وهناك بالضبط تختبئ الأخطاء. التكرار الآمن، الرسائل السامة، الرسائل الميتة، والمقياس الوحيد الذي يقول لك…",
+    "excerpt": "كل شيء بطيء ينتهي به المطاف في طابور المهام، وهناك بالضبط تختبئ الأخطاء. التكرار الآمن، الرسائل السامة، الرسائل الميتة، والمقياس الوحيد الذي يقول لك الحقيقة.",
+    "metaDescription": "طوابير المهام في Laravel في الإنتاج: التكرار الآمن، والرسائل السامة، والرسائل الميتة، والمقياس الوحيد الذي يقول لك الحقيقة.",
     "category": "المعمارية",
     "thumbLabel": "الطوابير",
     "tags": [
@@ -91,7 +91,7 @@
       "Redis",
       "الموثوقية"
     ],
-    "lead": "الطابور ينقل العمل خارج دورة الطلب. لا يجعله صحيحاً، ولا يجعله مرئياً. هذه القواعد الخمس التي أطبّقها على كل مهمة Laravel أطلقتها في السنوات الأربع الأخيرة، والحادثة التي علّمتني كل واحدة منها.",
+    "lead": "الطابور ينقل العمل خارج دورة الطلب. لا يجعله صحيحاً، ولا يجعله مرئياً. هذه القواعد الخمس التي أطبّقها على طوابير المهام في Laravel في الإنتاج، على كل مهمة أطلقتها في السنوات الأربع الأخيرة، والحادثة التي علّمتني كل واحدة منها.",
     "toc": [
       {
         "id": "trash-can",

@@ -41,7 +41,7 @@
       "GCC",
       "AI agents"
     ],
-    "lead": "An AI voice agent for telesales works when the model handles the conversation and your code handles everything that costs money. From a Gemini Live API pilot: budget latency per turn, test barge-in on real phone audio, plan Arabic and English switching, hand off early, log every turn, and ban price promises.",
+    "lead": "An AI voice agent telesales teams can rely on works when the model handles the conversation and your code handles everything that costs money. From a Gemini Live API pilot: budget latency per turn, test barge-in on real phone audio, plan Arabic and English switching, hand off early, log every turn, and ban price promises.",
     "toc": [
       {
         "id": "demo-vs-call",
