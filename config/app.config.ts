@@ -6,7 +6,7 @@
 export const appConfig = {
   site: {
     name: 'Mohammad Najjar',
-    title: 'Mohammad Najjar · Solution Architect & Technical Lead · Dubai',
+    title: 'Mohammad Najjar · Solution Architect & Technical Lead, Dubai',
     description:
       'Solution Architect and Technical Lead in Dubai. 120+ production projects across SaaS, ERP, CRM and enterprise integrations for 14+ industries in the GCC.',
     url: 'https://mohammadnajjar.com',

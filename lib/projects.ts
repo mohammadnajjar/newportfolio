@@ -909,3 +909,36 @@ export function getProjectDetails(locale: string): Record<string, ProjectDetail>
 
   return details
 }
+
+/**
+ * Search snippets for case studies whose on-page summary runs past 160 characters.
+ * The visible summary stays as written; only <meta name="description"> uses these.
+ */
+const META_DESCRIPTIONS: Record<'en' | 'ar', Record<string, string>> = {
+  en: {
+    'damin': 'Lead-management CRM with a Contact → Lead → Opportunity → Issue pipeline, a central Stage Engine, JSONB custom fields and a bilingual UI.',
+    'gonsure': 'Insurance lifecycle CRM ingesting GTM DataLayer events via HMAC-verified webhooks, tracking customers in real time across 6 stages and 30 substages.',
+    'leadsbox': 'AI sales CRM at leadsbox.ae: one inbox for Meta, Google and TikTok leads, auto-assigned in 1.2 seconds, with voice-logged calls and enforced follow-ups.',
+    'marah': 'Farm and livestock app connecting breeders, vets and traders: herd management, an in-app marketplace, vet booking and full Arabic/English support.',
+    'reparee': 'The operating system for the modern garage: intake, technician dispatch, parts, billing and insights on one auditable timeline, used in 14 countries.',
+    'sufra-pro': 'All-in-one restaurant SaaS: online and offline POS, kitchen display, self-order kiosks, inventory, delivery and loyalty for many branches in one dashboard.',
+    'we-publishing': 'Customized Laravel 10 education SaaS with database-per-tenant architecture, digital books, a student portal, real-time chat and full Arabic localization.',
+    'ucofy': 'Five integrated apps running the UAE\'s used cooking oil collection lifecycle, from IoT tank monitoring to driver dispatch and regulatory reporting.',
+    'luxam': 'Mobile app and admin dashboard for Luxam Oils. Supervised the backend and coordinated a cross-functional team to ship iOS and Android on schedule.',
+    'lootah-shop': 'Owned end-to-end: backend API, Flutter mobile app and admin dashboard for the complete retail ecosystem of YS Lootah\'s shopping platform.',
+    'lootah-ecommerce': 'Backend API for Lootah\'s main e-commerce mobile app: product catalog, cart, checkout, order management and delivery tracking in one API.',
+  },
+  ar: {
+    'leadsbox': 'نظام CRM بالذكاء الاصطناعي على leadsbox.ae: صندوق وارد موحّد لعملاء Meta وGoogle وTikTok، توزيع تلقائي خلال 1.2 ثانية، وتسجيل صوتي لكل مكالمة.',
+    'marah': 'تطبيق لإدارة المزارع والمواشي يربط المُربّين والأطباء البيطريين والتجّار: إدارة القطيع، سوق إلكتروني، حجز الأطباء، ودعم العربية والإنجليزية.',
+    'reparee': 'نظام تشغيل للورشة الحديثة: الاستقبال، توزيع الفنيين، القطع، الفوترة والتحليلات على خط زمني واحد قابل للتدقيق، في ورش بـ 14 دولة.',
+    'sufra-pro': 'نظام سحابي متكامل لإدارة المطاعم: نقطة بيع أونلاين وأوفلاين، شاشة مطبخ، أكشاك طلب ذاتي، مخزون، توصيل وولاء، لعدة فروع من لوحة واحدة.',
+    'we-publishing': 'منصة SaaS تعليمية مخصّصة على Laravel 10 بقاعدة بيانات لكل مستأجر، مع مكتبة كتب رقمية وبوابة طالب ودردشة فورية وترجمة عربية كاملة.',
+    'ucofy': 'خمسة تطبيقات متكاملة تشغّل دورة جمع زيت الطهي المستعمل في الإمارات، من مراقبة الخزانات بـ IoT إلى توزيع السائقين والتقارير التنظيمية.',
+  },
+}
+
+/** Meta description for a case study: the short snippet when one exists, else the summary. */
+export function getProjectMetaDescription(locale: string, slug: string, summary: string): string {
+  return META_DESCRIPTIONS[locale === 'ar' ? 'ar' : 'en'][slug] ?? summary
+}

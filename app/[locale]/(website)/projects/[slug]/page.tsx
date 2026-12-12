@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Link } from '@/lib/i18n/navigation'
 import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
-import { getProjectDetails } from '@/lib/projects'
+import { getProjectDetails, getProjectMetaDescription } from '@/lib/projects'
 import { JsonLd, breadcrumbJsonLd, buildMetadata } from '@/lib/seo'
 
 // Same inline styles as the live export: screenshots fill their aspect-ratio box
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps) {
     locale,
     path: `projects/${slug}`,
     title: `${p.title} — ${t('metaCaseStudy')}`,
-    description: p.summary,
+    description: getProjectMetaDescription(locale, slug, p.summary),
   })
 }
 
