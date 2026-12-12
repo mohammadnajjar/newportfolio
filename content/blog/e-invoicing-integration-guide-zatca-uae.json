@@ -1,0 +1,170 @@
+{
+  "slug": "e-invoicing-integration-guide-zatca-uae",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 8,
+  "tone": "tone-blue",
+  "filterTags": [
+    "architecture",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "e-invoicing integration",
+    "ar": "ربط الفوترة الإلكترونية"
+  },
+  "sources": [
+    {
+      "title": "UAE Ministry of Finance: eInvoicing",
+      "url": "https://mof.gov.ae/einvoicing/"
+    },
+    {
+      "title": "UAE MoF: ministerial decisions on scope and timelines",
+      "url": "https://mof.gov.ae/en/news/ministry-of-finance-announces-the-issuance-of-two-ministerial-decisions-on-the-scope-of-obligations-and-the-timelines-for-implementing-the-electronic-invoicing-system-2/"
+    },
+    {
+      "title": "Peppol: PINT AE Billing",
+      "url": "https://docs.peppol.eu/poac/ae/pint-ae/"
+    }
+  ],
+  "basedOn": [
+    "Built a reusable multi-tenant ZATCA e-invoicing platform: ERP to XML, signing, QR codes, hash chains, clearance and reporting; designed the UAE Peppol adapter path (private client work, no names)",
+    "UAE MoF eInvoicing page and news release, Peppol PINT AE docs, opened 2026-12-12. ZATCA pages could not be opened from outside Saudi Arabia, so ZATCA mechanics come from the platform work and the existing ZATCA posts"
+  ],
+  "en": {
+    "title": "E-invoicing integration guide: connecting your ERP to ZATCA and UAE PINT AE",
+    "excerpt": "Saudi Arabia wants the invoice cleared by the regulator, the UAE wants it delivered through an accredited provider. One integration layer can serve both if you design it around a canonical invoice.",
+    "metaDescription": "E-invoicing integration guide for Saudi ZATCA and UAE PINT AE: integration layer design, data to clean first, testing, and build or buy choices.",
+    "category": "E-invoicing",
+    "thumbLabel": "ZATCA + PINT AE",
+    "tags": [
+      "E-invoicing",
+      "ZATCA",
+      "PINT AE",
+      "Peppol",
+      "ERP integration"
+    ],
+    "lead": "E-invoicing integration means your ERP sends every invoice, in a structured format, to the right party automatically: to ZATCA's platform in Saudi Arabia, and to an Accredited Service Provider in PINT AE format in the UAE. The two countries differ in where the invoice goes. The work on your side is mostly the same.",
+    "toc": [
+      {
+        "id": "what-it-means",
+        "label": "What the integration actually is"
+      },
+      {
+        "id": "saudi",
+        "label": "Saudi Arabia: ZATCA"
+      },
+      {
+        "id": "uae",
+        "label": "UAE: PINT AE through an ASP"
+      },
+      {
+        "id": "architecture",
+        "label": "One integration layer for both"
+      },
+      {
+        "id": "data",
+        "label": "Clean this data first"
+      },
+      {
+        "id": "failures",
+        "label": "Failures I see most often"
+      },
+      {
+        "id": "build-or-buy",
+        "label": "Build, buy or connect"
+      },
+      {
+        "id": "checklist",
+        "label": "Go-live checklist"
+      }
+    ],
+    "body": "<p>I built a reusable multi-tenant ZATCA e-invoicing platform that takes documents from ERPs and handles XML, signing, QR codes, hash chains, clearance and reporting, and I designed how the UAE Peppol path sits next to it. This guide is the short version of what an <strong>e-invoicing integration</strong> needs on the company side, for Saudi Arabia and the UAE. The Arabic version of this post is the primary one, written for finance and IT teams in the region.</p><h2 id=\"what-it-means\">What the integration actually is</h2><p>A PDF sent by email is not an e-invoice. The UAE <a href=\"https://mof.gov.ae/einvoicing/\">Ministry of Finance eInvoicing page</a> says so directly: PDFs, Word files, images, scans and emails are not eInvoices. An e-invoice is structured data that a machine can validate. Integration means that every invoice and credit note leaves your system in that structure, reaches the right party, and comes back with a status you store.</p><p>That gives every project the same four parts: extract the invoice from the ERP, convert it to the national format, send it, and record the result. Countries change the second and third parts. The first and the fourth are yours in both.</p><h2 id=\"saudi\">Saudi Arabia: ZATCA</h2><p>In the integration phase of Fatoora, your system talks to ZATCA directly:</p><ul><li><strong>Onboarding.</strong> Each invoicing unit (device or solution) is registered and receives a cryptographic stamp identifier (CSID).</li><li><strong>XML, signing and QR.</strong> The invoice is UBL 2.1 XML in ZATCA's profile, signed by your device, with a QR code and the hash of the previous invoice from the same device.</li><li><strong>Clearance for standard B2B invoices.</strong> ZATCA validates and stamps the invoice before the buyer receives it. Your billing waits on that response.</li><li><strong>Reporting for simplified B2C invoices.</strong> You issue to the customer first, then report to ZATCA within the deadline it sets.</li></ul><p>The hard part is not the XML. It is concurrency and state: two workers signing for one device at the same moment fork the hash chain. I explain that failure and the fix in <a href=\"/blog/zatca-invoice-hash-chain-qr-tlv/\">the ZATCA hash chain post</a>.</p><h2 id=\"uae\">UAE: PINT AE through an ASP</h2><p>The UAE chose a decentralised model. The MoF page describes five corners: the supplier, the supplier's Accredited Service Provider (ASP), the buyer's ASP, the buyer, and the tax authority, which receives tax data rather than sitting in the invoice path. Your system sends invoice data in <a href=\"https://docs.peppol.eu/poac/ae/pint-ae/\">PINT AE</a>, the UAE billing specification on Peppol, which covers the invoice and the credit note.</p><p>The <a href=\"https://mof.gov.ae/en/news/ministry-of-finance-announces-the-issuance-of-two-ministerial-decisions-on-the-scope-of-obligations-and-the-timelines-for-implementing-the-electronic-invoicing-system-2/\">announcement of the two ministerial decisions</a> applies the system to B2B and B2G transactions, requires an ASP on both sides, and requires an e-credit note for cancellations, reductions, refunds and errors. It set a threshold of AED 50 million in annual revenue, with larger businesses going first in January 2027 and others in July 2027. The MoF page lists later decisions, so check the current timeline there before you commit a date.</p><p>For an integration team the change is this: you do not call the government. You call your ASP, and you receive asynchronous statuses back. I compare the two models in detail in <a href=\"/blog/uae-e-invoicing-pint-ae-vs-zatca-clearance/\">PINT AE vs ZATCA clearance</a>.</p><h2 id=\"architecture\">One integration layer for both</h2><p>Groups that operate in both countries should not build two separate projects. The design I use has three stages:</p><ol><li><strong>Intake.</strong> A connector per ERP turns the source document into one canonical invoice. It knows nothing about XML.</li><li><strong>Validation.</strong> Totals recompute, tax breakdowns add up, buyer data is complete for B2B, credit notes reference a real original invoice.</li><li><strong>Country adapter.</strong> ZATCA: XML, signing, QR, clearance or reporting. UAE: PINT AE and the ASP's API.</li></ol><p>A validated invoice is stored immutable. Corrections are new documents. Each submission has a business key, and a timeout is treated as an unknown state to reconcile, not a failure to resend. These are the same idempotency rules I use for any ERP integration, described in <a href=\"/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">idempotent webhooks that survive SAP and payments</a>. The full architecture is in <a href=\"/blog/multi-tenant-e-invoicing-zatca-uae/\">multi-tenant e-invoicing for ZATCA and UAE</a>.</p><h2 id=\"data\">Clean this data first</h2><ul><li><strong>Tax identities.</strong> VAT numbers for B2B buyers; in the UAE also the TIN, which is the Peppol address.</li><li><strong>Arabic names.</strong> Saudi invoices need the seller's and buyer's Arabic legal names.</li><li><strong>Tax codes.</strong> Map every ERP tax code to standard, zero-rated, exempt or out of scope, reviewed by your tax adviser.</li><li><strong>No negative invoices.</strong> PINT AE does not allow them, and ZATCA expects credit notes. Move reversals to credit notes with a reason.</li><li><strong>Document types.</strong> Self-billing, exports and deemed supplies each need their own path. List the ones you actually issue.</li></ul><p>If your ERP is SAP S/4HANA, my <a href=\"/blog/sap-s4hana-integration-gcc-guide/\">S/4HANA integration guide for GCC companies</a> covers where this data lives.</p><h2 id=\"failures\">Failures I see most often</h2><p>The same problems come back in almost every e-invoicing project, whatever the ERP:</p><ul><li><strong>Invoices edited after issue.</strong> A user fixes a price on a posted invoice and resends it. The regulator or the buyer's provider now holds a different document than your ledger. The fix is a rule in the ERP, not in the integration: issued means locked.</li><li><strong>Rounding that differs by one fils or halala.</strong> The ERP rounds per line, the format expects totals that match its own calculation. Recompute totals in the validation stage and reject the invoice before it leaves, with a message a finance user can act on.</li><li><strong>Retries that create duplicates.</strong> A timeout is retried blindly, and two submissions exist for one invoice. In Saudi Arabia that can also break the hash chain. Look up the status by your own reference before any resend.</li><li><strong>Rejections nobody sees.</strong> The integration logs a rejection and moves on. Weeks later the buyer refuses to pay because they never received a valid e-invoice. Every rejection needs an owner and an alert.</li><li><strong>Test data that is too clean.</strong> Tests pass with one standard-rated invoice, then production meets a mixed basket with an exempt line and a discount. Build the test set from real invoice types, anonymised.</li></ul><h2 id=\"build-or-buy\">Build, buy or connect</h2><p>In the UAE an ASP is mandatory, so the question is only how your ERP connects to it. In Saudi Arabia you can use your ERP vendor's module, a solution provider, or your own platform. Build only if you serve many entities or tenants, or have several ERPs, and can own signing keys, certificates and tests over years. Otherwise buy, but keep your own canonical invoice and an adapter layer so a provider can be replaced without touching the ERP.</p><h2 id=\"checklist\">Go-live checklist</h2><ol><li>One test invoice for each tax case and document type you issue, passing validation.</li><li>A credit note flow linked to the original invoice.</li><li>A status per invoice: sent, cleared or delivered, rejected, unknown.</li><li>An alert for invoices stuck in a non-final status.</li><li>A daily reconciliation between the ERP and the submissions.</li><li>A runbook for rejections that says who fixes the data and how the invoice is reissued.</li></ol><p>If you want a review of your e-invoicing plan, see my <a href=\"/services/\">services</a> or <a href=\"/contact/\">send me the ERP names and invoice volumes</a>.</p>",
+    "faq": [
+      {
+        "q": "What does e-invoicing integration mean?",
+        "a": "Your ERP sends each invoice and credit note as structured data to the right party automatically and stores the status that comes back. A PDF sent by email does not count as an e-invoice."
+      },
+      {
+        "q": "How is the UAE different from Saudi Arabia?",
+        "a": "In Saudi Arabia your system talks to ZATCA, which clears B2B invoices before the buyer gets them. In the UAE your system talks to an Accredited Service Provider that exchanges the invoice in PINT AE and reports tax data."
+      },
+      {
+        "q": "Can one system serve both countries?",
+        "a": "Yes, if it uses one canonical invoice and a separate adapter per country: XML, signing and clearance for ZATCA, PINT AE and the provider API for the UAE."
+      },
+      {
+        "q": "What should we prepare first?",
+        "a": "Master data: VAT numbers and TINs, Arabic legal names, a reviewed tax code mapping, and credit notes instead of negative invoices."
+      }
+    ]
+  },
+  "ar": {
+    "title": "ربط الفوترة الإلكترونية: دليل ربط أنظمة الشركات مع زاتكا في السعودية وPINT AE في الإمارات",
+    "excerpt": "السعودية تريد الفاتورة معتمدة من زاتكا، والإمارات تريدها مسلّمة عبر مزود خدمة معتمد. طبقة ربط واحدة تخدم البلدين إذا بنيتها حول نموذج فاتورة موحّد.",
+    "metaDescription": "ربط الفوترة الإلكترونية مع زاتكا في السعودية وPINT AE في الإمارات: تصميم طبقة الربط، البيانات التي تنظفها أولاً، الاختبار، وقرار البناء أو الشراء.",
+    "category": "الفوترة الإلكترونية",
+    "thumbLabel": "زاتكا + PINT AE",
+    "tags": [
+      "الفوترة الإلكترونية",
+      "زاتكا",
+      "PINT AE",
+      "Peppol",
+      "ربط أنظمة ERP"
+    ],
+    "lead": "ربط الفوترة الإلكترونية يعني أن يرسل نظامك المحاسبي أو الـ ERP كل فاتورة بصيغة منظّمة إلى الجهة الصحيحة تلقائياً: إلى منصة فاتورة لدى زاتكا في السعودية، وإلى مزود خدمة معتمد بصيغة PINT AE في الإمارات. البلدان يختلفان في وجهة الفاتورة، أما العمل المطلوب منك فمتشابه إلى حد كبير.",
+    "toc": [
+      {
+        "id": "what-it-means",
+        "label": "ما معنى الربط فعلاً"
+      },
+      {
+        "id": "saudi",
+        "label": "السعودية: زاتكا"
+      },
+      {
+        "id": "uae",
+        "label": "الإمارات: PINT AE عبر مزود معتمد"
+      },
+      {
+        "id": "architecture",
+        "label": "طبقة ربط واحدة للبلدين"
+      },
+      {
+        "id": "data",
+        "label": "نظّف هذه البيانات أولاً"
+      },
+      {
+        "id": "failures",
+        "label": "الأخطاء التي أراها أكثر من غيرها"
+      },
+      {
+        "id": "build-or-buy",
+        "label": "تبني أم تشتري أم تربط"
+      },
+      {
+        "id": "checklist",
+        "label": "قائمة التحقق قبل الإطلاق"
+      }
+    ],
+    "body": "<p>بنيت منصة قابلة لإعادة الاستخدام للفوترة الإلكترونية مع زاتكا، متعددة المستأجرين، تستقبل المستندات من أنظمة الـ ERP وتتولى بناء الـ XML والتوقيع ورمز QR وسلسلة الـ hash والاعتماد (clearance) والإبلاغ (reporting)، وصمّمت كيف يقف المسار الإماراتي على Peppol بجانبها. هذا الدليل خلاصة ما يحتاجه <strong>ربط الفوترة الإلكترونية</strong> من جهة الشركة في السعودية والإمارات، مكتوب لفرق المالية والتقنية في المنطقة، بلغة عملية لا بلغة المواصفات.</p><h2 id=\"what-it-means\">ما معنى الربط فعلاً</h2><p>ملف PDF يُرسل بالبريد ليس فاتورة إلكترونية. تقول ذلك صراحة <a href=\"https://mof.gov.ae/einvoicing/\">صفحة الفوترة الإلكترونية في وزارة المالية الإماراتية</a>: ملفات PDF وWord والصور والنسخ الممسوحة والبريد الإلكتروني ليست فواتير إلكترونية. الفاتورة الإلكترونية بيانات منظّمة يستطيع نظام آخر التحقق منها آلياً. والربط يعني أن تخرج كل فاتورة وكل إشعار دائن من نظامك بهذه الصيغة، وتصل إلى الجهة الصحيحة، وترجع بحالة تحفظها عندك.</p><p>لذلك يتكون كل مشروع من أربعة أجزاء: استخراج الفاتورة من الـ ERP، وتحويلها إلى الصيغة الوطنية، وإرسالها، وتسجيل النتيجة. الدولة تغيّر الجزأين الثاني والثالث. أما الأول والرابع فمسؤوليتك في البلدين، وهما أكثر ما يستهلك الوقت.</p><h2 id=\"saudi\">السعودية: زاتكا</h2><p>في مرحلة الربط والتكامل من \"فاتورة\" يتحدث نظامك مع زاتكا مباشرة:</p><ul><li><strong>التسجيل (onboarding).</strong> كل وحدة إصدار فواتير، جهازاً كانت أو حلاً برمجياً، تُسجَّل وتحصل على معرّف ختم تشفيري (CSID).</li><li><strong>الـ XML والتوقيع ورمز QR.</strong> الفاتورة بصيغة UBL 2.1 وفق ملف زاتكا، يوقّعها جهازك، وتحمل رمز QR والـ hash الخاص بالفاتورة السابقة من الجهاز نفسه.</li><li><strong>الاعتماد للفواتير الضريبية القياسية بين الشركات.</strong> تتحقق زاتكا من الفاتورة وتختمها قبل أن تصل إلى المشتري، فدورة الفوترة عندك تنتظر هذا الرد.</li><li><strong>الإبلاغ للفواتير المبسطة للأفراد.</strong> تُصدر الفاتورة للعميل أولاً، ثم تُبلغ بها زاتكا خلال المهلة التي تحددها.</li></ul><p>الصعوبة الحقيقية ليست في الـ XML. هي في التزامن وحالة السلسلة: عاملان يوقّعان لجهاز واحد في اللحظة نفسها يكسران سلسلة الـ hash إلى فرعين. شرحت هذا الخلل وحلّه في <a href=\"/ar/blog/zatca-invoice-hash-chain-qr-tlv/\">مقال سلسلة الهاش في فاتورة زاتكا</a>.</p><h2 id=\"uae\">الإمارات: PINT AE عبر مزود معتمد</h2><p>اختارت الإمارات نموذجاً لامركزياً. تصف صفحة الوزارة خمس زوايا: المورّد، ومزود الخدمة المعتمد للمورّد (ASP)، ومزود المشتري، والمشتري، والهيئة الاتحادية للضرائب التي تستلم بيانات ضريبية ولا تقف في مسار الفاتورة. نظامك يرسل بيانات الفاتورة بصيغة <a href=\"https://docs.peppol.eu/poac/ae/pint-ae/\">PINT AE</a>، وهي مواصفة الفوترة الإماراتية على Peppol، وتغطي الفاتورة وإشعار الدائن.</p><p><a href=\"https://mof.gov.ae/en/news/ministry-of-finance-announces-the-issuance-of-two-ministerial-decisions-on-the-scope-of-obligations-and-the-timelines-for-implementing-the-electronic-invoicing-system-2/\">إعلان الوزارة عن القرارين الوزاريين</a> يطبّق النظام على المعاملات بين الشركات (B2B) وبين الشركات والحكومة (B2G)، ويلزم الطرفين بتعيين مزود خدمة معتمد، ويلزم بإشعار دائن إلكتروني عند الإلغاء أو التخفيض أو الاسترداد أو تصحيح الأخطاء. وحدّد الإعلان سقفاً بإيراد سنوي قدره 50 مليون درهم: المنشآت الأكبر تبدأ في يناير 2027 والبقية في يوليو 2027. صفحة الوزارة تعرض قرارات لاحقة، فراجع الجدول الحالي هناك قبل أن تلتزم بأي تاريخ.</p><p>بالنسبة لفريق الربط، التغيير الجوهري هو: أنت لا تتصل بالجهة الحكومية. تتصل بمزودك، وتستقبل منه حالات غير متزامنة. قارنت النموذجين بالتفصيل في <a href=\"/ar/blog/uae-e-invoicing-pint-ae-vs-zatca-clearance/\">الفوترة الإلكترونية في الإمارات وPINT AE مقابل زاتكا</a>.</p><h2 id=\"architecture\">طبقة ربط واحدة للبلدين</h2><p>المجموعات التي تعمل في البلدين لا يصح أن تبني مشروعين منفصلين. التصميم الذي أستعمله له ثلاث مراحل:</p><ol><li><strong>الاستقبال.</strong> موصل لكل ERP يحوّل المستند المصدر إلى فاتورة موحّدة (canonical). الموصل لا يعرف شيئاً عن الـ XML.</li><li><strong>التحقق.</strong> إعادة حساب المجاميع، وتطابق تفصيل الضريبة، واكتمال بيانات المشتري في فواتير الشركات، وارتباط كل إشعار دائن بفاتورة أصلية حقيقية.</li><li><strong>محوّل الدولة.</strong> لزاتكا: الـ XML والتوقيع والـ QR والاعتماد أو الإبلاغ. للإمارات: صيغة PINT AE والـ API الخاص بالمزود.</li></ol><p>الفاتورة بعد التحقق تُحفظ ولا تُعدّل، والتصحيح يكون بمستند جديد. ولكل إرسال مفتاح عمل، وانتهاء المهلة حالة مجهولة تُطابق بالاستعلام، لا فشل يُعاد إرساله. هي قواعد منع التكرار نفسها التي أطبقها في أي ربط مع ERP، وشرحتها في <a href=\"/ar/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">webhooks لا تكرر العملية مع SAP والدفع</a>. والبنية الكاملة موجودة في <a href=\"/ar/blog/multi-tenant-e-invoicing-zatca-uae/\">الفوترة الإلكترونية متعددة المستأجرين لزاتكا والإمارات</a>.</p><h2 id=\"data\">نظّف هذه البيانات أولاً</h2><p>معظم تأخير مشاريع الفوترة الإلكترونية سببه البيانات لا البرمجة. قبل أي سطر كود:</p><ul><li><strong>الهويات الضريبية.</strong> الرقم الضريبي لكل مشترٍ من الشركات، وفي الإمارات أيضاً الـ TIN الذي يُستعمل عنواناً على Peppol.</li><li><strong>الأسماء بالعربية.</strong> الفواتير السعودية تحتاج الاسم القانوني بالعربية للبائع والمشتري.</li><li><strong>رموز الضريبة.</strong> اربط كل رمز ضريبة في نظامك بفئة: خاضع بالنسبة الأساسية، أو صفري، أو معفى، أو خارج النطاق، ودع مستشارك الضريبي يراجع الجدول.</li><li><strong>لا فواتير سالبة.</strong> PINT AE لا يسمح بها، وزاتكا تتوقع إشعارات دائن. انقل كل عكس إلى إشعار دائن مع سبب.</li><li><strong>أنواع المستندات.</strong> الفوترة الذاتية والتصدير والتوريد المعتبر لكل منها مسار خاص. اكتب قائمة بالأنواع التي تصدرها فعلاً، لا بكل ما في المواصفة.</li></ul><p>إن كان نظامك SAP S/4HANA، فدليلي عن <a href=\"/ar/blog/sap-s4hana-integration-gcc-guide/\">تكامل SAP S/4HANA للشركات في الخليج</a> يوضح أين تعيش هذه البيانات داخله.</p><h2 id=\"failures\">الأخطاء التي أراها أكثر من غيرها</h2><p>المشاكل نفسها تتكرر في كل مشروع فوترة إلكترونية تقريباً، أياً كان الـ ERP:</p><ul><li><strong>تعديل الفاتورة بعد إصدارها.</strong> يصحح مستخدم سعراً في فاتورة مرحّلة ثم يعيد إرسالها، فتصبح لدى زاتكا أو لدى مزود المشتري نسخة تختلف عن دفاترك. الحل قاعدة داخل الـ ERP لا في طبقة الربط: ما صدر يُقفل.</li><li><strong>فرق تقريب بهللة أو فلس.</strong> الـ ERP يقرّب على مستوى البند، والصيغة تتوقع مجاميع تطابق حسابها هي. أعد حساب المجاميع في مرحلة التحقق، وارفض الفاتورة قبل خروجها برسالة يفهمها موظف المالية ويستطيع التصرف بناءً عليها.</li><li><strong>إعادة محاولة تصنع نسخاً مكررة.</strong> تنتهي المهلة فيُعاد الإرسال دون فحص، فيصبح للفاتورة الواحدة إرسالان. وفي السعودية قد يكسر ذلك سلسلة الـ hash أيضاً. استعلم عن الحالة بمرجعك الخاص قبل أي إعادة إرسال.</li><li><strong>رفض لا يراه أحد.</strong> يسجّل نظام الربط الرفض في السجل ويكمل. وبعد أسابيع يرفض المشتري الدفع لأنه لم يستلم فاتورة إلكترونية صحيحة. كل رفض يحتاج مسؤولاً وتنبيهاً.</li><li><strong>بيانات اختبار نظيفة أكثر من اللازم.</strong> تنجح الاختبارات بفاتورة واحدة خاضعة بالنسبة الأساسية، ثم يقابل الإنتاج سلة مختلطة فيها بند معفى وخصم. ابنِ مجموعة الاختبار من أنواع فواتير حقيقية بعد إخفاء بياناتها.</li></ul><h2 id=\"build-or-buy\">تبني أم تشتري أم تربط</h2><p>في الإمارات المزود المعتمد إلزامي، فالسؤال الوحيد هو كيف يتصل نظامك به. في السعودية تستطيع استعمال وحدة مزود الـ ERP، أو مزود حلول، أو منصتك الخاصة. لا تبنِ إلا إذا كنت تخدم كيانات أو مستأجرين كثيرين أو عندك أكثر من ERP، وتستطيع أن تتحمل مسؤولية مفاتيح التوقيع والشهادات والاختبارات لسنوات. غير ذلك اشترِ، لكن احتفظ بنموذج الفاتورة الموحّد وطبقة المحوّلات عندك، حتى تستطيع تبديل المزود دون أن تلمس الـ ERP.</p><h2 id=\"checklist\">قائمة التحقق قبل الإطلاق</h2><ol><li>فاتورة اختبار لكل حالة ضريبية ونوع مستند تصدره، تجتاز التحقق.</li><li>مسار إشعار دائن مرتبط بالفاتورة الأصلية.</li><li>حالة لكل فاتورة: مُرسلة، معتمدة أو مسلّمة، مرفوضة، مجهولة.</li><li>تنبيه للفواتير العالقة في حالة غير نهائية.</li><li>مطابقة يومية بين الـ ERP وما أُرسل فعلاً.</li><li>دليل تشغيل للرفض يحدد من يصلح البيانات وكيف تُعاد الفاتورة.</li></ol><p>إن أردت مراجعة لخطة الفوترة الإلكترونية عندك، فصفحة <a href=\"/ar/services/\">الخدمات</a> توضح طريقة عملي، أو <a href=\"/ar/contact/\">أرسل لي أسماء أنظمة الـ ERP وأحجام الفواتير</a>.</p>",
+    "faq": [
+      {
+        "q": "ما المقصود بربط الفوترة الإلكترونية؟",
+        "a": "أن يرسل نظامك كل فاتورة وإشعار دائن كبيانات منظّمة إلى الجهة الصحيحة تلقائياً، ويحفظ الحالة التي ترجع. ملف PDF يُرسل بالبريد لا يُعد فاتورة إلكترونية."
+      },
+      {
+        "q": "ما الفرق بين الربط في السعودية والإمارات؟",
+        "a": "في السعودية يتصل نظامك بزاتكا، التي تعتمد فواتير الشركات قبل وصولها إلى المشتري. في الإمارات يتصل نظامك بمزود خدمة معتمد يتبادل الفاتورة بصيغة PINT AE ويرفع البيانات الضريبية."
+      },
+      {
+        "q": "هل يخدم نظام واحد البلدين؟",
+        "a": "نعم، إذا بُني على فاتورة موحّدة ومحوّل مستقل لكل دولة: الـ XML والتوقيع والاعتماد لزاتكا، وصيغة PINT AE والـ API الخاص بالمزود للإمارات."
+      },
+      {
+        "q": "بماذا نبدأ؟",
+        "a": "بالبيانات الرئيسية: الأرقام الضريبية والـ TIN، والأسماء القانونية بالعربية، وجدول رموز ضريبة يراجعه مستشار، وإشعارات دائن بدل الفواتير السالبة."
+      }
+    ]
+  }
+}

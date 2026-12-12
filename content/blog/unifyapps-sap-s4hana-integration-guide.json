@@ -1,0 +1,176 @@
+{
+  "slug": "unifyapps-sap-s4hana-integration-guide",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 8,
+  "tone": "tone-ink",
+  "filterTags": [
+    "architecture",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "unifyapps sap integration",
+    "ar": "تكامل UnifyApps مع SAP"
+  },
+  "sources": [
+    {
+      "title": "UnifyApps docs: SAP OData connector",
+      "url": "https://www.unifyapps.com/docs/unify-integrations/sap-odata"
+    },
+    {
+      "title": "UnifyApps docs: SAP RFC connector (IDoc)",
+      "url": "https://unifyapps.com/docs/unify-integrations/sap-rfc"
+    },
+    {
+      "title": "SAP Learning: exploring released APIs",
+      "url": "https://learning.sap.com/courses/practicing-clean-core-extensibility-for-sap-s-4hana-cloud/exploring-released-apis_d80ce197-097e-4e7b-8696-b960738089c7"
+    },
+    {
+      "title": "SAP Learning: making integrations clean core compliant",
+      "url": "https://learning.sap.com/courses/sap-s-4hana-cloud-private-edition-sourcing-and-procurement/exploring-how-to-make-integrations-clean-core-compliant_a7ffbb03-e797-4131-85a8-e22826084cb8"
+    }
+  ],
+  "basedOn": [
+    "Delivered UnifyApps projects: direct-to-consumer commerce integrated with SAP S/4HANA, last-mile delivery, messaging and contact-centre systems; a strategic planning and PMO programme on UnifyApps (private client work, no names)",
+    "UnifyApps SAP OData and SAP RFC connector docs and two SAP Learning lessons, opened 2026-12-12"
+  ],
+  "en": {
+    "title": "UnifyApps SAP integration: connecting S/4HANA with connectors, automations and idempotent flows",
+    "excerpt": "The SAP connectors are the easy part. Business keys, retries, parked errors and a daily reconciliation are what keep a UnifyApps flow from posting the same order twice.",
+    "metaDescription": "UnifyApps SAP integration with S/4HANA: OData vs IDoc connectors, automation design, idempotency, error handling, monitoring, and when to write code.",
+    "category": "Integration",
+    "thumbLabel": "UnifyApps + SAP",
+    "tags": [
+      "UnifyApps",
+      "SAP S/4HANA",
+      "OData",
+      "IDoc",
+      "Low-code integration",
+      "Idempotency"
+    ],
+    "lead": "A UnifyApps SAP integration is a set of automations that move business events between SAP S/4HANA and the systems around it, through the platform's SAP OData and SAP RFC (IDoc) connectors. The connectors are the easy part. The real work is business keys, retries and monitoring, so a timeout never turns into a second sales order.",
+    "toc": [
+      {
+        "id": "shape",
+        "label": "What the integration looks like"
+      },
+      {
+        "id": "connectors",
+        "label": "The two SAP connectors: OData and IDoc"
+      },
+      {
+        "id": "automations",
+        "label": "Designing the automations"
+      },
+      {
+        "id": "idempotency",
+        "label": "Idempotency: SAP must never post twice"
+      },
+      {
+        "id": "errors",
+        "label": "Error handling and replays"
+      },
+      {
+        "id": "monitoring",
+        "label": "Monitoring someone actually reads"
+      },
+      {
+        "id": "low-code-or-code",
+        "label": "Low-code platform or custom code"
+      },
+      {
+        "id": "start",
+        "label": "How I start a project"
+      }
+    ],
+    "body": "<p>I have delivered UnifyApps projects where direct-to-consumer commerce is integrated with SAP S/4HANA, together with last-mile delivery, messaging and contact-centre systems, and I have designed a strategic planning and PMO programme on the same platform. This post is what I would tell a team starting a <strong>UnifyApps SAP integration</strong> today: what the connectors do, how I shape the automations, and where I still write code instead.</p><h2 id=\"shape\">What the integration looks like</h2><p>Most projects have the same shape. Orders, customers and returns are born outside SAP, in a storefront, a CRM or a contact centre. SAP is the system of record for stock, pricing, billing and finance. The integration layer sits in the middle and answers three questions for every event: what does SAP need, in which order, and what happens when SAP says no, or says nothing.</p><ul><li><strong>Into SAP:</strong> a paid web order becomes a sales order, a new customer becomes a business partner, a return becomes a return order.</li><li><strong>Out of SAP:</strong> deliveries, billing documents, stock and price changes flow back to the storefront and to customer messaging.</li><li><strong>Across:</strong> contact-centre agents see order and delivery status in one screen, without SAP GUI.</li></ul><p>On UnifyApps each of these is an automation: a trigger, a few steps, and a connector at each end. The platform hosts and runs them, holds connections and credentials, and keeps run history. What it does not do is choose your business keys or decide what a failure means. That part is design, and it is the same design you would need in code.</p><h2 id=\"connectors\">The two SAP connectors: OData and IDoc</h2><p>Two connectors in the UnifyApps documentation matter for S/4HANA.</p><p>The <a href=\"https://www.unifyapps.com/docs/unify-integrations/sap-odata\">SAP OData connector</a> calls OData services exposed through SAP Gateway. The connection takes the service base URL and Basic, OAuth 2.0 or SAML/SSO authentication, and the services must be activated in SAP Gateway with transaction <code>/IWFND/MAINT_SERVICE</code>. The documented actions include Create Object and Search Objects, purchase order and purchase requisition lookups, and attachments, plus an On New Object trigger.</p><p>The <a href=\"https://unifyapps.com/docs/unify-integrations/sap-rfc\">SAP RFC connector</a> is the IDoc route. The setup is classic ALE: an HTTP destination in SM59 pointing at the UnifyApps webhook, an XML HTTP port in WE21, a logical system for UnifyApps in SALE, and a partner profile in WE20 with the inbound and outbound message types. It gives you Send IDoc, Check IDoc status and a New IDoc trigger. The docs recommend a dedicated SAP integration user, and I agree: give it roles for the services and message types the flows touch, nothing more.</p><p>My rule for choosing:</p><ul><li><strong>OData</strong> when the caller needs an answer now: create a sales order and get its number back, read a price, check whether a customer exists.</li><li><strong>IDoc</strong> for asynchronous, high-volume or SAP-originated messages such as deliveries, invoices and master data distribution, especially when the SAP team already runs ALE and monitors it in WE02.</li></ul><p>SAP's own guidance points the same way. <a href=\"https://learning.sap.com/courses/practicing-clean-core-extensibility-for-sap-s-4hana-cloud/exploring-released-apis_d80ce197-097e-4e7b-8696-b960738089c7\">Released APIs</a> are the interfaces SAP keeps stable from release to release, and you find them on the SAP Business Accelerator Hub. The <a href=\"https://learning.sap.com/courses/sap-s-4hana-cloud-private-edition-sourcing-and-procurement/exploring-how-to-make-integrations-clean-core-compliant_a7ffbb03-e797-4131-85a8-e22826084cb8\">clean core lesson</a> adds that IDocs can still be the recommended choice in some situations, and that transactional interfaces should not be used for mass replication. Before you build, confirm the service you plan to call is released for your S/4HANA edition. A custom OData service over a Z table works, but its upgrade risk becomes yours.</p><h2 id=\"automations\">Designing the automations</h2><p>I design one automation per business event, not one per system. \"Web order paid\" is an automation. \"Sync the storefront\" is not, because nobody can tell you when it is done or what a failure means.</p><p>A typical order flow:</p><ol><li><strong>Receive.</strong> The storefront webhook fires. The automation records the event with its business key and status <code>received</code>, then answers the webhook quickly.</li><li><strong>Map and validate.</strong> Customer, ship-to, material numbers, plant, sales area, shipping condition, tax. If a material has no mapping, stop here with a clear message. Do not let SAP discover it.</li><li><strong>Find or create the business partner.</strong> Search first, create only when the search is empty.</li><li><strong>Create the sales order</strong> through OData, with the web order number in the customer reference field.</li><li><strong>Store the SAP document number</strong> against the web order and set status <code>posted</code>.</li><li><strong>Notify</strong> messaging and the contact centre in a separate automation, so a slow SMS provider never delays SAP.</li></ol><p>Two habits keep this maintainable. First, mapping tables are data, not steps: plant, shipping condition and tax code mappings live in a table the business can edit without a redeploy. Second, automations stay short. A flow with fifteen steps and three branches cannot be retried from the middle. I split at the points where a retry should restart: receive and record, post to SAP, fan out notifications.</p><h2 id=\"idempotency\">Idempotency: SAP must never post twice</h2><p>SAP will time out, and a timeout does not tell you whether the order was created. Every flow that writes to SAP needs an answer for that moment. Mine is the same whether the flow lives in a platform or in code:</p><ul><li><strong>A business key per event</strong>, taken from the source: web order number plus event type. It is recorded before any SAP call.</li><li><strong>Look before you create.</strong> Search SAP by the customer reference. If a sales order already carries it, store that number and stop.</li><li><strong>Unknown is a state.</strong> On a timeout, mark the event <code>unknown</code>, wait, and run the lookup again. Only a confirmed absence allows a new create.</li><li><strong>IDocs have their own check.</strong> Before resending, use Check IDoc status. Status 53 means the application document was posted. Status 51 means SAP rejected the content, which is a data problem to fix, not a reason to send again.</li></ul><p>I wrote the code version of these rules in <a href=\"/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">idempotent webhooks that survive SAP and payments</a>. The platform changes where the logic lives. It does not change the logic.</p><h2 id=\"errors\">Error handling and replays</h2><p>I sort every failure into one of three groups before writing a single retry rule:</p><table><thead><tr><th>Group</th><th>Examples</th><th>What the flow does</th></tr></thead><tbody><tr><td>Transient</td><td>Timeouts, 503s, a document locked by another user</td><td>Retry with backoff, then park</td></tr><tr><td>Data</td><td>Unknown material, blocked customer, missing pricing condition</td><td>Park at once and notify the owner</td></tr><tr><td>Unknown outcome</td><td>Timeout after the request was sent</td><td>Reconcile by lookup, never blind retry</td></tr></tbody></table><p>In SAP projects most failures are data, not technology. Retrying a blocked customer ten times only fills the log. A parked event should reach the person who can fix it, usually the master data or order management team, with the SAP message text, the business key and a way to replay. A replay must reuse the same business key, so it passes through the same idempotency check as the first attempt. Never let an automation turn an error into a log line nobody reads.</p><h2 id=\"monitoring\">Monitoring someone actually reads</h2><p>Run history is for debugging one run. It is not monitoring. For each flow I want:</p><ul><li>counts of received, posted, parked and unknown events for the last hour and the last day;</li><li>the age of the oldest event that is not finished, with an alert when it passes a threshold agreed with the business;</li><li>a daily reconciliation: web orders paid yesterday against SAP sales orders carrying those references. The list of differences is the most useful report in the whole integration;</li><li>on the SAP side, the IDoc monitor (WE02) and the Gateway error log (<code>/IWFND/ERROR_LOG</code>) in the support runbook, so the SAP team and the integration team look at the same evidence.</li></ul><h2 id=\"low-code-or-code\">Low-code platform or custom code</h2><p>I use both, and the line is fairly clear.</p><p><strong>A platform like UnifyApps fits</strong> when there are many systems with ready connectors, the flows are event, map, post, notify, the business wants to see and change mappings, and the company already runs the platform for apps and automations. Change is cheaper there, and the run history is visible to people who do not read code.</p><p><strong>Custom code fits</strong> when the logic is heavy or legally sensitive, when it needs deep unit tests, or when throughput and latency are strict. My <a href=\"/blog/multi-tenant-e-invoicing-zatca-uae/\">multi-tenant e-invoicing platform</a> is code for that reason: signing, hash chains and per-device concurrency need tests at byte level, as I explain in <a href=\"/blog/zatca-invoice-hash-chain-qr-tlv/\">the ZATCA hash chain post</a>.</p><p>The hybrid is often right. Keep the heavy logic in a service with a small API, and call it from the automation. The platform orchestrates, the service computes, and each part is tested where it is strongest. For the wider SAP picture in the region, I wrote a <a href=\"/blog/sap-s4hana-integration-gcc-guide/\">practical guide to SAP S/4HANA integration for GCC companies</a>.</p><h2 id=\"start\">How I start a project</h2><p>If you are looking for a UnifyApps consultant in the UAE for an SAP integration, the first workshop I run is not about the platform. It is a list with one row per event: source system, SAP object, interface (released OData service or IDoc message type), business key, expected volume, and the person who owns it when it fails. That list exposes missing master data, unreleased APIs and unclear ownership in the first week instead of the last. My <a href=\"/services/\">services page</a> describes how I scope this work, or <a href=\"/contact/\">send me your event list</a> and I will tell you where I see risk.</p>",
+    "faq": [
+      {
+        "q": "Which UnifyApps connector should I use for SAP S/4HANA?",
+        "a": "Use the SAP OData connector for real-time calls that need an answer, such as creating a sales order. Use the SAP RFC connector for IDocs when messages are asynchronous, high volume or start in SAP."
+      },
+      {
+        "q": "How do I stop a UnifyApps flow from creating duplicate sales orders in SAP?",
+        "a": "Give each event a business key, store it before calling SAP, search SAP by the customer reference before creating, and treat a timeout as an unknown state to reconcile, not a failure to retry."
+      },
+      {
+        "q": "What SAP setup does the IDoc route need?",
+        "a": "An HTTP destination in SM59, an XML HTTP port in WE21, a logical system in SALE and a partner profile in WE20, plus a dedicated integration user."
+      },
+      {
+        "q": "When is custom code better than a low-code integration platform?",
+        "a": "When the logic is heavy or legally sensitive, needs deep unit tests, or has strict latency and throughput limits. A common answer is a small service with an API that the automation calls."
+      }
+    ]
+  },
+  "ar": {
+    "title": "تكامل UnifyApps مع SAP S/4HANA: الموصلات والأتمتة ومنع الترحيل المكرر",
+    "excerpt": "الموصلات هي الجزء السهل. مفاتيح العمل وإعادة المحاولة وإيقاف الأخطاء والمطابقة اليومية هي ما يمنع تدفقاً على UnifyApps من ترحيل الطلب نفسه مرتين.",
+    "metaDescription": "تكامل UnifyApps مع SAP S/4HANA عملياً: موصل OData مقابل IDoc، تصميم الأتمتة، منع التكرار، معالجة الأخطاء، المراقبة، ومتى تكتب كوداً.",
+    "category": "التكامل",
+    "thumbLabel": "UnifyApps + SAP",
+    "tags": [
+      "UnifyApps",
+      "SAP S/4HANA",
+      "OData",
+      "IDoc",
+      "التكامل منخفض الكود",
+      "منع التكرار"
+    ],
+    "lead": "تكامل UnifyApps مع SAP هو مجموعة من عمليات الأتمتة تنقل أحداث العمل بين SAP S/4HANA والأنظمة المحيطة به، عبر موصلَي SAP OData وSAP RFC للـ IDoc. الموصلات هي الجزء السهل، أما العمل الحقيقي فهو مفاتيح العمل وإعادة المحاولة والمراقبة، حتى لا تتحول مهلة منتهية إلى أمر بيع ثانٍ.",
+    "toc": [
+      {
+        "id": "shape",
+        "label": "كيف يبدو التكامل"
+      },
+      {
+        "id": "connectors",
+        "label": "موصلا SAP: OData وIDoc"
+      },
+      {
+        "id": "automations",
+        "label": "تصميم الأتمتة"
+      },
+      {
+        "id": "idempotency",
+        "label": "منع التكرار: لا ترحيل مرتين"
+      },
+      {
+        "id": "errors",
+        "label": "معالجة الأخطاء وإعادة التشغيل"
+      },
+      {
+        "id": "monitoring",
+        "label": "مراقبة يقرؤها أحد فعلاً"
+      },
+      {
+        "id": "low-code-or-code",
+        "label": "منصة منخفضة الكود أم كود مخصص"
+      },
+      {
+        "id": "start",
+        "label": "كيف أبدأ المشروع"
+      }
+    ],
+    "body": "<p>نفّذت مشاريع على UnifyApps تربط التجارة المباشرة للمستهلك (D2C) مع SAP S/4HANA، ومعها أنظمة التوصيل للميل الأخير والمراسلة ومراكز الاتصال، وصمّمت على المنصة نفسها برنامجاً للتخطيط الاستراتيجي وإدارة المشاريع (PMO). في هذا المقال أكتب ما كنت سأقوله لفريق يبدأ اليوم مشروع <strong>تكامل UnifyApps مع SAP</strong>: ماذا تفعل الموصلات، وكيف أبني الأتمتة، وأين ما زلت أكتب كوداً بدلاً منها.</p><h2 id=\"shape\">كيف يبدو التكامل</h2><p>معظم المشاريع لها الشكل نفسه. الطلبات والعملاء والمرتجعات تولد خارج SAP: في المتجر الإلكتروني أو الـ CRM أو مركز الاتصال. أما SAP فهو المرجع للمخزون والتسعير والفوترة والمالية. طبقة التكامل في المنتصف، وتجيب عن ثلاثة أسئلة لكل حدث: ماذا يحتاج SAP، وبأي ترتيب، وماذا يحدث حين يرفض SAP أو لا يرد أصلاً.</p><ul><li><strong>إلى SAP:</strong> طلب ويب مدفوع يصبح أمر بيع، وعميل جديد يصبح business partner، ومرتجع يصبح أمر إرجاع.</li><li><strong>من SAP:</strong> التسليمات ومستندات الفوترة وتغيّرات المخزون والأسعار ترجع إلى المتجر وإلى رسائل العملاء.</li><li><strong>بين الأنظمة:</strong> موظف مركز الاتصال يرى حالة الطلب والتوصيل في شاشة واحدة، دون أن يفتح SAP GUI.</li></ul><p>على UnifyApps كل واحد من هذه التدفقات عملية أتمتة: trigger، وبضع خطوات، وموصل في كل طرف. المنصة تستضيف التشغيل، وتحفظ الاتصالات وبيانات الدخول، وتسجّل تاريخ كل تشغيل. لكنها لا تختار لك مفاتيح العمل ولا تقرر معنى الفشل. هذا تصميم، وهو التصميم نفسه الذي كنت ستحتاجه لو كتبت كوداً.</p><h2 id=\"connectors\">موصلا SAP: OData وIDoc</h2><p>في وثائق UnifyApps موصلان يهمّان S/4HANA.</p><p><a href=\"https://www.unifyapps.com/docs/unify-integrations/sap-odata\">موصل SAP OData</a> يستدعي خدمات OData المنشورة عبر SAP Gateway. الاتصال يحتاج عنوان الخدمة الأساسي وطريقة مصادقة: Basic أو OAuth 2.0 أو SAML/SSO، ويجب تفعيل الخدمات في SAP Gateway من المعاملة <code>/IWFND/MAINT_SERVICE</code>. الإجراءات الموثّقة تشمل Create Object وSearch Objects، والاستعلام عن أوامر الشراء وطلبات الشراء، والمرفقات، إضافة إلى trigger باسم On New Object.</p><p><a href=\"https://unifyapps.com/docs/unify-integrations/sap-rfc\">موصل SAP RFC</a> هو طريق الـ IDoc. الإعداد هو ALE المعروف: وجهة HTTP في SM59 تشير إلى webhook المنصة، ومنفذ XML HTTP في WE21، ونظام منطقي خاص بـ UnifyApps في SALE، وملف شريك في WE20 بأنواع الرسائل الواردة والصادرة. ويوفّر Send IDoc وCheck IDoc status وtrigger باسم New IDoc. توصي الوثائق بمستخدم SAP مخصص للتكامل، وأنا أوافق: أعطه صلاحيات الخدمات وأنواع الرسائل التي تلمسها التدفقات فقط، لا أكثر.</p><p>قاعدتي في الاختيار:</p><ul><li><strong>OData</strong> حين يحتاج الطرف المستدعي جواباً فورياً: إنشاء أمر بيع واستلام رقمه، أو قراءة سعر، أو التحقق من وجود عميل.</li><li><strong>IDoc</strong> للرسائل غير المتزامنة أو كبيرة الحجم أو التي تبدأ من SAP، مثل التسليمات والفواتير وتوزيع البيانات الرئيسية، خصوصاً إن كان فريق SAP يشغّل ALE أصلاً ويراقبه من WE02.</li></ul><p>وإرشادات SAP نفسها تسير في هذا الاتجاه. <a href=\"https://learning.sap.com/courses/practicing-clean-core-extensibility-for-sap-s-4hana-cloud/exploring-released-apis_d80ce197-097e-4e7b-8696-b960738089c7\">الـ APIs المعتمدة (released)</a> هي الواجهات التي تتعهد SAP بثباتها من إصدار إلى آخر، وتجدها في SAP Business Accelerator Hub. ويضيف <a href=\"https://learning.sap.com/courses/sap-s-4hana-cloud-private-edition-sourcing-and-procurement/exploring-how-to-make-integrations-clean-core-compliant_a7ffbb03-e797-4131-85a8-e22826084cb8\">درس الـ clean core</a> أن الـ IDoc قد يبقى الخيار الموصى به في حالات معينة، وأن الواجهات المخصصة للمعاملات لا تُستعمل للنسخ الجماعي للبيانات. قبل البناء تأكد أن الخدمة التي ستستدعيها معتمدة لنسخة S/4HANA لديك. خدمة OData مخصصة فوق جدول Z تعمل، لكن مخاطر الترقية تصبح مسؤوليتك.</p><h2 id=\"automations\">تصميم الأتمتة</h2><p>أصمّم عملية أتمتة لكل حدث عمل، لا لكل نظام. \"طلب ويب تم دفعه\" عملية أتمتة. أما \"مزامنة المتجر\" فليست كذلك، لأن أحداً لا يستطيع أن يقول لك متى تنتهي أو ماذا يعني فشلها.</p><p>تدفق طلب نموذجي:</p><ol><li><strong>الاستلام.</strong> يصل webhook المتجر، فتسجّل الأتمتة الحدث بمفتاح العمل وحالة <code>received</code>، ثم ترد على الـ webhook بسرعة.</li><li><strong>الربط والتحقق.</strong> العميل وعنوان الشحن وأرقام المواد والمصنع ومنطقة البيع وشرط الشحن والضريبة. إن لم يكن لمادة ما ربط، توقف هنا برسالة واضحة، ولا تترك SAP يكتشف ذلك.</li><li><strong>البحث عن الـ business partner أو إنشاؤه.</strong> ابحث أولاً، وأنشئ فقط حين يكون البحث فارغاً.</li><li><strong>إنشاء أمر البيع</strong> عبر OData، مع رقم طلب الويب في حقل مرجع العميل.</li><li><strong>حفظ رقم مستند SAP</strong> مقابل طلب الويب، وتحويل الحالة إلى <code>posted</code>.</li><li><strong>الإشعار</strong> للمراسلة ومركز الاتصال في أتمتة منفصلة، حتى لا يؤخر مزود رسائل بطيء الترحيل إلى SAP.</li></ol><p>عادتان تحفظان قابلية الصيانة. الأولى: جداول الربط بيانات لا خطوات. ربط المصانع وشروط الشحن ورموز الضريبة يعيش في جدول يعدّله فريق العمل دون إعادة نشر. الثانية: الأتمتة قصيرة. تدفق من خمس عشرة خطوة وثلاثة فروع لا يمكن إعادة تشغيله من المنتصف. أقسّم عند النقاط التي يجب أن تبدأ منها إعادة المحاولة: الاستلام والتسجيل، ثم الترحيل إلى SAP، ثم الإشعارات.</p><h2 id=\"idempotency\">منع التكرار: لا ترحيل مرتين</h2><p>سيتأخر SAP في الرد، والمهلة المنتهية لا تخبرك هل أُنشئ الطلب أم لا. كل تدفق يكتب في SAP يحتاج جواباً لهذه اللحظة، وجوابي واحد سواء كان التدفق على منصة أو في كود:</p><ul><li><strong>مفتاح عمل لكل حدث</strong> يأتي من المصدر: رقم طلب الويب مع نوع الحدث، ويُسجَّل قبل أي استدعاء لـ SAP.</li><li><strong>ابحث قبل أن تنشئ.</strong> ابحث في SAP بمرجع العميل. إن وُجد أمر بيع يحمله، احفظ رقمه وتوقف.</li><li><strong>\"غير معروف\" حالة مستقلة.</strong> عند انتهاء المهلة سجّل الحدث <code>unknown</code>، وانتظر، ثم أعد البحث. لا يُسمح بإنشاء جديد إلا بعد التأكد من عدم الوجود.</li><li><strong>للـ IDoc فحصه الخاص.</strong> قبل إعادة الإرسال استعمل Check IDoc status. الحالة 53 تعني أن المستند رُحّل، والحالة 51 تعني أن SAP رفض المحتوى، وهذه مشكلة بيانات تُصلح، لا سبب لإعادة الإرسال.</li></ul><p>كتبت النسخة البرمجية من هذه القواعد في مقال <a href=\"/ar/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">webhooks لا تكرر العملية مع SAP والدفع</a>. المنصة تغيّر مكان المنطق، ولا تغيّر المنطق نفسه.</p><h2 id=\"errors\">معالجة الأخطاء وإعادة التشغيل</h2><p>قبل أن أكتب أي قاعدة لإعادة المحاولة أصنّف كل فشل في واحدة من ثلاث مجموعات:</p><table><thead><tr><th>المجموعة</th><th>أمثلة</th><th>ما يفعله التدفق</th></tr></thead><tbody><tr><td>مؤقت</td><td>انتهاء مهلة، 503، مستند يقفله مستخدم آخر</td><td>إعادة محاولة بفواصل متزايدة ثم إيقاف</td></tr><tr><td>بيانات</td><td>مادة غير معروفة، عميل محظور، شرط تسعير ناقص</td><td>إيقاف فوري وإشعار المسؤول</td></tr><tr><td>نتيجة مجهولة</td><td>انتهت المهلة بعد إرسال الطلب</td><td>مطابقة بالبحث، لا إعادة عمياء</td></tr></tbody></table><p>في مشاريع SAP معظم الأخطاء أخطاء بيانات لا تقنية. إعادة محاولة عميل محظور عشر مرات لا تفعل شيئاً سوى ملء السجل. الحدث الموقوف يجب أن يصل إلى من يستطيع إصلاحه، غالباً فريق البيانات الرئيسية أو إدارة الطلبات، ومعه نص رسالة SAP ومفتاح العمل وطريقة لإعادة التشغيل. وإعادة التشغيل تستعمل مفتاح العمل نفسه، فتمر بفحص التكرار نفسه الذي مرت به المحاولة الأولى. لا تسمح لأتمتة أن تحوّل خطأً إلى سطر في سجل لا يقرؤه أحد.</p><h2 id=\"monitoring\">مراقبة يقرؤها أحد فعلاً</h2><p>تاريخ التشغيل يفيد في تتبّع تشغيل واحد، لكنه ليس مراقبة. لكل تدفق أريد:</p><ul><li>عدد الأحداث المستلمة والمرحّلة والموقوفة والمجهولة خلال آخر ساعة وآخر يوم؛</li><li>عمر أقدم حدث لم يكتمل، مع تنبيه حين يتجاوز حداً متفقاً عليه مع فريق العمل؛</li><li>مطابقة يومية: طلبات الويب المدفوعة أمس مقابل أوامر البيع في SAP التي تحمل مراجعها. قائمة الفروقات هي أنفع تقرير في التكامل كله؛</li><li>من جهة SAP: مراقب الـ IDoc في WE02 وسجل أخطاء Gateway في <code>/IWFND/ERROR_LOG</code> ضمن دليل الدعم، حتى ينظر فريق SAP وفريق التكامل إلى الدليل نفسه.</li></ul><h2 id=\"low-code-or-code\">منصة منخفضة الكود أم كود مخصص</h2><p>أستعمل الاثنين، والحد بينهما واضح إلى حد كبير.</p><p><strong>منصة مثل UnifyApps تناسب</strong> حين تكثر الأنظمة التي لها موصلات جاهزة، وتكون التدفقات من نوع حدث ثم ربط ثم ترحيل ثم إشعار، ويريد فريق العمل أن يرى جداول الربط ويعدّلها، وتكون الشركة تشغّل المنصة أصلاً للتطبيقات والأتمتة. التغيير هناك أرخص، وتاريخ التشغيل مرئي لمن لا يقرأ الكود.</p><p><strong>الكود المخصص يناسب</strong> حين يكون المنطق ثقيلاً أو حساساً قانونياً، أو يحتاج اختبارات وحدات عميقة، أو حين تكون حدود الأداء والإنتاجية صارمة. منصتي <a href=\"/ar/blog/multi-tenant-e-invoicing-zatca-uae/\">للفوترة الإلكترونية متعددة المستأجرين</a> مكتوبة بالكود لهذا السبب: التوقيع وسلسلة الـ hash والتزامن على مستوى الجهاز تحتاج اختبارات على مستوى البايت، كما شرحت في <a href=\"/ar/blog/zatca-invoice-hash-chain-qr-tlv/\">مقال سلسلة الهاش في زاتكا</a>.</p><p>وكثيراً ما يكون الحل الهجين هو الصحيح: المنطق الثقيل في خدمة صغيرة لها API، والأتمتة تستدعيها. المنصة تنسّق، والخدمة تحسب، وكل جزء يُختبر حيث هو أقوى. وللصورة الأوسع عن SAP في المنطقة كتبت <a href=\"/ar/blog/sap-s4hana-integration-gcc-guide/\">دليلاً عملياً لتكامل SAP S/4HANA للشركات في الخليج</a>.</p><h2 id=\"start\">كيف أبدأ المشروع</h2><p>إن كنت تبحث عن مستشار UnifyApps في الإمارات لتكامل مع SAP، فأول ورشة أعقدها لا تتحدث عن المنصة. هي قائمة فيها صف لكل حدث: النظام المصدر، وكائن SAP، والواجهة (خدمة OData معتمدة أو نوع رسالة IDoc)، ومفتاح العمل، والحجم المتوقع، والشخص المسؤول حين يفشل. هذه القائمة تكشف البيانات الرئيسية الناقصة والـ APIs غير المعتمدة والمسؤولية غير الواضحة في الأسبوع الأول بدل الأخير. صفحة <a href=\"/ar/services/\">الخدمات</a> توضح كيف أحدد نطاق هذا العمل، أو <a href=\"/ar/contact/\">أرسل لي قائمة الأحداث</a> وسأخبرك أين أرى المخاطر.</p>",
+    "faq": [
+      {
+        "q": "أي موصل في UnifyApps أستعمل مع SAP S/4HANA؟",
+        "a": "موصل SAP OData للاستدعاءات الفورية التي تحتاج جواباً، مثل إنشاء أمر بيع. وموصل SAP RFC للـ IDoc حين تكون الرسائل غير متزامنة أو كبيرة الحجم أو تبدأ من SAP."
+      },
+      {
+        "q": "كيف أمنع تدفقاً على UnifyApps من إنشاء أوامر بيع مكررة في SAP؟",
+        "a": "أعطِ كل حدث مفتاح عمل وسجّله قبل استدعاء SAP، وابحث في SAP بمرجع العميل قبل الإنشاء، واعتبر انتهاء المهلة حالة مجهولة تُطابق بالبحث لا فشلاً يُعاد."
+      },
+      {
+        "q": "ما الإعداد المطلوب في SAP لمسار الـ IDoc؟",
+        "a": "وجهة HTTP في SM59، ومنفذ XML HTTP في WE21، ونظام منطقي في SALE، وملف شريك في WE20، مع مستخدم مخصص للتكامل."
+      },
+      {
+        "q": "متى يكون الكود المخصص أفضل من منصة تكامل منخفضة الكود؟",
+        "a": "حين يكون المنطق ثقيلاً أو حساساً قانونياً، أو يحتاج اختبارات عميقة، أو له حدود أداء صارمة. والحل الشائع خدمة صغيرة لها API تستدعيها الأتمتة."
+      }
+    ]
+  }
+}
