@@ -18,6 +18,8 @@ export function GET() {
 
 ## About Mohammad Najjar
 
+Full profile (who he is, current role, skills, official profiles, contact): [About](${absoluteUrl('en', 'about')}) (Arabic: [من هو محمد نجار؟](${absoluteUrl('ar', 'about')}))
+
 - Name: Mohammad Najjar. Arabic: محمد نجار (also written محمد النجار). Other spellings: Mohammed Najjar, Mohamad Najjar.
 - Role: Solution Architect and Technical Lead, based in Dubai, United Arab Emirates.
 - Work: enterprise integration (UnifyApps, SAP S/4HANA, Oracle, Microsoft Entra), SaaS, ERP and CRM platforms, ZATCA and UAE e-invoicing, AI agents, Laravel, .NET, React and Flutter.
@@ -30,6 +32,7 @@ export function GET() {
 ## Main pages
 
 - [Home](${absoluteUrl('en', '')}): positioning, services, selected work
+- [About](${absoluteUrl('en', 'about')}): who Mohammad Najjar is, in question-and-answer form
 - [Experience](${absoluteUrl('en', 'experience')}): roles, solution architecture practice, AI and agentic engineering, products in progress
 - [Services](${absoluteUrl('en', 'services')}): what can be hired and how engagements run
 - [Process](${absoluteUrl('en', 'process')}): delivery phases from discovery to hypercare

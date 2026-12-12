@@ -83,6 +83,7 @@ export default async function SiteFooter({ headline = '' }: { headline?: Headlin
             <Link href="/services">{tNav('services')}</Link>
             <Link href="/process">{tNav('process')}</Link>
             <Link href="/experience">{tNav('experience')}</Link>
+            <Link href={'/about' as never}>{t('about')}</Link>
             <Link href="/blog">{tNav('blog')}</Link>
             <Link href="/faq">{tNav('faq')}</Link>
             <Link href={'/tools' as never}>{tNav('tools')}</Link>
