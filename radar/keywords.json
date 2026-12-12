@@ -44,6 +44,12 @@
     { "keyword": "rust axum api tutorial", "lang": "en", "cluster": "tutorials", "page": null },
     { "keyword": "شرح بناء API بلغة Rust باستخدام Axum", "lang": "ar", "cluster": "tutorials", "page": null },
     { "keyword": "mcp server tutorial", "lang": "en", "cluster": "tutorials", "page": "/blog/mcp-server-tutorial-typescript/" },
-    { "keyword": "شرح بناء MCP Server", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/mcp-server-tutorial-typescript/" }
+    { "keyword": "شرح بناء MCP Server", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/mcp-server-tutorial-typescript/" },
+    { "keyword": "ai agent tutorial", "lang": "en", "cluster": "tutorials", "page": "/blog/ai-agent-tool-calling-tutorial/" },
+    { "keyword": "شرح بناء وكيل ذكاء اصطناعي", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/ai-agent-tool-calling-tutorial/" },
+    { "keyword": "next.js rtl", "lang": "en", "cluster": "tutorials", "page": "/blog/nextjs-rtl-arabic-i18n-tutorial/" },
+    { "keyword": "شرح دعم العربية RTL في Next.js", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/nextjs-rtl-arabic-i18n-tutorial/" },
+    { "keyword": "dockerize a laravel app", "lang": "en", "cluster": "tutorials", "page": "/blog/laravel-docker-tutorial/" },
+    { "keyword": "شرح Docker لتطبيق Laravel", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/laravel-docker-tutorial/" }
   ]
 }
