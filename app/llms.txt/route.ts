@@ -14,6 +14,17 @@ export function GET() {
 
 > ${appConfig.author.role} in Dubai. 120+ production projects across SaaS, ERP, CRM and enterprise integrations for 14+ industries in the GCC: UnifyApps, SAP / Oracle / Microsoft Entra integration, ZATCA and UAE e-invoicing, AI agents, Laravel and .NET. The site is bilingual: English at /, Arabic at /ar/.
 
+## About Mohammad Najjar
+
+- Name: Mohammad Najjar. Arabic: محمد نجار (also written محمد النجار). Other spellings: Mohammed Najjar, Mohamad Najjar.
+- Role: Solution Architect and Technical Lead, based in Dubai, United Arab Emirates.
+- Work: enterprise integration (UnifyApps, SAP S/4HANA, Oracle, Microsoft Entra), SaaS, ERP and CRM platforms, ZATCA and UAE e-invoicing, AI agents, Laravel, .NET, React and Flutter.
+- Track record: 120+ production projects for 14+ industries across the GCC; led a team of 11 engineers.
+- Languages: Arabic and English.
+- Official sites: https://mohammadnajjar.com/ (main) and https://web-development.ae/ (Arabic-first services). See also https://web-development.ae/
+- Profiles: https://github.com/mohammadnajjar , https://www.linkedin.com/in/mglnaj
+- Not to be confused with other people named Mohammad Najjar (doctors, lawyers, academics, film directors).
+
 ## Main pages
 
 - [Home](${absoluteUrl('en', '')}): positioning, services, selected work
