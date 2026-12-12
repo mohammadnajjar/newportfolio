@@ -234,7 +234,7 @@
     "cta": "See how I work"
   },
   "workPage": {
-    "metaTitle": "Work — 120+ Projects",
+    "metaTitle": "Portfolio: 120+ SaaS, Web & App Projects",
     "metaDesc": "Selected work from 120+ shipped projects. SaaS, IoT, mobile apps, e-commerce, and corporate websites.",
     "ticker": "SELECTED WORK · 2019 — 2026 | 120+ PROJECTS SHIPPED | DUBAI · MENA · WORLDWIDE | SAAS · ENTERPRISE · MOBILE · IOT",
     "header": {
@@ -259,7 +259,7 @@
     }
   },
   "servicesPage": {
-    "metaTitle": "Services",
+    "metaTitle": "SaaS & App Development Services in Dubai",
     "metaDesc": "SaaS MVP, Enterprise platforms, mobile apps, performance audits, and fractional CTO. Fixed pricing, real accountability.",
     "ticker": "SERVICES · FIXED PRICING | NO RETAINERS UNLESS YOU WANT ONE | DUBAI · GMT+4 | 6+ YEARS · 120+ PROJECTS",
     "header": {
@@ -646,7 +646,7 @@
     }
   },
   "processPage": {
-    "metaTitle": "Process",
+    "metaTitle": "Software Development Process, Step by Step",
     "metaDesc": "Six clearly-defined stages from first call to post-launch support. Transparent, fixed-price, weekly demos.",
     "ticker": "PROCESS · DISCOVERY → PROPOSAL → DESIGN → SPRINTS → LAUNCH → SUPPORT | WEEKLY DEMOS | YOUR CODE · YOUR CLOUD",
     "header": {
@@ -823,7 +823,7 @@
     }
   },
   "faqPage": {
-    "metaTitle": "FAQ",
+    "metaTitle": "Software Project FAQ: Pricing & Process",
     "metaDesc": "Frequently asked questions about working together — availability, pricing, payment, IP, and support.",
     "ticker": "FAQ · ANSWERS BEFORE YOU ASK | AVAILABILITY · PRICING · IP · SUPPORT | EMAIL ME ANYTIME",
     "header": {
@@ -957,7 +957,7 @@
     }
   },
   "contactPage": {
-    "metaTitle": "Contact",
+    "metaTitle": "Contact a Solution Architect in Dubai",
     "metaDesc": "Get in touch — email, WhatsApp, LinkedIn, or book a free 30-minute discovery call. Replies in under 4 hours, GMT+4.",
     "ticker": "CONTACT · DUBAI · GMT+4 | RESPONSE UNDER 4H IN BUSINESS HOURS | FREE NDA · FREE DISCOVERY CALL",
     "header": "Get in touch",

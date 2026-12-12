@@ -6,7 +6,7 @@ import { BlogTOC } from '@/modules/blog'
 import { FAQAccordion } from '@/modules/faq'
 import { isolateLatin, isolateLatinHtml } from '@/lib/bidi'
 import { getBlogPostBodies, getBlogPosts } from '@/lib/blog-posts'
-import { JsonLd, absoluteUrl, buildMetadata, toIsoDate } from '@/lib/seo'
+import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, personRef, toIsoDate } from '@/lib/seo'
 import { appConfig } from '@/config/app.config'
 
 interface PageProps {
@@ -60,8 +60,15 @@ export default async function BlogPostPage({ params }: PageProps) {
     image: `${appConfig.site.url}/og.png`,
     ...(published ? { datePublished: published, dateModified: modified } : {}),
     ...(post.sources?.length ? { citation: post.sources.map(s => s.url) } : {}),
-    author: { '@type': 'Person', name: appConfig.author.name, url: `${appConfig.site.url}/` },
+    author: personRef(),
+    publisher: { '@id': PERSON_ID },
   }
+  const tNav = await getTranslations('nav')
+  const breadcrumbLd = breadcrumbJsonLd(locale, [
+    [locale === 'ar' ? 'الرئيسية' : 'Home', ''],
+    [tNav('blog'), 'blog'],
+    [post.title, `blog/${slug}`],
+  ])
 
   // Arabic pages: isolate Latin runs so quotes and punctuation stay in place (display only, not metadata).
   const ar = locale === 'ar' && post.bodyLang !== 'en'
@@ -71,7 +78,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   return (
     <>
-      <JsonLd data={articleLd} />
+      <JsonLd data={[articleLd, breadcrumbLd]} />
       <SiteTicker items={`${t('tickerBy')} · ${post.category.toUpperCase()} | ${post.readTime.toUpperCase()} | ${t('tickerAuthor')}`} />
       <SiteNav active="blog" />
 
