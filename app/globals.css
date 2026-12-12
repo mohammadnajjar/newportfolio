@@ -1,5 +1,5 @@
 /* ============================================================
-   Najjar.dev — Portfolio styles
+   Mohammad Najjar — Portfolio styles
    ------------------------------------------------------------
    Sections:
    1. Design tokens & reset
@@ -193,6 +193,7 @@ nav.site-nav {
 }
 
 .logo {
+  white-space: nowrap;
   font-family: var(--font-display);
   font-size: 22px;
   font-weight: 900;

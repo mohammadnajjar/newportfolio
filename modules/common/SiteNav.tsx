@@ -24,7 +24,7 @@ export default function SiteNav({ active }: { active?: string }) {
   return (
     <div className="container">
       <nav className="site-nav">
-        <Link href="/" className="logo">Najjar.dev</Link>
+        <Link href="/" className="logo">Mohammad Najjar</Link>
         <div className={`nav-links${open ? ' open' : ''}`}>
           {navIds.map(id => (
             <Link
