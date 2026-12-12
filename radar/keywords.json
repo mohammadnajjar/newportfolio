@@ -35,8 +35,8 @@
     { "keyword": "mcp server for business", "lang": "en", "cluster": "ai", "page": "/blog/mcp-server-for-business-workflows/" },
     { "keyword": "go rest api tutorial", "lang": "en", "cluster": "tutorials", "page": "/blog/go-rest-api-tutorial-step-by-step/" },
     { "keyword": "شرح بناء REST API بلغة Go", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/go-rest-api-tutorial-step-by-step/" },
-    { "keyword": "rust axum api tutorial", "lang": "en", "cluster": "tutorials", "page": "/blog/rust-axum-api-tutorial/" },
-    { "keyword": "شرح بناء API بلغة Rust باستخدام Axum", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/rust-axum-api-tutorial/" },
+    { "keyword": "rust axum api tutorial", "lang": "en", "cluster": "tutorials", "page": null },
+    { "keyword": "شرح بناء API بلغة Rust باستخدام Axum", "lang": "ar", "cluster": "tutorials", "page": null },
     { "keyword": "mcp server tutorial", "lang": "en", "cluster": "tutorials", "page": "/blog/mcp-server-tutorial-typescript/" },
     { "keyword": "شرح بناء MCP Server", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/mcp-server-tutorial-typescript/" }
   ]
