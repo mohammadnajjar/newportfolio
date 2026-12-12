@@ -1,0 +1,155 @@
+{
+  "slug": "zatca-invoice-hash-chain-qr-tlv",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 4,
+  "tone": "tone-ink",
+  "filterTags": [
+    "architecture",
+    "laravel",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "zatca invoice hash chain",
+    "ar": "سلسلة الهاش في فاتورة زاتكا"
+  },
+  "sources": [
+    {
+      "title": "ZATCA E-Invoicing Detailed Technical Guideline",
+      "url": "https://zatca.gov.sa/en/E-Invoicing/Introduction/Guidelines/Documents/E-invoicing-Detailed-Technical-Guideline.pdf"
+    },
+    {
+      "title": "ZATCA Electronic Invoice Security Features Implementation Standards",
+      "url": "https://zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_Security_Features_Implementation_Standards_vF.pdf"
+    },
+    {
+      "title": "ZATCA Electronic Invoice XML Implementation Standard",
+      "url": "https://zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_XML_Implementation_Standard_%20vF.pdf"
+    }
+  ],
+  "basedOn": [
+    "Hands-on work: multi-tenant e-invoicing platform for ZATCA Phase 2 (signing queue, per-device chain), spoke of the published pillar post",
+    "ZATCA public technical documentation (Security Features standard, Detailed Technical Guideline)"
+  ],
+  "en": {
+    "title": "The ZATCA invoice hash chain: why concurrent signing forks it",
+    "excerpt": "How the previous-invoice hash links invoices per device, why two workers signing at once break the chain, and what the QR code actually carries.",
+    "metaDescription": "The ZATCA invoice hash chain explained: PIH per device, why concurrent signing forks it, locking, queue lanes, recovery and QR TLV fields.",
+    "category": "E-invoicing",
+    "thumbLabel": "Hash chain",
+    "tags": [
+      "ZATCA",
+      "E-invoicing",
+      "Hash chain",
+      "Queues",
+      "QR code"
+    ],
+    "lead": "The ZATCA invoice hash chain links each invoice to the one before it through the previous invoice hash (PIH), per device. Two workers signing for the same device at once read the same PIH and fork the chain. Fix it with one lock and one queue lane per device.",
+    "toc": [
+      {
+        "id": "how-chain-works",
+        "label": "How the chain links invoices"
+      },
+      {
+        "id": "why-forks",
+        "label": "Why concurrent signing forks it"
+      },
+      {
+        "id": "lock-and-lane",
+        "label": "One lock, one queue lane per device"
+      },
+      {
+        "id": "recovery",
+        "label": "Recovering a broken chain"
+      },
+      {
+        "id": "qr-tlv",
+        "label": "What the QR TLV contains"
+      }
+    ],
+    "body": "<p>The ZATCA invoice hash chain is simple on paper and unforgiving in production. Every invoice carries the hash of the one before it. If your system ever signs two invoices from the same position, the chain forks, and you cannot quietly repair it. This post is the part of my <a href=\"/blog/multi-tenant-e-invoicing-zatca-uae/\">multi-tenant e-invoicing design</a> that I would not let anyone improvise.</p><h2 id=\"how-chain-works\">How the chain links invoices</h2><p>Each invoice has two fields that matter here. The invoice counter value (ICV) is a number that goes up by one per invoice. The previous invoice hash (PIH) is the hash of the last invoice you issued. Both are defined in ZATCA's <a href=\"https://zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_Security_Features_Implementation_Standards_vF.pdf\">Security Features Implementation Standards</a>, and the steps are walked through in the <a href=\"https://Zatca.gov.sa/en/E-Invoicing/Introduction/Guidelines/Documents/E-invoicing-Detailed-Technical-Guideline.pdf\">Detailed Technical Guideline</a>.</p><p>The hash is SHA-256 over the canonicalized invoice XML, with the signature, QR and extension elements excluded, then Base64 encoded. Check the exact exclusion list against the <a href=\"https://Zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_XML_Implementation_Standard_%20vF.pdf\">XML Implementation Standard</a> for the version you target. A single stray whitespace changes the hash.</p><p>The first invoice of a device has no predecessor, so the standard gives a fixed seed value for the PIH. Every later invoice reads the hash of the one before it.</p><p>The key word is <strong>device</strong>. The chain belongs to one onboarded device (one CSID), not to the taxpayer and not to the platform. A merchant with three registers has three chains. In a multi-tenant platform that means the unit of ordering is the device row, not the tenant.</p><h2 id=\"why-forks\">Why concurrent signing forks it</h2><p>The failure is a plain race condition. Worker A reads the latest hash for device 7. Worker B reads the same hash a few milliseconds later. Both build an invoice with ICV 41 and the same PIH. Both sign. Both submit.</p><p>Now you have two invoices claiming the same position. Whichever ZATCA accepts first wins, and the other is rejected or leaves a gap that no later invoice can legitimately point to. Your next invoice has to choose a side.</p><p>It happens more often than you would think, for three reasons:</p><ul><li>Retries. A job times out after signing, the queue retries it, and the retry signs again with a new PIH.</li><li>Horizontal scaling. Adding workers is the standard answer to load, and it is the exact thing that creates the race.</li><li>Bulk imports. A merchant uploads 2,000 invoices and your fan-out dispatches them in parallel.</li></ul><p>The lesson is the same one from my post on <a href=\"/blog/laravel-queues-that-dont-lie/\">queues that survive production</a>: concurrency is the default, and ordering has to be built.</p><h2 id=\"lock-and-lane\">One lock, one queue lane per device</h2><p>I use two layers, because either alone has a hole.</p><ol><li><strong>One lane per device.</strong> Signing jobs go to a queue keyed by device id, processed one at a time. Throughput scales across devices, never within one.</li><li><strong>A lock around the critical section.</strong> Inside the job, take a row lock on the device record, read the last hash and counter, build, sign, and write the new hash and counter in the same transaction. Release only after commit.</li></ol><p>The lock protects you when the lane guarantee fails: a deploy that starts a second consumer, a retry that overlaps with the original, someone running a manual command. The lane protects you from queueing up thousands of jobs waiting on one lock.</p><pre><code>DB::transaction(function () use ($deviceId, $invoice) {\n    $device = Device::whereKey($deviceId)->lockForUpdate()->first();\n    $invoice->icv = $device->last_icv + 1;\n    $invoice->pih = $device->last_hash;\n    $signed = $signer->sign($invoice);\n    $device->update(['last_icv' => $invoice->icv, 'last_hash' => $signed->hash]);\n});</code></pre><p>Two rules I do not bend. Signing and the state update commit together, so a crash cannot leave a signed invoice the device does not know about. And a retry reuses the already signed invoice if it exists. It never signs again.</p><p>Submission to ZATCA can then be asynchronous and parallel, because the order is already fixed in your database. Do not confuse signing order with transport order.</p><h2 id=\"recovery\">Recovering a broken chain</h2><p>Prevention matters because recovery is limited. You cannot rewrite a signed invoice. What I do instead:</p><ul><li><strong>Find the divergence.</strong> Compare your stored chain, ICV by ICV, with what was accepted. The first mismatch is the fork point.</li><li><strong>Keep the accepted branch.</strong> ZATCA's accepted state is the truth. Anything signed on a losing branch is marked as not issued in your ledger, with the reason.</li><li><strong>Reset the device pointer.</strong> Set the last hash and counter to the last accepted invoice and resume. Re-issue the losing invoices as new ones, with their own new ICV.</li><li><strong>If it keeps happening, onboard a new device.</strong> A fresh CSID starts a fresh chain, and the old one is closed. This is the last resort, not the plan.</li></ul><p>Which of these your merchant is allowed to do, and what must be documented for the tax authority, depends on the rules in force. Confirm with the current ZATCA guidance and the merchant's adviser. I do not treat any recovery as automatic.</p><h2 id=\"qr-tlv\">What the QR TLV contains</h2><p>The QR code is a Base64 string of TLV data: tag, length, value, repeated. Phase 1 used five tags: seller name, VAT registration number, timestamp, invoice total with VAT, and VAT amount.</p><table><thead><tr><th>Tag</th><th>Content</th></tr></thead><tbody><tr><td>1</td><td>Seller name</td></tr><tr><td>2</td><td>VAT registration number</td></tr><tr><td>3</td><td>Invoice timestamp</td></tr><tr><td>4</td><td>Total with VAT</td></tr><tr><td>5</td><td>VAT amount</td></tr><tr><td>6</td><td>Invoice hash</td></tr><tr><td>7</td><td>ECDSA signature</td></tr><tr><td>8</td><td>ECDSA public key</td></tr><tr><td>9</td><td>ZATCA's stamp over the key (simplified invoices)</td></tr></tbody></table><p>Phase 2 adds the hash, signature and key, so a scanner can verify the invoice offline. Two bugs I see often: length counted in characters instead of bytes (Arabic seller names are multi-byte in UTF-8), and a timestamp format that differs from the XML. Encode the length in bytes, and decode your own QR in a test.</p><p>If you run many merchants, this is the work that makes <a href=\"/services/\">the platform</a> trustworthy at scale. If you have a chain that already forked, <a href=\"/contact/\">send me the symptoms</a>.</p>",
+    "faq": [
+      {
+        "q": "What is the ZATCA invoice hash chain?",
+        "a": "Each invoice stores the hash of the previous invoice (PIH) plus an incrementing counter (ICV), per onboarded device. It makes the sequence tamper-evident."
+      },
+      {
+        "q": "Why does concurrent signing break the chain?",
+        "a": "Two workers read the same last hash, sign two invoices at the same position, and the chain forks. Only one branch can be accepted."
+      },
+      {
+        "q": "Is the chain per taxpayer or per device?",
+        "a": "Per device. Each onboarded device has its own counter and hash sequence, so a multi-register merchant has several chains."
+      },
+      {
+        "q": "What does the QR code contain?",
+        "a": "A Base64 TLV string. Tags 1 to 5 are seller, VAT number, timestamp, total and VAT. Phase 2 adds the invoice hash, signature, public key and, for simplified invoices, ZATCA's stamp."
+      },
+      {
+        "q": "Can I fix a forked chain?",
+        "a": "You cannot edit signed invoices. You align your records to what ZATCA accepted, reset the device pointer and re-issue the rejected invoices, or onboard a new device as a last resort."
+      }
+    ]
+  },
+  "ar": {
+    "title": "سلسلة الهاش في فاتورة زاتكا: لماذا يكسرها التوقيع المتزامن",
+    "excerpt": "كيف يربط hash الفاتورة السابقة الفواتير لكل جهاز، ولماذا يكسر توقيع عاملين في نفس اللحظة السلسلة، وماذا يحمل رمز QR فعلاً.",
+    "metaDescription": "سلسلة الهاش في فاتورة زاتكا: PIH لكل جهاز، لماذا يكسرها التوقيع المتزامن، الأقفال والـ queue، الاستعادة وحقول QR TLV.",
+    "category": "الفوترة الإلكترونية",
+    "thumbLabel": "سلسلة الهاش",
+    "tags": [
+      "زاتكا",
+      "الفوترة الإلكترونية",
+      "Hash chain",
+      "Queue",
+      "QR"
+    ],
+    "lead": "سلسلة الهاش في فاتورة زاتكا تربط كل فاتورة بسابقتها عبر hash الفاتورة السابقة (PIH) لكل جهاز. إذا وقّع عاملان لنفس الجهاز معاً قرآ نفس الـ PIH وانقسمت السلسلة. الحل: قفل واحد و queue lane واحد لكل جهاز.",
+    "toc": [
+      {
+        "id": "how-chain-works",
+        "label": "كيف تربط السلسلة الفواتير"
+      },
+      {
+        "id": "why-forks",
+        "label": "لماذا يكسرها التوقيع المتزامن"
+      },
+      {
+        "id": "lock-and-lane",
+        "label": "قفل واحد ومسار queue لكل جهاز"
+      },
+      {
+        "id": "recovery",
+        "label": "استعادة سلسلة مكسورة"
+      },
+      {
+        "id": "qr-tlv",
+        "label": "ماذا يحمل QR بصيغة TLV"
+      }
+    ],
+    "body": "<p>سلسلة الهاش في فاتورة زاتكا بسيطة على الورق، وقاسية في الإنتاج. كل فاتورة تحمل hash الفاتورة التي قبلها. وإذا وقّع نظامك فاتورتين من الموضع نفسه تنقسم السلسلة، ولا يمكن إصلاحها بصمت. هذا الجزء من <a href=\"/ar/blog/multi-tenant-e-invoicing-zatca-uae/\">تصميم الفوترة الإلكترونية متعدد المستأجرين</a> الذي لا أسمح فيه بالارتجال.</p><h2 id=\"how-chain-works\">كيف تربط السلسلة الفواتير</h2><p>في كل فاتورة حقلان مهمان هنا. الأول عداد الفاتورة (ICV) ويزيد بواحد مع كل فاتورة. والثاني hash الفاتورة السابقة (PIH)، أي hash آخر فاتورة أصدرتها. الحقلان معرّفان في <a href=\"https://zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_Security_Features_Implementation_Standards_vF.pdf\">معايير تطبيق السمات الأمنية</a> من هيئة الزكاة والضريبة والجمارك، وخطوات التنفيذ موضحة في <a href=\"https://Zatca.gov.sa/en/E-Invoicing/Introduction/Guidelines/Documents/E-invoicing-Detailed-Technical-Guideline.pdf\">الدليل الفني التفصيلي</a>.</p><p>الـ hash هو SHA-256 على XML الفاتورة بعد التوحيد القياسي (canonicalization)، مع استبعاد عناصر التوقيع وQR والـ extensions، ثم ترميز Base64. راجع قائمة الاستبعاد بدقة في <a href=\"https://Zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_XML_Implementation_Standard_%20vF.pdf\">معيار تطبيق XML</a> للإصدار الذي تستهدفه. مسافة زائدة واحدة تغيّر الـ hash.</p><p>أول فاتورة في الجهاز لا سابق لها، لذلك يحدد المعيار قيمة ثابتة تُستخدم كـ PIH. وكل فاتورة بعدها تقرأ hash التي قبلها.</p><p>الكلمة المفصلية هي <strong>الجهاز</strong>. السلسلة تخص جهازاً واحداً مسجلاً (CSID واحد)، لا المكلّف ولا المنصة. التاجر الذي لديه ثلاث نقاط بيع لديه ثلاث سلاسل. في منصة multi-tenant وحدة الترتيب هي سجل الجهاز، لا الـ tenant.</p><h2 id=\"why-forks\">لماذا يكسرها التوقيع المتزامن</h2><p>العطل هنا race condition عادي. العامل A يقرأ آخر hash للجهاز 7. العامل B يقرأ الـ hash نفسه بعد أجزاء من الثانية. كلاهما يبني فاتورة برقم ICV يساوي 41 وبالـ PIH نفسه. كلاهما يوقّع ويرسل.</p><p>الآن لديك فاتورتان تدّعيان الموضع نفسه. التي تقبلها زاتكا أولاً تفوز، والأخرى تُرفض أو تترك فجوة لا يستطيع أي لاحق أن يشير إليها بشكل صحيح. وفاتورتك التالية مضطرة لاختيار فرع.</p><p>يحدث هذا أكثر مما يُتوقع، لثلاثة أسباب:</p><ul><li>إعادة المحاولة. المهمة تنتهي مهلتها بعد التوقيع، فيعيدها الـ queue وتوقّع من جديد بـ PIH مختلف.</li><li>التوسع الأفقي. إضافة workers هي الجواب المعتاد على الحمل، وهي نفسها ما يصنع الـ race.</li><li>الاستيراد الجماعي. تاجر يرفع 2000 فاتورة فيوزعها نظامك بالتوازي.</li></ul><p>الدرس نفسه الذي كتبته في <a href=\"/ar/blog/laravel-queues-that-dont-lie/\">مقال الـ queues التي تصمد في الإنتاج</a>: التزامن هو الوضع الافتراضي، والترتيب يجب أن تبنيه أنت.</p><h2 id=\"lock-and-lane\">قفل واحد ومسار queue لكل جهاز</h2><p>أستخدم طبقتين، لأن كل واحدة وحدها فيها ثغرة.</p><ol><li><strong>مسار واحد لكل جهاز.</strong> مهام التوقيع تذهب إلى queue مفتاحه معرّف الجهاز، وتُعالج واحدة بعد أخرى. الإنتاجية تتوسع بين الأجهزة، لا داخل الجهاز الواحد.</li><li><strong>قفل حول المقطع الحرج.</strong> داخل المهمة آخذ row lock على سجل الجهاز، وأقرأ آخر hash وعداد، وأبني وأوقّع، وأكتب الـ hash والعداد الجديدين في المعاملة نفسها. ولا أحرر القفل قبل الـ commit.</li></ol><p>القفل يحميك حين يفشل ضمان المسار: نشر جديد يشغّل consumer ثانياً، أو إعادة محاولة تتداخل مع الأصلية، أو أمر يدوي. والمسار يمنعك من تكديس آلاف المهام تنتظر قفلاً واحداً.</p><pre><code>DB::transaction(function () use ($deviceId, $invoice) {\n    $device = Device::whereKey($deviceId)->lockForUpdate()->first();\n    $invoice->icv = $device->last_icv + 1;\n    $invoice->pih = $device->last_hash;\n    $signed = $signer->sign($invoice);\n    $device->update(['last_icv' => $invoice->icv, 'last_hash' => $signed->hash]);\n});</code></pre><p>قاعدتان لا أتنازل عنهما. التوقيع وتحديث حالة الجهاز يُثبّتان معاً، فلا يترك انقطاع فاتورة موقعة لا يعرفها الجهاز. وإعادة المحاولة تستخدم الفاتورة الموقعة إن وُجدت، ولا توقّع مرة ثانية.</p><p>بعدها يمكن أن يكون الإرسال إلى زاتكا غير متزامن ومتوازياً، لأن الترتيب صار محسوماً في قاعدة بياناتك. لا تخلط بين ترتيب التوقيع وترتيب النقل.</p><h2 id=\"recovery\">استعادة سلسلة مكسورة</h2><p>الوقاية أهم لأن الاستعادة محدودة. لا يمكنك تعديل فاتورة موقعة. ما أفعله:</p><ul><li><strong>تحديد نقطة الانقسام.</strong> قارن السلسلة المخزنة عندك مع ما قُبل فعلاً، ICV بعد ICV. أول اختلاف هو نقطة الانقسام.</li><li><strong>اعتماد الفرع المقبول.</strong> حالة زاتكا المقبولة هي المرجع. ما وُقّع على الفرع الخاسر يُعلَّم في دفترك بأنه غير صادر مع السبب.</li><li><strong>إعادة مؤشر الجهاز.</strong> اضبط آخر hash وعداد على آخر فاتورة مقبولة واستأنف. أعد إصدار الفواتير الخاسرة كفواتير جديدة بـ ICV جديد.</li><li><strong>إن تكرر الأمر، سجّل جهازاً جديداً.</strong> CSID جديد يبدأ سلسلة جديدة وتُغلق القديمة. هذا حل أخير لا خطة.</li></ul><p>ما يحق للتاجر فعله وما يجب توثيقه أمام الهيئة يعتمد على الأحكام السارية. تأكد من إرشادات زاتكا الحالية ومن مستشار التاجر. لا أعتبر أي استعادة تلقائية.</p><h2 id=\"qr-tlv\">ماذا يحمل QR بصيغة TLV</h2><p>رمز QR هو نص Base64 لبيانات TLV: وسم (tag)، طول، قيمة، وتتكرر. المرحلة الأولى استخدمت خمسة وسوم: اسم البائع، الرقم الضريبي، الوقت، الإجمالي مع الضريبة، ومبلغ الضريبة.</p><table><thead><tr><th>الوسم</th><th>المحتوى</th></tr></thead><tbody><tr><td>1</td><td>اسم البائع</td></tr><tr><td>2</td><td>الرقم الضريبي</td></tr><tr><td>3</td><td>وقت الفاتورة</td></tr><tr><td>4</td><td>الإجمالي مع الضريبة</td></tr><tr><td>5</td><td>مبلغ الضريبة</td></tr><tr><td>6</td><td>hash الفاتورة</td></tr><tr><td>7</td><td>توقيع ECDSA</td></tr><tr><td>8</td><td>المفتاح العام ECDSA</td></tr><tr><td>9</td><td>ختم زاتكا على المفتاح (الفواتير المبسطة)</td></tr></tbody></table><p>المرحلة الثانية تضيف الـ hash والتوقيع والمفتاح، فيستطيع قارئ التحقق من الفاتورة دون اتصال. خطآن أراهما كثيراً: حساب الطول بالأحرف بدل البايتات (أسماء البائعين العربية متعددة البايتات في UTF-8)، وصيغة وقت تختلف عن الـ XML. احسب الطول بالبايت، وفك QR الذي تنتجه في اختبار آلي.</p><p>إن كنت تدير عدة تجار، فهذا هو العمل الذي يجعل <a href=\"/ar/services/\">المنصة</a> موثوقة على نطاق واسع. وإن كانت سلسلتك قد انقسمت فعلاً، <a href=\"/ar/contact/\">أرسل لي الأعراض</a>.</p>",
+    "faq": [
+      {
+        "q": "ما هي سلسلة الهاش في فاتورة زاتكا؟",
+        "a": "كل فاتورة تخزن hash الفاتورة السابقة (PIH) مع عداد متزايد (ICV)، لكل جهاز مسجل. هذا يجعل التسلسل يكشف أي تلاعب."
+      },
+      {
+        "q": "لماذا يكسر التوقيع المتزامن السلسلة؟",
+        "a": "عاملان يقرآن آخر hash نفسه ويوقّعان فاتورتين في الموضع نفسه، فتنقسم السلسلة ولا يُقبل إلا فرع واحد."
+      },
+      {
+        "q": "هل السلسلة لكل مكلّف أم لكل جهاز؟",
+        "a": "لكل جهاز. لكل جهاز مسجل عداده وتسلسل hash خاص به، فالتاجر متعدد نقاط البيع لديه عدة سلاسل."
+      },
+      {
+        "q": "ماذا يحتوي رمز QR؟",
+        "a": "نص Base64 بصيغة TLV. الوسوم 1 إلى 5: البائع والرقم الضريبي والوقت والإجمالي والضريبة. المرحلة الثانية تضيف hash الفاتورة والتوقيع والمفتاح العام، وللفواتير المبسطة ختم زاتكا."
+      },
+      {
+        "q": "هل يمكن إصلاح سلسلة منقسمة؟",
+        "a": "لا يمكن تعديل فاتورة موقعة. تُطابق سجلاتك مع ما قبلته زاتكا، وتعيد مؤشر الجهاز، وتعيد إصدار الفواتير المرفوضة، أو تسجل جهازاً جديداً كحل أخير."
+      }
+    ]
+  }
+}
