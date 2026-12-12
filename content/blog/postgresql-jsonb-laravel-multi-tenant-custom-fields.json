@@ -1,0 +1,166 @@
+{
+  "slug": "postgresql-jsonb-laravel-multi-tenant-custom-fields",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 5,
+  "tone": "tone-blue",
+  "filterTags": [
+    "architecture",
+    "laravel",
+    "performance"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "postgresql jsonb laravel multi-tenant",
+    "ar": "PostgreSQL JSONB مع لارافيل"
+  },
+  "sources": [
+    {
+      "title": "PostgreSQL docs: JSON Types (json vs jsonb, GIN operator classes, containment)",
+      "url": "https://www.postgresql.org/docs/current/datatype-json.html"
+    },
+    {
+      "title": "PostgreSQL docs: Indexes on Expressions",
+      "url": "https://www.postgresql.org/docs/current/indexes-expressional.html"
+    },
+    {
+      "title": "Laravel docs: Queries, JSON Where Clauses",
+      "url": "https://laravel.com/docs/12.x/queries"
+    },
+    {
+      "title": "Laravel docs: Eloquent Mutators and Casting (array and JSON casting)",
+      "url": "https://laravel.com/docs/12.x/eloquent-mutators"
+    }
+  ],
+  "basedOn": [
+    "private client projects: multi-tenant Laravel SaaS on PostgreSQL with per-tenant custom fields (generic pattern, no repo code)"
+  ],
+  "en": {
+    "title": "PostgreSQL JSONB Laravel multi-tenant: custom fields without schema changes",
+    "excerpt": "How I let every tenant define its own fields on one shared schema: a definitions table, JSONB storage, GIN and expression indexes, and the point where a real column wins.",
+    "metaDescription": "PostgreSQL JSONB Laravel multi-tenant: per-tenant custom fields, GIN and expression indexes, validation, reporting, and when a real column is better.",
+    "category": "Laravel",
+    "thumbLabel": "JSONB custom fields",
+    "tags": [
+      "PostgreSQL",
+      "JSONB",
+      "Laravel",
+      "Multi-tenant",
+      "Indexing"
+    ],
+    "lead": "For PostgreSQL JSONB Laravel multi-tenant custom fields: keep a per-tenant definitions table, store values in one jsonb column, validate against the definitions, add a GIN index for containment and expression indexes for hot filters. Promote a field to a real column once it is queried, joined or reported on constantly.",
+    "toc": [
+      {
+        "id": "the-tension",
+        "label": "The tension: every tenant wants its own fields"
+      },
+      {
+        "id": "the-shape",
+        "label": "The shape: definitions plus one jsonb column"
+      },
+      {
+        "id": "validation",
+        "label": "Validation comes from the definitions"
+      },
+      {
+        "id": "indexing",
+        "label": "Indexing: GIN, then expression indexes"
+      },
+      {
+        "id": "querying-in-laravel",
+        "label": "Querying from Laravel without surprises"
+      },
+      {
+        "id": "reporting",
+        "label": "Reporting is where JSONB hurts"
+      },
+      {
+        "id": "real-column",
+        "label": "When a real column is the better choice"
+      }
+    ],
+    "body": "<p>Custom fields are the request that quietly breaks a multi-tenant schema. One tenant wants a \"cost centre\" on every invoice. Another wants \"vehicle plate\" on every customer. A third wants nine fields you have never heard of. If you answer with a migration per tenant, you now run a different database per customer. If you answer with an EAV table, every list screen becomes a pile of joins. This post is how I use <strong>PostgreSQL JSONB with Laravel in a multi-tenant</strong> SaaS, and where I stop using it.</p><h2 id=\"the-tension\">The tension: every tenant wants its own fields</h2><p>The rule I hold to: the shared schema stays identical for all tenants. Tenant-specific shape lives in data, not in DDL. That keeps migrations boring, which is the point of the <a href=\"/blog/multi-tenant-laravel/\">multi-tenant pattern I use</a> in the first place.</p><p>JSONB fits because PostgreSQL stores it in a decomposed binary format, which is slower to write than plain text but much faster to process and, unlike <code>json</code>, indexable. The <a href=\"https://www.postgresql.org/docs/current/datatype-json.html\">PostgreSQL JSON types documentation</a> recommends <code>jsonb</code> for most applications. I have never had a reason to pick <code>json</code> here.</p><h2 id=\"the-shape\">The shape: definitions plus one jsonb column</h2><p>Two pieces. First, a definitions table that says what fields exist for a tenant. Second, one <code>attributes</code> column on each entity that can be extended.</p><pre><code>custom_field_definitions\n  id, tenant_id, entity (customer, invoice...), key,\n  label_en, label_ar, type (text, number, date, select),\n  options (jsonb), required, filterable, position\n\ncustomers\n  id, tenant_id, name, ..., attributes jsonb not null default '{}'</code></pre><p>The <code>key</code> is a stable slug, never the label. Labels are bilingual and tenants rename them. Keys do not change, because they are what is written inside every row's JSON. Deleting a definition does not delete values. It hides them. I learned that the first time a tenant removed a field by accident and asked for it back.</p><p>In Eloquent, the <a href=\"https://laravel.com/docs/12.x/eloquent-mutators\">array and JSON cast</a> turns the column into a PHP array on read and back to JSON on write. That is all the model needs.</p><pre><code>protected $casts = ['attributes' => 'array'];</code></pre><h2 id=\"validation\">Validation comes from the definitions</h2><p>The database will accept any JSON. So the application must be strict, and the definitions table is the contract. On each write I load the tenant's definitions for that entity and build the rules from them.</p><pre><code>$rules = [];\nforeach ($definitions as $d) {\n    $rules[\"attributes.{$d->key}\"] = match ($d->type) {\n        'number' => ['nullable', 'numeric'],\n        'date'   => ['nullable', 'date'],\n        'select' => ['nullable', Rule::in($d->options)],\n        default  => ['nullable', 'string', 'max:255'],\n    };\n    if ($d->required) { array_unshift($rules[\"attributes.{$d->key}\"], 'required'); }\n}</code></pre><p>Two more rules I enforce. Unknown keys are rejected, so a typo does not become permanent data. And I store numbers as numbers and dates as ISO strings, because an expression index on a cast only works if every row has a castable value. One tenant storing \"n/a\" in a number field will break the index build for everyone's <code>::numeric</code> cast. Validation is not decoration here, it protects the index.</p><h2 id=\"indexing\">Indexing: GIN, then expression indexes</h2><p>A GIN index on the whole column is the first step, and it is cheap to reason about. PostgreSQL ships two operator classes. The default <code>jsonb_ops</code> indexes keys and values separately and supports <code>?</code>, <code>@&gt;</code> and the jsonpath operators. <code>jsonb_path_ops</code> supports fewer operators, cannot check key existence, but is usually smaller and more selective, as the documentation states.</p><pre><code>CREATE INDEX customers_attrs_gin\n  ON customers USING GIN (attributes jsonb_path_ops);</code></pre><p>I choose <code>jsonb_path_ops</code> when the only question I ask is containment: \"customers where attributes contain <code>{\"region\": \"north\"}</code>\". Containment is the <code>@&gt;</code> operator, and it matches on structure and content.</p><p>But GIN does not help ordering, range filters or equality through <code>-&gt;&gt;</code>. For the fields tenants actually filter and sort by, I add expression indexes, and I lead with the tenant:</p><pre><code>CREATE INDEX customers_tenant_plate_idx\n  ON customers (tenant_id, (attributes-&gt;&gt;'vehicle_plate'));</code></pre><p>The <a href=\"https://www.postgresql.org/docs/current/indexes-expressional.html\">expression index documentation</a> is blunt about the cost: the expression is computed on every insert and every non-HOT update, so these indexes are expensive to maintain. Search speed is as good as any simple index. So I do not index every custom field. I add the <code>filterable</code> flag in the definitions, and only a field that a tenant truly filters on earns an index, created by a reviewed migration, not automatically. Automatic DDL from a tenant's settings screen is a way to lock a production table on a Tuesday.</p><p>One more PostgreSQL detail that bites: a simple GIN index on the column cannot serve <code>attributes-&gt;'tags' ? 'x'</code>, because the operator is not applied to the indexed column directly. Either rewrite it as containment or index the expression, as the same JSON page shows.</p><h2 id=\"querying-in-laravel\">Querying from Laravel without surprises</h2><p>The <a href=\"https://laravel.com/docs/12.x/queries\">Laravel query builder docs</a> list PostgreSQL 12 and above among the databases supporting JSON where clauses. You write <code>where('attributes-&gt;region', 'north')</code> and <code>whereJsonContains('attributes-&gt;tags', 'vip')</code>. It reads well. It is also the trap, because what the builder compiles is not necessarily what your index was built for.</p><p>My habit: for every filterable field, run <code>toSql()</code> and then <code>EXPLAIN</code> on a realistic data set, and keep the index definition next to the query in the same pull request. If the plan shows a sequential scan, the expression in the index and the expression in the query differ. Fix the index to match the query, or write the query with a raw expression that matches exactly. Do not guess.</p><p>Always scope by tenant first. A global scope on <code>tenant_id</code> is not only a security rule here, it is what makes the composite index usable.</p><h2 id=\"reporting\">Reporting is where JSONB hurts</h2><p>Grouping and summing over JSON keys works, but every query casts text to a type, and the planner has no column statistics for a key hidden inside a document. Estimates get worse as tenants' data diverges. The PostgreSQL page itself advises that even flexible documents benefit from a predictable structure, and that JSON and relational columns can coexist.</p><p>So I split reporting into two classes. Ad hoc, per-tenant reports on custom fields run against JSON expressions and are allowed to be slower. Reports the product promises to everyone, such as revenue by month, never touch <code>attributes</code>. If a tenant needs a custom field in a dashboard that is on screen all day, that is the signal for the next section.</p><h2 id=\"real-column\">When a real column is the better choice</h2><p>I promote a field to a real column when any of these is true:</p><ul><li>Every tenant ends up using it. It was never custom.</li><li>It is a foreign key or needs a constraint. JSONB cannot enforce referential integrity.</li><li>It is in joins, unique checks or the product's own reports.</li><li>Its values are updated often. Any update rewrites and locks the whole row, so a large document with a hot counter inside is a contention problem, as the PostgreSQL page warns.</li></ul><p>The promotion itself is a normal zero-downtime job: add the column, backfill in batches, dual-write, switch reads, then stop writing the JSON key. The approach is the one in <a href=\"/blog/zero-downtime-migrations/\">changing a big table on a Tuesday afternoon</a>. Because definitions use stable keys, the backfill is one query per tenant.</p><p>Custom fields in JSONB are a pressure valve, not a data model. Used that way, one schema serves every tenant and the fields that matter graduate into real columns. If you are designing this kind of platform, my <a href=\"/services/\">services page</a> shows what I take on.</p>",
+    "faq": [
+      {
+        "q": "Should I use JSONB or an EAV table for custom fields in Laravel?",
+        "a": "JSONB for most cases. One row keeps its custom values together, list queries need no joins, and GIN and expression indexes cover filtering. EAV only makes sense if you need per-value constraints or relational reporting across every custom field."
+      },
+      {
+        "q": "Which GIN operator class should I use for tenant custom fields?",
+        "a": "Use jsonb_path_ops if you only query by containment (@>), because it is usually smaller and more selective. Use the default jsonb_ops if you also need key existence checks with the ? operators."
+      },
+      {
+        "q": "Does a GIN index make where('attributes->key', value) fast in Laravel?",
+        "a": "Not by itself. Equality through the extraction operator needs an expression index that matches the compiled query, ideally with tenant_id first. Check with toSql() and EXPLAIN."
+      },
+      {
+        "q": "When should a custom field become a real column?",
+        "a": "When every tenant uses it, when it needs a foreign key or constraint, when it appears in joins or core reports, or when it is updated often inside a large document."
+      }
+    ]
+  },
+  "ar": {
+    "title": "PostgreSQL JSONB مع لارافيل في نظام multi-tenant: حقول مخصصة بلا تغيير في الـ schema",
+    "excerpt": "كيف أترك لكل مستأجر (tenant) تعريف حقوله على schema مشتركة: جدول تعريفات، تخزين JSONB، فهارس GIN وفهارس التعبير، والنقطة التي يصبح فيها العمود الحقيقي أفضل.",
+    "metaDescription": "PostgreSQL JSONB مع لارافيل في نظام multi-tenant: حقول مخصصة لكل tenant، فهارس GIN، التحقق، التقارير، ومتى يكون العمود الحقيقي أفضل.",
+    "category": "Laravel",
+    "thumbLabel": "حقول JSONB مخصصة",
+    "tags": [
+      "PostgreSQL",
+      "JSONB",
+      "Laravel",
+      "Multi-tenant",
+      "الفهرسة"
+    ],
+    "lead": "عند استخدام PostgreSQL JSONB مع لارافيل في نظام multi-tenant: احتفظ بجدول تعريفات لكل tenant، وخزّن القيم في عمود jsonb واحد، وتحقق منها بناءً على التعريفات، وأضف فهرس GIN للاحتواء وفهارس تعبير للفلاتر الأكثر استخدامًا. حوّل الحقل إلى عمود حقيقي عندما يصبح محور الاستعلامات والتقارير.",
+    "toc": [
+      {
+        "id": "the-tension",
+        "label": "المشكلة: كل tenant يريد حقوله"
+      },
+      {
+        "id": "the-shape",
+        "label": "الشكل: تعريفات وعمود jsonb واحد"
+      },
+      {
+        "id": "validation",
+        "label": "التحقق يأتي من التعريفات"
+      },
+      {
+        "id": "indexing",
+        "label": "الفهرسة: GIN ثم فهارس التعبير"
+      },
+      {
+        "id": "querying-in-laravel",
+        "label": "الاستعلام من لارافيل دون مفاجآت"
+      },
+      {
+        "id": "reporting",
+        "label": "التقارير: حيث يؤلم JSONB"
+      },
+      {
+        "id": "real-column",
+        "label": "متى يكون العمود الحقيقي أفضل"
+      }
+    ],
+    "body": "<p>الحقول المخصصة هي الطلب الذي يكسر الـ schema في أنظمة multi-tenant بهدوء. عميل يريد «مركز التكلفة» على كل فاتورة، وآخر يريد «رقم اللوحة» على كل عميل، وثالث يريد تسعة حقول لم تسمع بها. إن أجبت بـ migration لكل tenant فأنت تدير قاعدة بيانات مختلفة لكل عميل. وإن أجبت بجدول EAV صارت كل شاشة قوائم كومة من الـ joins. هذا المقال عن طريقتي في استخدام <strong>PostgreSQL JSONB مع لارافيل</strong> في نظام SaaS متعدد المستأجرين، وعن الحد الذي أتوقف عنده.</p><h2 id=\"the-tension\">المشكلة: كل tenant يريد حقوله</h2><p>القاعدة التي ألتزم بها: الـ schema المشتركة واحدة لكل المستأجرين. شكل البيانات الخاص بكل tenant يعيش في البيانات لا في DDL. بهذا تبقى الـ migrations مملة، وهذا هدف <a href=\"/ar/blog/multi-tenant-laravel/\">نمط multi-tenant الذي أستخدمه</a> أصلًا.</p><p>يناسب JSONB هذه الحالة لأن PostgreSQL يخزّنه بصيغة ثنائية مفككة: الكتابة أبطأ قليلًا من النص الخام، لكن المعالجة أسرع بكثير، وعلى عكس <code>json</code> يمكن فهرسته. توصي <a href=\"https://www.postgresql.org/docs/current/datatype-json.html\">وثائق PostgreSQL لأنواع JSON</a> باستخدام <code>jsonb</code> في أغلب التطبيقات. لم أجد يومًا سببًا لاختيار <code>json</code> هنا.</p><h2 id=\"the-shape\">الشكل: تعريفات وعمود jsonb واحد</h2><p>قطعتان. الأولى جدول تعريفات يحدد ما الحقول الموجودة لكل tenant. والثانية عمود <code>attributes</code> واحد في كل كيان قابل للتوسعة.</p><pre><code>custom_field_definitions\n  id, tenant_id, entity (customer, invoice...), key,\n  label_en, label_ar, type (text, number, date, select),\n  options (jsonb), required, filterable, position\n\ncustomers\n  id, tenant_id, name, ..., attributes jsonb not null default '{}'</code></pre><p>الـ <code>key</code> معرّف ثابت (slug) وليس الاسم الظاهر. الأسماء ثنائية اللغة والمستأجرون يعيدون تسميتها. أما المفاتيح فلا تتغير لأنها هي المكتوبة داخل JSON كل صف. وحذف التعريف لا يحذف القيم بل يخفيها. تعلمت ذلك حين حذف tenant حقلًا بالخطأ وطلب استرجاعه.</p><p>في Eloquent يحوّل <a href=\"https://laravel.com/docs/12.x/eloquent-mutators\">الـ cast من نوع array/JSON</a> العمود إلى مصفوفة PHP عند القراءة وإلى JSON عند الكتابة. وهذا كل ما يحتاجه الـ model.</p><pre><code>protected $casts = ['attributes' => 'array'];</code></pre><h2 id=\"validation\">التحقق يأتي من التعريفات</h2><p>قاعدة البيانات تقبل أي JSON. لذلك يجب أن يكون التطبيق صارمًا، وجدول التعريفات هو العقد. عند كل كتابة أحمّل تعريفات الـ tenant لهذا الكيان وأبني القواعد منها.</p><pre><code>$rules = [];\nforeach ($definitions as $d) {\n    $rules[\"attributes.{$d->key}\"] = match ($d->type) {\n        'number' => ['nullable', 'numeric'],\n        'date'   => ['nullable', 'date'],\n        'select' => ['nullable', Rule::in($d->options)],\n        default  => ['nullable', 'string', 'max:255'],\n    };\n    if ($d->required) { array_unshift($rules[\"attributes.{$d->key}\"], 'required'); }\n}</code></pre><p>وأضيف قاعدتين. المفاتيح غير المعرّفة تُرفض، كي لا يتحول الخطأ الإملائي إلى بيانات دائمة. والأرقام تُخزَّن أرقامًا والتواريخ بصيغة ISO، لأن فهرس التعبير على cast لا يعمل إلا إذا كانت كل القيم قابلة للتحويل. لو كتب tenant واحد «غير متوفر» في حقل رقمي فسيفشل بناء الفهرس الذي يستخدم <code>::numeric</code> للجميع. التحقق هنا ليس تجميلًا، بل حماية للفهرس.</p><h2 id=\"indexing\">الفهرسة: GIN ثم فهارس التعبير</h2><p>الخطوة الأولى فهرس GIN على العمود كله. يقدم PostgreSQL فئتي مشغّلات (operator classes). الافتراضية <code>jsonb_ops</code> تفهرس المفاتيح والقيم كلًا على حدة وتدعم <code>?</code> و<code>@&gt;</code> ومشغّلات jsonpath. أما <code>jsonb_path_ops</code> فتدعم مشغّلات أقل ولا تفحص وجود المفتاح، لكنها عادةً أصغر وأكثر انتقائية كما تذكر الوثائق.</p><pre><code>CREATE INDEX customers_attrs_gin\n  ON customers USING GIN (attributes jsonb_path_ops);</code></pre><p>أختار <code>jsonb_path_ops</code> حين يكون السؤال الوحيد هو الاحتواء: «العملاء الذين تحتوي attributes عندهم على <code>{\"region\": \"north\"}</code>». والاحتواء هو المشغّل <code>@&gt;</code>، ويطابق البنية والمحتوى.</p><p>لكن GIN لا يفيد في الترتيب ولا في فلاتر النطاق ولا في المساواة عبر <code>-&gt;&gt;</code>. للحقول التي يفلتر بها المستأجرون فعلًا أضيف فهارس تعبير، وأبدأ بالـ tenant:</p><pre><code>CREATE INDEX customers_tenant_plate_idx\n  ON customers (tenant_id, (attributes-&gt;&gt;'vehicle_plate'));</code></pre><p>تقول <a href=\"https://www.postgresql.org/docs/current/indexes-expressional.html\">وثائق فهارس التعبير</a> بوضوح إن التكلفة تُدفع عند الكتابة: يُحسب التعبير مع كل إدراج وكل تحديث ليس من نوع HOT، فصيانتها مكلفة. أما سرعة البحث فمثل أي فهرس بسيط. لذلك لا أفهرس كل حقل مخصص. أضع علامة <code>filterable</code> في التعريفات، ولا يحصل على فهرس إلا الحقل الذي يفلتر به tenant فعلًا، عبر migration تتم مراجعتها وليس تلقائيًا. تنفيذ DDL تلقائيًا من شاشة إعدادات tenant طريق سريع لقفل جدول في الإنتاج.</p><p>وتفصيل آخر يوقع الكثيرين: فهرس GIN البسيط على العمود لا يخدم <code>attributes-&gt;'tags' ? 'x'</code> لأن المشغّل لا يُطبَّق على العمود المفهرس مباشرة. أعد كتابة الاستعلام كاحتواء، أو افهرس التعبير نفسه كما في صفحة JSON في الوثائق.</p><h2 id=\"querying-in-laravel\">الاستعلام من لارافيل دون مفاجآت</h2><p>تذكر <a href=\"https://laravel.com/docs/12.x/queries\">وثائق query builder في لارافيل</a> أن PostgreSQL 12 فما فوق ضمن قواعد البيانات التي تدعم JSON where clauses. تكتب <code>where('attributes-&gt;region', 'north')</code> و<code>whereJsonContains('attributes-&gt;tags', 'vip')</code>. القراءة سهلة، وهذا هو الفخ، فما يولّده الـ builder قد لا يطابق ما بُني عليه فهرسك.</p><p>عادتي: لكل حقل filterable أشغّل <code>toSql()</code> ثم <code>EXPLAIN</code> على بيانات واقعية، وأضع تعريف الفهرس بجانب الاستعلام في نفس الـ pull request. إن ظهر sequential scan فالتعبير في الفهرس يختلف عن التعبير في الاستعلام. عدّل الفهرس ليطابق الاستعلام، أو اكتب الاستعلام بتعبير raw مطابق تمامًا. لا تخمّن.</p><p>حدّد الـ tenant أولًا دائمًا. الـ global scope على <code>tenant_id</code> ليس قاعدة أمان فقط، بل هو ما يجعل الفهرس المركّب صالحًا للاستخدام.</p><h2 id=\"reporting\">التقارير: حيث يؤلم JSONB</h2><p>التجميع والجمع على مفاتيح JSON ممكن، لكن كل استعلام يحوّل نصًا إلى نوع، ولا توجد للـ planner إحصاءات عمود لمفتاح مدفون داخل مستند. تسوء التقديرات كلما تباعدت بيانات المستأجرين. وتنصح صفحة PostgreSQL نفسها بأن حتى المستندات المرنة تستفيد من بنية متوقعة، وبأن JSON والأعمدة العلائقية يمكن أن تتعايش.</p><p>لذلك أقسّم التقارير إلى صنفين. تقارير خاصة بكل tenant على الحقول المخصصة تعمل على تعبيرات JSON ويُسمح لها بأن تكون أبطأ. وتقارير يعد بها المنتج للجميع، مثل الإيراد الشهري، فلا تلمس <code>attributes</code> أبدًا. وإذا احتاج tenant حقلًا مخصصًا في لوحة مفتوحة طوال اليوم، فهذه إشارة للقسم التالي.</p><h2 id=\"real-column\">متى يكون العمود الحقيقي أفضل</h2><p>أنقل الحقل إلى عمود حقيقي عند تحقق أي مما يلي:</p><ul><li>كل الـ tenants انتهوا إلى استخدامه. لم يكن مخصصًا أصلًا.</li><li>هو مفتاح خارجي أو يحتاج قيدًا. JSONB لا يفرض سلامة المراجع.</li><li>يدخل في joins أو فحوص تفرّد أو تقارير المنتج نفسه.</li><li>قيمه تتغير كثيرًا. أي تحديث يقفل الصف كله، فمستند كبير فيه عدّاد ساخن مشكلة تنازع، كما تحذر صفحة PostgreSQL.</li></ul><p>النقل نفسه مهمة عادية بلا توقف: أضف العمود، املأه على دفعات، اكتب في الاثنين، حوّل القراءة، ثم أوقف كتابة مفتاح JSON. وهي الطريقة الموصوفة في <a href=\"/ar/blog/zero-downtime-migrations/\">تغيير جدول ضخم في عصر يوم الثلاثاء</a>. ولأن التعريفات تعتمد مفاتيح ثابتة، يكون الملء استعلامًا واحدًا لكل tenant.</p><p>الحقول المخصصة في JSONB صمام ضغط وليست نموذج بيانات. بهذا الاستخدام تخدم schema واحدة كل المستأجرين، وتتخرج الحقول المهمة إلى أعمدة حقيقية. وإن كنت تصمم منصة من هذا النوع، فصفحة <a href=\"/ar/services/\">الخدمات</a> توضح ما أتولاه.</p>",
+    "faq": [
+      {
+        "q": "هل أستخدم JSONB أم جدول EAV للحقول المخصصة في لارافيل؟",
+        "a": "JSONB في أغلب الحالات. القيم المخصصة تبقى في صف واحد، والقوائم لا تحتاج joins، وفهارس GIN والتعبير تغطي الفلترة. EAV مناسب فقط إن احتجت قيودًا على كل قيمة أو تقارير علائقية عبر كل الحقول المخصصة."
+      },
+      {
+        "q": "أي فئة مشغّلات GIN أختار لحقول الـ tenant المخصصة؟",
+        "a": "استخدم jsonb_path_ops إن كانت استعلاماتك احتواءً فقط (@>) لأنها عادةً أصغر وأكثر انتقائية. واستخدم jsonb_ops الافتراضية إن احتجت أيضًا فحص وجود المفاتيح بمشغّلات ?."
+      },
+      {
+        "q": "هل يسرّع فهرس GIN الاستعلام where('attributes->key', value) في لارافيل؟",
+        "a": "ليس وحده. المساواة عبر مشغّل الاستخراج تحتاج فهرس تعبير يطابق الاستعلام المولَّد، ويفضل أن يبدأ بـ tenant_id. تحقق بـ toSql() وEXPLAIN."
+      },
+      {
+        "q": "متى يتحول الحقل المخصص إلى عمود حقيقي؟",
+        "a": "حين يستخدمه كل الـ tenants، أو يحتاج مفتاحًا خارجيًا أو قيدًا، أو يدخل في joins وتقارير أساسية، أو يتغير كثيرًا داخل مستند كبير."
+      }
+    ]
+  }
+}
