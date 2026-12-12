@@ -1,0 +1,159 @@
+{
+  "slug": "ai-voice-agent-telesales-gemini-live-pilot",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 4,
+  "tone": "tone-ink",
+  "filterTags": [
+    "architecture",
+    "ai",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "ai voice agent telesales",
+    "ar": "وكيل مبيعات صوتي بالذكاء الاصطناعي"
+  },
+  "sources": [
+    {
+      "title": "Gemini Live API overview (Google AI Studio docs)",
+      "url": "https://aistudio.google.com/docs/live-api"
+    },
+    {
+      "title": "Gemini Live API session management (Google AI Studio docs)",
+      "url": "https://aistudio.google.com/docs/live-api/session-management"
+    }
+  ],
+  "basedOn": [
+    "Private pilot: real-time voice sales agent on Gemini Live API for a GCC business (generic label, no client details)",
+    "Google Gemini Live API documentation (overview and session management)"
+  ],
+  "en": {
+    "title": "AI voice agent telesales with Gemini Live: what a pilot taught me",
+    "excerpt": "A real-time voice sales agent is easy to demo and hard to trust. These are the lessons from a pilot: latency, barge-in, Arabic and English, human handoff, logging and promises.",
+    "metaDescription": "AI voice agent telesales with Gemini Live API: latency, barge-in, Arabic and English, human handoff and what the agent must never promise.",
+    "category": "AI agents",
+    "thumbLabel": "Voice agent",
+    "tags": [
+      "Gemini Live API",
+      "Voice AI",
+      "Telesales",
+      "GCC",
+      "AI agents"
+    ],
+    "lead": "An AI voice agent for telesales works when the model handles the conversation and your code handles everything that costs money. From a Gemini Live API pilot: budget latency per turn, test barge-in on real phone audio, plan Arabic and English switching, hand off early, log every turn, and ban price promises.",
+    "toc": [
+      {
+        "id": "demo-vs-call",
+        "label": "A demo is not a call"
+      },
+      {
+        "id": "latency",
+        "label": "Latency is a budget"
+      },
+      {
+        "id": "barge-in",
+        "label": "Barge-in decides if it feels human"
+      },
+      {
+        "id": "languages",
+        "label": "Arabic and English in one call"
+      },
+      {
+        "id": "handoff",
+        "label": "Handing off to a human"
+      },
+      {
+        "id": "logging",
+        "label": "What to log"
+      },
+      {
+        "id": "never-promise",
+        "label": "What the agent must never promise"
+      }
+    ],
+    "body": "<p>An <strong>AI voice agent for telesales</strong> sounds finished after one good demo. It is not. The demo has a quiet room, a cooperative speaker and no refund policy. A real call has a car engine, a customer who changes language mid-sentence and a question about a discount nobody approved. This post is what a pilot on Google's Gemini Live API taught me, framed for GCC businesses.</p><h2 id=\"demo-vs-call\">A demo is not a call</h2><p>The Live API is a stateful WebSocket connection. Your backend streams audio in, the model streams audio out, and the user can interrupt at any time. According to the <a href=\"https://aistudio.google.com/docs/live-api\">Live API overview</a>, input is raw 16-bit PCM at 16 kHz and output is 24 kHz PCM. It also supports function calling and transcripts of both sides.</p><p>That is the easy part. The architecture I settled on has three pieces: a telephony bridge that resamples audio, a Live session that talks, and a plain backend that owns every fact and every action. The model never reads a price from its own memory. It calls a function, and the function answers from the catalogue. The same split is in my post on <a href=\"/blog/ai-agents-business-gcc-where-authority-stops/\">where an agent's authority stops</a>.</p><h2 id=\"latency\">Latency is a budget</h2><p>People forgive a pause of a second in a human call. They do not forgive silence after every sentence. I treated latency as a budget split across hops: phone network, bridge, resampling, model, tool calls, and back.</p><ul><li><strong>Keep the bridge in the same region as your callers' carrier,</strong> not where your team happens to deploy.</li><li><strong>Make tools fast or hide them.</strong> A slow CRM lookup in the middle of a sentence is felt immediately. I cached the customer record before the call connected and kept live lookups to a minimum.</li><li><strong>Measure per turn, not per call.</strong> An average hides the one 4-second pause that made the customer hang up.</li></ul><p>I will not quote a latency number as a promise. It depends on carrier, region and tool speed. Measure your own path with your own audio.</p><h2 id=\"barge-in\">Barge-in decides if it feels human</h2><p>Callers interrupt. The docs say users can interrupt the model at any time, but the model's side is only half of it. Your bridge must also stop playing buffered audio the moment an interruption arrives. If you queue three seconds of speech in the telephony leg, the agent keeps talking over the customer after the model has stopped.</p><p>What failed in testing: line noise and a second voice in the background triggered false interruptions, so the agent kept stopping mid-sentence. What helped was testing with recorded real calls, not studio audio, and tuning sensitivity before anything else.</p><h2 id=\"languages\">Arabic and English in one call</h2><p>The API lists support for 70 languages, so coverage is not the issue. Behaviour is. A Gulf caller opens in Arabic, says a product name and a number in English, then continues in Arabic. The agent has to follow without announcing it.</p><ul><li>Tell the system prompt to answer in the language the caller used last.</li><li>Test dialect, not only Modern Standard Arabic. Callers speak Khaleeji, Levantine, Egyptian. Run a script of each.</li><li>Test numbers, names and addresses. Digits read aloud are where errors cost money.</li><li>Keep product names and SKUs in a glossary the tools return, so the model does not invent a transliteration.</li></ul><p>If you build bilingual interfaces too, the same discipline applies as in <a href=\"/blog/arabic-rtl-patterns/\">bilingual Arabic and English web apps</a>: never assume one language is the default.</p><h2 id=\"handoff\">Handing off to a human</h2><p>The handoff is a feature, not a failure path. I defined triggers in code, not in the prompt:</p><ol><li>The caller asks for a person, in any language.</li><li>Two failed attempts to understand the same request.</li><li>Any complaint, legal, payment dispute or cancellation topic.</li><li>A deal above a value the business sets.</li></ol><p>On handoff the agent says what is happening, and the backend sends the human a summary: who the caller is, what they want, what was already said and what was promised. A human who must ask everything again undoes the pilot's value.</p><p>Plan for session limits too. The <a href=\"https://aistudio.google.com/docs/live-api/session-management\">session management docs</a> say audio-only sessions end after 15 minutes without compression, a single connection lasts around 10 minutes, and the server sends a GoAway message before a planned disconnect. Context window compression and session resumption handles exist for this. A sales call rarely runs that long, but a call that drops mid-negotiation is memorable. Also note that 120 seconds of no input closes the connection without a GoAway.</p><h2 id=\"logging\">What to log</h2><p>You will be asked, by a manager or a regulator, why the agent said something. Log so you can answer.</p><ul><li>Transcripts of both sides, with timestamps per turn.</li><li>Every tool call: name, arguments, result, duration.</li><li>Interruption events and the language detected per turn.</li><li>The handoff reason and the summary sent.</li><li>The prompt and tool-schema version that was live during the call.</li></ul><p>Check consent and call recording rules with your legal team for each country you call. I treat this as a launch blocker, not a footnote. Push log writes through a proper queue so a slow database never delays audio: see <a href=\"/blog/laravel-queues-that-dont-lie/\">my rules for queues that survive production</a>.</p><h2 id=\"never-promise\">What the agent must never promise</h2><p>This list is short and enforced in code:</p><ul><li><strong>Price or discount</strong> beyond what a tool returned for that product and customer.</li><li><strong>Delivery dates,</strong> unless inventory or logistics returned one.</li><li><strong>Contract terms, warranties, refunds.</strong></li><li><strong>Anything medical, legal or financial</strong> in nature.</li><li><strong>That it is human.</strong> If asked, it says it is an AI assistant.</li></ul><p>Prompts reduce these mistakes. They do not remove them. So the tool layer rejects anything outside policy, and the agent can only quote values that came from a tool in that call. If the model says a number that never appeared in a tool result, I flag the call for review.</p><p>The pilot's honest result: the agent was good at qualifying and booking, and weak where judgment was needed. That is the right place to draw the line. If you are scoping a voice agent, see my <a href=\"/services/\">services</a> or <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "Can Gemini Live API handle Arabic and English calls?",
+        "a": "The Live API documents support for 70 languages. In practice you must test dialects, mixed-language sentences and spoken numbers with real call audio before you trust it."
+      },
+      {
+        "q": "How long can a Gemini Live API session run?",
+        "a": "Per Google's session management docs, audio-only sessions end after 15 minutes without compression, and a single connection lasts around 10 minutes. Context window compression and session resumption extend this."
+      },
+      {
+        "q": "When should an AI telesales agent hand off to a human?",
+        "a": "On a request for a person, repeated misunderstanding, complaints, payment or legal topics, and deals above a business-set value. Define these triggers in code, not only in the prompt."
+      },
+      {
+        "q": "What should an AI sales agent never promise?",
+        "a": "Prices, discounts, delivery dates, contract terms, refunds or advice beyond what a backend tool returned. It must also never claim to be human."
+      }
+    ]
+  },
+  "ar": {
+    "title": "وكيل مبيعات صوتي بالذكاء الاصطناعي مع Gemini Live: ما علّمني إياه المشروع التجريبي",
+    "excerpt": "وكيل المبيعات الصوتي سهل في العرض التجريبي وصعب في الثقة. هذه دروس مشروع تجريبي: زمن الاستجابة، المقاطعة، العربية والإنجليزية، التحويل لموظف، السجلات، والوعود الممنوعة.",
+    "metaDescription": "وكيل مبيعات صوتي بالذكاء الاصطناعي مع Gemini Live API: زمن الاستجابة، المقاطعة، العربية والإنجليزية، التحويل لموظف، وما يُمنع أن يعد به.",
+    "category": "وكلاء الذكاء الاصطناعي",
+    "thumbLabel": "وكيل صوتي",
+    "tags": [
+      "Gemini Live API",
+      "الذكاء الاصطناعي الصوتي",
+      "المبيعات الهاتفية",
+      "الخليج",
+      "وكلاء الذكاء الاصطناعي"
+    ],
+    "lead": "يعمل وكيل مبيعات صوتي بالذكاء الاصطناعي حين يتولى النموذج المحادثة ويتولى الكود كل ما يخص المال. من تجربة مع Gemini Live API: حدّد ميزانية لزمن كل دور، واختبر المقاطعة على صوت هاتف حقيقي، وجرّب التبديل بين العربية والإنجليزية، وحوّل مبكرًا إلى موظف، وسجّل كل شيء، وامنع وعود الأسعار.",
+    "toc": [
+      {
+        "id": "demo-vs-call",
+        "label": "العرض التجريبي ليس مكالمة"
+      },
+      {
+        "id": "latency",
+        "label": "زمن الاستجابة ميزانية"
+      },
+      {
+        "id": "barge-in",
+        "label": "المقاطعة تحدد إن كان الصوت طبيعيًا"
+      },
+      {
+        "id": "languages",
+        "label": "العربية والإنجليزية في مكالمة واحدة"
+      },
+      {
+        "id": "handoff",
+        "label": "التحويل إلى موظف"
+      },
+      {
+        "id": "logging",
+        "label": "ماذا تسجّل"
+      },
+      {
+        "id": "never-promise",
+        "label": "ما لا يجوز أن يعد به الوكيل"
+      }
+    ],
+    "body": "<p>يبدو <strong>وكيل مبيعات صوتي بالذكاء الاصطناعي</strong> جاهزًا بعد عرض تجريبي ناجح واحد. وهو ليس كذلك. العرض يجري في غرفة هادئة مع متحدث متعاون وبلا سياسة استرجاع. أما المكالمة الحقيقية ففيها ضجيج سيارة، وعميل يغيّر لغته في منتصف الجملة، وسؤال عن خصم لم يعتمده أحد. هذا ما علّمني إياه مشروع تجريبي على Gemini Live API من Google، بصياغة تناسب الشركات في الخليج.</p><h2 id=\"demo-vs-call\">العرض التجريبي ليس مكالمة</h2><p>الـ Live API اتصال WebSocket يحتفظ بحالة الجلسة. يرسل الـ backend الصوت، ويعيد النموذج الصوت، ويستطيع المستخدم مقاطعته في أي لحظة. وفق <a href=\"https://aistudio.google.com/docs/live-api\">نظرة عامة على Live API</a> فإن الإدخال صوت PCM خام 16 بت بتردد 16 كيلوهرتز، والإخراج PCM بتردد 24 كيلوهرتز. كما يدعم function calling ونصوص الطرفين.</p><p>هذا هو الجزء السهل. المعمارية التي استقررت عليها من ثلاث قطع: جسر هاتفي يعيد أخذ العينات الصوتية، وجلسة Live تتحدث، وbackend عادي يملك كل معلومة وكل إجراء. النموذج لا يقرأ سعرًا من ذاكرته أبدًا. هو يستدعي دالة، والدالة تجيب من الكتالوج. شرحت الفكرة نفسها في مقالي عن <a href=\"/ar/blog/ai-agents-business-gcc-where-authority-stops/\">حدود صلاحية وكلاء الذكاء الاصطناعي</a>.</p><h2 id=\"latency\">زمن الاستجابة ميزانية</h2><p>يتسامح الناس مع توقف لثانية في مكالمة بشرية، ولا يتسامحون مع صمت بعد كل جملة. عاملت الزمن كميزانية موزعة على المراحل: شبكة الهاتف، الجسر، إعادة أخذ العينات، النموذج، استدعاء الأدوات، ثم الطريق العكسي.</p><ul><li><strong>ضع الجسر في المنطقة القريبة من مشغّل الاتصالات لدى المتصلين،</strong> لا حيث يحدث أن ينشر فريقك.</li><li><strong>اجعل الأدوات سريعة أو أخفِ بطأها.</strong> استعلام CRM بطيء في منتصف الجملة يُحَس فورًا. جلبت سجل العميل قبل اتصال المكالمة وأبقيت الاستعلامات الحية في الحد الأدنى.</li><li><strong>قِس لكل دور لا لكل مكالمة.</strong> المتوسط يخفي التوقف الذي دام 4 ثوانٍ وجعل العميل يغلق.</li></ul><p>لن أذكر رقمًا للزمن كأنه وعد. فهو يتغير بحسب المشغّل والمنطقة وسرعة الأدوات. قِس مسارك أنت بصوتك أنت.</p><h2 id=\"barge-in\">المقاطعة تحدد إن كان الصوت طبيعيًا</h2><p>المتصلون يقاطعون. تقول الوثائق إن المستخدم يستطيع مقاطعة النموذج في أي وقت، لكن هذا نصف المسألة فقط. على جسرك أن يوقف تشغيل الصوت المخزّن مؤقتًا لحظة وصول المقاطعة. إن كدّست ثلاث ثوانٍ من الكلام في الجانب الهاتفي، سيستمر الوكيل في الحديث فوق العميل بعد أن توقف النموذج.</p><p>ما فشل في الاختبار: ضجيج الخط وصوت ثانٍ في الخلفية أطلقا مقاطعات كاذبة، فصار الوكيل يتوقف في منتصف الجملة. ما أفاد هو الاختبار على مكالمات حقيقية مسجّلة لا على صوت استوديو، وضبط الحساسية قبل أي شيء آخر.</p><h2 id=\"languages\">العربية والإنجليزية في مكالمة واحدة</h2><p>تذكر الوثائق دعم 70 لغة، فالتغطية ليست المشكلة. المشكلة هي السلوك. يبدأ متصل خليجي بالعربية، ويقول اسم منتج ورقمًا بالإنجليزية، ثم يكمل بالعربية. على الوكيل أن يتبعه دون أن يعلن ذلك.</p><ul><li>اطلب في الـ system prompt أن يجيب بآخر لغة استخدمها المتصل.</li><li>اختبر اللهجات لا الفصحى فقط: الخليجية والشامية والمصرية. جرّب نصًا لكل واحدة.</li><li>اختبر الأرقام والأسماء والعناوين. الأرقام المنطوقة هي موضع الأخطاء المكلفة.</li><li>احتفظ بأسماء المنتجات وأكواد SKU في قاموس تعيده الأدوات، حتى لا يخترع النموذج كتابة صوتية من عنده.</li></ul><p>الانضباط نفسه ينطبق على الواجهات ثنائية اللغة، كما في مقالي عن <a href=\"/ar/blog/arabic-rtl-patterns/\">تطبيقات الويب بالعربية والإنجليزية</a>: لا تفترض أن لغة ما هي الافتراضية.</p><h2 id=\"handoff\">التحويل إلى موظف</h2><p>التحويل ميزة وليس مسار فشل. عرّفت الشروط في الكود لا في الـ prompt:</p><ol><li>يطلب المتصل التحدث إلى شخص، بأي لغة.</li><li>محاولتان فاشلتان لفهم الطلب نفسه.</li><li>أي شكوى، أو موضوع قانوني، أو نزاع دفع، أو إلغاء.</li><li>صفقة تتجاوز قيمة تحددها الشركة.</li></ol><p>عند التحويل يقول الوكيل ما يحدث، ويرسل الـ backend للموظف ملخصًا: من المتصل، وماذا يريد، وما قيل، وما الذي وُعد به. الموظف الذي يضطر لسؤال كل شيء من جديد يهدم قيمة التجربة.</p><p>خطط كذلك لحدود الجلسة. تقول <a href=\"https://aistudio.google.com/docs/live-api/session-management\">وثائق إدارة الجلسات</a> إن جلسات الصوت فقط تنتهي بعد 15 دقيقة دون ضغط، وإن الاتصال الواحد يدوم نحو 10 دقائق، وإن الخادم يرسل رسالة GoAway قبل الانقطاع المخطط. وتتوفر خاصيتا context window compression وsession resumption لهذا الغرض. نادرًا ما تطول مكالمة بيع هكذا، لكن انقطاعها في منتصف التفاوض لا يُنسى. وانتبه أن مرور 120 ثانية بلا إدخال يغلق الاتصال دون GoAway.</p><h2 id=\"logging\">ماذا تسجّل</h2><p>سيسألك مدير أو جهة تنظيمية يومًا: لماذا قال الوكيل هذا؟ سجّل بحيث تستطيع الإجابة.</p><ul><li>نصوص الطرفين مع طابع زمني لكل دور.</li><li>كل استدعاء أداة: الاسم، والمعاملات، والنتيجة، والمدة.</li><li>أحداث المقاطعة واللغة المكتشفة في كل دور.</li><li>سبب التحويل والملخص المرسل.</li><li>إصدار الـ prompt ومخطط الأدوات الذي كان يعمل أثناء المكالمة.</li></ul><p>راجع مع الفريق القانوني قواعد الموافقة وتسجيل المكالمات في كل دولة تتصل بها. أعدّها شرطًا لإطلاق المشروع لا حاشية. ومرّر كتابة السجلات عبر queue سليمة حتى لا تؤخر قاعدة بيانات بطيئة الصوت، وقد لخصت قواعدي في <a href=\"/ar/blog/laravel-queues-that-dont-lie/\">طوابير Laravel التي تصمد في الإنتاج</a>.</p><h2 id=\"never-promise\">ما لا يجوز أن يعد به الوكيل</h2><p>القائمة قصيرة وتُفرض في الكود:</p><ul><li><strong>سعر أو خصم</strong> يتجاوز ما أعادته الأداة لذلك المنتج وذلك العميل.</li><li><strong>مواعيد التسليم،</strong> إلا إن أعادها المخزون أو اللوجستيات.</li><li><strong>شروط العقد والضمان والاسترجاع.</strong></li><li><strong>أي نصيحة طبية أو قانونية أو مالية.</strong></li><li><strong>أنه إنسان.</strong> إن سُئل، يقول إنه مساعد ذكاء اصطناعي.</li></ul><p>الـ prompt يقلل هذه الأخطاء ولا يزيلها. لذلك ترفض طبقة الأدوات كل ما يخرج عن السياسة، ولا يذكر الوكيل إلا قيمًا جاءت من أداة في المكالمة نفسها. وإن نطق النموذج برقم لم يظهر في أي نتيجة أداة، أعلّم المكالمة للمراجعة.</p><p>النتيجة الصريحة للتجربة: كان الوكيل جيدًا في التأهيل وحجز المواعيد، وضعيفًا حيث يلزم الحكم البشري. وهذا هو الموضع الصحيح للخط الفاصل. إن كنت تخطط لوكيل صوتي، فاطلع على <a href=\"/ar/services/\">خدماتي</a> أو <a href=\"/ar/contact/\">تواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "هل يدعم Gemini Live API المكالمات بالعربية والإنجليزية؟",
+        "a": "توثّق Live API دعم 70 لغة. عمليًا عليك اختبار اللهجات والجمل المختلطة والأرقام المنطوقة على صوت مكالمات حقيقي قبل أن تثق بها."
+      },
+      {
+        "q": "كم تدوم جلسة Gemini Live API؟",
+        "a": "بحسب وثائق Google لإدارة الجلسات، تنتهي جلسات الصوت فقط بعد 15 دقيقة دون ضغط، ويدوم الاتصال الواحد نحو 10 دقائق. ويمدّد context window compression وsession resumption هذه المدة."
+      },
+      {
+        "q": "متى يحوّل وكيل المبيعات الصوتي المكالمة إلى موظف؟",
+        "a": "عند طلب التحدث إلى شخص، أو تكرار سوء الفهم، أو الشكاوى، أو مواضيع الدفع والقانون، أو الصفقات فوق قيمة تحددها الشركة. عرّف هذه الشروط في الكود لا في الـ prompt فقط."
+      },
+      {
+        "q": "ما الذي يجب ألا يعد به وكيل المبيعات بالذكاء الاصطناعي؟",
+        "a": "الأسعار والخصومات ومواعيد التسليم وشروط العقد والاسترجاع، أو أي شيء لم تعده أداة في الـ backend. ويجب ألا يدّعي أنه إنسان."
+      }
+    ]
+  }
+}
