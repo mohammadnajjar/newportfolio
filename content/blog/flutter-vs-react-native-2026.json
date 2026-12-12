@@ -1,0 +1,171 @@
+{
+  "slug": "flutter-vs-react-native-2026",
+  "status": "published",
+  "date": "2026-12-13",
+  "readMinutes": 7,
+  "tone": "tone-blue",
+  "filterTags": [
+    "flutter",
+    "architecture",
+    "comparisons"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "flutter vs react native",
+    "ar": "flutter أم react native"
+  },
+  "sources": [
+    {
+      "title": "Flutter architectural overview (docs.flutter.dev)",
+      "url": "https://docs.flutter.dev/resources/architectural-overview"
+    },
+    {
+      "title": "Core Components and Native Components (reactnative.dev)",
+      "url": "https://reactnative.dev/docs/intro-react-native-components"
+    },
+    {
+      "title": "About the New Architecture (reactnative.dev)",
+      "url": "https://reactnative.dev/architecture/landing-page"
+    }
+  ],
+  "basedOn": [
+    "Hands-on Flutter production work: field-team apps with offline sync, Arabic RTL and CI/CD release pipelines; related posts on offline sync, release pipeline and Bloc vs Riverpod.",
+    "No shipped React Native app. React Native claims come only from reactnative.dev; React experience is from leading web teams."
+  ],
+  "en": {
+    "title": "Flutter vs React Native in 2026: how I would choose",
+    "excerpt": "Flutter vs React Native in 2026: a comparison table, how each one draws the screen, when to choose which, the real cost drivers and my verdict.",
+    "metaDescription": "Flutter vs React Native in 2026: comparison table, rendering differences, when to choose each, cost and maintenance drivers, and a clear verdict.",
+    "category": "Comparison",
+    "thumbLabel": "Flutter vs RN",
+    "tags": [
+      "Flutter",
+      "React Native",
+      "Mobile apps",
+      "Comparison",
+      "Cross-platform"
+    ],
+    "lead": "In Flutter vs React Native for 2026, I choose Flutter for new business and field apps, custom brand UI and Arabic RTL, and React Native when the team already writes React and TypeScript or needs native controls shared with a React web app. Your team decides more than the framework.",
+    "toc": [
+      {
+        "id": "honest-framing",
+        "label": "Where I stand"
+      },
+      {
+        "id": "comparison-table",
+        "label": "The comparison table"
+      },
+      {
+        "id": "how-each-works",
+        "label": "How each one works"
+      },
+      {
+        "id": "choose-flutter",
+        "label": "Choose Flutter when"
+      },
+      {
+        "id": "choose-react-native",
+        "label": "Choose React Native when"
+      },
+      {
+        "id": "cost-maintenance",
+        "label": "Cost and maintenance drivers"
+      },
+      {
+        "id": "verdict",
+        "label": "My verdict for 2026"
+      }
+    ],
+    "body": "<p>Flutter vs React Native is one of the most searched mobile questions, and most answers pick a winner before asking who will build and maintain the app. The two frameworks make a different bet about how a cross-platform app should draw its screens, and that bet decides most of what follows.</p>\n<h2 id=\"honest-framing\">Where I stand</h2>\n<p>I ship Flutter apps in production: field-team apps with <a href=\"/blog/flutter-offline-sync/\">offline-first sync</a>, Arabic right-to-left layouts and a <a href=\"/blog/flutter-release-pipeline/\">release pipeline set up on day one</a>. I have led teams that worked in React on the web, but I have not shipped a React Native app myself. So the Flutter side of this post comes from production work, and the React Native side comes from its official documentation. Treat the React Native points as an architect's reading, not war stories.</p>\n<h2 id=\"comparison-table\">The comparison table</h2>\n<table><thead><tr><th>Question</th><th>Flutter</th><th>React Native</th></tr></thead><tbody>\n<tr><td>Language</td><td>Dart</td><td>JavaScript or TypeScript, with React</td></tr>\n<tr><td>How screens are drawn</td><td>Its own widgets, painted by its own renderer (Impeller) shipped inside the app.</td><td>React components mapped to the platform's native Android and iOS views at runtime.</td></tr>\n<tr><td>Look and feel</td><td>Identical on both platforms by default; platform look is something you build.</td><td>Native controls by default; pixel-identical design across platforms takes more work.</td></tr>\n<tr><td>Release build</td><td>Compiled to machine code (ARM or x64).</td><td>JavaScript running in the app, talking to native code through JSI in the New Architecture.</td></tr>\n<tr><td>Native features</td><td>Plugins, or platform channels to Kotlin and Swift.</td><td>Native modules, or your own Kotlin, Java, Swift or Objective-C code.</td></tr>\n<tr><td>Best fit</td><td>Brand-heavy UI, field and business apps, teams starting fresh.</td><td>Teams already strong in React, apps that share logic with a React web app.</td></tr>\n</tbody></table>\n<h2 id=\"how-each-works\">How each one works</h2>\n<h3>Flutter draws everything itself</h3>\n<p>The Flutter architecture overview says Flutter <a href=\"https://docs.flutter.dev/resources/architectural-overview\">has its own implementations of each UI control, rather than deferring to those provided by the system</a>. The Dart code that paints the screens is compiled to native code and rendered with Impeller, which ships with the app. In release mode, Flutter apps are compiled directly to machine code; during development they run in a VM with stateful hot reload. When you need something the framework does not cover, a platform channel sends messages between Dart and Kotlin or Swift.</p>\n<p>In practice this means the app looks the same on a five-year-old Android phone and a new iPhone, which is exactly what I want for field apps used by mixed fleets of devices. It also means Arabic layouts behave the same on both platforms, so I test RTL once per screen, not once per platform.</p>\n<h3>React Native maps to native views</h3>\n<p>React Native takes the opposite route. Its documentation explains that <a href=\"https://reactnative.dev/docs/intro-react-native-components\">at runtime, React Native creates the corresponding Android and iOS views</a> for your React components, so a <code>View</code> becomes a <code>ViewGroup</code> on Android and a <code>UIView</code> on iOS. Since version 0.76, the <a href=\"https://reactnative.dev/architecture/landing-page\">New Architecture is enabled by default</a>. It replaces the old asynchronous bridge with the JavaScript Interface (JSI), which lets JavaScript hold references to native objects and call them without serialising every message, and it allows synchronous access to layout.</p>\n<p>The result is an app built from real platform controls, written by people who already know React. For a team with a React web product, that is a strong starting point.</p>\n<h2 id=\"choose-flutter\">Choose Flutter when</h2>\n<ul>\n<li><strong>The design is the brand.</strong> Custom components, animations and a look that must match pixel for pixel on both platforms.</li>\n<li><strong>The app is a business or field tool.</strong> Forms, lists, offline data, sync, barcode scanning. This is where I have used Flutter most, and where its consistency across cheap and expensive devices pays off.</li>\n<li><strong>Arabic RTL matters.</strong> One renderer means one RTL behaviour to test. The patterns I use are in <a href=\"/blog/arabic-rtl-patterns/\">Arabic RTL patterns</a>.</li>\n<li><strong>You are hiring a new mobile team.</strong> Dart is quick to learn for anyone who knows Java, Kotlin, C# or TypeScript, and the toolkit comes with most of what you need.</li>\n<li><strong>State management is a decision you want to make once.</strong> I explain why I moved from Bloc to Riverpod in <a href=\"/blog/flutter-stopped-bloc/\">Flutter Bloc vs Riverpod</a>.</li>\n</ul>\n<h2 id=\"choose-react-native\">Choose React Native when</h2>\n<ul>\n<li><strong>Your team already writes React every day.</strong> Components, hooks and TypeScript carry over, and so do many habits and libraries.</li>\n<li><strong>You want platform-native controls.</strong> Date pickers, text inputs and navigation that feel like iOS on iOS and like Android on Android, without rebuilding them.</li>\n<li><strong>You share logic with a React web app.</strong> Validation, API clients and types can live in one package used by both.</li>\n<li><strong>You are adding screens to an existing native app.</strong> React Native is designed to be embedded in an app that already exists, which suits a gradual move.</li>\n</ul>\n<h2 id=\"cost-maintenance\">What drives cost and maintenance</h2>\n<p>No prices here, because they depend on scope. These are the drivers that actually move the budget:</p>\n<ul>\n<li><strong>The team you have.</strong> The cheapest framework is usually the one your engineers already know. Retraining a React team for Flutter, or a Flutter team for React Native, costs months of slower delivery.</li>\n<li><strong>Native integrations.</strong> Payments, maps, Bluetooth, NFC, background location. List them early and check that a maintained plugin or module exists for each. Every gap means native code in Kotlin and Swift, whichever framework you choose.</li>\n<li><strong>Design system.</strong> A custom design costs less in Flutter; a platform-native look costs less in React Native.</li>\n<li><strong>Upgrades.</strong> Both move fast. Flutter means SDK and plugin upgrades; React Native means version upgrades, and old libraries that predate the New Architecture may need replacing. Budget time for this every year.</li>\n<li><strong>Release and QA.</strong> One codebase does not mean one test pass. You still test on both platforms, ship through two stores and keep an API that old app versions can still call, as I describe in <a href=\"/blog/api-versioning-for-mobile/\">API versioning for mobile</a>.</li>\n</ul>\n<h2 id=\"verdict\">My verdict for 2026</h2>\n<p>Both frameworks are mature enough for serious production apps, so the framework is rarely what makes a project fail. For a new business app, a field app, or anything with a custom brand and Arabic layouts, I choose Flutter, and that is where my production experience is. If your company already runs on React and TypeScript, or you need native controls and code shared with a React web app, React Native is the sensible choice and I would not argue you out of it. Decide by your team and your native integrations first, then by design. If you want help scoping a mobile app with its back end, see my <a href=\"/services/\">services</a>.</p>\n",
+    "faq": [
+      {
+        "q": "Is Flutter faster than React Native?",
+        "a": "Flutter compiles to machine code and draws with its own renderer; React Native maps to native views and, since 0.76, uses JSI instead of the old bridge by default. Both can feel smooth. In business apps, slow screens usually come from data loading and lists, not the framework."
+      },
+      {
+        "q": "Which is better for Arabic and RTL apps?",
+        "a": "Both support right-to-left layouts. With Flutter, one renderer means RTL behaves the same on Android and iOS, so you test it once per screen. With React Native, layout follows the platform views, so check both platforms. In either case, test real Arabic content, not translated placeholders."
+      },
+      {
+        "q": "Can a React web team build a Flutter app?",
+        "a": "Yes, but expect a ramp-up. Dart is easy to read, but widgets, layout and state management are new habits. If the team must ship quickly and already knows React well, React Native is usually the shorter path."
+      },
+      {
+        "q": "Do I still need native developers?",
+        "a": "For most screens, no. For payments SDKs, Bluetooth, background location or anything without a maintained plugin, someone will write Kotlin and Swift in either framework. List those features before you choose."
+      },
+      {
+        "q": "Does one codebase mean half the cost?",
+        "a": "Not half. You share the UI and logic, but you still test on both platforms, ship through two stores, handle platform-specific bugs and keep the back end compatible with older app versions."
+      }
+    ]
+  },
+  "ar": {
+    "title": "Flutter أم React Native في 2026: كيف أختار بينهما",
+    "excerpt": "Flutter أم React Native في 2026: جدول مقارنة، وكيف يرسم كل منهما الشاشة، ومتى تختار أيهما، وعوامل الكلفة الحقيقية، وقراري النهائي.",
+    "metaDescription": "Flutter أم React Native في 2026: جدول مقارنة، والفرق في طريقة رسم الواجهة، ومتى تختار كل واحد، وعوامل الكلفة والصيانة، وحكم واضح.",
+    "category": "مقارنة",
+    "thumbLabel": "Flutter أم RN",
+    "tags": [
+      "Flutter",
+      "React Native",
+      "تطبيقات الجوال",
+      "مقارنة",
+      "متعدد المنصات"
+    ],
+    "lead": "في مقارنة Flutter أم React Native لعام 2026، أختار Flutter لتطبيقات الأعمال والفرق الميدانية الجديدة وللواجهات المخصصة والعربية، وأختار React Native حين يكتب الفريق React وTypeScript أصلاً أو يحتاج عناصر المنصة الأصلية مع تطبيق ويب بـ React. فريقك يحدد أكثر مما يحدد الإطار.",
+    "toc": [
+      {
+        "id": "honest-framing",
+        "label": "من أين أتكلم"
+      },
+      {
+        "id": "comparison-table",
+        "label": "جدول المقارنة"
+      },
+      {
+        "id": "how-each-works",
+        "label": "كيف يعمل كل منهما"
+      },
+      {
+        "id": "choose-flutter",
+        "label": "اختر Flutter حين"
+      },
+      {
+        "id": "choose-react-native",
+        "label": "اختر React Native حين"
+      },
+      {
+        "id": "cost-maintenance",
+        "label": "عوامل الكلفة والصيانة"
+      },
+      {
+        "id": "verdict",
+        "label": "قراري في 2026"
+      }
+    ],
+    "body": "<p>سؤال Flutter أم React Native من أكثر أسئلة تطبيقات الجوال بحثاً، ومعظم الإجابات تختار فائزاً قبل أن تسأل من سيبني التطبيق ومن سيصونه. الإطاران يراهنان رهانين مختلفين على طريقة رسم الشاشات في تطبيق متعدد المنصات، وهذا الرهان يحدد معظم ما يأتي بعده.</p>\n<h2 id=\"honest-framing\">من أين أتكلم</h2>\n<p>أطلق تطبيقات Flutter في الإنتاج: تطبيقات لفرق ميدانية فيها <a href=\"/ar/blog/flutter-offline-sync/\">مزامنة تعمل دون اتصال</a>، وواجهات عربية من اليمين إلى اليسار، و<a href=\"/ar/blog/flutter-release-pipeline/\">خط إصدار أُعدّه من اليوم الأول</a>. وقدت فرقاً تعمل بـ React على الويب، لكنني لم أطلق تطبيق React Native بنفسي. لذلك فإن جانب Flutter في هذا المقال يأتي من عمل فعلي، وجانب React Native يأتي من توثيقه الرسمي. اعتبر نقاط React Native قراءة مهندس حلول، لا تجارب ميدانية.</p>\n<h2 id=\"comparison-table\">جدول المقارنة</h2>\n<table><thead><tr><th>السؤال</th><th>Flutter</th><th>React Native</th></tr></thead><tbody>\n<tr><td>اللغة</td><td>Dart</td><td>JavaScript أو TypeScript مع React</td></tr>\n<tr><td>كيف تُرسم الشاشات</td><td>عناصر واجهة خاصة به، يرسمها محرك العرض الخاص به (Impeller) المضمّن داخل التطبيق.</td><td>مكونات React تتحول وقت التشغيل إلى عناصر أندرويد وiOS الأصلية.</td></tr>\n<tr><td>الشكل والإحساس</td><td>متطابق على المنصتين افتراضياً، وشكل المنصة شيء تبنيه أنت.</td><td>عناصر المنصة الأصلية افتراضياً، والتطابق التام في التصميم بين المنصتين يحتاج جهداً أكبر.</td></tr>\n<tr><td>نسخة الإصدار</td><td>تُترجم إلى كود الآلة مباشرة (ARM أو x64).</td><td>كود JavaScript يعمل داخل التطبيق ويتحدث مع الكود الأصلي عبر JSI في المعمارية الجديدة.</td></tr>\n<tr><td>مزايا الجهاز</td><td>إضافات جاهزة، أو قنوات المنصة (platform channels) إلى Kotlin وSwift.</td><td>وحدات أصلية (native modules)، أو كودك الخاص بـ Kotlin أو Java أو Swift أو Objective-C.</td></tr>\n<tr><td>الأنسب له</td><td>واجهات بهوية بصرية قوية، وتطبيقات الأعمال والفرق الميدانية، والفرق التي تبدأ من الصفر.</td><td>الفرق القوية أصلاً في React، والتطبيقات التي تشارك منطقها مع تطبيق ويب بـ React.</td></tr>\n</tbody></table>\n<h2 id=\"how-each-works\">كيف يعمل كل منهما</h2>\n<h3>Flutter يرسم كل شيء بنفسه</h3>\n<p>تقول النظرة المعمارية الرسمية لـ Flutter إنه <a href=\"https://docs.flutter.dev/resources/architectural-overview\">يملك تنفيذه الخاص لكل عنصر في الواجهة بدلاً من الاعتماد على عناصر النظام</a>. كود Dart الذي يرسم الشاشات يُترجم إلى كود أصلي ويُعرض عبر Impeller الذي يأتي مع التطبيق نفسه. وفي نسخة الإصدار تُترجم تطبيقات Flutter مباشرة إلى كود الآلة، أما أثناء التطوير فتعمل داخل آلة افتراضية تتيح إعادة التحميل السريع مع الحفاظ على الحالة (hot reload). وحين تحتاج شيئاً لا يغطيه الإطار، تنقل قناة المنصة الرسائل بين Dart وKotlin أو Swift.</p>\n<p>عملياً يعني هذا أن التطبيق يبدو متطابقاً على هاتف أندرويد عمره خمس سنوات وعلى آيفون جديد، وهذا بالضبط ما أريده في تطبيقات ميدانية تعمل على أجهزة متفاوتة. ويعني أيضاً أن الواجهات العربية تتصرف بالطريقة نفسها على المنصتين، فأختبر اتجاه RTL مرة لكل شاشة لا مرة لكل منصة.</p>\n<h3>React Native يربط مكوناتك بعناصر المنصة</h3>\n<p>يسلك React Native الطريق المعاكس. يشرح توثيقه أنه <a href=\"https://reactnative.dev/docs/intro-react-native-components\">ينشئ وقت التشغيل عناصر أندرويد وiOS المقابلة</a> لمكونات React، فيصبح <code>View</code> عنصر <code>ViewGroup</code> على أندرويد و<code>UIView</code> على iOS. ومنذ الإصدار 0.76 أصبحت <a href=\"https://reactnative.dev/architecture/landing-page\">المعمارية الجديدة مفعّلة افتراضياً</a>. وهي تستبدل الجسر غير المتزامن القديم بواجهة JavaScript Interface (JSI)، التي تسمح لكود JavaScript بالاحتفاظ بمراجع لكائنات أصلية واستدعائها دون تحويل كل رسالة إلى نص، وتتيح الوصول المتزامن إلى معلومات التخطيط.</p>\n<p>النتيجة تطبيق مبني من عناصر المنصة الحقيقية، يكتبه أشخاص يعرفون React أصلاً. ولفريق يملك منتج ويب بـ React، هذه نقطة بداية قوية.</p>\n<h2 id=\"choose-flutter\">اختر Flutter حين</h2>\n<ul>\n<li><strong>يكون التصميم هو الهوية.</strong> مكونات مخصصة وحركات وشكل يجب أن يتطابق تماماً على المنصتين.</li>\n<li><strong>يكون التطبيق أداة عمل أو تطبيقاً ميدانياً.</strong> نماذج وقوائم وبيانات دون اتصال ومزامنة ومسح باركود. هنا استخدمت Flutter أكثر من أي مكان آخر، وهنا يدفع ثباته عبر الأجهزة الرخيصة والغالية ثمنه.</li>\n<li><strong>تهمك العربية واتجاه RTL.</strong> محرك عرض واحد يعني سلوك RTL واحداً تختبره. الأنماط التي أستخدمها في <a href=\"/ar/blog/arabic-rtl-patterns/\">تطوير تطبيقات عربية RTL ثنائية اللغة</a>.</li>\n<li><strong>توظّف فريق جوال جديداً.</strong> لغة Dart سهلة التعلم لمن يعرف Java أو Kotlin أو C# أو TypeScript، والإطار يأتي بمعظم ما تحتاجه.</li>\n<li><strong>تريد أن تحسم إدارة الحالة مرة واحدة.</strong> شرحت لماذا انتقلت من Bloc إلى Riverpod في <a href=\"/ar/blog/flutter-stopped-bloc/\">Flutter Bloc أم Riverpod</a>.</li>\n</ul>\n<h2 id=\"choose-react-native\">اختر React Native حين</h2>\n<ul>\n<li><strong>يكتب فريقك React كل يوم.</strong> المكونات والـ hooks وTypeScript تنتقل معه، ومعها كثير من العادات والمكتبات.</li>\n<li><strong>تريد عناصر المنصة الأصلية.</strong> منتقي التاريخ وحقول الإدخال والتنقل بإحساس iOS على iOS وإحساس أندرويد على أندرويد، دون إعادة بنائها.</li>\n<li><strong>تشارك المنطق مع تطبيق ويب بـ React.</strong> التحقق من المدخلات وعملاء الـ API والأنواع يمكن أن تعيش في حزمة واحدة يستخدمها الطرفان.</li>\n<li><strong>تضيف شاشات إلى تطبيق أصلي موجود.</strong> React Native مصمم ليُدمج داخل تطبيق قائم، وهذا يناسب الانتقال التدريجي.</li>\n</ul>\n<h2 id=\"cost-maintenance\">ما الذي يحدد الكلفة والصيانة</h2>\n<p>لا أسعار هنا، لأنها تعتمد على النطاق. هذه هي العوامل التي تحرك الميزانية فعلاً:</p>\n<ul>\n<li><strong>الفريق الذي لديك.</strong> أرخص إطار غالباً هو الذي يعرفه مهندسوك. إعادة تأهيل فريق React على Flutter، أو فريق Flutter على React Native، تكلف شهوراً من التسليم الأبطأ.</li>\n<li><strong>التكاملات الأصلية.</strong> الدفع والخرائط والبلوتوث وNFC وتتبع الموقع في الخلفية. اكتب قائمتها مبكراً وتأكد من وجود إضافة أو وحدة مصونة لكل منها. كل فجوة تعني كوداً أصلياً بـ Kotlin وSwift، أياً كان الإطار.</li>\n<li><strong>نظام التصميم.</strong> التصميم المخصص أرخص في Flutter، وشكل المنصة الأصلي أرخص في React Native.</li>\n<li><strong>الترقيات.</strong> الاثنان يتحركان بسرعة. في Flutter ترقيات الـ SDK والإضافات، وفي React Native ترقيات الإصدارات، وقد تحتاج المكتبات القديمة السابقة للمعمارية الجديدة إلى استبدال. خصص وقتاً لذلك كل سنة.</li>\n<li><strong>الإصدار والاختبار.</strong> كود واحد لا يعني جولة اختبار واحدة. ستختبر على المنصتين، وتنشر عبر متجرين، وتحافظ على API تستطيع النسخ القديمة من التطبيق استدعاءه، كما أشرح في <a href=\"/ar/blog/api-versioning-for-mobile/\">إدارة إصدارات الواجهة البرمجية لتطبيقات الجوال</a>.</li>\n</ul>\n<h2 id=\"verdict\">قراري في 2026</h2>\n<p>الإطاران ناضجان بما يكفي لتطبيقات إنتاج جادة، لذلك نادراً ما يكون الإطار سبب فشل المشروع. لتطبيق أعمال جديد، أو تطبيق ميداني، أو أي تطبيق بهوية بصرية مخصصة وواجهات عربية، أختار Flutter، وهناك تقع خبرتي في الإنتاج. وإذا كانت شركتك تعمل أصلاً على React وTypeScript، أو تحتاج عناصر المنصة الأصلية وكوداً مشتركاً مع تطبيق ويب بـ React، فـ React Native هو الاختيار المنطقي ولن أحاول إقناعك بغيره. قرر أولاً حسب فريقك وتكاملاتك الأصلية، ثم حسب التصميم. وإن أردت مساعدة في تحديد نطاق تطبيق جوال مع نظامه الخلفي، فاطلع على <a href=\"/ar/services/\">خدماتي</a>.</p>\n",
+    "faq": [
+      {
+        "q": "هل Flutter أسرع من React Native؟",
+        "a": "يُترجم Flutter إلى كود الآلة ويرسم بمحرك العرض الخاص به، بينما يربط React Native مكوناته بعناصر المنصة ويستخدم JSI بدل الجسر القديم افتراضياً منذ الإصدار 0.76. الاثنان قادران على تجربة سلسة. وفي تطبيقات الأعمال يأتي البطء غالباً من تحميل البيانات والقوائم الطويلة، لا من الإطار."
+      },
+      {
+        "q": "أيهما أفضل للتطبيقات العربية واتجاه RTL؟",
+        "a": "الاثنان يدعمان الواجهات من اليمين إلى اليسار. في Flutter محرك عرض واحد يعني أن RTL يتصرف بالطريقة نفسها على أندرويد وiOS، فتختبره مرة لكل شاشة. وفي React Native يتبع التخطيط عناصر المنصة، فاختبر على المنصتين. وفي الحالتين اختبر بمحتوى عربي حقيقي لا بنصوص مؤقتة."
+      },
+      {
+        "q": "هل يستطيع فريق React للويب بناء تطبيق Flutter؟",
+        "a": "نعم، لكن توقع فترة تعلم. لغة Dart سهلة القراءة، أما عناصر الواجهة والتخطيط وإدارة الحالة فعادات جديدة. وإذا كان على الفريق الإطلاق بسرعة وهو يعرف React جيداً، فـ React Native غالباً هو الطريق الأقصر."
+      },
+      {
+        "q": "هل ما زلت أحتاج مطورين للمنصات الأصلية؟",
+        "a": "لمعظم الشاشات لا. أما حزم الدفع والبلوتوث وتتبع الموقع في الخلفية وأي ميزة بلا إضافة مصونة، فسيكتب أحدهم Kotlin وSwift في أي من الإطارين. اكتب قائمة هذه المزايا قبل أن تختار."
+      },
+      {
+        "q": "هل الكود الواحد يعني نصف الكلفة؟",
+        "a": "ليس النصف. أنت تشارك الواجهة والمنطق، لكنك ما زلت تختبر على المنصتين، وتنشر عبر متجرين، وتعالج أخطاء خاصة بكل منصة، وتبقي النظام الخلفي متوافقاً مع النسخ القديمة من التطبيق."
+      }
+    ]
+  }
+}
