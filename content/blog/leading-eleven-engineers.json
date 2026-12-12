@@ -77,24 +77,25 @@
     ]
   },
   "ar": {
-    "title": "قيادة أحد عشر مهندساً دون التحول إلى مدير مشاريع",
-    "excerpt": "لا أزال أكتب كوداً كل يوم. إليك كيف أنظّم أسبوعي، أحمي وقت الصناعة، ومع ذلك أراجع كل PR مهم — دون أن أصبح الاختناق.",
-    "metaDescription": "لا أزال أكتب كوداً كل يوم. إليك كيف أنظّم أسبوعي، أحمي وقت الصناعة، ومع ذلك أراجع كل PR مهم — دون أن أصبح الاختناق.",
+    "title": "قيادة فريق هندسي كقائد تقني: أحد عشر مهندساً دون التحول إلى مدير مشاريع",
+    "excerpt": "لا أزال أكتب كوداً كل يوم. هكذا أنظّم أسبوعي وأحمي وقت التركيز وأراجع كل PR مهم، دون أن أصبح عنق الزجاجة.",
+    "metaDescription": "كيف أقود فريقاً من أحد عشر مهندساً وأكتب كوداً كل يوم: حماية وقت التركيز، مراجعات PR، جلسات 1-on-1، وفلتر توظيف عملي.",
     "category": "القيادة",
     "thumbLabel": "الفريق",
     "tags": [
       "القيادة",
-      "إدارة الهندسة"
+      "إدارة الهندسة",
+      "قائد تقني"
     ],
-    "lead": "أقود فريقاً هندسياً من ١١ شخصاً ولا أزال أكتب كوداً كل يوم. ممكن بالكاد، معركة يومية ضد الانجراف — لكنه يعمل لأنني حذفت أشياء تبدو كالوظيفة لكنها ليست كذلك. إليك التقويم والطقوس وفلتر التوظيف الذي يحافظ على النصفين أمناء.",
+    "lead": "أقود فريقاً من أحد عشر مهندساً وما زلت أكتب كوداً كل يوم. الأمر صعب ويحتاج انتباهاً يومياً كي لا أنجرف نحو الإدارة، وينجح لأنني حذفت أشياء تبدو من صلب الوظيفة وهي ليست كذلك. هذا هو التقويم والطقوس وفلتر التوظيف.",
     "toc": [
       {
         "id": "rule-one",
-        "label": "وقت الصناعة مقدّس"
+        "label": "وقت التركيز مقدّس"
       },
       {
         "id": "standup",
-        "label": "الـ standup الذي لا يضيع الوقت"
+        "label": "الـ standup الذي لا يضيّع الوقت"
       },
       {
         "id": "prs",
@@ -102,7 +103,7 @@
       },
       {
         "id": "onones",
-        "label": "جلسات ١-على-١، أسبوعياً"
+        "label": "جلسات 1-on-1 أسبوعياً"
       },
       {
         "id": "hiring",
@@ -110,32 +111,31 @@
       },
       {
         "id": "delegation",
-        "label": "التفويض ليس إلقاءً"
+        "label": "التفويض ليس إلقاءً للمشكلة"
       },
       {
         "id": "energy",
-        "label": "حماية الطاقة"
+        "label": "حماية الطاقة لا الوقت فقط"
       },
       {
         "id": "code",
-        "label": "لماذا لا أزال أكتب كوداً"
+        "label": "لماذا ما زلت أكتب كوداً"
       }
     ],
-    "body": "<p>I lead an eleven-person engineering team and I still write code every day. People ask how that's possible. The honest answer is: it's barely possible, it's a daily fight against drift, and the only reason it works is that I've ruthlessly cut things that look like the job but aren't.</p>\n\n<h2 id=\"rule-one\">Rule one: maker time is sacred</h2>\n\n<p>I block 09:00–13:00 every day. No meetings, no Slack, no PR reviews. Phone on Do Not Disturb. The team knows. The client knows. The calendar shows \"Deep work — emergencies only\" and emergencies, in practice, happen twice a year.</p>\n\n<p>Without this block, I become the bottleneck the team complains about. With it, I ship code, the team ships code, and nobody is waiting on me at 4pm to unblock a merge.</p>\n\n<h2 id=\"standup\">The standup that doesn't waste anyone's time</h2>\n\n<p>We don't do morning standups. They eat the freshest brain hours of the day. Instead, async written updates by 10:30 in a thread. Three lines:</p>\n\n<ul>\n  <li>What I shipped yesterday</li>\n  <li>What I'm shipping today</li>\n  <li>What's blocking me, if anything</li>\n</ul>\n\n<p>If something's blocked, the person blocking responds in the thread. If two people need to talk, they talk — not me, not the whole team. We have a 20-minute team huddle on Tuesdays for actual coordination. That's it.</p>\n\n<h2 id=\"prs\">PR reviews: the ones that matter and the ones that don't</h2>\n\n<p>I do not review every PR. I review the ones that touch:</p>\n\n<ol>\n  <li>Authentication, authorization, or billing.</li>\n  <li>Database migrations.</li>\n  <li>Public API contracts.</li>\n  <li>Anything tagged <code>architecture</code> by the author.</li>\n</ol>\n\n<p>That's roughly 30% of merges. The rest are reviewed by peers. I look at all of them async, but only block on the four categories above. The rule the team follows: <em>two senior engineers approve, ship.</em> If you wait for me, you're wasting your week.</p>\n\n<h2 id=\"onones\">1-on-1s, weekly, no agenda from me</h2>\n\n<p>Every engineer gets 30 minutes a week. I don't bring an agenda. They do. If they don't have anything, the meeting is 5 minutes long and we both go back to work. If they have something, it gets the time it needs.</p>\n\n<p>The questions I keep in my back pocket, used sparingly:</p>\n\n<ul>\n  <li>\"What's the most frustrating part of your week?\"</li>\n  <li>\"Who on the team makes you better?\"</li>\n  <li>\"What would you change about how we work, if you could?\"</li>\n</ul>\n\n<p>I write the answers down. Not for HR. For the next time we hire — they tell me what kind of person fits the team I actually have.</p>\n\n<h2 id=\"hiring\">The hiring filter that protects everyone</h2>\n\n<p>Eleven people is the size where one bad hire stalls the whole team for a quarter. I do not hire from CVs alone. The pipeline is: 30-minute culture conversation, 60-minute pair programming on a real bug from our backlog, async written architecture exercise, team chat with two engineers they'd work with daily.</p>\n\n<p>The architecture exercise filters out people who can pass take-homes but can't think out loud. The pair programming filters out people who write code in isolation but freeze when watched. The team chat is the team's veto. Anyone on the team can kill the offer. I've had it happen twice. Both times they were right.</p>\n\n<h2 id=\"delegation\">Delegation isn't dumping</h2>\n\n<p>The trap every new lead falls into: handing off a problem with \"let me know if you have questions.\" That's not delegation. That's abandonment with extra steps.</p>\n\n<blockquote>Delegating well takes longer than doing it yourself the first three times. After that, it's the only way the team scales.</blockquote>\n\n<p>What I actually do: I write a one-paragraph problem statement, list two or three constraints, list one or two non-goals, and end with \"your first checkpoint is in 48 hours — show me the approach before you write the code.\" Then I go away. The 48-hour checkpoint catches the wrong direction before it's expensive.</p>\n\n<h2 id=\"energy\">Protecting energy, not just time</h2>\n\n<p>Time is the metric everyone tracks. Energy is the one that actually matters. Two hours of clear-headed work in the morning produces more than eight hours of fragmented afternoon attention. I learned this the slow way.</p>\n\n<p>What I changed: no Slack notifications on my phone, ever. Email checked twice a day. Calls clustered in two windows — 14:00–15:30 and 16:30–17:30. The morning is for code. The late afternoon is for people. The evening is for my family.</p>\n\n<h2 id=\"code\">Why I still write code</h2>\n\n<p>This is the unpopular part. Some leads stop coding because \"leverage\" — a single decision they make affects ten people, why would they spend time on a single feature?</p>\n\n<p>The answer: because if I stop coding, I stop knowing what's hard. I make calls about timelines that are wrong. I underestimate refactoring. I miss the friction my team feels every day in the build pipeline. Two hours of code a day keeps me honest. The leverage is real, but it's earned by staying technical, not by climbing out of the editor.</p>",
+    "body": "<p>أقود فريقاً هندسياً من أحد عشر شخصاً وما زلت أكتب كوداً كل يوم. يسألني الناس كيف. الجواب الصريح: بالكاد يمكن، وهو صراع يومي ضد الانجراف نحو الإدارة، والسبب الوحيد لنجاحه أنني قطعت بلا تردد أشياء تبدو كأنها الوظيفة وهي ليست كذلك.</p>\n\n<h2 id=\"rule-one\">القاعدة الأولى: وقت التركيز مقدّس</h2>\n\n<p>أحجز من ٠٩:٠٠ إلى ١٣:٠٠ كل يوم. لا اجتماعات ولا Slack ولا مراجعات PR. الهاتف على وضع عدم الإزعاج. الفريق يعرف والعميل يعرف. التقويم يعرض \"عمل عميق، للطوارئ فقط\"، والطوارئ فعلياً تحدث مرتين في السنة.</p>\n\n<p>بدون هذه الكتلة أصبح عنق الزجاجة الذي يشتكي منه الفريق. ومعها أكتب أنا كوداً ويكتب الفريق كوداً، ولا ينتظرني أحد عند الرابعة عصراً ليفتح له دمج معلّقاً.</p>\n\n<h2 id=\"standup\">الـ standup الذي لا يضيّع وقت أحد</h2>\n\n<p>لا نعقد standup صباحياً، فهو يستهلك أفضل ساعات الذهن في اليوم. بدلاً منه يكتب كل واحد تحديثاً غير متزامن في thread قبل ١٠:٣٠، في ثلاثة أسطر:</p>\n\n<ul>\n  <li>ما أنجزته أمس</li>\n  <li>ما سأنجزه اليوم</li>\n  <li>ما يعطّلني، إن وُجد</li>\n</ul>\n\n<p>إذا كان هناك شيء معطّل يرد الشخص المسؤول عن التعطيل في الـ thread نفسه. وإذا احتاج اثنان إلى الحديث فيتحدثان، دون أن أحضر أنا أو يحضر الفريق كله. لدينا لقاء قصير مدته ٢٠ دقيقة كل ثلاثاء للتنسيق الفعلي. هذا كل شيء.</p>\n\n<h2 id=\"prs\">مراجعات PR: ما يهم وما لا يهم</h2>\n\n<p>لا أراجع كل PR. أراجع ما يمس:</p>\n\n<ol>\n  <li>المصادقة (authentication) أو الصلاحيات (authorization) أو الفوترة.</li>\n  <li>database migrations.</li>\n  <li>عقود الـ API العامة.</li>\n  <li>أي شيء وسمه صاحبه بـ <code>architecture</code>.</li>\n</ol>\n\n<p>هذا يمثل نحو ٣٠٪ من عمليات الدمج. الباقي يراجعه الزملاء. أطّلع عليها كلها بشكل غير متزامن، لكنني لا أعطّل الدمج إلا في الفئات الأربع أعلاه. القاعدة التي يتبعها الفريق: <em>إذا وافق مهندسان senior فاشحن.</em> إن انتظرتني فأنت تضيّع أسبوعك.</p>\n\n<h2 id=\"onones\">جلسات 1-on-1 أسبوعياً، وبلا جدول أعمال مني</h2>\n\n<p>كل مهندس يحصل على ٣٠ دقيقة أسبوعياً. لا أحضر جدول أعمال، هم من يحضره. إن لم يكن لديهم شيء تنتهي الجلسة في ٥ دقائق ونعود إلى العمل. وإن كان لديهم شيء أخذ الوقت الذي يحتاجه.</p>\n\n<p>هذه أسئلة أحتفظ بها وأستخدمها بتقنين:</p>\n\n<ul>\n  <li>\"ما أكثر ما أزعجك هذا الأسبوع؟\"</li>\n  <li>\"من في الفريق يجعلك أفضل؟\"</li>\n  <li>\"ماذا ستغيّر في طريقة عملنا لو استطعت؟\"</li>\n</ul>\n\n<p>أدوّن الإجابات، لا من أجل الموارد البشرية، بل من أجل التوظيف القادم، فهي تخبرني أي نوع من الأشخاص يناسب الفريق الذي لدي فعلاً.</p>\n\n<h2 id=\"hiring\">فلتر التوظيف الذي يحمي الجميع</h2>\n\n<p>أحد عشر شخصاً هو الحجم الذي يعطّل فيه تعيين خاطئ واحد الفريق كله ربع سنة. لذلك لا أوظّف من السيرة الذاتية وحدها. المسار: حوار ثقافي ٣٠ دقيقة، ثم ٦٠ دقيقة pair programming على خطأ حقيقي من الـ backlog لدينا، ثم تمرين معماري مكتوب غير متزامن، ثم لقاء مع مهندسين سيعمل معهما يومياً.</p>\n\n<p>التمرين المعماري يستبعد من يجتاز الواجبات المنزلية لكنه لا يستطيع التفكير بصوت عالٍ. والـ pair programming يستبعد من يكتب بمعزل عن الآخرين ويتجمد حين يُراقَب. أما لقاء الفريق فهو حق النقض (veto) للفريق: يستطيع أي عضو إسقاط العرض. حدث هذا مرتين، وفي المرتين كانوا محقين.</p>\n\n<h2 id=\"delegation\">التفويض ليس إلقاءً للمشكلة</h2>\n\n<p>الفخ الذي يقع فيه كل قائد جديد: تسليم مشكلة مع عبارة \"أخبرني إن كانت لديك أسئلة\". هذا ليس تفويضاً، هذا تخلٍّ بخطوات إضافية.</p>\n\n<blockquote>التفويض الجيد يستغرق وقتاً أطول من تنفيذ العمل بنفسك في المرات الثلاث الأولى. بعد ذلك يصبح الطريقة الوحيدة لينمو الفريق.</blockquote>\n\n<p>ما أفعله: أكتب فقرة واحدة تصف المشكلة، وأذكر قيدين أو ثلاثة، وهدفاً أو اثنين خارج النطاق، وأختم بعبارة \"أول نقطة مراجعة بعد ٤٨ ساعة، أرني الأسلوب قبل أن تكتب الكود\". ثم أبتعد. نقطة الـ ٤٨ ساعة تكشف الاتجاه الخاطئ قبل أن يصبح تصحيحه مكلفاً.</p>\n\n<h2 id=\"energy\">حماية الطاقة لا الوقت فقط</h2>\n\n<p>الوقت هو المقياس الذي يتابعه الجميع، والطاقة هي ما يهم فعلاً. ساعتان من العمل بذهن صافٍ في الصباح تنتجان أكثر من ثماني ساعات من انتباه مشتّت بعد الظهر. تعلمت هذا بالطريقة البطيئة.</p>\n\n<p>ما غيّرته: لا إشعارات Slack على هاتفي إطلاقاً. البريد أفتحه مرتين في اليوم. المكالمات مجمّعة في نافذتين: ١٤:٠٠–١٥:٣٠ و١٦:٣٠–١٧:٣٠. الصباح للكود، وآخر النهار للناس، والمساء لعائلتي.</p>\n\n<h2 id=\"code\">لماذا ما زلت أكتب كوداً</h2>\n\n<p>هذا الجزء غير المحبوب. بعض القادة يتوقفون عن البرمجة بحجة \"الرافعة\": قرار واحد منهم يؤثر في عشرة أشخاص، فلماذا يقضون وقتهم في ميزة واحدة؟</p>\n\n<p>جوابي: إن توقفت عن البرمجة توقفت عن معرفة ما هو صعب. أحكم على الجداول الزمنية حكماً خاطئاً، وأستخف بتكلفة الـ refactoring، وأفوّت الاحتكاك الذي يعيشه فريقي كل يوم في build pipeline. ساعتان من الكود يومياً تبقيانني صادقاً مع نفسي. الرافعة حقيقية، لكنها تُكتسب بالبقاء تقنياً، لا بالخروج من المحرر.</p>",
     "faq": [
       {
-        "q": "ألا يشعر الفريق بالإهمال عندما لا تراجع كل PR؟",
-        "a": "سألتهم — العكس. يشعرون بالثقة. الخطر هو الفئات الأربع التي ذكرتها (المصادقة، migrations، APIs العامة، المعمارية المُعلَّمة)؛ في كل مكان آخر، مراجعة الأقران من اثنين كبار أسرع وجيدة بنفس القدر."
+        "q": "ألا يشعر الفريق بالإهمال حين لا تراجع كل PR؟",
+        "a": "سألتهم، والجواب عكس ذلك: يشعرون بالثقة. الخطر في الفئات الأربع التي ذكرتها (المصادقة، migrations، الـ APIs العامة، والمعمارية الموسومة). في كل ما عداها مراجعة مهندسين senior أسرع وبالجودة نفسها."
       },
       {
-        "q": "كم كوداً تشحن فعلياً في الأسبوع؟",
-        "a": "تقريباً ٨–١٥ ساعة من البرمجة المركزة، عادة ٢–٤ PRs بحجم ذي معنى. أحياناً أكثر في sprint حيث آخذ refactor صعب؛ أحياناً أقل عندما يكون موسم التوظيف."
+        "q": "كم كوداً تشحن فعلاً في الأسبوع؟",
+        "a": "نحو ٨ إلى ١٥ ساعة برمجة مركّزة، وعادة من ٢ إلى ٤ PRs بحجم معتبر. أكثر أحياناً في sprint أتولى فيه refactor معقداً، وأقل حين يكون موسم التوظيف."
       },
       {
-        "q": "ماذا عن الثقافة وحملات التوظيف والأماكن الخارجية — هل تتخطاها؟",
-        "a": "لا، لكنها تذهب في كتلة بعد الظهر، وليس الصباح. قاعدة ٠٩:٠٠–١٣:٠٠ ليست \"لا تكن مديراً\" — إنها \"لا تكن مديراً قبل الغداء.\""
+        "q": "ماذا عن الثقافة وحملات التوظيف واللقاءات خارج المكتب، هل تتجاهلها؟",
+        "a": "لا، لكنها تذهب إلى كتلة آخر النهار لا الصباح. قاعدة ٠٩:٠٠ إلى ١٣:٠٠ ليست \"لا تكن مديراً\"، بل \"لا تكن مديراً قبل الغداء\"."
       }
-    ],
-    "bodyIsEnglish": true
+    ]
   }
 }
