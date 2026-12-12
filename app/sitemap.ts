@@ -8,7 +8,7 @@ import { absoluteUrl, languageAlternates, toIsoDate } from '@/lib/seo'
 export const dynamic = 'force-static'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPaths = ['', 'about', 'work', 'services', 'process', 'experience', 'blog', 'faq', 'contact', 'tools', 'tools/zatca-qr']
+  const staticPaths = ['', 'about', 'work', 'services', 'process', 'experience', 'blog', 'faq', 'contact', 'tools', 'tools/zatca-qr', 'tools/e-invoicing-readiness-check', 'tools/arabic-rtl-text-fixer']
   const projectPaths = Object.keys(getProjectDetails('en')).map(slug => `projects/${slug}`)
 
   // Only blog posts carry a real publish date; other pages omit lastModified
