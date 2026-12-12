@@ -82,9 +82,9 @@
     ]
   },
   "ar": {
-    "title": "تطبيقات ويب ثنائية اللغة عربي/إنجليزي لا تعاني",
-    "excerpt": "تنفيذ RTL صحيح ليس قلباً — إنه قرار تصميم مدمج من اليوم الأول. الأنماط الخمسة التي أستخدمها في كل مشروع عربي.",
-    "metaDescription": "تنفيذ RTL صحيح ليس قلباً — إنه قرار تصميم مدمج من اليوم الأول. الأنماط الخمسة التي أستخدمها في كل مشروع عربي.",
+    "title": "تطوير تطبيقات ويب عربية RTL ثنائية اللغة دون معاناة",
+    "excerpt": "تنفيذ RTL الصحيح ليس قلباً للتخطيط، بل قرار تصميم يُتخذ من اليوم الأول. هذه الأنماط الخمسة التي أستخدمها في كل مشروع عربي.",
+    "metaDescription": "تنفيذ RTL الصحيح ليس قلباً للتخطيط بل قرار تصميم من اليوم الأول. الأنماط الخمسة التي أستخدمها في كل مشروع ويب عربي ثنائي اللغة.",
     "category": "المعمارية",
     "thumbLabel": "RTL",
     "tags": [
@@ -92,7 +92,7 @@
       "العربية",
       "i18n"
     ],
-    "lead": "ست سنوات من تطبيقات ويب ثنائية اللغة عربي-إنجليزي. الأول استغرق ستة أشهر وأعدت التخطيط مرتين. الأحدث يضيف أسبوعاً من العمل لبناء إنجليزي فقط. الفرق ليس الموهبة — إنه خمسة أنماط، مدمجة من اليوم الأول. ركّبها في النهاية وستعاني.",
+    "lead": "بعد ست سنوات من بناء تطبيقات عربية وإنجليزية، الفرق بين مشروع يستغرق ستة أشهر وآخر يضيف أسبوعاً واحداً هو خمسة أنماط تُعتمد من اليوم الأول. إن أضفت RTL في نهاية المشروع ستعيد التخطيط أكثر من مرة.",
     "toc": [
       {
         "id": "not-flip",
@@ -108,7 +108,7 @@
       },
       {
         "id": "pattern-3",
-        "label": "أزواج الطباعة"
+        "label": "أزواج الخطوط"
       },
       {
         "id": "pattern-4",
@@ -116,7 +116,7 @@
       },
       {
         "id": "pattern-5",
-        "label": "i18n هي شجرة قرار"
+        "label": "i18n شجرة قرار"
       },
       {
         "id": "testing",
@@ -124,28 +124,27 @@
       },
       {
         "id": "closing",
-        "label": "التكلفة، بصدق"
+        "label": "التكلفة بصراحة"
       }
     ],
-    "body": "<p>I've shipped Arabic-English bilingual apps for six years. The first one took six months and I redid the layout twice. The most recent ones take a week of additional work on top of an English-only build, and they don't break. The difference isn't talent — it's five patterns, baked in from day one. If you bolt RTL on at the end, you suffer. If you start with these, you don't.</p>\n\n<h2 id=\"not-flip\">RTL is not \"flip the layout\"</h2>\n\n<p>The most common mistake is thinking RTL means <code>direction: rtl</code> on the body and you're done. It isn't. Arabic users expect:</p>\n\n<ul>\n  <li>Reading order right-to-left (yes).</li>\n  <li>Numbers and Latin text remain left-to-right (mixed bidirectionality).</li>\n  <li>Icons that point at things flip; icons that <em>are</em> things don't.</li>\n  <li>Animation directions reverse.</li>\n  <li>Form labels and inputs swap sides, but radio groups don't.</li>\n  <li>Charts and progress bars usually stay LTR even in RTL contexts.</li>\n</ul>\n\n<p>None of this is automatic. Each is a decision someone has to make for each component.</p>\n\n<h2 id=\"pattern-1\">Pattern 1: logical properties everywhere</h2>\n\n<p>Throw out <code>margin-left</code>, <code>padding-right</code>, <code>left: 0</code>. Use <code>margin-inline-start</code>, <code>padding-inline-end</code>, <code>inset-inline-start: 0</code>. The browser flips them automatically when <code>dir=\"rtl\"</code>.</p>\n\n<pre><code>/* old */\n.card { margin-left: 16px; border-right: 2px solid; }\n\n/* new */\n.card { margin-inline-start: 16px; border-inline-end: 2px solid; }</code></pre>\n\n<p>This single change makes 80% of a CSS codebase RTL-correct without any JavaScript or framework involvement. Every modern browser supports logical properties. Tailwind 3.3+ has <code>ms-*</code> and <code>me-*</code> utilities that map to these.</p>\n\n<h2 id=\"pattern-2\">Pattern 2: the icon classification</h2>\n\n<p>Every icon falls into one of three buckets:</p>\n\n<ul>\n  <li><strong>Directional (flip):</strong> back arrow, forward arrow, chevron-right in a breadcrumb, send-arrow on a chat input.</li>\n  <li><strong>Non-directional (don't flip):</strong> envelope, heart, calendar, clock, settings gear.</li>\n  <li><strong>Logo-like (never flip):</strong> brand marks, country flags, app icons.</li>\n</ul>\n\n<p>I add a class — <code>icon-flip</code> — to the directional ones and a CSS rule:</p>\n\n<pre><code>html[dir=\"rtl\"] .icon-flip {\n  transform: scaleX(-1);\n}</code></pre>\n\n<p>Now anyone adding an icon makes one decision: does this point at something? If yes, add the class. If no, leave it. The decision is at authoring time, not after the bug report.</p>\n\n<h2 id=\"pattern-3\">Pattern 3: typography pairs</h2>\n\n<p>Arabic and Latin scripts have different rhythm. A font that looks great in English looks too thin or too tight in Arabic. The Arabic glyphs are taller, denser, more expressive.</p>\n\n<p>I always use two fonts and let the browser pick:</p>\n\n<pre><code>body {\n  font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif;\n}</code></pre>\n\n<p>The Arabic font is listed first; for Latin characters the browser falls through to Inter automatically. The pair I use most often: IBM Plex Sans Arabic + Inter, or Tajawal + Inter. They have matching x-heights and weights, so a mixed-script line doesn't look ransom-note-ish.</p>\n\n<h2 id=\"pattern-4\">Pattern 4: numbers stay LTR, even in Arabic text</h2>\n\n<p>Arabic native speakers read prices, phone numbers, dates, and IDs in left-to-right Arabic numerals (٠-٩) or Latin numerals. Forcing the entire string into RTL flips the digits visually. Wrap numbers in a span:</p>\n\n<pre><code>&lt;p dir=\"rtl\"&gt;\n  السعر:\n  &lt;span dir=\"ltr\"&gt;1,250 AED&lt;/span&gt;\n&lt;/p&gt;</code></pre>\n\n<p>Better: use the Unicode bidi isolation characters (LRI/RLI/PDI) or CSS <code>unicode-bidi: isolate</code>. The result is text that reads naturally in either direction without the brain-glitch of seeing \"AED 1,250\" flipped to \"052,1 AED.\"</p>\n\n<blockquote>Arabic readers don't read flipped numbers. They read numbers. The bidi algorithm is your friend; trust it, isolate the runs that matter, and stop overriding direction on every span.</blockquote>\n\n<h2 id=\"pattern-5\">Pattern 5: the i18n layer is a decision tree, not a string table</h2>\n\n<p>Arabic has dual forms (one item / two items / many items), gendered verbs, and grammatical agreement that English doesn't. <code>tr('messages.welcome', { name })</code> works for English. For Arabic, \"welcome, Sarah\" and \"welcome, Ahmed\" use different verb endings.</p>\n\n<p>I use ICU MessageFormat, not flat strings:</p>\n\n<pre><code>{count, plural,\n  =0 {لا توجد رسائل}\n  one {رسالة واحدة}\n  two {رسالتان}\n  few {# رسائل}\n  many {# رسالة}\n  other {# رسالة}\n}</code></pre>\n\n<p>The dev cost is real. The benefit: native speakers don't notice your app is translated. They notice the apps that aren't.</p>\n\n<h2 id=\"testing\">How I test</h2>\n\n<p>One QA pass in each language, run by a native speaker, every release. The English speaker on my team can spot 40% of RTL bugs. A native Arabic speaker spots all of them. I budget the cost.</p>\n\n<p>Automated check: I add a Playwright test that loads each major page in <code>dir=\"rtl\"</code>, takes a screenshot, and diffs against a baseline. Visual regression on RTL catches the layout breaks that creep in when someone adds a new component without thinking.</p>\n\n<h2 id=\"closing\">The cost, honestly</h2>\n\n<p>A bilingual Arabic-English app costs about 15% more than a monolingual English app, if you start with these patterns. It costs about 80% more if you bolt RTL on after launch. The math is obvious. The only reason teams still bolt it on is they didn't know — and now you do.</p>",
+    "body": "<p>أبني تطبيقات ثنائية اللغة عربي/إنجليزي منذ ست سنوات. الأول استغرق ستة أشهر وأعدت تصميم التخطيط مرتين. أما المشاريع الأحدث فتحتاج أسبوعاً إضافياً فوق نسخة إنجليزية فقط، ولا تنكسر. الفرق ليس الموهبة، بل خمسة أنماط تُعتمد من اليوم الأول. إن أضفت RTL في النهاية ستعاني، وإن بدأت بهذه الأنماط فلن تعاني.</p>\n\n<h2 id=\"not-flip\">RTL ليس \"اقلب التخطيط\"</h2>\n\n<p>أكثر خطأ شائع هو الظن أن RTL يعني وضع <code>direction: rtl</code> على الـ body وينتهي الأمر. هذا غير صحيح. المستخدم العربي يتوقع التالي:</p>\n\n<ul>\n  <li>ترتيب القراءة من اليمين إلى اليسار (هذا هو البديهي).</li>\n  <li>الأرقام والنص اللاتيني يبقيان من اليسار إلى اليمين (اتجاهان مختلطان).</li>\n  <li>الأيقونات التي تشير إلى اتجاه تنقلب، أما الأيقونات التي <em>هي</em> أشياء فلا تنقلب.</li>\n  <li>اتجاهات الحركة (animation) تنعكس.</li>\n  <li>تسميات النماذج وحقول الإدخال تتبادل الجانبين، لكن مجموعات radio لا تفعل.</li>\n  <li>المخططات البيانية وأشرطة التقدم تبقى غالباً LTR حتى داخل سياق RTL.</li>\n</ul>\n\n<p>لا شيء من هذا يحدث تلقائياً. كل نقطة قرار يجب أن يتخذه أحد لكل مكوّن.</p>\n\n<h2 id=\"pattern-1\">النمط الأول: الخصائص المنطقية في كل مكان</h2>\n\n<p>تخلّص من <code>margin-left</code> و<code>padding-right</code> و<code>left: 0</code>. استخدم <code>margin-inline-start</code> و<code>padding-inline-end</code> و<code>inset-inline-start: 0</code>. يقلبها المتصفح تلقائياً عندما تكون <code>dir=\"rtl\"</code>.</p>\n\n<pre><code>/* old */\n.card { margin-left: 16px; border-right: 2px solid; }\n\n/* new */\n.card { margin-inline-start: 16px; border-inline-end: 2px solid; }</code></pre>\n\n<p>هذا التغيير وحده يجعل نحو ٨٠٪ من كود CSS صحيحاً في RTL دون أي JavaScript أو إطار عمل. كل المتصفحات الحديثة تدعم الخصائص المنطقية. وفي Tailwind 3.3 وما بعده توجد أدوات <code>ms-*</code> و<code>me-*</code> المقابلة لها.</p>\n\n<h2 id=\"pattern-2\">النمط الثاني: تصنيف الأيقونات</h2>\n\n<p>كل أيقونة تقع في إحدى ثلاث فئات:</p>\n\n<ul>\n  <li><strong>اتجاهية (تنقلب):</strong> سهم الرجوع، سهم التالي، chevron في مسار التنقل (breadcrumb)، سهم الإرسال في حقل المحادثة.</li>\n  <li><strong>غير اتجاهية (لا تنقلب):</strong> المظروف، القلب، التقويم، الساعة، ترس الإعدادات.</li>\n  <li><strong>شبيهة بالشعارات (لا تنقلب أبداً):</strong> العلامات التجارية، أعلام الدول، أيقونات التطبيقات.</li>\n</ul>\n\n<p>أضيف صنفاً اسمه <code>icon-flip</code> إلى الأيقونات الاتجاهية، مع قاعدة CSS:</p>\n\n<pre><code>html[dir=\"rtl\"] .icon-flip {\n  transform: scaleX(-1);\n}</code></pre>\n\n<p>بهذا يواجه من يضيف أيقونة سؤالاً واحداً: هل تشير إلى شيء؟ إن كان الجواب نعم يضيف الصنف، وإلا يتركها. القرار يُتخذ وقت الكتابة، لا بعد تقرير الخطأ.</p>\n\n<h2 id=\"pattern-3\">النمط الثالث: أزواج الخطوط</h2>\n\n<p>للكتابة العربية واللاتينية إيقاع مختلف. الخط الذي يبدو ممتازاً في الإنجليزية قد يبدو رفيعاً أو ضيقاً في العربية، فالحروف العربية أطول وأكثف وأكثر تعبيراً.</p>\n\n<p>أستخدم دائماً خطين وأترك المتصفح يختار:</p>\n\n<pre><code>body {\n  font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif;\n}</code></pre>\n\n<p>الخط العربي يأتي أولاً، وللأحرف اللاتينية ينتقل المتصفح تلقائياً إلى Inter. الزوج الأكثر استخداماً عندي: IBM Plex Sans Arabic مع Inter، أو Tajawal مع Inter. ارتفاع الحروف الصغيرة (x-height) والأوزان متقاربة، فلا يبدو السطر المختلط كأنه قصاصات ملصقة.</p>\n\n<h2 id=\"pattern-4\">النمط الرابع: الأرقام تبقى LTR حتى داخل النص العربي</h2>\n\n<p>القارئ العربي يقرأ الأسعار وأرقام الهواتف والتواريخ والمعرّفات بأرقام من اليسار إلى اليمين، سواء كانت هندية (٠-٩) أو لاتينية. إجبار السلسلة كلها على RTL يقلب ترتيب الأرقام بصرياً. لذلك غلّف الأرقام في span:</p>\n\n<pre><code>&lt;p dir=\"rtl\"&gt;\n  السعر:\n  &lt;span dir=\"ltr\"&gt;1,250 AED&lt;/span&gt;\n&lt;/p&gt;</code></pre>\n\n<p>والأفضل استخدام محارف العزل في Unicode (LRI/RLI/PDI) أو خاصية CSS <code>unicode-bidi: isolate</code>. النتيجة نص يُقرأ طبيعياً في الاتجاهين، دون أن ترى \"AED 1,250\" وقد صارت \"052,1 AED\".</p>\n\n<blockquote>القارئ العربي لا يقرأ أرقاماً مقلوبة، بل يقرأ أرقاماً. خوارزمية bidi في صفك: ثق بها، واعزل المقاطع المهمة، وتوقف عن فرض الاتجاه على كل span.</blockquote>\n\n<h2 id=\"pattern-5\">النمط الخامس: طبقة i18n شجرة قرار وليست جدول نصوص</h2>\n\n<p>العربية فيها صيغة المثنى (عنصر واحد / عنصران / عدة عناصر)، وأفعال تتغير بالجنس، وتطابق نحوي لا وجود له في الإنجليزية. العبارة <code>tr('messages.welcome', { name })</code> تكفي للإنجليزية. أما في العربية فـ\"أهلاً بك يا سارة\" و\"أهلاً بك يا أحمد\" تختلفان في صيغة الفعل أو الضمير.</p>\n\n<p>أستخدم ICU MessageFormat بدل النصوص المسطحة:</p>\n\n<pre><code>{count, plural,\n  =0 {لا توجد رسائل}\n  one {رسالة واحدة}\n  two {رسالتان}\n  few {# رسائل}\n  many {# رسالة}\n  other {# رسالة}\n}</code></pre>\n\n<p>تكلفة التطوير حقيقية. أما الفائدة فهي أن المتحدث الأصلي لا يلاحظ أن تطبيقك مترجم، بل يلاحظ التطبيقات التي لم تُعالج هذه التفاصيل.</p>\n\n<h2 id=\"testing\">كيف أختبر</h2>\n\n<p>مراجعة QA واحدة لكل لغة، يجريها متحدث أصلي، مع كل إصدار. المهندس الناطق بالإنجليزية في فريقي يكتشف نحو ٤٠٪ من أخطاء RTL، والمتحدث العربي الأصلي يكتشفها كلها. أُدرج هذه التكلفة في الميزانية.</p>\n\n<p>وهناك فحص آلي: اختبار Playwright يحمّل كل صفحة رئيسية بـ <code>dir=\"rtl\"</code> ويلتقط لقطة شاشة ويقارنها بنسخة مرجعية. هذا الانحدار البصري (visual regression) يلتقط كسور التخطيط التي تتسلل حين يضيف أحدهم مكوّناً جديداً دون تفكير.</p>\n\n<h2 id=\"closing\">التكلفة بصراحة</h2>\n\n<p>التطبيق ثنائي اللغة عربي/إنجليزي يكلّف نحو ١٥٪ أكثر من تطبيق بالإنجليزية فقط إذا بدأت بهذه الأنماط، ونحو ٨٠٪ أكثر إذا أضفت RTL بعد الإطلاق. الحساب واضح. والسبب الوحيد الذي يجعل الفرق تضيفه متأخرة هو أنها لم تكن تعرف، والآن صرت تعرف.</p>",
     "faq": [
       {
-        "q": "هل أحتاج بناء منفصل للعربية؟",
-        "a": "لا. قاعدة كود واحدة، بناء واحد، حزمة واحدة. خاصية dir على وسم html تقلب التطبيق بأكمله في وقت التشغيل. الأنماط الخمسة في هذه المقالة تجعل القلب آمناً."
+        "q": "هل أحتاج إلى build منفصل للعربية؟",
+        "a": "لا. قاعدة كود واحدة وbuild واحد وحزمة واحدة. خاصية dir على وسم html تقلب التطبيق كله وقت التشغيل، والأنماط الخمسة في هذه المقالة تجعل هذا القلب آمناً."
       },
       {
         "q": "ماذا عن العبرية والأردية والفارسية؟",
-        "a": "نفس الأنماط. العبرية الأقرب للعربية في سلوك التخطيط. الأردية والفارسية تشتركان في عائلة الخط لكن لديها تفضيلات طباعية خاصة باللغة — تحدث مع متحدث أصلي عن اختيار الخط."
+        "a": "الأنماط نفسها. العبرية الأقرب إلى العربية في سلوك التخطيط. الأردية والفارسية تشتركان معها في عائلة الخط، لكن لكل لغة تفضيلاتها الطباعية، فاستشر متحدثاً أصلياً في اختيار الخط."
       },
       {
-        "q": "Tailwind أم vanilla CSS؟",
-        "a": "Tailwind 3.3+ لديه أدوات الخصائص المنطقية (ms-*, me-*, ps-*, pe-*) التي تربط مباشرة بـ CSS في هذه المقالة. استخدمها. إذا كنت على Tailwind أقدم، حدّث أو ارجع إلى plugin مخصص صغير."
+        "q": "Tailwind أم CSS عادي؟",
+        "a": "في Tailwind 3.3 وما بعده أدوات للخصائص المنطقية (ms-* وme-* وps-* وpe-*) تقابل كود CSS في هذه المقالة مباشرة، فاستخدمها. وإن كنت على إصدار أقدم فحدّثه أو اكتب plugin مخصصاً صغيراً."
       },
       {
-        "q": "كيف أُجري QA على النسخة العربية؟",
-        "a": "متحدث عربي أصلي، كل إصدار، حتى لو كان مرورة ٣٠ دقيقة. أخصص التكلفة. الانحدار البصري الآلي يلتقط أخطاء التخطيط؛ فقط متحدث أصلي يلتقط القضايا الطباعية وقضايا النبرة."
+        "q": "كيف أجري QA للنسخة العربية؟",
+        "a": "متحدث عربي أصلي مع كل إصدار، حتى لو كانت مراجعة من ٣٠ دقيقة. أُدرج تكلفتها في الميزانية. الانحدار البصري الآلي يلتقط أخطاء التخطيط، أما مشكلات الطباعة والنبرة فلا يلتقطها إلا متحدث أصلي."
       }
-    ],
-    "bodyIsEnglish": true
+    ]
   }
 }
