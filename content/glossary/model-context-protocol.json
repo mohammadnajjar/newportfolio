@@ -5,7 +5,8 @@
   "relatedTerms": [
     "ai-agent",
     "idempotency",
-    "webhook"
+    "webhook",
+    "tool-calling"
   ],
   "relatedPosts": [
     "mcp-server-for-business-workflows",

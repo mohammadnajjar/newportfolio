@@ -1,0 +1,46 @@
+{
+  "slug": "offline-first",
+  "category": "architecture",
+  "updated": "2026-12-13",
+  "relatedTerms": [
+    "idempotency",
+    "message-queue",
+    "api-versioning"
+  ],
+  "relatedPosts": [
+    "flutter-offline-sync",
+    "api-versioning-for-mobile"
+  ],
+  "sources": [
+    {
+      "title": "Flutter documentation: Offline-first support",
+      "url": "https://docs.flutter.dev/app-architecture/design-patterns/offline-first"
+    }
+  ],
+  "en": {
+    "term": "Offline-first",
+    "alternateNames": [
+      "Offline-first app",
+      "Offline mode",
+      "Local-first sync",
+      "Offline sync"
+    ],
+    "titleQuestion": "What is an offline-first app?",
+    "metaDescription": "An offline-first app keeps working without internet: it reads and writes local data and syncs later. Sync strategies, a delivery example and common mistakes.",
+    "shortDefinition": "An offline-first app is designed to offer most or all of its functionality without an internet connection. It reads and writes a local database first and synchronises with the server in the background when the connection returns.",
+    "body": "<p>The Flutter documentation defines an offline-first application as one capable of offering most or all of its functionality while disconnected, relying on stored data. The design choices are about reads (show cached data first, then refresh) and writes (save locally first, then send), plus a sync mechanism: a periodic timer, a \"synchronised\" flag on each record, background tasks, or a push from the server.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Field work in the Gulf happens in basements, car parks, warehouses, desert sites and lifts. A delivery driver, a merchandiser or a maintenance technician cannot wait for a signal to record a delivery, a stock count or a signature. If the app needs a live connection for every action, the work is either lost or done on paper and typed in later.</p>\n<h2>Example</h2>\n<p>A driver marks an order delivered in a basement. The app saves a delivery event with a UUID generated on the device and the device time to SQLite, and the screen confirms instantly. A sync worker sends pending events when the connection returns; the server uses the UUID as an idempotency key, so a resend never records the delivery twice, and conflicts are resolved by explicit rules rather than \"last write wins\".</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Treating offline as \"cache and retry\", which silently overwrites newer data on the server.</li>\n<li>Generating record IDs on the server only, so the app cannot reference what it created offline.</li>\n<li>Trusting the device clock blindly; phone clocks drift and users change them.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "العمل دون اتصال أولًا (Offline-first)",
+    "alternateNames": [
+      "Offline-first",
+      "وضع عدم الاتصال",
+      "المزامنة دون اتصال",
+      "تطبيق يعمل دون إنترنت"
+    ],
+    "titleQuestion": "ما هو التطبيق Offline-first؟",
+    "metaDescription": "التطبيق Offline-first يواصل العمل دون إنترنت بالقراءة والكتابة في بيانات محلية ثم المزامنة لاحقًا. استراتيجيات المزامنة، مثال من تطبيق توصيل، وأخطاء شائعة.",
+    "shortDefinition": "التطبيق Offline-first مصمَّم ليقدّم معظم وظائفه أو كلها دون اتصال بالإنترنت. يقرأ ويكتب في قاعدة بيانات محلية أولًا، ثم يزامن مع الخادم في الخلفية عند عودة الاتصال.",
+    "body": "<p>تعرّف وثائق Flutter التطبيق Offline-first بأنه تطبيق قادر على تقديم معظم وظائفه أو كلها وهو غير متصل، معتمدًا على البيانات المخزّنة. وقرارات التصميم تدور حول القراءة (اعرض المخزَّن أولًا ثم حدّثه)، والكتابة (احفظ محليًا أولًا ثم أرسل)، وآلية المزامنة: مؤقّت دوري، أو علامة «تمت المزامنة» على كل سجل، أو مهام في الخلفية، أو إشعار يرسله الخادم.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>العمل الميداني في الخليج يجري في الأقبية ومواقف السيارات والمستودعات والمواقع الصحراوية والمصاعد. ولا يستطيع سائق التوصيل أو مندوب المبيعات أو فني الصيانة انتظار الإشارة لتسجيل تسليم أو جرد أو توقيع. وإذا احتاج التطبيق اتصالًا حيًا لكل إجراء، فإما أن يضيع العمل أو يُسجَّل على الورق ويُدخَل لاحقًا.</p>\n<h2>مثال</h2>\n<p>سائق يسجّل تسليم طلب في قبو. يحفظ التطبيق حدث التسليم في SQLite بمعرّف UUID يولَّد على الجهاز ووقت الجهاز، وتؤكد الشاشة فورًا. ثم يرسل عامل المزامنة الأحداث المعلّقة عند عودة الاتصال، ويستخدم الخادم الـ UUID كمفتاح Idempotency فلا يُسجَّل التسليم مرتين عند إعادة الإرسال، وتُحل التعارضات بقواعد واضحة لا بقاعدة «آخر كتابة تفوز».</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>التعامل مع عدم الاتصال على أنه «تخزين مؤقت وإعادة محاولة»، فتُستبدَل بيانات أحدث على الخادم بصمت.</li>\n<li>توليد معرّفات السجلات على الخادم فقط، فلا يستطيع التطبيق الإشارة إلى ما أنشأه دون اتصال.</li>\n<li>الثقة العمياء بساعة الجهاز؛ ساعات الهواتف تنحرف والمستخدمون يغيّرونها.</li>\n</ul>"
+  }
+}

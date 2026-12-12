@@ -50,6 +50,12 @@
     { "keyword": "next.js rtl", "lang": "en", "cluster": "tutorials", "page": "/blog/nextjs-rtl-arabic-i18n-tutorial/" },
     { "keyword": "شرح دعم العربية RTL في Next.js", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/nextjs-rtl-arabic-i18n-tutorial/" },
     { "keyword": "dockerize a laravel app", "lang": "en", "cluster": "tutorials", "page": "/blog/laravel-docker-tutorial/" },
-    { "keyword": "شرح Docker لتطبيق Laravel", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/laravel-docker-tutorial/" }
+    { "keyword": "شرح Docker لتطبيق Laravel", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/laravel-docker-tutorial/" },
+    { "keyword": "laravel أم node.js", "lang": "ar", "cluster": "comparisons", "page": "/ar/blog/laravel-vs-nodejs-business-systems-api/" },
+    { "keyword": "لارافيل ام نود جي اس", "lang": "ar", "cluster": "comparisons", "page": "/ar/blog/laravel-vs-nodejs-business-systems-api/" },
+    { "keyword": "laravel vs node.js", "lang": "en", "cluster": "comparisons", "page": "/blog/laravel-vs-nodejs-business-systems-api/" },
+    { "keyword": "flutter أم react native", "lang": "ar", "cluster": "comparisons", "page": "/ar/blog/flutter-vs-react-native-2026/" },
+    { "keyword": "فلاتر ام رياكت نيتف", "lang": "ar", "cluster": "comparisons", "page": "/ar/blog/flutter-vs-react-native-2026/" },
+    { "keyword": "flutter vs react native", "lang": "en", "cluster": "comparisons", "page": "/blog/flutter-vs-react-native-2026/" }
   ]
 }

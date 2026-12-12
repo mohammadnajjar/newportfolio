@@ -12,7 +12,8 @@ const PDI = '⁩'
 
 // A Latin run: letters/digits plus the punctuation that belongs inside technical terms,
 // with single spaces between words ("Laravel 12", "SAP S/4HANA", "direction: rtl").
-const LATIN_RUN = /[A-Za-z0-9][A-Za-z0-9.+#/_\-:@&]*(?: [A-Za-z0-9][A-Za-z0-9.+#/_\-:@&]*)*/g
+// A word may start with one or two hyphens so CLI flags stay attached ("migrate --force").
+const LATIN_RUN = /-{0,2}[A-Za-z0-9][A-Za-z0-9.+#/_\-:@&]*(?: -{0,2}[A-Za-z0-9][A-Za-z0-9.+#/_\-:@&]*)*/g
 
 const HAS_ARABIC = /[؀-ۿ]/
 
@@ -43,4 +44,21 @@ export function isolateLatinHtml(html: string): string {
       return skip ? part : isolateLatin(part)
     })
     .join('')
+}
+
+/** Remove Unicode directional isolates (LRI, RLI, FSI, PDI) so text can be processed again. */
+export function stripIsolates(text: string): string {
+  return text.replace(/[\u2066-\u2069]/g, '')
+}
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/**
+ * Plain text in, HTML out: the same runs isolateLatin finds, wrapped in <bdi> instead of
+ * FSI ... PDI, with the rest of the text HTML-escaped. Isolation runs before escaping so
+ * entity names (&amp; &lt;) are never mistaken for Latin words.
+ */
+export function isolateLatinToBdi(text: string): string {
+  return escapeHtml(isolateLatin(stripIsolates(text))).replace(new RegExp(FSI, 'g'), '<bdi>').replace(new RegExp(PDI, 'g'), '</bdi>')
 }

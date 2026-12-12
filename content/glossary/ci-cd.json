@@ -1,0 +1,53 @@
+{
+  "slug": "ci-cd",
+  "category": "architecture",
+  "updated": "2026-12-13",
+  "relatedTerms": [
+    "pest",
+    "zero-downtime-migration",
+    "architecture-decision-record"
+  ],
+  "relatedPosts": [
+    "flutter-release-pipeline",
+    "pest-testing-laravel-tutorial",
+    "zero-downtime-migrations"
+  ],
+  "sources": [
+    {
+      "title": "GitHub Docs: Continuous integration",
+      "url": "https://docs.github.com/en/actions/get-started/continuous-integration"
+    },
+    {
+      "title": "Martin Fowler: Continuous Delivery",
+      "url": "https://martinfowler.com/bliki/ContinuousDelivery.html"
+    }
+  ],
+  "en": {
+    "term": "CI/CD",
+    "alternateNames": [
+      "Continuous integration",
+      "Continuous delivery",
+      "Continuous deployment",
+      "Deployment pipeline",
+      "Build pipeline"
+    ],
+    "titleQuestion": "What is CI/CD?",
+    "metaDescription": "CI/CD is the automated pipeline that builds, tests and releases every code change. CI vs delivery vs deployment, a Laravel and Flutter example, common mistakes.",
+    "shortDefinition": "CI/CD is the practice of merging code into a shared repository often and having an automated pipeline build and test every change (continuous integration), then keep the software releasable at any time (continuous delivery) or release it automatically (continuous deployment).",
+    "body": "<p>GitHub's documentation defines continuous integration as a practice that requires frequently committing code to a shared repository, with each change built and tested automatically. Martin Fowler describes continuous delivery as building software so that it can be released to production at any time; continuous deployment goes one step further and puts every change that passes the pipeline into production automatically. You need the first before you can safely do the second.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Gulf companies often depend on one vendor or a small team, and the release process lives in one person's head and laptop. A pipeline turns \"only Ahmed can deploy\" into a repeatable, logged process: tests run on every pull request, secrets live in the CI system rather than in the repository, and a release can happen while the key engineer is on leave.</p>\n<h2>Example</h2>\n<p>On every pull request, GitHub Actions installs dependencies, runs the Pest test suite and static analysis, and blocks the merge if anything fails. Merging to main deploys to staging; a tagged release deploys to production with a backward-compatible migration. For the Flutter app, the same pipeline builds signed release builds and uploads them to TestFlight and Google Play's internal track.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>A pipeline that runs tests nobody fixes when they fail, so red builds become normal.</li>\n<li>Keeping signing keys and production credentials on a developer laptop instead of in CI secrets.</li>\n<li>Setting up the pipeline months after launch, when environments and release habits are already messy.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "التكامل والتسليم المستمر (CI/CD)",
+    "alternateNames": [
+      "CI/CD",
+      "التكامل المستمر",
+      "التسليم المستمر",
+      "النشر المستمر",
+      "خط النشر"
+    ],
+    "titleQuestion": "ما هو الـ CI/CD؟",
+    "metaDescription": "الـ CI/CD خط آلي يبني كل تغيير في الشيفرة ويختبره ويجهّزه للإصدار. الفرق بين التكامل والتسليم والنشر المستمر، مثال من Laravel وFlutter، وأخطاء شائعة.",
+    "shortDefinition": "الـ CI/CD ممارسة تقوم على دمج الشيفرة في مستودع مشترك باستمرار، مع خط آلي يبني كل تغيير ويختبره (التكامل المستمر)، ثم يبقي البرنامج جاهزًا للإصدار في أي وقت (التسليم المستمر) أو يصدره تلقائيًا (النشر المستمر).",
+    "body": "<p>تعرّف وثائق GitHub التكامل المستمر بأنه ممارسة تتطلب دمج الشيفرة في مستودع مشترك بشكل متكرر، مع بناء كل تغيير واختباره آليًا. ويصف مارتن فاولر التسليم المستمر بأنه بناء البرنامج بحيث يمكن إصداره إلى بيئة الإنتاج في أي وقت، أما النشر المستمر فيذهب خطوة أبعد ويضع كل تغيير يجتاز الخط في الإنتاج تلقائيًا. ولا يمكن الوصول إلى الثاني بأمان قبل إتقان الأول.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>كثير من الشركات الخليجية تعتمد على مورّد واحد أو فريق صغير، وتعيش عملية الإصدار في رأس شخص واحد وعلى حاسوبه. الخط الآلي يحوّل عبارة «أحمد وحده يستطيع النشر» إلى عملية مكررة ومسجّلة: الاختبارات تعمل مع كل طلب دمج، والأسرار محفوظة في نظام CI لا في المستودع، ويمكن الإصدار والمهندس الأساسي في إجازة.</p>\n<h2>مثال</h2>\n<p>مع كل طلب دمج يثبّت GitHub Actions الاعتماديات، ويشغّل اختبارات Pest والتحليل الثابت، ويمنع الدمج إذا فشل أي منها. الدمج في الفرع الرئيسي ينشر إلى بيئة التجربة، والإصدار الموسوم ينشر إلى الإنتاج مع ترحيل متوافق مع الإصدار السابق. ولتطبيق Flutter يبني الخط نفسه نسخًا موقّعة ويرفعها إلى TestFlight والمسار الداخلي في Google Play.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>خط يشغّل اختبارات لا يصلحها أحد عند فشلها، فيصبح الفشل أمرًا عاديًا.</li>\n<li>حفظ مفاتيح التوقيع وبيانات دخول الإنتاج على حاسوب مطوّر بدل أسرار نظام CI.</li>\n<li>بناء الخط بعد أشهر من الإطلاق، حين تكون البيئات وعادات الإصدار قد تشعّبت.</li>\n</ul>"
+  }
+}

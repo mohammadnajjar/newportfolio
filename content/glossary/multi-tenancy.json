@@ -5,7 +5,8 @@
   "relatedTerms": [
     "saas",
     "modular-monolith",
-    "e-invoicing"
+    "e-invoicing",
+    "global-scope"
   ],
   "relatedPosts": [
     "multi-tenant-laravel",

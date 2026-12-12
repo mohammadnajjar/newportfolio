@@ -5,7 +5,8 @@
   "relatedTerms": [
     "model-context-protocol",
     "idempotency",
-    "solution-architect"
+    "solution-architect",
+    "tool-calling"
   ],
   "relatedPosts": [
     "ai-agents-business-gcc-where-authority-stops",

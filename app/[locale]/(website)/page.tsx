@@ -150,7 +150,7 @@ export default async function HomePage({ params }: Props) {
                   <span className="hcc-dot hcc-dot-r" />
                   <span className="hcc-dot hcc-dot-y" />
                   <span className="hcc-dot hcc-dot-g" />
-                  <span className="hcc-file">~/about.ts</span>
+                  <Link href={'/about' as never} className="hcc-file">~/about.ts</Link>
                 </div>
                 <pre className="hcc-code" dir="ltr">
                   <code>
