@@ -1,0 +1,159 @@
+{
+  "slug": "go-vs-laravel-api-architect-decision-guide",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 5,
+  "tone": "tone-ink",
+  "filterTags": [
+    "architecture",
+    "laravel",
+    "performance",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "go vs laravel api",
+    "ar": "مقارنة Go و لارافيل"
+  },
+  "sources": [
+    {
+      "title": "Effective Go: Goroutines and sharing memory by communicating (go.dev)",
+      "url": "https://go.dev/doc/effective_go"
+    },
+    {
+      "title": "Installing Go from source: GOOS, GOARCH and CGO_ENABLED (go.dev)",
+      "url": "https://go.dev/doc/install/source"
+    },
+    {
+      "title": "Laravel 12.x Octane documentation",
+      "url": "https://laravel.com/docs/12.x/octane"
+    },
+    {
+      "title": "Laravel 12.x Queues documentation",
+      "url": "https://laravel.com/docs/12.x/queues"
+    }
+  ],
+  "basedOn": [
+    "Architect evaluation, not production Go experience. Draws on hands-on Laravel work: multi-tenant SaaS, queue-heavy webhook and IoT ingestion, Gulf e-invoicing platform. Go claims come only from the official go.dev docs."
+  ],
+  "en": {
+    "title": "Go vs Laravel API: where I'd split the hot path",
+    "excerpt": "A solution architect's evaluation of Go vs Laravel for a high-traffic API: where goroutines and small binaries matter, where Laravel wins, and the hybrid I'd start with.",
+    "metaDescription": "Go vs Laravel API for high traffic: where Go's goroutines pay off, where Laravel wins, and the hybrid pattern of a Laravel core with a small Go hot path.",
+    "category": "Architecture",
+    "thumbLabel": "Go vs Laravel",
+    "tags": [
+      "Go",
+      "Laravel",
+      "API architecture",
+      "Webhooks",
+      "Octane"
+    ],
+    "lead": "In a go vs laravel api decision, Laravel should own the business rules, admin and data model. Go earns a place only on a narrow hot path: gateways, webhook ingestion or real-time fan-out. I'd start with Laravel, measure, then move one endpoint to a small Go service.",
+    "toc": [
+      {
+        "id": "honest-framing",
+        "label": "What this is and is not"
+      },
+      {
+        "id": "where-go-wins",
+        "label": "Where Go earns its place"
+      },
+      {
+        "id": "where-laravel-wins",
+        "label": "Where Laravel wins"
+      },
+      {
+        "id": "before-you-switch",
+        "label": "What to try before you switch"
+      },
+      {
+        "id": "hybrid-pattern",
+        "label": "The hybrid pattern"
+      },
+      {
+        "id": "decision-table",
+        "label": "The decision table"
+      }
+    ],
+    "body": "<p>The go vs laravel api question is usually asked as a contest. It isn't one. The two tools solve different parts of the same system, and most teams that pick a side pay for it in the wrong place.</p><h2 id=\"honest-framing\">What this is and is not</h2><p>I build and lead Laravel systems: multi-tenant SaaS, queue-heavy ingestion, Gulf e-invoicing. I have not run a Go service in production for a client. This is an architect's evaluation, built from the official Go documentation and from what I know about where Laravel systems come under pressure. Treat the Go claims as design reasoning to validate with a benchmark, not as war stories.</p><p>I'll say that again where it matters: nothing below is a number from a Go load test. If a post tells you Go is exactly N times faster than PHP, it measured one workload on one machine.</p><h2 id=\"where-go-wins\">Where Go earns its place</h2><p>Three properties matter for a high-traffic API.</p><h3>Goroutines</h3><p>Effective Go describes a goroutine as <a href=\"https://go.dev/doc/effective_go\">\"lightweight, costing little more than the allocation of stack space\"</a>, with stacks that start small and grow as needed. Goroutines are multiplexed onto OS threads, so when one blocks on I/O, others keep running. That fits a service that holds thousands of open connections and spends most of its time waiting on sockets.</p><h3>One process, shared memory, no worker pool to tune</h3><p>A classic PHP-FPM setup gives each request its own worker. Concurrency equals the number of workers, and each worker carries the framework. A Go process handles many concurrent requests inside one address space. The doc's rule for coordination is to <a href=\"https://go.dev/doc/effective_go\">share memory by communicating</a>, passing values over channels. It also warns this can be taken too far, and that a mutex around a counter is sometimes the right answer. I'd read that as: Go gives you the tools, and you can still write a race.</p><h3>Static, cross-compiled binaries</h3><p>The Go installation docs say <code>GOOS</code> and <code>GOARCH</code> identify the target environment, so <a href=\"https://go.dev/doc/install/source\">you are always cross-compiling</a>. Setting <code>CGO_ENABLED=0</code> is the usual route to a binary without C library dependencies, though that page documents the flag only for building the toolchain itself, so confirm the behaviour for your own build. The practical effect I care about: a deploy artifact that is one file. Small container, quick start, easy to autoscale.</p><p>Those three properties point to the same workloads:</p><ul><li><strong>Gateways and proxies</strong>: many connections, little business logic.</li><li><strong>Webhook ingestion</strong>: accept, validate a signature, persist, acknowledge in milliseconds.</li><li><strong>Real-time fan-out</strong>: WebSocket or server-sent event broadcast to many clients.</li></ul><h2 id=\"where-laravel-wins\">Where Laravel wins</h2><p>Most of an API is not the hot path. It is authentication, tenants, roles, validation, billing rules, reports, an admin panel, emails, exports. That is where Laravel is hard to beat, and where a Go rewrite spends months rebuilding what you already have.</p><ul><li><strong>Business rules change weekly.</strong> Eloquent, form requests, policies and events keep the rules in readable places. I covered how I structure this in <a href=\"/blog/laravel-modular-monolith-vertical-saas/\">the Laravel modular monolith post</a>.</li><li><strong>Time to market.</strong> Auth, migrations, queues, mail, testing and scheduling are first-party. A six-week MVP, as in <a href=\"/blog/saas-mvp-in-6-weeks/\">how I ship a SaaS MVP</a>, depends on not building those.</li><li><strong>Hiring.</strong> A Laravel team can be assembled in the Gulf and across the Arab world much more easily than a senior Go team. That is a real cost, and it belongs in the decision.</li><li><strong>Background work.</strong> The <a href=\"https://laravel.com/docs/12.x/queues\">queue layer</a> supports Redis, SQS, database and Beanstalkd drivers, and Horizon gives a dashboard for Redis queues. Most \"we need Go\" problems are really \"our queue is unmanaged\", which I wrote about in <a href=\"/blog/laravel-queues-that-dont-lie/\">five rules for Laravel jobs that survive production</a>.</li></ul><h2 id=\"before-you-switch\">What to try before you switch</h2><p>The honest first step is to ask whether PHP's request model is the bottleneck at all. In my experience it usually isn't. The bottleneck is a missing index, an N+1 query, a synchronous call to a third party, or work that belongs in a job. The <a href=\"/blog/laravel-performance/\">8 seconds to 600 milliseconds autopsy</a> was none of those blamed on PHP itself.</p><p>If the profile really does point at per-request boot cost, Laravel has an answer. <a href=\"https://laravel.com/docs/12.x/octane\">Octane</a> boots the application once and keeps it in memory, serving requests through FrankenPHP, RoadRunner or Swoole. It comes with a price: your code now lives in a long-running process. The docs have dedicated sections on dependency injection and on managing memory leaks, because a singleton that captures a request or accumulates state will leak between requests. For a team that has never run long-lived PHP, that is a real operational shift, though a smaller one than adopting a second language.</p><p>Try, in this order: fix queries, cache, move slow work to queues, add Octane. If the hot path still can't meet its target, you have an evidence-based reason to split it.</p><h2 id=\"hybrid-pattern\">The hybrid pattern</h2><p>This is the design I'd propose. Laravel stays the system of record. A small Go service takes one narrow, stateless, high-volume job.</p><ol><li><strong>Go receives the traffic.</strong> For webhooks: verify the signature, check size limits, write the raw payload with an ID to a queue or a table, return 200.</li><li><strong>Laravel does the thinking.</strong> A job picks up the payload, applies tenant rules, updates the model, fires events.</li><li><strong>The contract is small and versioned.</strong> One payload schema, one idempotency key. See <a href=\"/blog/api-versioning-for-mobile/\">designing an API that outlives its clients</a> for how I think about contracts.</li></ol><pre><code>// Illustrative: accept, verify, enqueue, acknowledge\nfunc webhook(w http.ResponseWriter, r *http.Request) {\n    body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1&lt;&lt;20))\n    if err != nil || !validSignature(r.Header, body) {\n        http.Error(w, \"rejected\", http.StatusUnauthorized)\n        return\n    }\n    if err := queue.Push(r.Context(), body); err != nil {\n        http.Error(w, \"retry\", http.StatusServiceUnavailable)\n        return\n    }\n    w.WriteHeader(http.StatusAccepted)\n}</code></pre><p>The Go service owns no business rules and no schema. If it dies, Laravel is untouched. If Laravel is down for a deploy, the queue holds the backlog. That separation is the point, and it is the same instinct as keeping signing and hash chaining in one place for e-invoicing, which I explained in <a href=\"/blog/zatca-invoice-hash-chain-qr-tlv/\">the ZATCA hash chain post</a>.</p><p>What this costs: a second language, a second pipeline, a second on-call story, and one more thing to monitor. Do not pay it for a service that fits comfortably in Laravel.</p><h2 id=\"decision-table\">The decision table</h2><table><thead><tr><th>Workload</th><th>My default</th><th>Why</th></tr></thead><tbody><tr><td>CRUD API, admin, tenants, billing</td><td>Laravel</td><td>Rules change often, ecosystem covers it</td></tr><tr><td>Webhook intake at spikes</td><td>Laravel with queue first, Go if intake itself fails</td><td>Measure before splitting</td></tr><tr><td>Gateway or proxy with many connections</td><td>Go</td><td>Connection-heavy, logic-light</td></tr><tr><td>Real-time fan-out</td><td>Go, or Laravel Reverb if scale is moderate</td><td>Depends on concurrent connections</td></tr><tr><td>Small team, tight deadline</td><td>Laravel only</td><td>One language, faster delivery</td></tr></tbody></table><p>The rule I'd hold to: no Go until a profile names the hot path and the cheaper fixes have failed. If you are weighing this for your own platform, my <a href=\"/services/\">services page</a> covers architecture reviews, and you can <a href=\"/contact/\">contact me</a> to talk through the numbers.</p>",
+    "faq": [
+      {
+        "q": "Is Go faster than Laravel for an API?",
+        "a": "For connection-heavy, low-logic work such as gateways and webhook intake, Go's goroutines and single-process model usually give more headroom. For a typical CRUD API with business rules, the database and queries dominate, so the language is rarely the bottleneck. Benchmark your own workload before deciding."
+      },
+      {
+        "q": "Can Laravel handle high traffic without Go?",
+        "a": "Often yes. Fix queries, add caching, move slow work to queues, then consider Laravel Octane, which keeps the application booted in memory. Many high-traffic Laravel systems never need a second language."
+      },
+      {
+        "q": "What is the hybrid Laravel and Go pattern?",
+        "a": "Laravel stays the system of record for business rules, admin and data. A small stateless Go service takes one hot path, such as webhook intake, verifies and enqueues the payload, and Laravel processes it from the queue under a small versioned contract."
+      },
+      {
+        "q": "Should a small team add Go to a Laravel stack?",
+        "a": "Usually not at first. A second language adds a second pipeline, on-call story and hiring need. Add it only when a profile shows a specific hot path that cheaper fixes cannot meet."
+      }
+    ]
+  },
+  "ar": {
+    "title": "مقارنة Go و لارافيل لبناء API عالي الضغط: أين أفصل المسار الساخن",
+    "excerpt": "مقارنة Go و لارافيل من منظور مهندس حلول: أين تفيد goroutines والملفات التنفيذية الصغيرة، وأين يتفوق Laravel، والنمط الهجين الذي أبدأ به.",
+    "metaDescription": "مقارنة Go و لارافيل لبناء API عالي الضغط: أين تفيد Go، وأين يتفوق Laravel، ونمط هجين يجمع نواة Laravel مع خدمة Go صغيرة للمسار الساخن.",
+    "category": "البنية المعمارية",
+    "thumbLabel": "Go مقابل Laravel",
+    "tags": [
+      "Go",
+      "Laravel",
+      "معمارية API",
+      "Webhook",
+      "Octane"
+    ],
+    "lead": "في مقارنة Go و لارافيل، أترك لـ Laravel قواعد العمل ولوحة الإدارة ونموذج البيانات. وأعطي Go مساراً ضيقاً فقط: gateway أو استقبال webhook أو بث لحظي. أبدأ بـ Laravel، ثم أقيس، ثم أنقل endpoint واحداً إلى خدمة Go صغيرة.",
+    "toc": [
+      {
+        "id": "honest-framing",
+        "label": "حدود هذه المقالة"
+      },
+      {
+        "id": "where-go-wins",
+        "label": "أين تستحق Go مكانها"
+      },
+      {
+        "id": "where-laravel-wins",
+        "label": "أين يتفوق Laravel"
+      },
+      {
+        "id": "before-you-switch",
+        "label": "ما أجربه قبل التبديل"
+      },
+      {
+        "id": "hybrid-pattern",
+        "label": "النمط الهجين"
+      },
+      {
+        "id": "decision-table",
+        "label": "جدول القرار"
+      }
+    ],
+    "body": "<p>مقارنة Go و لارافيل تُطرح غالباً كأنها مباراة. هي ليست كذلك. الأداتان تحلان أجزاء مختلفة من النظام نفسه، ومعظم الفرق التي تنحاز لطرف واحد تدفع الثمن في المكان الخطأ.</p><h2 id=\"honest-framing\">حدود هذه المقالة</h2><p>أبني وأقود أنظمة Laravel: منصات SaaS متعددة المستأجرين (multi-tenant)، واستقبال بيانات يعتمد على الـ queue، وفوترة إلكترونية خليجية. لم أشغّل خدمة Go في بيئة إنتاج لصالح عميل. فهذه مقارنة معمارية مبنية على وثائق Go الرسمية وعلى ما أعرفه عن مواضع الضغط في أنظمة Laravel. اعتبر ما أقوله عن Go استدلالاً تصميمياً يحتاج إلى اختبار، وليس قصة من الميدان.</p><p>وأكرر: لا توجد هنا أرقام من اختبار حمل على Go. أي مقال يقول لك إن Go أسرع من PHP بعدد محدد من المرات قاس حملاً واحداً على جهاز واحد.</p><h2 id=\"where-go-wins\">أين تستحق Go مكانها</h2><p>ثلاث خصائص تهم API عالي الضغط.</p><h3>الـ goroutines</h3><p>يصف دليل Effective Go الـ goroutine بأنها <a href=\"https://go.dev/doc/effective_go\">خفيفة، وتكلفتها أقل بقليل من حجز مساحة للـ stack</a>، وأن الـ stack يبدأ صغيراً وينمو عند الحاجة. وتُوزَّع الـ goroutines على خيوط نظام التشغيل، فإذا توقفت واحدة بانتظار I/O تابعت غيرها العمل. هذا يناسب خدمة تفتح آلاف الاتصالات وتقضي معظم وقتها في انتظار الـ sockets.</p><h3>عملية واحدة بذاكرة مشتركة دون ضبط worker pool</h3><p>في إعداد PHP-FPM التقليدي يأخذ كل طلب worker مستقلاً. التزامن يساوي عدد الـ workers، وكل worker يحمل الإطار معه. أما عملية Go فتتعامل مع طلبات كثيرة داخل مساحة عناوين واحدة. وقاعدة التنسيق في الدليل هي <a href=\"https://go.dev/doc/effective_go\">مشاركة الذاكرة عبر التواصل</a>، أي تمرير القيم عبر channels. ويحذّر الدليل نفسه من المبالغة في ذلك، ويقول إن mutex حول عدّاد قد يكون الحل الصحيح أحياناً. أفهم من هذا أن Go تعطيك الأدوات، ويبقى بإمكانك كتابة race condition.</p><h3>ملفات تنفيذية مستقلة وسهلة النقل</h3><p>تقول وثائق تثبيت Go إن <code>GOOS</code> و<code>GOARCH</code> يحددان البيئة المستهدفة، وإنك <a href=\"https://go.dev/doc/install/source\">دائماً تعمل بالترجمة المتقاطعة (cross-compiling)</a>. وضبط <code>CGO_ENABLED=0</code> هو الطريق المعتاد إلى ملف بلا اعتماد على مكتبات C، لكن هذه الصفحة تذكر الخيار عند بناء أداة Go نفسها فقط، فتحقق من سلوكه في بناء مشروعك. ما يهمني عملياً: ملف واحد للنشر، وحاوية صغيرة، وإقلاع سريع، وتوسع تلقائي أسهل.</p><p>هذه الخصائص تشير إلى أحمال محددة:</p><ul><li><strong>الـ gateways والـ proxies</strong>: اتصالات كثيرة ومنطق قليل.</li><li><strong>استقبال الـ webhook</strong>: استلام، تحقق من التوقيع، حفظ، ثم رد خلال أجزاء من الثانية.</li><li><strong>البث اللحظي</strong>: WebSocket أو server-sent events لعدد كبير من العملاء.</li></ul><h2 id=\"where-laravel-wins\">أين يتفوق Laravel</h2><p>معظم أي API ليس هو المسار الساخن. هو مصادقة ومستأجرون وصلاحيات وتحقق من المدخلات وقواعد فوترة وتقارير ولوحة إدارة ورسائل وتصدير. هنا يصعب التفوق على Laravel، وهنا تقضي إعادة الكتابة بـ Go أشهراً في إعادة بناء ما هو موجود أصلاً.</p><ul><li><strong>قواعد العمل تتغير أسبوعياً.</strong> يضع Eloquent والـ form requests والـ policies والـ events القواعد في أماكن مقروءة. شرحت طريقتي في <a href=\"/ar/blog/laravel-modular-monolith-vertical-saas/\">مقالة الـ modular monolith</a>.</li><li><strong>سرعة الوصول إلى السوق.</strong> المصادقة والـ migrations والـ queues والبريد والاختبار والجدولة كلها جاهزة من الإطار. وإطلاق MVP في ستة أسابيع، كما في <a href=\"/ar/blog/saas-mvp-in-6-weeks/\">كيف أطلق SaaS MVP</a>، يعتمد على عدم بناء هذه الأجزاء.</li><li><strong>التوظيف.</strong> تكوين فريق Laravel في الخليج والعالم العربي أسهل بكثير من فريق Go كبير الخبرة. هذه تكلفة حقيقية ومكانها في القرار.</li><li><strong>الأعمال الخلفية.</strong> <a href=\"https://laravel.com/docs/12.x/queues\">طبقة الـ queue</a> تدعم Redis وSQS وقاعدة البيانات وBeanstalkd، ويوفر Horizon لوحة متابعة لطوابير Redis. كثير من حالات \"نحتاج Go\" هي في الحقيقة \"طابورنا بلا إدارة\"، وقد كتبت عن ذلك في <a href=\"/ar/blog/laravel-queues-that-dont-lie/\">خمس قواعد لـ jobs تصمد في الإنتاج</a>.</li></ul><h2 id=\"before-you-switch\">ما أجربه قبل التبديل</h2><p>الخطوة الأولى الصادقة أن تسأل: هل نموذج الطلب في PHP هو العنق فعلاً؟ في تجربتي غالباً لا. العنق عادةً index ناقص، أو استعلامات N+1، أو استدعاء متزامن لطرف ثالث، أو عمل مكانه job. وفي <a href=\"/ar/blog/laravel-performance/\">تشريح الانتقال من 8 ثوانٍ إلى 600 ملّي ثانية</a> لم يكن اللوم على PHP نفسها.</p><p>وإذا أشار الـ profile فعلاً إلى كلفة إقلاع الإطار مع كل طلب، فلدى Laravel جواب. <a href=\"https://laravel.com/docs/12.x/octane\">Octane</a> يشغّل التطبيق مرة واحدة ويبقيه في الذاكرة، ويخدم الطلبات عبر FrankenPHP أو RoadRunner أو Swoole. لكن له ثمناً: كودك صار يعمل في عملية طويلة العمر. وفي الوثائق أقسام مخصصة للـ dependency injection ولإدارة تسرب الذاكرة، لأن singleton يحتفظ بطلب أو يجمع حالة سيتسرب بين الطلبات. لفريق لم يشغّل PHP طويل العمر من قبل، هذا تحول تشغيلي حقيقي، لكنه أصغر من تبني لغة ثانية.</p><p>جرّب بهذا الترتيب: أصلح الاستعلامات، أضف cache، انقل العمل البطيء إلى queues، ثم Octane. وإذا بقي المسار الساخن دون الهدف، صار لديك سبب مبني على دليل للفصل.</p><h2 id=\"hybrid-pattern\">النمط الهجين</h2><p>هذا التصميم الذي أقترحه. يبقى Laravel هو مصدر الحقيقة (system of record)، وتتولى خدمة Go صغيرة مهمة واحدة ضيقة وعديمة الحالة وعالية الحجم.</p><ol><li><strong>Go يستقبل الحركة.</strong> في الـ webhook: يتحقق من التوقيع وحدود الحجم، ويكتب الحمولة الخام مع معرّف في queue أو جدول، ثم يرد 200.</li><li><strong>Laravel يفكر.</strong> يلتقط job الحمولة، ويطبق قواعد المستأجر، ويحدّث النموذج، ويطلق الأحداث.</li><li><strong>العقد صغير ومُرقَّم بإصدار.</strong> مخطط حمولة واحد ومفتاح idempotency واحد. وفي <a href=\"/ar/blog/api-versioning-for-mobile/\">تصميم API يعيش أطول من تطبيقاته</a> شرحت نظرتي إلى العقود.</li></ol><pre><code>// مثال توضيحي: استلام، تحقق، إدراج في الطابور، ثم تأكيد\nfunc webhook(w http.ResponseWriter, r *http.Request) {\n    body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1&lt;&lt;20))\n    if err != nil || !validSignature(r.Header, body) {\n        http.Error(w, \"rejected\", http.StatusUnauthorized)\n        return\n    }\n    if err := queue.Push(r.Context(), body); err != nil {\n        http.Error(w, \"retry\", http.StatusServiceUnavailable)\n        return\n    }\n    w.WriteHeader(http.StatusAccepted)\n}</code></pre><p>خدمة Go هنا لا تملك قواعد عمل ولا مخططاً للبيانات. إذا سقطت لم يتأثر Laravel. وإذا توقف Laravel أثناء نشر، يحفظ الطابور ما وصل. هذا الفصل هو الغاية، وهو الغريزة نفسها التي تجعلني أضع التوقيع وسلسلة الـ hash في مكان واحد في الفوترة الإلكترونية، كما شرحت في <a href=\"/ar/blog/zatca-invoice-hash-chain-qr-tlv/\">مقالة hash chain في ZATCA</a>.</p><p>الكلفة: لغة ثانية، وخط نشر ثانٍ، ومناوبة دعم ثانية، وشيء إضافي للمراقبة. لا تدفعها لخدمة يتسع لها Laravel بسهولة.</p><h2 id=\"decision-table\">جدول القرار</h2><table><thead><tr><th>نوع الحمل</th><th>اختياري الافتراضي</th><th>السبب</th></tr></thead><tbody><tr><td>CRUD وإدارة ومستأجرون وفوترة</td><td>Laravel</td><td>القواعد تتغير كثيراً والنظام البيئي يغطيها</td></tr><tr><td>استقبال webhook مع ذروات</td><td>Laravel مع queue أولاً، وGo إذا فشل الاستقبال نفسه</td><td>قِس قبل الفصل</td></tr><tr><td>gateway أو proxy باتصالات كثيرة</td><td>Go</td><td>اتصالات كثيرة ومنطق قليل</td></tr><tr><td>بث لحظي</td><td>Go، أو Laravel Reverb إذا كان الحجم متوسطاً</td><td>يعتمد على عدد الاتصالات المتزامنة</td></tr><tr><td>فريق صغير وموعد ضيق</td><td>Laravel فقط</td><td>لغة واحدة وتسليم أسرع</td></tr></tbody></table><p>القاعدة التي ألتزم بها: لا Go قبل أن يسمّي الـ profile المسار الساخن وتفشل الحلول الأرخص. وإذا كنت تقيّم هذا لمنصتك، فصفحة <a href=\"/ar/services/\">الخدمات</a> تشرح مراجعات البنية المعمارية، ويمكنك <a href=\"/ar/contact/\">التواصل معي</a> لنراجع الأرقام معاً.</p>",
+    "faq": [
+      {
+        "q": "هل Go أسرع من Laravel في بناء API؟",
+        "a": "في الأحمال كثيرة الاتصالات وقليلة المنطق مثل gateways واستقبال webhook، توفر goroutines ونموذج العملية الواحدة في Go مساحة أكبر عادةً. أما API عادي بقواعد عمل، فقاعدة البيانات والاستعلامات هي الغالبة، فنادراً ما تكون اللغة هي العنق. اختبر حملك الفعلي قبل القرار."
+      },
+      {
+        "q": "هل يتحمل Laravel الضغط العالي دون Go؟",
+        "a": "في أحيان كثيرة نعم. أصلح الاستعلامات، وأضف cache، وانقل العمل البطيء إلى queues، ثم فكر في Laravel Octane الذي يبقي التطبيق محمّلاً في الذاكرة. كثير من أنظمة Laravel عالية الضغط لا تحتاج لغة ثانية."
+      },
+      {
+        "q": "ما النمط الهجين بين Laravel وGo؟",
+        "a": "يبقى Laravel مصدر الحقيقة لقواعد العمل والإدارة والبيانات. وتتولى خدمة Go صغيرة عديمة الحالة مساراً ساخناً واحداً مثل استقبال webhook، فتتحقق من الحمولة وتضعها في الطابور، ثم يعالجها Laravel وفق عقد صغير ومُرقَّم بإصدار."
+      },
+      {
+        "q": "هل يضيف فريق صغير Go إلى حزمة Laravel؟",
+        "a": "غالباً لا في البداية. اللغة الثانية تعني خط نشر ومناوبة دعم وتوظيفاً إضافياً. أضفها فقط عندما يُظهر الـ profile مساراً ساخناً محدداً لا تكفيه الحلول الأرخص."
+      }
+    ]
+  }
+}
