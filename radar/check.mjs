@@ -56,6 +56,9 @@ function blockedNames() {
 
 export const stripHtml = html => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ')
 export const words = text => stripHtml(text).split(/\s+/).filter(Boolean).length
+export const TUTORIAL_MIN_STEPS = 3
+export const stepCount = html => [...String(html || '').matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)]
+  .filter(m => /^(?:step|الخطوة)\s*[0-9٠-٩]+/iu.test(stripHtml(m[1]).trim())).length
 export const paragraphs = html => [...String(html || '').matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map(m => stripHtml(m[1]).trim()).filter(Boolean)
 
 /** @returns {{ score: number, issues: {level: string, code: string, message: string}[] }} */
@@ -75,6 +78,9 @@ export function checkPost(post, { blocked = [], deadLinks = [] } = {}) {
     add('P0', 'no_sources', 'No sources and no basedOn. Every fact needs a source a reader can open, or the post must say what real work it comes from.')
   }
 
+  const filterTags = (post.filterTags || []).map(String)
+  const isTutorial = filterTags.includes('tutorials')
+  const isTechTutorial = isTutorial && filterTags.some(t => !['tutorials', 'leadership'].includes(t))
   const all = []
   for (const loc of LOCALES) {
     const l = post[loc]
@@ -110,6 +116,12 @@ export function checkPost(post, { blocked = [], deadLinks = [] } = {}) {
       add('P1', `toc_${loc}`, `${loc} table of contents points to a heading id that does not exist in the body.`)
     }
     if (/[—–]/.test(`${l.title} ${l.excerpt} ${l.metaDescription}`)) add('P2', `dash_${loc}`, `${loc} title, excerpt or meta uses an em or en dash; use a comma, colon or hyphen.`)
+    if (isTutorial) {
+      if (loc === 'ar' && !String(l.title || '').trim().startsWith('شرح')) add('P1', 'tutorial_title_ar', 'ar title of a tutorial must start with "شرح".')
+      const steps = stepCount(l.body)
+      if (steps < TUTORIAL_MIN_STEPS) add('P1', `tutorial_steps_${loc}`, `${loc} tutorial has ${steps} step sections; at least ${TUTORIAL_MIN_STEPS} <h2> headings like "Step 1: ..." / "الخطوة ١: ..." are needed.`)
+      if (isTechTutorial && !/<pre\b[^>]*>\s*<code\b/i.test(l.body || '')) add('P2', `tutorial_code_${loc}`, `${loc} tech tutorial has no code block (<pre><code class="language-...">).`)
+    }
   }
 
   const text = all.join('\n').toLowerCase()
