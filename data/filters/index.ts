@@ -8,6 +8,7 @@ export const PROJECT_FILTER_CHIPS = [
 
 export const BLOG_FILTER_CHIPS = [
   { id: 'all', label: 'All posts' },
+  { id: 'tutorials', label: 'Tutorials' },
   { id: 'architecture', label: 'Architecture' },
   { id: 'laravel', label: 'Laravel' },
   { id: 'flutter', label: 'Flutter' },
