@@ -1,0 +1,47 @@
+{
+  "slug": "tool-calling",
+  "category": "ai",
+  "updated": "2026-12-13",
+  "relatedTerms": [
+    "model-context-protocol",
+    "ai-agent",
+    "idempotency"
+  ],
+  "relatedPosts": [
+    "mcp-server-tutorial-typescript",
+    "mcp-server-for-business-workflows",
+    "ai-agents-business-gcc-where-authority-stops"
+  ],
+  "sources": [
+    {
+      "title": "Claude Platform docs: Tool use with Claude",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+    }
+  ],
+  "en": {
+    "term": "Tool calling (LLM)",
+    "alternateNames": [
+      "Function calling",
+      "Tool use",
+      "LLM tool use",
+      "AI function calling"
+    ],
+    "titleQuestion": "What is tool calling in LLMs?",
+    "metaDescription": "Tool calling lets a language model ask your app to run a defined function, such as looking up an order, then use the result. How it works, example, pitfalls.",
+    "shortDefinition": "Tool calling (also called function calling) lets a large language model request that your application run a function you defined, such as fetching an order or creating a draft, by returning a structured call with arguments. Your code runs it and sends the result back.",
+    "body": "<p>You describe each tool with a name, a description and a JSON schema for its inputs. When the model decides a tool is needed, it does not run anything itself: in Anthropic's API, Claude responds with <code>stop_reason: \"tool_use\"</code> and a <code>tool_use</code> block naming the tool and its arguments; your code runs the operation and sends back a <code>tool_result</code>, and the model continues. The Model Context Protocol standardises the same idea so one tool server works with many AI clients.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Tool calling is what turns a chatbot into something that can check stock in SAP, look up a shipment or draft a follow-up message. It is also where the risk is: every tool is a door into a real system, so the tool design decides what the AI can and cannot do on your company's behalf.</p>\n<h2>Example</h2>\n<p>A sales assistant has two tools: <code>get_order</code>, which is read-only, and <code>draft_follow_up</code>, which only creates a draft that a person approves. When a manager asks \"where is order 4471?\", the model calls <code>get_order</code> with <code>{\"id\": 4471}</code>, receives the status and answers in Arabic or English. It has no tool that sends messages or changes prices.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Exposing broad tools such as \"run SQL\" instead of narrow business actions.</li>\n<li>Trusting the arguments without validating them against the schema and the user's permissions.</li>\n<li>Making write tools that are not idempotent, so a repeated call creates duplicate records.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "استدعاء الأدوات (Tool calling)",
+    "alternateNames": [
+      "Tool calling",
+      "Function calling",
+      "استدعاء الدوال",
+      "استخدام الأدوات في النماذج اللغوية"
+    ],
+    "titleQuestion": "ما هو استدعاء الأدوات في النماذج اللغوية؟",
+    "metaDescription": "استدعاء الأدوات يتيح للنموذج اللغوي أن يطلب من تطبيقك تشغيل دالة محددة، مثل البحث عن طلب، ثم يستخدم النتيجة. كيف يعمل، مثال، وأخطاء شائعة.",
+    "shortDefinition": "استدعاء الأدوات (Tool calling أو Function calling) يتيح للنموذج اللغوي الكبير أن يطلب من تطبيقك تشغيل دالة عرّفتها، مثل جلب طلب أو إنشاء مسودة، بإرجاع استدعاء منظّم مع معاملاته. ثم تشغّلها شيفرتك وتعيد النتيجة إليه.",
+    "body": "<p>تصف كل أداة باسم ووصف ومخطط JSON لمدخلاتها. وحين يقرر النموذج أنه يحتاج أداة لا يشغّل شيئًا بنفسه: في واجهة Anthropic يرد Claude بـ <code>stop_reason: \"tool_use\"</code> وكتلة <code>tool_use</code> تحمل اسم الأداة ومعاملاتها، فتنفّذ شيفرتك العملية وتعيد <code>tool_result</code>، ثم يكمل النموذج. ويوحّد بروتوكول MCP الفكرة نفسها، فيعمل خادم أدوات واحد مع عملاء ذكاء اصطناعي كثيرين.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>استدعاء الأدوات هو ما يحوّل روبوت المحادثة إلى مساعد يستطيع التحقق من المخزون في SAP، أو تتبّع شحنة، أو صياغة رسالة متابعة. وهنا أيضًا تكمن المخاطرة: كل أداة باب إلى نظام حقيقي، وتصميم الأدوات هو ما يحدد ما يستطيع الذكاء الاصطناعي فعله نيابة عن شركتك وما لا يستطيع.</p>\n<h2>مثال</h2>\n<p>مساعد مبيعات لديه أداتان: <code>get_order</code> للقراءة فقط، و<code>draft_follow_up</code> التي تنشئ مسودة فقط يعتمدها موظف. حين يسأل المدير «أين الطلب 4471؟» يستدعي النموذج <code>get_order</code> بالمعاملات <code>{\"id\": 4471}</code>، ويستلم الحالة ويجيب بالعربية أو الإنجليزية. ولا توجد لديه أداة ترسل رسائل أو تغيّر الأسعار.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>إتاحة أدوات واسعة مثل «نفّذ استعلام SQL» بدل إجراءات عمل محددة.</li>\n<li>الثقة بالمعاملات دون التحقق منها مقابل المخطط وصلاحيات المستخدم.</li>\n<li>أدوات كتابة لا تراعي الـ Idempotency، فينشئ الاستدعاء المكرر سجلات مكررة.</li>\n</ul>"
+  }
+}

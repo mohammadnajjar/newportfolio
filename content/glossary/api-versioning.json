@@ -1,0 +1,46 @@
+{
+  "slug": "api-versioning",
+  "category": "integration",
+  "updated": "2026-12-13",
+  "relatedTerms": [
+    "rest-api",
+    "webhook",
+    "zero-downtime-migration"
+  ],
+  "relatedPosts": [
+    "api-versioning-for-mobile",
+    "go-rest-api-tutorial-step-by-step"
+  ],
+  "sources": [
+    {
+      "title": "Stripe API reference: Versioning",
+      "url": "https://docs.stripe.com/api/versioning"
+    }
+  ],
+  "en": {
+    "term": "API versioning",
+    "alternateNames": [
+      "Versioned API",
+      "API version",
+      "Breaking change",
+      "Backward-compatible API"
+    ],
+    "titleQuestion": "What is API versioning?",
+    "metaDescription": "API versioning lets you change an API without breaking clients that still expect the old shape. URL vs header versions, a mobile example and common mistakes.",
+    "shortDefinition": "API versioning is the practice of labelling an API contract so you can introduce breaking changes without breaking clients that still rely on the old behaviour. Clients choose a version through the URL, a header or an account setting, and old versions are retired on a published schedule.",
+    "body": "<p>Most API changes should not need a new version: adding an optional field or a new endpoint is backward compatible. A version is for changes that break a client, such as renaming a field or changing its type. Stripe, for example, lets each request choose its version with the <code>Stripe-Version</code> header and otherwise uses the account's default, so integrations upgrade on their own schedule.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Web clients update when you deploy; mobile apps update when users feel like it. Months after a release, a share of customers in Riyadh or Dubai are still on an old build, and partners such as delivery companies or ERP integrators change even more slowly. Without versioning, a backend change can break checkout for the customers you cannot reach.</p>\n<h2>Example</h2>\n<p>An app logs its version on every request. The team keeps changes additive, wraps collections in an object and sends money as <code>{\"amount\": 4500, \"currency\": \"AED\"}</code> from day one. When the order resource genuinely must change, they add a v2 serializer for that one resource, keep v1 running, watch traffic by app version, and use a minimum-version gate only when the old build is truly unsafe.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Bumping the version of the whole API for one changed field, forking all the code.</li>\n<li>Treating error responses as unversioned, so a new error format breaks old apps.</li>\n<li>Retiring a version without measuring who still calls it.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "إدارة إصدارات الـ API",
+    "alternateNames": [
+      "API versioning",
+      "إصدار الواجهة البرمجية",
+      "التغيير الكاسر",
+      "التوافق مع الإصدارات السابقة"
+    ],
+    "titleQuestion": "ما هي إدارة إصدارات الـ API؟",
+    "metaDescription": "إدارة إصدارات الـ API تتيح تغيير الواجهة دون كسر العملاء الذين ما زالوا يتوقعون الشكل القديم. الإصدار في الرابط أو الترويسة، مثال من تطبيق جوال، وأخطاء.",
+    "shortDefinition": "إدارة إصدارات الـ API ممارسة تعطي عقد الواجهة البرمجية رقم إصدار، لتتمكن من إدخال تغييرات كاسرة دون تعطيل العملاء الذين يعتمدون على السلوك القديم. يختار العميل الإصدار عبر الرابط أو ترويسة أو إعداد في الحساب، وتُوقَف الإصدارات القديمة وفق جدول معلن.",
+    "body": "<p>معظم تغييرات الـ API لا تحتاج إلى إصدار جديد: إضافة حقل اختياري أو نقطة جديدة متوافقة مع ما سبق. الإصدار مخصص للتغييرات التي تكسر العميل، مثل إعادة تسمية حقل أو تغيير نوعه. فمثلًا تسمح Stripe لكل طلب باختيار إصداره عبر الترويسة <code>Stripe-Version</code>، وإلا تستخدم الإصدار الافتراضي للحساب، فتترقّى كل جهة متكاملة في الوقت المناسب لها.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>عملاء الويب يتحدّثون لحظة النشر، أما تطبيقات الجوال فتتحدّث حين يشاء المستخدم. وبعد أشهر من الإصدار تبقى نسبة من العملاء في الرياض أو دبي على نسخة قديمة، والشركاء مثل شركات التوصيل ومتكاملي ERP يتغيرون أبطأ من ذلك. ودون إدارة للإصدارات قد يكسر تغيير في الخادم عملية الدفع لعملاء لا تستطيع الوصول إليهم.</p>\n<h2>مثال</h2>\n<p>تطبيق يسجّل رقم إصداره مع كل طلب. يُبقي الفريق التغييرات إضافية، ويغلّف القوائم داخل كائن، ويرسل المبالغ بصيغة <code>{\"amount\": 4500, \"currency\": \"AED\"}</code> منذ اليوم الأول. وحين يلزم فعلًا تغيير مورد الطلبات، يضيف مُسلسِلًا (serializer) بإصدار v2 لهذا المورد وحده، ويُبقي v1 يعمل، ويراقب الاستخدام حسب إصدار التطبيق، ولا يفرض التحديث الإجباري إلا إذا كانت النسخة القديمة غير آمنة فعلًا.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>رفع إصدار الواجهة كلها بسبب حقل واحد تغيّر، فتتفرّع الشيفرة كلها.</li>\n<li>اعتبار ردود الأخطاء خارج الإصدارات، فيكسر شكلُ خطأ جديد التطبيقاتِ القديمة.</li>\n<li>إيقاف إصدار دون قياس من ما زال يستدعيه.</li>\n</ul>"
+  }
+}

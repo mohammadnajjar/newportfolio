@@ -1,0 +1,46 @@
+{
+  "slug": "right-to-left",
+  "category": "architecture",
+  "updated": "2026-12-13",
+  "relatedTerms": [
+    "saas",
+    "multi-tenancy",
+    "offline-first"
+  ],
+  "relatedPosts": [
+    "arabic-rtl-patterns"
+  ],
+  "sources": [
+    {
+      "title": "W3C Internationalization: Structural markup and right-to-left text in HTML",
+      "url": "https://www.w3.org/International/questions/qa-html-dir"
+    }
+  ],
+  "en": {
+    "term": "RTL (right-to-left)",
+    "alternateNames": [
+      "Right-to-left",
+      "RTL layout",
+      "Bidirectional text",
+      "Bidi",
+      "Arabic RTL"
+    ],
+    "titleQuestion": "What is RTL (right-to-left)?",
+    "metaDescription": "RTL is the right-to-left direction of Arabic and Hebrew, and the work of making a UI read correctly in it. dir, logical CSS, an example and common mistakes.",
+    "shortDefinition": "RTL (right-to-left) is the writing direction of scripts such as Arabic and Hebrew. In software it means building interfaces whose layout, text alignment, icons and mixed Arabic-English text read correctly from right to left, not just mirrored.",
+    "body": "<p>The W3C's advice is to set the base direction in markup, with <code>dir=\"rtl\"</code> on the <code>html</code> element, not with CSS, and to style with logical properties such as <code>margin-inline-start</code> and <code>text-align: start</code> instead of left and right. For user-supplied text of unknown direction, <code>dir=\"auto\"</code> and the <code>bdi</code> element keep a stray English word or phone number from scrambling the line around it.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Customers, employees and regulators in the Gulf read Arabic first. An app that shows reversed back arrows, prices jumping to the wrong side of a currency code or invoice numbers broken across a line looks foreign and untrustworthy, and government and enterprise tenders often require full Arabic support.</p>\n<h2>Example</h2>\n<p>A bilingual SaaS sets <code>dir</code> from the user's locale, uses only logical CSS properties, and marks directional icons (back, forward, send) with a class that flips them in RTL, while logos, clocks and envelopes stay as they are. Numbers, IBANs and invoice references stay left-to-right inside Arabic sentences, and the Arabic font is listed before the Latin one.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Thinking RTL means <code>direction: rtl</code> on the body and nothing else.</li>\n<li>Flipping every icon, including logos and non-directional icons.</li>\n<li>Testing Arabic screens only with short placeholder text, so real names and mixed text break in production.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "الاتجاه من اليمين إلى اليسار (RTL)",
+    "alternateNames": [
+      "RTL",
+      "Right-to-left",
+      "النص ثنائي الاتجاه",
+      "دعم العربية في الواجهات"
+    ],
+    "titleQuestion": "ما هو اتجاه RTL في الواجهات؟",
+    "metaDescription": "الـ RTL اتجاه الكتابة من اليمين إلى اليسار في العربية والعبرية، وهو العمل اللازم لتُقرأ الواجهة صحيحة به. الخاصية dir، خصائص CSS المنطقية، مثال، وأخطاء.",
+    "shortDefinition": "الـ RTL (من اليمين إلى اليسار) هو اتجاه الكتابة في لغات مثل العربية والعبرية. وفي البرمجيات يعني بناء واجهات يُقرأ فيها التخطيط ومحاذاة النص والأيقونات والنص المختلط عربيًا وإنجليزيًا بشكل صحيح من اليمين، لا مجرد قلب الصفحة.",
+    "body": "<p>توصي W3C بتحديد الاتجاه الأساسي في الترميز نفسه، بوضع <code>dir=\"rtl\"</code> على عنصر <code>html</code> لا عبر CSS، وباستخدام الخصائص المنطقية مثل <code>margin-inline-start</code> و<code>text-align: start</code> بدل left وright. ولنصوص المستخدمين مجهولة الاتجاه، تمنع <code>dir=\"auto\"</code> والعنصر <code>bdi</code> كلمةً إنجليزية عابرة أو رقم هاتف من بعثرة السطر المحيط بها.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>العملاء والموظفون والجهات الرقابية في الخليج يقرؤون العربية أولًا. والتطبيق الذي يعرض أسهم رجوع معكوسة، أو أسعارًا تقفز إلى الجهة الخطأ من رمز العملة، أو أرقام فواتير مكسورة على سطرين، يبدو غريبًا وأقل موثوقية، كما أن المناقصات الحكومية وعقود الشركات الكبرى تشترط غالبًا دعمًا كاملًا للعربية.</p>\n<h2>مثال</h2>\n<p>منصة SaaS ثنائية اللغة تحدد <code>dir</code> حسب لغة المستخدم، ولا تستخدم إلا خصائص CSS المنطقية، وتضع على الأيقونات الاتجاهية (رجوع، تقدّم، إرسال) صنفًا يقلبها في RTL، بينما تبقى الشعارات والساعة والظرف كما هي. وتبقى الأرقام وأرقام الآيبان ومراجع الفواتير من اليسار إلى اليمين داخل الجمل العربية، ويُذكر الخط العربي قبل اللاتيني.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>الظن أن RTL يعني إضافة <code>direction: rtl</code> إلى body فقط.</li>\n<li>قلب كل الأيقونات، بما فيها الشعارات والأيقونات غير الاتجاهية.</li>\n<li>اختبار الشاشات العربية بنصوص قصيرة وهمية فقط، فتنكسر الأسماء الحقيقية والنص المختلط في الإنتاج.</li>\n</ul>"
+  }
+}

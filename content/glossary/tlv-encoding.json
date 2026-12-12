@@ -1,0 +1,51 @@
+{
+  "slug": "tlv-encoding",
+  "category": "einvoicing",
+  "updated": "2026-12-13",
+  "relatedTerms": [
+    "e-invoicing",
+    "clearance-and-reporting",
+    "pint-ae"
+  ],
+  "relatedPosts": [
+    "zatca-invoice-hash-chain-qr-tlv",
+    "e-invoicing-integration-guide-zatca-uae",
+    "multi-tenant-e-invoicing-zatca-uae"
+  ],
+  "sources": [
+    {
+      "title": "ITU-T Recommendation X.690: ASN.1 encoding rules (BER, CER, DER)",
+      "url": "https://www.itu.int/rec/T-REC-X.690"
+    },
+    {
+      "title": "ITU-T: Introduction to ASN.1",
+      "url": "https://www.itu.int/en/ITU-T/asn1/Pages/introduction.aspx"
+    }
+  ],
+  "en": {
+    "term": "TLV encoding",
+    "alternateNames": [
+      "Tag-Length-Value",
+      "Type-Length-Value",
+      "ZATCA QR TLV",
+      "TLV QR code"
+    ],
+    "titleQuestion": "What is TLV encoding?",
+    "metaDescription": "TLV (tag, length, value) packs fields into bytes, each prefixed by a tag and a length. How the ZATCA e-invoice QR code uses it, an example and common bugs.",
+    "shortDefinition": "TLV (Tag-Length-Value) encoding stores each field as three parts: a tag saying what the field is, a length saying how many bytes follow, and the value itself. ZATCA e-invoice QR codes carry their fields as Base64-encoded TLV.",
+    "body": "<p>TLV is one of the oldest ways to pack structured data into bytes; the ASN.1 encoding rules standardised by the ITU, such as BER, are built on the same idea. A reader takes the tag, reads the length, takes exactly that many bytes as the value, and moves on to the next field. Because every field announces its own size, fields can hold any text and new tags can be added without breaking older readers.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>In Saudi Arabia, the QR code on a ZATCA e-invoice is a Base64 string of TLV data. Phase 1 used five tags: seller name, VAT registration number, invoice timestamp, total with VAT and VAT amount. Phase 2 adds the invoice hash, the ECDSA signature, the public key and, for simplified invoices, ZATCA's stamp over the key, so a scanner can verify the invoice offline. A wrong length byte produces a QR that looks fine on paper but fails verification.</p>\n<h2>Example</h2>\n<p>For tag 1 (seller name), the encoder writes the byte 1, then the length of the UTF-8 name in bytes, then the name. It repeats this for tags 2 to 5 (and more in Phase 2), joins the bytes and Base64-encodes the result. You can paste such a string into the <a href=\"https://mohammadnajjar.com/tools/zatca-qr/\">ZATCA QR decoder and generator</a> to see each tag.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Writing the length in characters instead of bytes; an Arabic letter takes two bytes in UTF-8, so Arabic seller names break first.</li>\n<li>Base64-encoding each field separately instead of the whole TLV byte sequence.</li>\n<li>Never decoding your own QR in a test, so a bad encoder ships to every printed receipt.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "ترميز TLV",
+    "alternateNames": [
+      "Tag-Length-Value",
+      "الوسم والطول والقيمة",
+      "TLV في رمز QR لزاتكا",
+      "ترميز QR للفاتورة"
+    ],
+    "titleQuestion": "ما هو ترميز TLV؟",
+    "metaDescription": "ترميز TLV (الوسم، الطول، القيمة) يحزم الحقول في بايتات يسبق كلًا منها وسم وطول. كيف يستخدمه رمز QR في فواتير زاتكا، مثال، وأخطاء شائعة.",
+    "shortDefinition": "ترميز TLV (الوسم، الطول، القيمة) يحفظ كل حقل في ثلاثة أجزاء: وسم يحدد نوع الحقل، وطول يحدد عدد البايتات التالية، ثم القيمة نفسها. ويحمل رمز QR في فواتير زاتكا الإلكترونية حقوله بترميز TLV محوّل إلى Base64.",
+    "body": "<p>الـ TLV من أقدم طرق حزم البيانات المنظمة في بايتات، وتقوم على الفكرة نفسها قواعد ترميز ASN.1 التي وحّدها الاتحاد الدولي للاتصالات، مثل BER. يقرأ البرنامج الوسم، ثم الطول، ثم يأخذ هذا العدد من البايتات بالضبط كقيمة، وينتقل إلى الحقل التالي. ولأن كل حقل يعلن حجمه بنفسه، يمكن أن يحمل أي نص، ويمكن إضافة أوسمة جديدة دون كسر القارئات القديمة.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>في السعودية، رمز QR على فاتورة زاتكا الإلكترونية سلسلة Base64 من بيانات TLV. استخدمت المرحلة الأولى خمسة أوسمة: اسم البائع، والرقم الضريبي، ووقت الفاتورة، والإجمالي شامل الضريبة، ومبلغ الضريبة. وتضيف المرحلة الثانية هاش الفاتورة وتوقيع ECDSA والمفتاح العام، ولفواتير التبسيط ختم زاتكا على المفتاح، ليتمكن الماسح من التحقق من الفاتورة دون اتصال. وبايت طول واحد خاطئ يعطي رمزًا يبدو سليمًا على الورق لكنه يفشل عند التحقق.</p>\n<h2>مثال</h2>\n<p>للوسم 1 (اسم البائع) يكتب المرمِّز البايت 1، ثم طول الاسم بترميز UTF-8 مقيسًا بالبايت، ثم الاسم نفسه. ويكرر ذلك للأوسمة من 2 إلى 5 (وأكثر في المرحلة الثانية)، ثم يجمع البايتات ويحوّلها إلى Base64. يمكنك لصق سلسلة كهذه في <a href=\"https://mohammadnajjar.com/ar/tools/zatca-qr/\">أداة قراءة وتوليد رمز QR لزاتكا</a> لرؤية كل وسم.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>كتابة الطول بعدد الحروف بدل عدد البايتات؛ الحرف العربي يأخذ بايتين في UTF-8، لذلك تنكسر أسماء البائعين العربية أولًا.</li>\n<li>تحويل كل حقل إلى Base64 على حدة بدل تحويل تسلسل بايتات TLV كاملًا.</li>\n<li>عدم فك ترميز رمز QR الخاص بك في اختبار، فيصل المرمِّز المعيب إلى كل إيصال مطبوع.</li>\n</ul>"
+  }
+}

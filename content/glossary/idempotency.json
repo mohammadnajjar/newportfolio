@@ -5,7 +5,8 @@
   "relatedTerms": [
     "webhook",
     "message-queue",
-    "ai-agent"
+    "ai-agent",
+    "offline-first"
   ],
   "relatedPosts": [
     "laravel-enterprise-integration-queues-idempotent-webhooks",
