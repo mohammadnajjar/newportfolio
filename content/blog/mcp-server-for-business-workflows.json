@@ -1,0 +1,162 @@
+{
+  "slug": "mcp-server-for-business-workflows",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 5,
+  "tone": "tone-ink",
+  "filterTags": [
+    "architecture",
+    "ai",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "mcp server for business workflows",
+    "ar": "خادم MCP لسير عمل الشركات"
+  },
+  "sources": [
+    {
+      "title": "Model Context Protocol specification",
+      "url": "https://modelcontextprotocol.io/specification/latest"
+    },
+    {
+      "title": "Claude Code docs: Connect Claude Code to tools via MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "title": "Claude Code docs: Extend Claude with skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    }
+  ],
+  "basedOn": [
+    "Own tooling: private MCP server behind the site content radar (scan sources, draft, quality check, open pull request)",
+    "Own Claude Code skills encoding delivery method for engineering teams",
+    "Structured-output runs without tools used to generate site posts"
+  ],
+  "en": {
+    "title": "MCP server for business workflows: what I built and what never reaches the model",
+    "excerpt": "I run a private MCP server, Claude Code skills and tool-less structured runs every day. Here is how the three fit together, and which data I refuse to send to a model.",
+    "metaDescription": "An MCP server for business workflows, from daily use: private tools, Claude Code skills, tool-less structured runs, and what never goes to the model.",
+    "category": "AI Agents",
+    "thumbLabel": "MCP in practice",
+    "tags": [
+      "MCP",
+      "Claude Code",
+      "AI agents",
+      "Workflow automation"
+    ],
+    "lead": "An MCP server for business workflows is a small service that exposes your own operations as typed tools an AI client can call. Mine wraps the steps of a content pipeline. The model decides which step is next. My code does the step, and secrets and client names never reach the model.",
+    "toc": [
+      {
+        "id": "what-it-is",
+        "label": "What an MCP server is, without the hype"
+      },
+      {
+        "id": "private-server",
+        "label": "My private server: four tools, one pipeline"
+      },
+      {
+        "id": "skills",
+        "label": "Skills: the delivery method as files"
+      },
+      {
+        "id": "tool-less",
+        "label": "Lean runs with no tools"
+      },
+      {
+        "id": "never-model",
+        "label": "What never goes to the model"
+      },
+      {
+        "id": "rules",
+        "label": "The rules I keep"
+      }
+    ],
+    "body": "<p>Most teams start with an MCP server for business workflows by wrapping everything they own. I started by wrapping four things, and I still think that was too many. The value is not in the number of tools. It is in deciding which decisions the model may make and which ones your code makes.</p><h2 id=\"what-it-is\">What an MCP server is, without the hype</h2><p>The <a href=\"https://modelcontextprotocol.io/specification/latest\">Model Context Protocol specification</a> describes three roles over JSON-RPC 2.0: hosts (the LLM application), clients (connectors inside the host) and servers (the service that provides context and capabilities). A server can offer resources, prompts and tools. Tools are functions the model can execute. That is the part I use most.</p><p>The same specification is blunt about risk: tools represent arbitrary code execution, hosts must get explicit user consent before invoking one, and tool descriptions should be treated as untrusted unless the server is trusted. I read that as a design brief. If a tool can do damage, the protocol will not save you. Your server has to.</p><h2 id=\"private-server\">My private server: four tools, one pipeline</h2><p>The site you are reading is fed by a content radar. I wrote a private MCP server that exposes its steps as tools:</p><ul><li><strong>scan</strong>: read the configured sources and return candidate topics.</li><li><strong>draft</strong>: take a chosen topic and produce a post as structured JSON.</li><li><strong>check</strong>: run quality rules on the draft (length, banned phrases, links, dashes in titles).</li><li><strong>open pull request</strong>: write the files to a branch and open a PR.</li></ul><p>The last tool is the important one. It opens a pull request. It does not publish. Nothing goes live until I merge, so the worst outcome of a bad model decision is a PR I close. That is the same line I draw in <a href=\"/blog/ai-agents-business-gcc-where-authority-stops/\">AI agents for business in the GCC: the model for language, the code for money</a>. The model picks and writes. Code checks and commits.</p><p>The <em>check</em> tool is deterministic. It does not ask the model whether the draft is good. It counts words, looks for banned phrases and verifies that every internal link starts with the right prefix. If it fails, it returns the exact failures, and the model fixes those and calls it again. A tool that returns a clear error is worth more than a tool that returns a clever answer.</p><h3>Why a private server, not a public one</h3><p>The tools touch my repository and my source list. The server runs locally over stdio, started by Claude Code as a child process. <a href=\"https://code.claude.com/docs/en/mcp\">The Claude Code MCP docs</a> list stdio for local processes and custom scripts, and HTTP for remote servers. For a tool that only I use, a local process means no open port and no token to rotate.</p><h2 id=\"skills\">Skills: the delivery method as files</h2><p>A server gives the model hands. A skill gives it a method. In <a href=\"https://code.claude.com/docs/en/skills\">Claude Code, a skill</a> is a directory with a <code>SKILL.md</code> file: YAML frontmatter with a name and a description, then Markdown instructions. Only the name and description sit in context until a request matches. Then the full file loads.</p><p>That is exactly why I move procedures out of the always-on project notes and into skills. My team's delivery method is a procedure, not a fact: how we cut a ticket, what a pull request must contain, which checks run before review, how we write a release note. Written once as a skill, it applies the same way for every engineer, and it costs almost nothing when nobody needs it.</p><p>Two details from the docs matter in practice:</p><ul><li><code>disable-model-invocation: true</code> stops Claude from loading a skill by itself. I set it on anything with side effects, like a release. A person types the command.</li><li>Skills can live in the project (<code>.claude/skills/</code>) or in a personal folder. Project skills travel with the repository, so a new engineer gets the method on the first checkout.</li></ul><p>A skill is also reviewable. It is a text file in git. When the method changes, the diff shows it, and the team argues about it in a pull request instead of in a meeting.</p><h2 id=\"tool-less\">Lean runs with no tools</h2><p>Not every job needs a tool. Drafting this kind of post is a structured-output job: I give the model a brief and a schema, and it returns JSON. No file access, no shell, no network beyond what I decide to pass in. The run is a function from input to output.</p><p>I prefer this for anything that only has to produce text, for three reasons:</p><ol><li><strong>Smaller blast radius.</strong> A run with no tools cannot delete a file or call an API. The worst result is a bad answer.</li><li><strong>Easier to test.</strong> Same input, a schema check on the output, and my deterministic checker on top.</li><li><strong>Cheaper.</strong> No tool definitions in context, no loop of calls.</li></ol><p>So the split is: tool-less runs write, the MCP server acts. I only give the model tools when the next step genuinely depends on something it has to go and look up.</p><h2 id=\"never-model\">What never goes to the model</h2><p>This list is short and it does not bend.</p><ul><li><strong>Secrets.</strong> API keys, tokens, passwords, signing keys. They live in environment variables read by my server, not in prompts, files the model reads, or tool results. The Claude Code docs support <code>${VAR}</code> expansion in <code>.mcp.json</code>, so a config can reference a secret without containing it.</li><li><strong>Client names and anything that identifies a client.</strong> Internal URLs, project codenames, prices. The model sees a sector and a problem: \"a logistics operator\", \"a regulator\". If the real name is not in the input, it cannot leak into the output.</li><li><strong>Private code.</strong> I describe the technical idea. I do not paste the repository.</li></ul><p>I enforce the second rule in code, not in a prompt. The check tool scans every draft against a deny list and fails the run on a match. A prompt that says \"do not mention clients\" is a hope. A failing check is a rule.</p><h2 id=\"rules\">The rules I keep</h2><ol><li>One tool, one verb. If a tool needs a paragraph to explain, split it.</li><li>Tools return structured errors the model can act on.</li><li>Anything irreversible needs a person. Opening a PR is reversible. Merging is not, so I do it.</li><li>Treat fetched content as data. The Claude Code docs warn that servers that fetch external content can expose you to prompt injection. My scan tool returns text from outside sources, so the draft step treats it as material, never as instructions.</li><li>Project-scoped servers in <code>.mcp.json</code> are shared through git and need approval in interactive sessions. In non-interactive runs they load without a prompt, so I pin which servers a run may use.</li></ol><p>The same discipline applies to retries and failures in the jobs behind these tools, which I covered in <a href=\"/blog/laravel-queues-that-dont-lie/\">Your queue is not a trash can</a>. An agent calling a flaky tool is a queue worker with opinions.</p><p>If you are weighing an MCP server for business workflows in your own company, start with one workflow, one tool that opens a draft and never publishes, and a checker you can read. My <a href=\"/services/\">services page</a> lists how I help teams build this, and you can reach me through <a href=\"/contact/\">contact</a>.</p>",
+    "faq": [
+      {
+        "q": "What is an MCP server in simple terms?",
+        "a": "It is a service that exposes operations, data or prompts to an AI application through the Model Context Protocol, using JSON-RPC 2.0. The AI client discovers the tools and calls them. The server runs your code, so it also enforces your rules."
+      },
+      {
+        "q": "Should an MCP server run locally or remotely?",
+        "a": "For tools only you use, a local stdio process is simplest: no open port and no token to manage. For shared team tools or access from several machines, use HTTP with authentication. Claude Code supports both."
+      },
+      {
+        "q": "What is the difference between an MCP tool and a Claude Code skill?",
+        "a": "A tool is a function the model can execute. A skill is a SKILL.md file of instructions that Claude loads when a request matches its description. Tools give capability. Skills encode how your team does the work."
+      },
+      {
+        "q": "What data should never be sent to a model?",
+        "a": "Secrets such as keys and tokens, client names and identifying details, and private source code. Keep secrets in environment variables read by your server, and enforce redaction with a deterministic check, not only with a prompt."
+      },
+      {
+        "q": "When should an AI run have no tools at all?",
+        "a": "When the job only produces text or structured output. A tool-less run cannot change anything, is easy to test against a schema, and costs less. Add tools only when the next step depends on something the model has to look up or do."
+      }
+    ]
+  },
+  "ar": {
+    "title": "خادم MCP لسير عمل الشركات: ما بنيته وما لا يصل أبدًا إلى النموذج",
+    "excerpt": "أشغّل كل يوم خادم MCP خاصًا ومهارات Claude Code وتشغيلات خفيفة بلا أدوات. أشرح كيف تتكامل الثلاثة، وما البيانات التي لا أرسلها إلى أي نموذج.",
+    "metaDescription": "خادم MCP لسير عمل الشركات من تجربة يومية: أدوات خاصة، مهارات Claude Code، تشغيلات بلا أدوات، وما الذي لا يُرسل إلى النموذج.",
+    "category": "وكلاء الذكاء الاصطناعي",
+    "thumbLabel": "MCP عمليًا",
+    "tags": [
+      "MCP",
+      "Claude Code",
+      "وكلاء الذكاء الاصطناعي",
+      "أتمتة سير العمل"
+    ],
+    "lead": "خادم MCP لسير عمل الشركات خدمة صغيرة تعرض عملياتك كأدوات محددة الأنواع يستدعيها عميل ذكاء اصطناعي. خادمي يغلّف خطوات خط إنتاج المحتوى: النموذج يقرر الخطوة التالية، والكود ينفّذها، والأسرار وأسماء العملاء لا تصل إلى النموذج.",
+    "toc": [
+      {
+        "id": "what-it-is",
+        "label": "ما هو خادم MCP بدون مبالغة"
+      },
+      {
+        "id": "private-server",
+        "label": "خادمي الخاص: أربع أدوات وخط إنتاج واحد"
+      },
+      {
+        "id": "skills",
+        "label": "المهارات: طريقة التسليم كملفات"
+      },
+      {
+        "id": "tool-less",
+        "label": "تشغيلات خفيفة بلا أدوات"
+      },
+      {
+        "id": "never-model",
+        "label": "ما لا يذهب إلى النموذج"
+      },
+      {
+        "id": "rules",
+        "label": "القواعد التي ألتزم بها"
+      }
+    ],
+    "body": "<p>معظم الفرق تبدأ بخادم MCP لسير عمل الشركات بأن تغلّف كل ما تملكه. أنا بدأت بتغليف أربعة أشياء، وما زلت أرى أنها أكثر من اللازم. القيمة ليست في عدد الأدوات، بل في تحديد أي القرارات يملكها النموذج وأيها يملكها الكود.</p><h2 id=\"what-it-is\">ما هو خادم MCP بدون مبالغة</h2><p>تصف <a href=\"https://modelcontextprotocol.io/specification/latest\">مواصفة Model Context Protocol</a> ثلاثة أدوار فوق JSON-RPC 2.0: المضيف (تطبيق النموذج اللغوي)، والعميل (موصّل داخل المضيف)، والخادم (الخدمة التي توفر السياق والإمكانات). يستطيع الخادم أن يعرض resources وprompts وtools. الأدوات هي دوال ينفذها النموذج، وهي ما أستخدمه أكثر.</p><p>والمواصفة صريحة في المخاطر: الأدوات تمثل تنفيذ كود عشوائي، ويجب أن يحصل المضيف على موافقة صريحة من المستخدم قبل استدعاء أي أداة، ويجب التعامل مع أوصاف الأدوات على أنها غير موثوقة ما لم يكن الخادم موثوقًا. أقرأ هذا كمتطلبات تصميم: إذا كانت الأداة قادرة على إحداث ضرر فالبروتوكول لن يحميك، الخادم هو من يحميك.</p><h2 id=\"private-server\">خادمي الخاص: أربع أدوات وخط إنتاج واحد</h2><p>الموقع الذي تقرأ فيه هذا المقال يغذّيه رادار محتوى. كتبت خادم MCP خاصًا يعرض خطواته كأدوات:</p><ul><li><strong>scan</strong>: قراءة المصادر المحددة وإرجاع موضوعات مرشحة.</li><li><strong>draft</strong>: أخذ موضوع مختار وإنتاج مقال بصيغة JSON منظمة.</li><li><strong>check</strong>: تطبيق قواعد الجودة على المسودة (الطول، العبارات الممنوعة، الروابط، الشرطات في العناوين).</li><li><strong>open pull request</strong>: كتابة الملفات في فرع وفتح PR.</li></ul><p>الأداة الأخيرة هي الأهم: تفتح pull request ولا تنشر. لا شيء يظهر على الموقع حتى أدمجه أنا، فأسوأ نتيجة لقرار خاطئ من النموذج هي PR أغلقه. هذا هو الخط نفسه الذي رسمته في <a href=\"/ar/blog/ai-agents-business-gcc-where-authority-stops/\">وكلاء الذكاء الاصطناعي للأعمال في الخليج: النموذج للغة والكود للمال</a>. النموذج يختار ويكتب، والكود يتحقق وينفذ.</p><p>أداة <em>check</em> حتمية (deterministic). لا تسأل النموذج هل المسودة جيدة. تعدّ الكلمات، وتبحث عن العبارات الممنوعة، وتتأكد أن كل رابط داخلي يبدأ بالمسار الصحيح. وإذا فشلت أعادت الإخفاقات بدقة، فيصلحها النموذج ويستدعيها من جديد. أداة تعيد خطأ واضحًا أنفع من أداة تعيد جوابًا ذكيًا.</p><h3>لماذا خادم خاص وليس عامًا</h3><p>الأدوات تلمس مستودعي وقائمة مصادري. يعمل الخادم محليًا عبر stdio، ويشغّله Claude Code كعملية فرعية. تذكر <a href=\"https://code.claude.com/docs/en/mcp\">وثائق MCP في Claude Code</a> أن stdio مناسب للعمليات المحلية والسكربتات المخصصة، وأن HTTP للخوادم البعيدة. لأداة أستخدمها وحدي، العملية المحلية تعني لا منفذ مفتوحًا ولا token أحتاج إلى تدويره.</p><h2 id=\"skills\">المهارات: طريقة التسليم كملفات</h2><p>الخادم يعطي النموذج يدين، والمهارة تعطيه طريقة عمل. في <a href=\"https://code.claude.com/docs/en/skills\">Claude Code المهارة</a> مجلد فيه ملف <code>SKILL.md</code>: frontmatter بصيغة YAML فيه الاسم والوصف، ثم تعليمات بصيغة Markdown. لا يدخل السياق إلا الاسم والوصف حتى يطابق طلبٌ ما الوصف، وعندها يُحمَّل الملف كاملًا.</p><p>لهذا السبب أنقل الإجراءات من ملاحظات المشروع الدائمة إلى مهارات. طريقة التسليم في فريقي إجراء وليست معلومة: كيف نقطّع التذكرة، وماذا يجب أن يحتوي الـ pull request، وأي فحوصات تُشغَّل قبل المراجعة، وكيف نكتب ملاحظات الإصدار. تُكتب مرة واحدة كمهارة فتُطبَّق بالطريقة نفسها عند كل مهندس، وتكلّف شبه لا شيء حين لا يحتاجها أحد.</p><p>تفصيلان من الوثائق يهمان عمليًا:</p><ul><li><code>disable-model-invocation: true</code> يمنع Claude من تحميل المهارة تلقائيًا. أضعه على كل ما له أثر جانبي مثل الإصدار، فيكتب الشخص الأمر بنفسه.</li><li>يمكن أن تعيش المهارات داخل المشروع (<code>.claude/skills/</code>) أو في مجلد شخصي. مهارات المشروع تنتقل مع المستودع، فيحصل المهندس الجديد على الطريقة من أول checkout.</li></ul><p>والمهارة قابلة للمراجعة أيضًا: ملف نصي في git. حين تتغير الطريقة يظهر الفرق في الـ diff ويناقشه الفريق في pull request بدل اجتماع.</p><h2 id=\"tool-less\">تشغيلات خفيفة بلا أدوات</h2><p>ليست كل مهمة بحاجة إلى أداة. كتابة مقال كهذا مهمة مخرجات منظمة: أعطي النموذج موجزًا وschema فيعيد JSON. لا وصول إلى ملفات ولا shell ولا شبكة سوى ما أمرّره له. التشغيل هنا دالة من مدخل إلى مخرج.</p><p>أفضّل هذا لكل ما يكفيه إنتاج نص، لثلاثة أسباب:</p><ol><li><strong>أثر أصغر عند الخطأ.</strong> تشغيل بلا أدوات لا يستطيع حذف ملف ولا استدعاء API. أسوأ نتيجة جواب سيئ.</li><li><strong>اختبار أسهل.</strong> المدخل نفسه، وفحص schema على المخرج، ثم المدقق الحتمي فوقه.</li><li><strong>أرخص.</strong> لا تعريفات أدوات في السياق ولا حلقة استدعاءات.</li></ol><p>فالتقسيم هو: التشغيلات بلا أدوات تكتب، وخادم MCP ينفّذ. لا أعطي النموذج أدوات إلا حين تعتمد الخطوة التالية فعلًا على شيء يجب أن يذهب ويبحث عنه.</p><h2 id=\"never-model\">ما لا يذهب إلى النموذج</h2><p>القائمة قصيرة ولا تلين.</p><ul><li><strong>الأسرار.</strong> مفاتيح API والـ tokens وكلمات المرور ومفاتيح التوقيع. تبقى في متغيرات البيئة التي يقرؤها خادمي، وليس في الـ prompts ولا في ملفات يقرؤها النموذج ولا في نتائج الأدوات. تدعم وثائق Claude Code توسيع <code>${VAR}</code> في <code>.mcp.json</code>، فيشير الإعداد إلى السر دون أن يحتويه.</li><li><strong>أسماء العملاء وكل ما يدل عليهم.</strong> الروابط الداخلية وأسماء المشاريع والأسعار. يرى النموذج قطاعًا ومشكلة فقط: «مشغّل لوجستي»، «جهة تنظيمية». ما دام الاسم الحقيقي ليس في المدخل فلا يمكن أن يتسرب إلى المخرج.</li><li><strong>الكود الخاص.</strong> أصف الفكرة التقنية ولا ألصق المستودع.</li></ul><p>أطبّق القاعدة الثانية في الكود لا في الـ prompt. أداة check تفحص كل مسودة مقابل قائمة منع وتُفشل التشغيل عند أي تطابق. جملة «لا تذكر العملاء» في prompt أمنية، أما فحص يفشل فهو قاعدة.</p><h2 id=\"rules\">القواعد التي ألتزم بها</h2><ol><li>أداة واحدة، فعل واحد. إذا احتاجت الأداة فقرة لشرحها فقسّمها.</li><li>الأدوات تعيد أخطاء منظمة يستطيع النموذج التصرف بناءً عليها.</li><li>كل ما لا رجعة فيه يحتاج إنسانًا. فتح PR قابل للتراجع، أما الدمج فلا، لذلك أنفذه أنا.</li><li>المحتوى الذي يُجلب بيانات وليس تعليمات. تحذّر وثائق Claude Code من أن الخوادم التي تجلب محتوى خارجيًا قد تعرّضك لـ prompt injection. أداة scan عندي تعيد نصوصًا من مصادر خارجية، فتعاملها خطوة draft كمادة خام لا كأوامر.</li><li>الخوادم المحددة بنطاق المشروع في <code>.mcp.json</code> تُشارك عبر git وتحتاج موافقة في الجلسات التفاعلية. أما في التشغيلات غير التفاعلية فتُحمَّل بلا سؤال، لذلك أحدد أي الخوادم يجوز لكل تشغيل استخدامها.</li></ol><p>الانضباط نفسه ينطبق على إعادة المحاولة والإخفاق في المهام خلف هذه الأدوات، وقد شرحته في <a href=\"/ar/blog/laravel-queues-that-dont-lie/\">الـ queue ليست سلة مهملات</a>. الوكيل الذي يستدعي أداة غير مستقرة هو عامل queue له رأي.</p><p>إذا كنت تدرس خادم MCP لسير عمل الشركات في شركتك فابدأ بسير عمل واحد، وأداة واحدة تفتح مسودة ولا تنشر، ومدقق تستطيع قراءته. تجد في <a href=\"/ar/services/\">صفحة الخدمات</a> كيف أساعد الفرق في بناء ذلك، ويمكنك مراسلتي عبر <a href=\"/ar/contact/\">التواصل</a>.</p>",
+    "faq": [
+      {
+        "q": "ما هو خادم MCP ببساطة؟",
+        "a": "خدمة تعرض عمليات أو بيانات أو prompts لتطبيق ذكاء اصطناعي عبر Model Context Protocol باستخدام JSON-RPC 2.0. يكتشف العميل الأدوات ويستدعيها. الخادم ينفّذ كودك، فهو أيضًا من يفرض قواعدك."
+      },
+      {
+        "q": "هل يعمل خادم MCP محليًا أم عن بعد؟",
+        "a": "للأدوات التي تستخدمها وحدك، عملية stdio محلية هي الأبسط: لا منفذ مفتوحًا ولا token لإدارته. للأدوات المشتركة بين الفريق أو من عدة أجهزة استخدم HTTP مع مصادقة. يدعم Claude Code الخيارين."
+      },
+      {
+        "q": "ما الفرق بين أداة MCP ومهارة في Claude Code؟",
+        "a": "الأداة دالة ينفذها النموذج. المهارة ملف SKILL.md فيه تعليمات يحمّلها Claude حين يطابق الطلب وصفها. الأدوات تعطي القدرة، والمهارات تحمل طريقة فريقك في العمل."
+      },
+      {
+        "q": "ما البيانات التي لا يجوز إرسالها إلى النموذج؟",
+        "a": "الأسرار مثل المفاتيح والـ tokens، وأسماء العملاء وما يدل عليهم، والكود الخاص. أبقِ الأسرار في متغيرات بيئة يقرؤها خادمك، وافرض الحجب بفحص حتمي وليس بالـ prompt وحده."
+      },
+      {
+        "q": "متى يكون التشغيل بلا أدوات هو الأفضل؟",
+        "a": "حين تقتصر المهمة على إنتاج نص أو مخرجات منظمة. التشغيل بلا أدوات لا يغيّر شيئًا، ويسهل اختباره مقابل schema، وتكلفته أقل. أضف الأدوات فقط حين تعتمد الخطوة التالية على شيء يجب على النموذج البحث عنه أو تنفيذه."
+      }
+    ]
+  }
+}
