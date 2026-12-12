@@ -1,0 +1,215 @@
+{
+  "slug": "pest-testing-laravel-tutorial",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 9,
+  "tone": "tone-accent",
+  "filterTags": [
+    "tutorials",
+    "laravel",
+    "saas"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "laravel pest tutorial",
+    "ar": "شرح اختبار laravel باستخدام pest"
+  },
+  "sources": [
+    {
+      "title": "Pest docs: Installation",
+      "url": "https://pestphp.com/docs/installation"
+    },
+    {
+      "title": "Pest docs: Datasets",
+      "url": "https://pestphp.com/docs/datasets"
+    },
+    {
+      "title": "Laravel 12 docs: HTTP tests",
+      "url": "https://laravel.com/docs/12.x/http-tests"
+    },
+    {
+      "title": "Laravel 12 docs: Database testing and factories",
+      "url": "https://laravel.com/docs/12.x/database-testing"
+    }
+  ],
+  "basedOn": [
+    "Hands-on work: setting up Pest test suites and CI for Laravel SaaS codebases",
+    "All code run against a fresh Laravel 12 app with Pest 3.8 before publishing (10 passing tests)"
+  ],
+  "en": {
+    "title": "Laravel Pest tutorial: testing a Laravel 12 app step by step",
+    "excerpt": "Install Pest 3 in Laravel 12, write feature tests, use factories, test auth and policies, fake events and jobs, cover validation with datasets and run it all in GitHub Actions.",
+    "metaDescription": "Laravel Pest tutorial: install Pest 3, first feature test, factories, auth and policy tests, Event and Queue fakes, datasets, and CI with GitHub Actions.",
+    "category": "Tutorial",
+    "thumbLabel": "Pest",
+    "tags": [
+      "Laravel 12",
+      "Pest",
+      "Testing",
+      "Factories",
+      "CI"
+    ],
+    "lead": "This Laravel Pest tutorial tests a small invoices feature in nine steps: install Pest 3, write the first feature test, build data with factories, test authentication and policies, fake events and queued jobs, cover validation with datasets, add an architecture test, and run the suite in GitHub Actions.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "What you will build"
+      },
+      {
+        "id": "prerequisites",
+        "label": "Prerequisites"
+      },
+      {
+        "id": "step-1-install",
+        "label": "Step 1: Install Pest 3"
+      },
+      {
+        "id": "step-2-first-test",
+        "label": "Step 2: First feature test"
+      },
+      {
+        "id": "step-3-app",
+        "label": "Step 3: The code under test"
+      },
+      {
+        "id": "step-4-factories",
+        "label": "Step 4: Factories"
+      },
+      {
+        "id": "step-5-auth",
+        "label": "Step 5: Auth and policies"
+      },
+      {
+        "id": "step-6-fakes",
+        "label": "Step 6: Events and jobs with fakes"
+      },
+      {
+        "id": "step-7-datasets",
+        "label": "Step 7: Datasets"
+      },
+      {
+        "id": "step-8-arch",
+        "label": "Step 8: Architecture test"
+      },
+      {
+        "id": "step-9-ci",
+        "label": "Step 9: CI"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      }
+    ],
+    "body": "<p>This Laravel Pest tutorial takes a small invoices feature in a Laravel 12 app and tests it with Pest 3 from zero: installing Pest, writing the first feature test, building data with factories, testing authentication and policies, faking events and jobs, covering validation with datasets, and running the suite in GitHub Actions. Every test below passed on Laravel 12 and PHP 8.3+ before publishing.</p>\n<p>This page is the how. For which tests are worth writing in a SaaS, read <a href=\"/blog/pest-testing-laravel-saas-what-to-test/\">Pest testing in a Laravel SaaS: what to test</a>.</p>\n\n<h2 id=\"what-you-build\">What you will build</h2>\n<ul>\n<li>A Pest 3 setup with an in-memory SQLite database that resets between tests.</li>\n<li>Feature tests for an invoices API: guests, owners, other users, validation, events and queued jobs.</li>\n<li>An architecture test that blocks <code>dd()</code> from reaching production.</li>\n<li>A GitHub Actions workflow that runs everything in parallel on every push.</li>\n</ul>\n\n<h2 id=\"prerequisites\">Prerequisites</h2>\n<ul>\n<li>PHP 8.3 or newer, Composer, and a Laravel 12 app.</li>\n<li>The <code>pdo_sqlite</code> PHP extension for the in-memory test database.</li>\n<li>Basic Laravel: routes, controllers, Eloquent models.</li>\n</ul>\n\n<h2 id=\"step-1-install\">Step 1: Install Pest 3</h2>\n<p>Pin the major version. The current Pest docs describe a newer major release with different PHP requirements, and an unpinned <code>composer require</code> may pull it in. The steps are the same as in the <a href=\"https://pestphp.com/docs/installation\">official installation guide</a>.</p>\n<pre><code class=\"language-bash\"># New app: the Laravel installer asks for a testing framework. Choose Pest.\nlaravel new invoices-app\n\n# Existing app that came with PHPUnit:\ncomposer remove phpunit/phpunit\ncomposer require \"pestphp/pest:^3.0\" \"pestphp/pest-plugin-laravel:^3.0\" --dev --with-all-dependencies\n./vendor/bin/pest --init</code></pre>\n<p>Your existing PHPUnit test classes keep running under Pest, so you can migrate file by file. <code>--init</code> creates <code>tests/Pest.php</code>. Turn on <code>RefreshDatabase</code> there so every feature test starts with a clean, migrated database:</p>\n<pre><code class=\"language-php\">// tests/Pest.php\npest()-&gt;extend(Tests\\TestCase::class)\n    -&gt;use(Illuminate\\Foundation\\Testing\\RefreshDatabase::class) // uncomment this line\n    -&gt;in('Feature');</code></pre>\n<pre><code class=\"language-xml\">&lt;!-- phpunit.xml: uncomment these two lines for a fast in-memory database --&gt;\n&lt;env name=\"DB_CONNECTION\" value=\"sqlite\"/&gt;\n&lt;env name=\"DB_DATABASE\" value=\":memory:\"/&gt;</code></pre>\n\n<h2 id=\"step-2-first-test\">Step 2: Write your first feature test</h2>\n<pre><code class=\"language-bash\">php artisan make:test Invoices/InvoiceTest --pest</code></pre>\n<p>A Pest test is a function call with a description and a closure. Inside the closure, <code>$this</code> is your Laravel <code>TestCase</code>, so every HTTP helper you know from PHPUnit works.</p>\n<pre><code class=\"language-php\">&lt;?php\n\n// tests/Feature/Invoices/InvoiceTest.php\n\ntest('guests cannot list invoices', function () {\n    $this-&gt;getJson('/invoices')-&gt;assertUnauthorized();\n});</code></pre>\n<pre><code class=\"language-bash\">./vendor/bin/pest\n\n  PASS  Tests\\Feature\\Invoices\\InvoiceTest\n  ✓ guests cannot list invoices\n\n  Tests:    1 passed (1 assertions)</code></pre>\n<p><code>getJson</code> matters here. A plain <code>get</code> is treated as a browser visit and redirected to the login page; a JSON request gets a clean 401.</p>\n\n<h2 id=\"step-3-app\">Step 3: The code under test</h2>\n<p>Here is the feature we are testing: users list their invoices, create one, and edit it only while it is a draft. Creating an invoice fires an event and queues a PDF job.</p>\n<pre><code class=\"language-php\">&lt;?php\n\n// database/migrations/2026_12_12_000004_create_invoices_table.php\n\nuse Illuminate\\Database\\Migrations\\Migration;\nuse Illuminate\\Database\\Schema\\Blueprint;\nuse Illuminate\\Support\\Facades\\Schema;\n\nreturn new class extends Migration\n{\n    public function up(): void\n    {\n        Schema::create('invoices', function (Blueprint $table) {\n            $table-&gt;id();\n            $table-&gt;foreignId('user_id')-&gt;constrained()-&gt;cascadeOnDelete();\n            $table-&gt;string('number')-&gt;unique();\n            $table-&gt;unsignedBigInteger('amount');\n            $table-&gt;date('due_date');\n            $table-&gt;string('status')-&gt;default('draft');\n            $table-&gt;timestamps();\n        });\n    }\n\n    public function down(): void\n    {\n        Schema::dropIfExists('invoices');\n    }\n};</code></pre>\n<pre><code class=\"language-php\">&lt;?php\n\n// app/Models/Invoice.php\n\nnamespace App\\Models;\n\nuse Illuminate\\Database\\Eloquent\\Factories\\HasFactory;\nuse Illuminate\\Database\\Eloquent\\Model;\nuse Illuminate\\Database\\Eloquent\\Relations\\BelongsTo;\n\nclass Invoice extends Model\n{\n    use HasFactory;\n\n    protected $fillable = ['number', 'amount', 'due_date', 'status'];\n\n    protected function casts(): array\n    {\n        return ['due_date' =&gt; 'date'];\n    }\n\n    public function user(): BelongsTo\n    {\n        return $this-&gt;belongsTo(User::class);\n    }\n}</code></pre>\n<pre><code class=\"language-php\">// app/Models/User.php\npublic function invoices(): HasMany\n{\n    return $this-&gt;hasMany(Invoice::class);\n}</code></pre>\n<pre><code class=\"language-php\">&lt;?php\n\n// app/Policies/InvoicePolicy.php\n\nnamespace App\\Policies;\n\nuse App\\Models\\Invoice;\nuse App\\Models\\User;\n\nclass InvoicePolicy\n{\n    public function update(User $user, Invoice $invoice): bool\n    {\n        return $invoice-&gt;user()-&gt;is($user) &amp;&amp; $invoice-&gt;status === 'draft';\n    }\n}</code></pre>\n<pre><code class=\"language-php\">&lt;?php\n\n// app/Http/Controllers/InvoiceController.php\n\nnamespace App\\Http\\Controllers;\n\nuse App\\Events\\InvoiceIssued;\nuse App\\Jobs\\GenerateInvoicePdf;\nuse App\\Models\\Invoice;\nuse Illuminate\\Http\\JsonResponse;\nuse Illuminate\\Http\\Request;\nuse Illuminate\\Support\\Facades\\Gate;\n\nclass InvoiceController extends Controller\n{\n    public function index(Request $request): JsonResponse\n    {\n        return response()-&gt;json($request-&gt;user()-&gt;invoices()-&gt;latest()-&gt;get());\n    }\n\n    public function store(Request $request): JsonResponse\n    {\n        $data = $request-&gt;validate([\n            'number' =&gt; ['required', 'string', 'max:30', 'unique:invoices,number'],\n            'amount' =&gt; ['required', 'integer', 'min:1'],\n            'due_date' =&gt; ['required', 'date', 'after:today'],\n        ]);\n\n        $invoice = $request-&gt;user()-&gt;invoices()-&gt;create($data + ['status' =&gt; 'issued']);\n\n        InvoiceIssued::dispatch($invoice);\n        GenerateInvoicePdf::dispatch($invoice);\n\n        return response()-&gt;json($invoice, 201);\n    }\n\n    public function update(Request $request, Invoice $invoice): JsonResponse\n    {\n        Gate::authorize('update', $invoice); // 403 if the policy says no\n\n        $invoice-&gt;update($request-&gt;validate([\n            'amount' =&gt; ['required', 'integer', 'min:1'],\n        ]));\n\n        return response()-&gt;json($invoice);\n    }\n}</code></pre>\n<pre><code class=\"language-php\">// routes/web.php\nuse App\\Http\\Controllers\\InvoiceController;\n\nRoute::middleware('auth')-&gt;group(function () {\n    Route::get('/invoices', [InvoiceController::class, 'index']);\n    Route::post('/invoices', [InvoiceController::class, 'store']);\n    Route::patch('/invoices/{invoice}', [InvoiceController::class, 'update']);\n});</code></pre>\n<p>Laravel finds <code>InvoicePolicy</code> for the <code>Invoice</code> model by naming convention, so no registration is needed.</p>\n\n<h2 id=\"step-4-factories\">Step 4: Build test data with factories</h2>\n<p>Factories are where tests stay readable. Put the common shapes of your data in named states, so a test says <code>overdue()</code> instead of setting three columns by hand.</p>\n<pre><code class=\"language-php\">&lt;?php\n\n// database/factories/InvoiceFactory.php\n\nnamespace Database\\Factories;\n\nuse App\\Models\\User;\nuse Illuminate\\Database\\Eloquent\\Factories\\Factory;\n\n/**\n * @extends Factory&lt;\\App\\Models\\Invoice&gt;\n */\nclass InvoiceFactory extends Factory\n{\n    public function definition(): array\n    {\n        return [\n            'user_id' =&gt; User::factory(),\n            'number' =&gt; fake()-&gt;unique()-&gt;numerify('INV-#####'),\n            'amount' =&gt; fake()-&gt;numberBetween(1_000, 100_000),\n            'due_date' =&gt; now()-&gt;addDays(30),\n            'status' =&gt; 'draft',\n        ];\n    }\n\n    public function issued(): static\n    {\n        return $this-&gt;state(fn () =&gt; ['status' =&gt; 'issued']);\n    }\n\n    public function overdue(): static\n    {\n        return $this-&gt;state(fn () =&gt; [\n            'status' =&gt; 'issued',\n            'due_date' =&gt; now()-&gt;subDays(5),\n        ]);\n    }\n}</code></pre>\n<pre><code class=\"language-php\">// The factory's own user\n$invoice = Invoice::factory()-&gt;create();\n\n// Two invoices for a new user, in one line\n$user = User::factory()-&gt;has(Invoice::factory()-&gt;count(2))-&gt;create();\n\n// An issued invoice that belongs to a specific user\n$invoice = Invoice::factory()-&gt;for($user)-&gt;issued()-&gt;create();\n\n// Override any attribute\n$late = Invoice::factory()-&gt;overdue()-&gt;create(['amount' =&gt; 50_000]);</code></pre>\n\n<h2 id=\"step-5-auth\">Step 5: Test authentication and authorization</h2>\n<p><code>actingAs($user)</code> logs a user in for the next request. Test three cases for every protected action: the guest, the owner, and another user. The last one is the case people forget, and it is the one that leaks data. Policies are tested through HTTP, which also proves the controller calls them.</p>\n<p>The full test file is in the next step. The authorization tests are <code>forbids editing another user's invoice</code>, <code>forbids editing an issued invoice</code> and <code>lets the owner edit a draft</code>.</p>\n\n<h2 id=\"step-6-fakes\">Step 6: Test events and queued jobs with fakes</h2>\n<p><code>Event::fake()</code> and <code>Queue::fake()</code> record what was dispatched instead of running it. You then assert that the right event or job was sent with the right data. Test the job's own logic in a separate test by calling <code>handle()</code>, as shown in the <a href=\"/blog/laravel-queues-tutorial/\">Laravel queues tutorial</a>.</p>\n<pre><code class=\"language-php\">&lt;?php\n\n// tests/Feature/Invoices/InvoiceTest.php\n\nuse App\\Events\\InvoiceIssued;\nuse App\\Jobs\\GenerateInvoicePdf;\nuse App\\Models\\Invoice;\nuse App\\Models\\User;\nuse Illuminate\\Support\\Facades\\Event;\nuse Illuminate\\Support\\Facades\\Queue;\n\ntest('guests cannot list invoices', function () {\n    $this-&gt;getJson('/invoices')-&gt;assertUnauthorized();\n});\n\nit('lists only the user\\'s own invoices', function () {\n    $user = User::factory()-&gt;has(Invoice::factory()-&gt;count(2))-&gt;create();\n    Invoice::factory()-&gt;create(); // belongs to another user\n\n    $this-&gt;actingAs($user)\n        -&gt;getJson('/invoices')\n        -&gt;assertOk()\n        -&gt;assertJsonCount(2);\n});\n\nit('creates an invoice and fires its side effects', function () {\n    Event::fake([InvoiceIssued::class]);\n    Queue::fake();\n    $user = User::factory()-&gt;create();\n\n    $this-&gt;actingAs($user)\n        -&gt;postJson('/invoices', [\n            'number' =&gt; 'INV-00001',\n            'amount' =&gt; 25_000,\n            'due_date' =&gt; now()-&gt;addDays(14)-&gt;toDateString(),\n        ])\n        -&gt;assertCreated()\n        -&gt;assertJsonPath('status', 'issued');\n\n    $this-&gt;assertDatabaseHas('invoices', ['number' =&gt; 'INV-00001', 'user_id' =&gt; $user-&gt;id]);\n\n    Event::assertDispatched(InvoiceIssued::class, fn (InvoiceIssued $event) =&gt; $event-&gt;invoice-&gt;number === 'INV-00001');\n    Queue::assertPushed(GenerateInvoicePdf::class);\n});\n\nit('rejects invalid input', function (array $payload, string $field) {\n    $this-&gt;actingAs(User::factory()-&gt;create())\n        -&gt;postJson('/invoices', $payload)\n        -&gt;assertUnprocessable()\n        -&gt;assertJsonValidationErrors($field);\n})-&gt;with([\n    'missing number' =&gt; [['amount' =&gt; 100, 'due_date' =&gt; '2099-01-01'], 'number'],\n    'zero amount' =&gt; [['number' =&gt; 'INV-1', 'amount' =&gt; 0, 'due_date' =&gt; '2099-01-01'], 'amount'],\n    'due date in the past' =&gt; [['number' =&gt; 'INV-1', 'amount' =&gt; 100, 'due_date' =&gt; '2020-01-01'], 'due_date'],\n]);\n\nit('forbids editing another user\\'s invoice', function () {\n    $invoice = Invoice::factory()-&gt;create();\n\n    $this-&gt;actingAs(User::factory()-&gt;create())\n        -&gt;patchJson(\"/invoices/{$invoice-&gt;id}\", ['amount' =&gt; 1])\n        -&gt;assertForbidden();\n});\n\nit('forbids editing an issued invoice', function () {\n    $user = User::factory()-&gt;create();\n    $invoice = Invoice::factory()-&gt;for($user)-&gt;issued()-&gt;create();\n\n    $this-&gt;actingAs($user)\n        -&gt;patchJson(\"/invoices/{$invoice-&gt;id}\", ['amount' =&gt; 1])\n        -&gt;assertForbidden();\n});\n\nit('lets the owner edit a draft', function () {\n    $user = User::factory()-&gt;create();\n    $invoice = Invoice::factory()-&gt;for($user)-&gt;create();\n\n    $this-&gt;actingAs($user)\n        -&gt;patchJson(\"/invoices/{$invoice-&gt;id}\", ['amount' =&gt; 9_900])\n        -&gt;assertOk();\n\n    expect($invoice-&gt;fresh()-&gt;amount)-&gt;toBe(9_900);\n});</code></pre>\n<p>Pass the class you want to fake, as in <code>Event::fake([InvoiceIssued::class])</code>. Faking every event also silences model events, which can hide bugs in observers.</p>\n\n<h2 id=\"step-7-datasets\">Step 7: Cover validation with datasets</h2>\n<p>The <code>rejects invalid input</code> test above runs three times, once per row passed to <code>->with()</code>. Each row is a payload and the field that should fail. Named keys show up in the output, so a failure tells you which case broke:</p>\n<pre><code class=\"language-bash\">✓ it rejects invalid input with dataset \"missing number\"\n✓ it rejects invalid input with dataset \"zero amount\"\n✓ it rejects invalid input with dataset \"due date in the past\"</code></pre>\n<p>When a dataset is reused across files, move it into <code>tests/Datasets</code> with <code>dataset('name', [...])</code> and reference it by name. See the <a href=\"https://pestphp.com/docs/datasets\">datasets docs</a>.</p>\n\n<h2 id=\"step-8-arch\">Step 8: Add an architecture test</h2>\n<p>Pest can test the shape of your code, not only its behaviour. This one fails if a debugging call is left anywhere in <code>app/</code>:</p>\n<pre><code class=\"language-php\">&lt;?php\n\n// tests/Unit/ArchTest.php\n\narch('no debugging calls are left in the code')\n    -&gt;expect(['dd', 'dump', 'ray'])\n    -&gt;not-&gt;toBeUsed();</code></pre>\n<p>Put it under <code>tests/Unit</code> or <code>tests/Feature</code>. The default <code>phpunit.xml</code> only runs those two folders, so a file directly under <code>tests/</code> is silently skipped.</p>\n\n<h2 id=\"step-9-ci\">Step 9: Run the tests in CI</h2>\n<p>Tests only protect you if they run on every change. A minimal GitHub Actions workflow:</p>\n<pre><code class=\"language-yaml\"># .github/workflows/tests.yml\nname: tests\n\non: [push, pull_request]\n\njobs:\n  pest:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n\n      - uses: shivammathur/setup-php@v2\n        with:\n          php-version: '8.3'\n          tools: composer:v2\n          coverage: none\n\n      - run: composer install --no-interaction --prefer-dist --no-progress\n      - run: cp .env.example .env &amp;&amp; php artisan key:generate\n      - run: ./vendor/bin/pest --parallel</code></pre>\n<p><code>--parallel</code> splits the suite across processes; Pest ships with the runner it needs. For a coverage gate, set <code>coverage: pcov</code> and run <code>./vendor/bin/pest --coverage --min=80</code>.</p>\n<pre><code class=\"language-bash\">./vendor/bin/pest --parallel\n\n  Tests:    10 passed (22 assertions)</code></pre>\n\n<h2 id=\"common-mistakes\">Common mistakes</h2>\n<ul>\n<li><strong>Forgetting <code>RefreshDatabase</code>.</strong> Tests pass alone and fail together because rows leak between them.</li>\n<li><strong>Only testing the happy path.</strong> For every protected route, test the guest and the other user too.</li>\n<li><strong>Faking all events.</strong> Fake the specific class; a blanket fake can hide observer bugs.</li>\n<li><strong>Using <code>get</code> instead of <code>getJson</code> for APIs.</strong> You test a redirect instead of the status code your client will see.</li>\n<li><strong>Test files outside <code>Unit</code> or <code>Feature</code>.</strong> They never run, and the suite still reports green.</li>\n<li><strong>Not pinning Pest's major version.</strong> A new major can arrive with a different PHP requirement and break CI.</li>\n<li><strong>Hard-coded dates.</strong> Build them from <code>now()</code>, or a test that passes today fails next year.</li>\n</ul>\n<p>If your team needs a test suite set up on an existing Laravel codebase, see my <a href=\"/services/\">services</a>, or <a href=\"/blog/laravel-developer-dubai-hiring-guide/\">what to look for when hiring a Laravel developer</a>.</p>",
+    "faq": [
+      {
+        "q": "Can Pest and PHPUnit tests live in the same project?",
+        "a": "Yes. Pest runs on top of PHPUnit, so existing PHPUnit test classes keep running while you write new tests in Pest."
+      },
+      {
+        "q": "Which Pest version works with Laravel 12?",
+        "a": "Pest 3 with pestphp/pest-plugin-laravel 3 works with Laravel 12 on PHP 8.3. Pin the major version in composer.json so an upgrade is a decision, not an accident."
+      },
+      {
+        "q": "Should tests use SQLite in memory or my real database engine?",
+        "a": "SQLite in memory is fast and fine for most feature tests. If you rely on MySQL or PostgreSQL specific features such as JSON operators, run CI against the same engine as production."
+      },
+      {
+        "q": "How do I test a queued job itself?",
+        "a": "Create the job and call handle() directly in a test. Use Queue::fake() only to check that code dispatches the job."
+      },
+      {
+        "q": "How do I make the suite faster?",
+        "a": "Run it with --parallel, keep RefreshDatabase on an in-memory database, and fake external HTTP calls with Http::fake()."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح اختبار Laravel باستخدام Pest خطوة بخطوة",
+    "excerpt": "تثبيت Pest 3 في Laravel 12، وكتابة feature tests، والـ factories، واختبار تسجيل الدخول والـ policies، وfakes للـ events والـ jobs، والـ datasets، وتشغيل كل ذلك في GitHub Actions.",
+    "metaDescription": "شرح اختبار Laravel باستخدام Pest 3: التثبيت، أول feature test، الـ factories، الصلاحيات، Event و Queue fakes، الـ datasets، و CI على GitHub Actions.",
+    "category": "شرح",
+    "thumbLabel": "Pest",
+    "tags": [
+      "Laravel 12",
+      "Pest",
+      "الاختبارات",
+      "Factories",
+      "CI"
+    ],
+    "lead": "شرح اختبار Laravel باستخدام Pest 3 في تسع خطوات على ميزة فواتير صغيرة: التثبيت، وأول feature test، والـ factories، واختبار تسجيل الدخول والـ policies، وfakes للـ events والـ jobs، والـ datasets للـ validation، واختبار معماري، ثم التشغيل في GitHub Actions.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "ماذا سنبني"
+      },
+      {
+        "id": "prerequisites",
+        "label": "المتطلبات"
+      },
+      {
+        "id": "step-1-install",
+        "label": "الخطوة ١: تثبيت Pest 3"
+      },
+      {
+        "id": "step-2-first-test",
+        "label": "الخطوة ٢: أول feature test"
+      },
+      {
+        "id": "step-3-app",
+        "label": "الخطوة ٣: الكود الذي سنختبره"
+      },
+      {
+        "id": "step-4-factories",
+        "label": "الخطوة ٤: الـ factories"
+      },
+      {
+        "id": "step-5-auth",
+        "label": "الخطوة ٥: الدخول والصلاحيات"
+      },
+      {
+        "id": "step-6-fakes",
+        "label": "الخطوة ٦: الـ events والـ jobs"
+      },
+      {
+        "id": "step-7-datasets",
+        "label": "الخطوة ٧: الـ datasets"
+      },
+      {
+        "id": "step-8-arch",
+        "label": "الخطوة ٨: اختبار معماري"
+      },
+      {
+        "id": "step-9-ci",
+        "label": "الخطوة ٩: الـ CI"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      }
+    ],
+    "body": "<p>في هذا الشرح نأخذ ميزة فواتير صغيرة في تطبيق Laravel 12 ونختبرها باستخدام Pest 3 من الصفر: تثبيت Pest، وكتابة أول feature test، وبناء البيانات بالـ factories، واختبار تسجيل الدخول والـ policies، وعمل fake للـ events والـ jobs، وتغطية الـ validation بالـ datasets، ثم تشغيل الاختبارات في GitHub Actions. كل اختبار هنا نجح على Laravel 12 وPHP 8.3 أو أحدث قبل النشر.</p>\n<p>هذه الصفحة تشرح \"كيف\". أما \"ماذا تختبر\" في تطبيق SaaS فاقرأ <a href=\"/ar/blog/pest-testing-laravel-saas-what-to-test/\">اختبار Laravel SaaS باستخدام Pest: ماذا تختبر</a>.</p>\n\n<h2 id=\"what-you-build\">ماذا سنبني</h2>\n<ul>\n<li>إعداد Pest 3 مع قاعدة بيانات SQLite في الذاكرة تُمسح بين الاختبارات.</li>\n<li>feature tests لـ API الفواتير: الزائر، والمالك، والمستخدم الآخر، والـ validation، والـ events، والـ queued jobs.</li>\n<li>اختبار معماري يمنع وصول <code>dd()</code> إلى الإنتاج.</li>\n<li>workflow على GitHub Actions يشغّل كل الاختبارات بالتوازي مع كل push.</li>\n</ul>\n\n<h2 id=\"prerequisites\">المتطلبات</h2>\n<ul>\n<li>PHP 8.3 أو أحدث، وComposer، وتطبيق Laravel 12.</li>\n<li>إضافة <code>pdo_sqlite</code> في PHP لقاعدة بيانات الاختبار في الذاكرة.</li>\n<li>معرفة أساسية بـ Laravel: الـ routes والـ controllers والـ Eloquent models.</li>\n</ul>\n\n<h2 id=\"step-1-install\">الخطوة ١: تثبيت Pest 3</h2>\n<p>ثبّت رقم الإصدار الرئيسي. توثيق Pest الحالي يتحدث عن إصدار رئيسي أحدث بمتطلبات PHP مختلفة، و<code>composer require</code> بدون تحديد الإصدار قد يجلبه. الخطوات نفسها الموجودة في <a href=\"https://pestphp.com/docs/installation\">دليل التثبيت الرسمي</a>.</p>\n<pre><code class=\"language-bash\"># New app: the Laravel installer asks for a testing framework. Choose Pest.\nlaravel new invoices-app\n\n# Existing app that came with PHPUnit:\ncomposer remove phpunit/phpunit\ncomposer require \"pestphp/pest:^3.0\" \"pestphp/pest-plugin-laravel:^3.0\" --dev --with-all-dependencies\n./vendor/bin/pest --init</code></pre>\n<p>اختبارات PHPUnit الموجودة تستمر في العمل تحت Pest، فتستطيع الانتقال ملفاً بملف. الأمر <code>--init</code> ينشئ <code>tests/Pest.php</code>. فعّل فيه <code>RefreshDatabase</code> حتى يبدأ كل feature test بقاعدة بيانات نظيفة عليها الـ migrations:</p>\n<pre><code class=\"language-php\">// tests/Pest.php\npest()-&gt;extend(Tests\\TestCase::class)\n    -&gt;use(Illuminate\\Foundation\\Testing\\RefreshDatabase::class) // uncomment this line\n    -&gt;in('Feature');</code></pre>\n<pre><code class=\"language-xml\">&lt;!-- phpunit.xml: uncomment these two lines for a fast in-memory database --&gt;\n&lt;env name=\"DB_CONNECTION\" value=\"sqlite\"/&gt;\n&lt;env name=\"DB_DATABASE\" value=\":memory:\"/&gt;</code></pre>\n\n<h2 id=\"step-2-first-test\">الخطوة ٢: أول feature test</h2>\n<pre><code class=\"language-bash\">php artisan make:test Invoices/InvoiceTest --pest</code></pre>\n<p>الاختبار في Pest استدعاء لدالة مع وصف وclosure. داخل الـ closure يمثّل <code>$this</code> الـ <code>TestCase</code> الخاص بـ Laravel، فكل أدوات HTTP التي تعرفها من PHPUnit تعمل كما هي.</p>\n<pre><code class=\"language-php\">&lt;?php\n\n// tests/Feature/Invoices/InvoiceTest.php\n\ntest('guests cannot list invoices', function () {\n    $this-&gt;getJson('/invoices')-&gt;assertUnauthorized();\n});</code></pre>\n<pre><code class=\"language-bash\">./vendor/bin/pest\n\n  PASS  Tests\\Feature\\Invoices\\InvoiceTest\n  ✓ guests cannot list invoices\n\n  Tests:    1 passed (1 assertions)</code></pre>\n<p>استخدام <code>getJson</code> مهم هنا. طلب <code>get</code> عادي يُعامل كزيارة من المتصفح ويُحوَّل إلى صفحة الدخول، أما طلب JSON فيحصل على 401 واضح.</p>\n\n<h2 id=\"step-3-app\">الخطوة ٣: الكود الذي سنختبره</h2>\n<p>هذه الميزة التي نختبرها: المستخدم يعرض فواتيره، وينشئ فاتورة، ويعدّلها فقط ما دامت مسودة. إنشاء الفاتورة يطلق event ويضع job لتوليد PDF في الـ queue.</p>\n<pre><code class=\"language-php\">&lt;?php\n\n// database/migrations/2026_12_12_000004_create_invoices_table.php\n\nuse Illuminate\\Database\\Migrations\\Migration;\nuse Illuminate\\Database\\Schema\\Blueprint;\nuse Illuminate\\Support\\Facades\\Schema;\n\nreturn new class extends Migration\n{\n    public function up(): void\n    {\n        Schema::create('invoices', function (Blueprint $table) {\n            $table-&gt;id();\n            $table-&gt;foreignId('user_id')-&gt;constrained()-&gt;cascadeOnDelete();\n            $table-&gt;string('number')-&gt;unique();\n            $table-&gt;unsignedBigInteger('amount');\n            $table-&gt;date('due_date');\n            $table-&gt;string('status')-&gt;default('draft');\n            $table-&gt;timestamps();\n        });\n    }\n\n    public function down(): void\n    {\n        Schema::dropIfExists('invoices');\n    }\n};</code></pre>\n<pre><code class=\"language-php\">&lt;?php\n\n// app/Models/Invoice.php\n\nnamespace App\\Models;\n\nuse Illuminate\\Database\\Eloquent\\Factories\\HasFactory;\nuse Illuminate\\Database\\Eloquent\\Model;\nuse Illuminate\\Database\\Eloquent\\Relations\\BelongsTo;\n\nclass Invoice extends Model\n{\n    use HasFactory;\n\n    protected $fillable = ['number', 'amount', 'due_date', 'status'];\n\n    protected function casts(): array\n    {\n        return ['due_date' =&gt; 'date'];\n    }\n\n    public function user(): BelongsTo\n    {\n        return $this-&gt;belongsTo(User::class);\n    }\n}</code></pre>\n<pre><code class=\"language-php\">// app/Models/User.php\npublic function invoices(): HasMany\n{\n    return $this-&gt;hasMany(Invoice::class);\n}</code></pre>\n<pre><code class=\"language-php\">&lt;?php\n\n// app/Policies/InvoicePolicy.php\n\nnamespace App\\Policies;\n\nuse App\\Models\\Invoice;\nuse App\\Models\\User;\n\nclass InvoicePolicy\n{\n    public function update(User $user, Invoice $invoice): bool\n    {\n        return $invoice-&gt;user()-&gt;is($user) &amp;&amp; $invoice-&gt;status === 'draft';\n    }\n}</code></pre>\n<pre><code class=\"language-php\">&lt;?php\n\n// app/Http/Controllers/InvoiceController.php\n\nnamespace App\\Http\\Controllers;\n\nuse App\\Events\\InvoiceIssued;\nuse App\\Jobs\\GenerateInvoicePdf;\nuse App\\Models\\Invoice;\nuse Illuminate\\Http\\JsonResponse;\nuse Illuminate\\Http\\Request;\nuse Illuminate\\Support\\Facades\\Gate;\n\nclass InvoiceController extends Controller\n{\n    public function index(Request $request): JsonResponse\n    {\n        return response()-&gt;json($request-&gt;user()-&gt;invoices()-&gt;latest()-&gt;get());\n    }\n\n    public function store(Request $request): JsonResponse\n    {\n        $data = $request-&gt;validate([\n            'number' =&gt; ['required', 'string', 'max:30', 'unique:invoices,number'],\n            'amount' =&gt; ['required', 'integer', 'min:1'],\n            'due_date' =&gt; ['required', 'date', 'after:today'],\n        ]);\n\n        $invoice = $request-&gt;user()-&gt;invoices()-&gt;create($data + ['status' =&gt; 'issued']);\n\n        InvoiceIssued::dispatch($invoice);\n        GenerateInvoicePdf::dispatch($invoice);\n\n        return response()-&gt;json($invoice, 201);\n    }\n\n    public function update(Request $request, Invoice $invoice): JsonResponse\n    {\n        Gate::authorize('update', $invoice); // 403 if the policy says no\n\n        $invoice-&gt;update($request-&gt;validate([\n            'amount' =&gt; ['required', 'integer', 'min:1'],\n        ]));\n\n        return response()-&gt;json($invoice);\n    }\n}</code></pre>\n<pre><code class=\"language-php\">// routes/web.php\nuse App\\Http\\Controllers\\InvoiceController;\n\nRoute::middleware('auth')-&gt;group(function () {\n    Route::get('/invoices', [InvoiceController::class, 'index']);\n    Route::post('/invoices', [InvoiceController::class, 'store']);\n    Route::patch('/invoices/{invoice}', [InvoiceController::class, 'update']);\n});</code></pre>\n<p>Laravel يجد <code>InvoicePolicy</code> للـ model المسمى <code>Invoice</code> من خلال التسمية، فلا حاجة لتسجيله.</p>\n\n<h2 id=\"step-4-factories\">الخطوة ٤: بناء بيانات الاختبار بالـ factories</h2>\n<p>الـ factories هي ما يجعل الاختبارات مقروءة. ضع الأشكال الشائعة لبياناتك في states لها أسماء، حتى يكتب الاختبار <code>overdue()</code> بدلاً من ضبط ثلاثة أعمدة يدوياً.</p>\n<pre><code class=\"language-php\">&lt;?php\n\n// database/factories/InvoiceFactory.php\n\nnamespace Database\\Factories;\n\nuse App\\Models\\User;\nuse Illuminate\\Database\\Eloquent\\Factories\\Factory;\n\n/**\n * @extends Factory&lt;\\App\\Models\\Invoice&gt;\n */\nclass InvoiceFactory extends Factory\n{\n    public function definition(): array\n    {\n        return [\n            'user_id' =&gt; User::factory(),\n            'number' =&gt; fake()-&gt;unique()-&gt;numerify('INV-#####'),\n            'amount' =&gt; fake()-&gt;numberBetween(1_000, 100_000),\n            'due_date' =&gt; now()-&gt;addDays(30),\n            'status' =&gt; 'draft',\n        ];\n    }\n\n    public function issued(): static\n    {\n        return $this-&gt;state(fn () =&gt; ['status' =&gt; 'issued']);\n    }\n\n    public function overdue(): static\n    {\n        return $this-&gt;state(fn () =&gt; [\n            'status' =&gt; 'issued',\n            'due_date' =&gt; now()-&gt;subDays(5),\n        ]);\n    }\n}</code></pre>\n<pre><code class=\"language-php\">// The factory's own user\n$invoice = Invoice::factory()-&gt;create();\n\n// Two invoices for a new user, in one line\n$user = User::factory()-&gt;has(Invoice::factory()-&gt;count(2))-&gt;create();\n\n// An issued invoice that belongs to a specific user\n$invoice = Invoice::factory()-&gt;for($user)-&gt;issued()-&gt;create();\n\n// Override any attribute\n$late = Invoice::factory()-&gt;overdue()-&gt;create(['amount' =&gt; 50_000]);</code></pre>\n\n<h2 id=\"step-5-auth\">الخطوة ٥: اختبار تسجيل الدخول والصلاحيات</h2>\n<p><code>actingAs($user)</code> يسجّل دخول المستخدم للطلب التالي. اختبر ثلاث حالات لكل إجراء محمي: الزائر، والمالك، ومستخدم آخر. الحالة الأخيرة هي التي ينساها الناس، وهي التي تسرّب البيانات. الـ policies تُختبر عبر HTTP، وهذا يثبت أيضاً أن الـ controller يستدعيها.</p>\n<p>ملف الاختبارات الكامل في الخطوة التالية. اختبارات الصلاحيات هي <code>forbids editing another user's invoice</code> و<code>forbids editing an issued invoice</code> و<code>lets the owner edit a draft</code>.</p>\n\n<h2 id=\"step-6-fakes\">الخطوة ٦: اختبار الـ events والـ jobs باستخدام fakes</h2>\n<p><code>Event::fake()</code> و<code>Queue::fake()</code> يسجّلان ما أُرسل بدلاً من تشغيله. بعدها تتحقق أن الـ event أو الـ job الصحيح أُرسل بالبيانات الصحيحة. أما منطق الـ job نفسه فاختبره في اختبار منفصل باستدعاء <code>handle()</code>، كما في <a href=\"/ar/blog/laravel-queues-tutorial/\">شرح Laravel Queues</a>.</p>\n<pre><code class=\"language-php\">&lt;?php\n\n// tests/Feature/Invoices/InvoiceTest.php\n\nuse App\\Events\\InvoiceIssued;\nuse App\\Jobs\\GenerateInvoicePdf;\nuse App\\Models\\Invoice;\nuse App\\Models\\User;\nuse Illuminate\\Support\\Facades\\Event;\nuse Illuminate\\Support\\Facades\\Queue;\n\ntest('guests cannot list invoices', function () {\n    $this-&gt;getJson('/invoices')-&gt;assertUnauthorized();\n});\n\nit('lists only the user\\'s own invoices', function () {\n    $user = User::factory()-&gt;has(Invoice::factory()-&gt;count(2))-&gt;create();\n    Invoice::factory()-&gt;create(); // belongs to another user\n\n    $this-&gt;actingAs($user)\n        -&gt;getJson('/invoices')\n        -&gt;assertOk()\n        -&gt;assertJsonCount(2);\n});\n\nit('creates an invoice and fires its side effects', function () {\n    Event::fake([InvoiceIssued::class]);\n    Queue::fake();\n    $user = User::factory()-&gt;create();\n\n    $this-&gt;actingAs($user)\n        -&gt;postJson('/invoices', [\n            'number' =&gt; 'INV-00001',\n            'amount' =&gt; 25_000,\n            'due_date' =&gt; now()-&gt;addDays(14)-&gt;toDateString(),\n        ])\n        -&gt;assertCreated()\n        -&gt;assertJsonPath('status', 'issued');\n\n    $this-&gt;assertDatabaseHas('invoices', ['number' =&gt; 'INV-00001', 'user_id' =&gt; $user-&gt;id]);\n\n    Event::assertDispatched(InvoiceIssued::class, fn (InvoiceIssued $event) =&gt; $event-&gt;invoice-&gt;number === 'INV-00001');\n    Queue::assertPushed(GenerateInvoicePdf::class);\n});\n\nit('rejects invalid input', function (array $payload, string $field) {\n    $this-&gt;actingAs(User::factory()-&gt;create())\n        -&gt;postJson('/invoices', $payload)\n        -&gt;assertUnprocessable()\n        -&gt;assertJsonValidationErrors($field);\n})-&gt;with([\n    'missing number' =&gt; [['amount' =&gt; 100, 'due_date' =&gt; '2099-01-01'], 'number'],\n    'zero amount' =&gt; [['number' =&gt; 'INV-1', 'amount' =&gt; 0, 'due_date' =&gt; '2099-01-01'], 'amount'],\n    'due date in the past' =&gt; [['number' =&gt; 'INV-1', 'amount' =&gt; 100, 'due_date' =&gt; '2020-01-01'], 'due_date'],\n]);\n\nit('forbids editing another user\\'s invoice', function () {\n    $invoice = Invoice::factory()-&gt;create();\n\n    $this-&gt;actingAs(User::factory()-&gt;create())\n        -&gt;patchJson(\"/invoices/{$invoice-&gt;id}\", ['amount' =&gt; 1])\n        -&gt;assertForbidden();\n});\n\nit('forbids editing an issued invoice', function () {\n    $user = User::factory()-&gt;create();\n    $invoice = Invoice::factory()-&gt;for($user)-&gt;issued()-&gt;create();\n\n    $this-&gt;actingAs($user)\n        -&gt;patchJson(\"/invoices/{$invoice-&gt;id}\", ['amount' =&gt; 1])\n        -&gt;assertForbidden();\n});\n\nit('lets the owner edit a draft', function () {\n    $user = User::factory()-&gt;create();\n    $invoice = Invoice::factory()-&gt;for($user)-&gt;create();\n\n    $this-&gt;actingAs($user)\n        -&gt;patchJson(\"/invoices/{$invoice-&gt;id}\", ['amount' =&gt; 9_900])\n        -&gt;assertOk();\n\n    expect($invoice-&gt;fresh()-&gt;amount)-&gt;toBe(9_900);\n});</code></pre>\n<p>مرّر الـ class الذي تريد عمل fake له، مثل <code>Event::fake([InvoiceIssued::class])</code>. عمل fake لكل الـ events يُسكت أيضاً events الخاصة بالـ models، وهذا قد يخفي أخطاء في الـ observers.</p>\n\n<h2 id=\"step-7-datasets\">الخطوة ٧: تغطية الـ validation بالـ datasets</h2>\n<p>اختبار <code>rejects invalid input</code> أعلاه يعمل ثلاث مرات، مرة لكل صف ممرر إلى <code>->with()</code>. كل صف فيه payload والحقل الذي يجب أن يفشل. المفاتيح ذات الأسماء تظهر في النتيجة، فتعرف أي حالة انكسرت:</p>\n<pre><code class=\"language-bash\">✓ it rejects invalid input with dataset \"missing number\"\n✓ it rejects invalid input with dataset \"zero amount\"\n✓ it rejects invalid input with dataset \"due date in the past\"</code></pre>\n<p>عندما تستخدم الـ dataset في أكثر من ملف، انقله إلى <code>tests/Datasets</code> باستخدام <code>dataset('name', [...])</code> واستدعه بالاسم. راجع <a href=\"https://pestphp.com/docs/datasets\">توثيق الـ datasets</a>.</p>\n\n<h2 id=\"step-8-arch\">الخطوة ٨: اختبار معماري</h2>\n<p>Pest يستطيع اختبار شكل الكود، وليس سلوكه فقط. هذا الاختبار يفشل إذا بقي استدعاء للتصحيح في أي مكان داخل <code>app/</code>:</p>\n<pre><code class=\"language-php\">&lt;?php\n\n// tests/Unit/ArchTest.php\n\narch('no debugging calls are left in the code')\n    -&gt;expect(['dd', 'dump', 'ray'])\n    -&gt;not-&gt;toBeUsed();</code></pre>\n<p>ضعه داخل <code>tests/Unit</code> أو <code>tests/Feature</code>. ملف <code>phpunit.xml</code> الافتراضي يشغّل هذين المجلدين فقط، والملف الموجود مباشرة تحت <code>tests/</code> يُتجاهل بصمت.</p>\n\n<h2 id=\"step-9-ci\">الخطوة ٩: تشغيل الاختبارات في CI</h2>\n<p>الاختبارات تحميك فقط إذا عملت مع كل تعديل. هذا أبسط workflow على GitHub Actions:</p>\n<pre><code class=\"language-yaml\"># .github/workflows/tests.yml\nname: tests\n\non: [push, pull_request]\n\njobs:\n  pest:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n\n      - uses: shivammathur/setup-php@v2\n        with:\n          php-version: '8.3'\n          tools: composer:v2\n          coverage: none\n\n      - run: composer install --no-interaction --prefer-dist --no-progress\n      - run: cp .env.example .env &amp;&amp; php artisan key:generate\n      - run: ./vendor/bin/pest --parallel</code></pre>\n<p><code>--parallel</code> يوزّع الاختبارات على عدة عمليات، وPest يأتي مع الأداة التي يحتاجها لذلك. لوضع حد أدنى للتغطية، اضبط <code>coverage: pcov</code> وشغّل <code>./vendor/bin/pest --coverage --min=80</code>.</p>\n<pre><code class=\"language-bash\">./vendor/bin/pest --parallel\n\n  Tests:    10 passed (22 assertions)</code></pre>\n\n<h2 id=\"common-mistakes\">أخطاء شائعة</h2>\n<ul>\n<li><strong>نسيان <code>RefreshDatabase</code>.</strong> الاختبار ينجح وحده ويفشل مع غيره لأن الصفوف تنتقل بين الاختبارات.</li>\n<li><strong>اختبار المسار السعيد فقط.</strong> لكل route محمي اختبر الزائر والمستخدم الآخر أيضاً.</li>\n<li><strong>عمل fake لكل الـ events.</strong> حدد الـ class المطلوب، فالـ fake الشامل قد يخفي أخطاء الـ observers.</li>\n<li><strong>استخدام <code>get</code> بدل <code>getJson</code> مع الـ APIs.</strong> تختبر redirect بدلاً من الـ status code الذي سيراه العميل.</li>\n<li><strong>ملفات اختبار خارج <code>Unit</code> أو <code>Feature</code>.</strong> لا تعمل أبداً، والنتيجة تبقى خضراء.</li>\n<li><strong>عدم تثبيت الإصدار الرئيسي لـ Pest.</strong> إصدار جديد قد يصل بمتطلبات PHP مختلفة ويكسر الـ CI.</li>\n<li><strong>تواريخ ثابتة في الكود.</strong> ابنِها من <code>now()</code>، وإلا فالاختبار الذي ينجح اليوم يفشل العام القادم.</li>\n</ul>\n<p>إذا كان فريقك يحتاج إعداد اختبارات على مشروع Laravel قائم، راجع <a href=\"/ar/services/\">خدماتي</a>، أو <a href=\"/ar/blog/laravel-developer-dubai-hiring-guide/\">ما تبحث عنه عند توظيف مطور Laravel</a>.</p>",
+    "faq": [
+      {
+        "q": "هل تعمل اختبارات Pest و PHPUnit في نفس المشروع؟",
+        "a": "نعم. Pest مبني فوق PHPUnit، فتستمر اختبارات PHPUnit الموجودة في العمل بينما تكتب الاختبارات الجديدة بـ Pest."
+      },
+      {
+        "q": "أي إصدار من Pest يعمل مع Laravel 12؟",
+        "a": "Pest 3 مع pestphp/pest-plugin-laravel 3 يعملان مع Laravel 12 على PHP 8.3. ثبّت الإصدار الرئيسي في composer.json حتى تكون الترقية قراراً وليست مفاجأة."
+      },
+      {
+        "q": "هل أستخدم SQLite في الذاكرة أم نفس قاعدة بيانات الإنتاج؟",
+        "a": "SQLite في الذاكرة سريع ويكفي لأغلب الـ feature tests. إذا كنت تعتمد على ميزات خاصة بـ MySQL أو PostgreSQL مثل عمليات JSON، فشغّل الـ CI على نفس محرك الإنتاج."
+      },
+      {
+        "q": "كيف أختبر الـ queued job نفسه؟",
+        "a": "أنشئ الـ job واستدعِ handle() مباشرة في الاختبار. واستخدم Queue::fake() فقط للتحقق أن الكود يرسل الـ job."
+      },
+      {
+        "q": "كيف أجعل الاختبارات أسرع؟",
+        "a": "شغّلها مع --parallel، وأبقِ RefreshDatabase على قاعدة بيانات في الذاكرة، واعمل fake لطلبات HTTP الخارجية باستخدام Http::fake()."
+      }
+    ]
+  }
+}

@@ -32,6 +32,12 @@
     { "keyword": "مطور Laravel في دبي", "lang": "ar", "cluster": "laravel", "page": "/ar/blog/laravel-developer-dubai-hiring-guide/" },
     { "keyword": "go vs laravel", "lang": "en", "cluster": "laravel", "page": "/blog/go-vs-laravel-api-architect-decision-guide/" },
     { "keyword": "rust for business applications", "lang": "en", "cluster": "architecture", "page": "/blog/rust-for-business-applications-2026-evaluation/" },
-    { "keyword": "mcp server for business", "lang": "en", "cluster": "ai", "page": "/blog/mcp-server-for-business-workflows/" }
+    { "keyword": "mcp server for business", "lang": "en", "cluster": "ai", "page": "/blog/mcp-server-for-business-workflows/" },
+    { "keyword": "laravel multi-tenancy tutorial", "lang": "en", "cluster": "laravel", "page": "/blog/laravel-multi-tenancy-tutorial/" },
+    { "keyword": "شرح multi-tenant في laravel", "lang": "ar", "cluster": "laravel", "page": "/ar/blog/laravel-multi-tenancy-tutorial/" },
+    { "keyword": "laravel queues tutorial", "lang": "en", "cluster": "laravel", "page": "/blog/laravel-queues-tutorial/" },
+    { "keyword": "شرح laravel queues", "lang": "ar", "cluster": "laravel", "page": "/ar/blog/laravel-queues-tutorial/" },
+    { "keyword": "laravel pest tutorial", "lang": "en", "cluster": "laravel", "page": "/blog/pest-testing-laravel-tutorial/" },
+    { "keyword": "شرح اختبار laravel باستخدام pest", "lang": "ar", "cluster": "laravel", "page": "/ar/blog/pest-testing-laravel-tutorial/" }
   ]
 }
