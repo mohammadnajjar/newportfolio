@@ -1,0 +1,190 @@
+{
+  "slug": "mcp-server-tutorial-typescript",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 9,
+  "tone": "tone-ink",
+  "filterTags": [
+    "tutorials",
+    "architecture"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "mcp server tutorial",
+    "ar": "شرح بناء MCP Server"
+  },
+  "sources": [
+    {
+      "title": "Model Context Protocol: Build an MCP server",
+      "url": "https://modelcontextprotocol.io/docs/develop/build-server"
+    },
+    {
+      "title": "MCP TypeScript SDK (GitHub)",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk"
+    },
+    {
+      "title": "Claude Code: Connect to tools via MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "title": "Model Context Protocol specification",
+      "url": "https://modelcontextprotocol.io/specification/latest"
+    }
+  ],
+  "basedOn": [
+    "Tutorial. src/index.ts and test-client.mjs were compiled (tsc) and run locally on 2026-12-12 with @modelcontextprotocol/sdk 1.32.2, zod 4.6.7, TypeScript 7.0.2, Node 22.19; the output shown in the post is the real output.",
+    "Claude Desktop config and stdout warning from modelcontextprotocol.io build-server guide; claude mcp add syntax from code.claude.com/docs/en/mcp."
+  ],
+  "en": {
+    "title": "MCP server tutorial: build your first Model Context Protocol server",
+    "excerpt": "Build an MCP server in TypeScript with the official SDK: zod-validated tools over stdio, a read-only tool, a guarded write, and Claude Code setup.",
+    "metaDescription": "MCP server tutorial in TypeScript: official SDK, zod tool schemas, stdio transport, a read-only and a guarded write tool, Claude Code and Desktop setup.",
+    "category": "Tutorial",
+    "thumbLabel": "MCP server",
+    "tags": [
+      "MCP",
+      "TypeScript",
+      "AI agents",
+      "Claude",
+      "Tutorial"
+    ],
+    "lead": "This MCP server tutorial builds a working Model Context Protocol server in TypeScript with the official SDK: two tools with zod schemas over stdio, one read-only and one write that only creates drafts, a client script that tests it, and the config to connect it to Claude Code or Claude Desktop.",
+    "toc": [
+      {
+        "id": "step-1-setup",
+        "label": "Step 1: Create the project"
+      },
+      {
+        "id": "step-2-server",
+        "label": "Step 2: Create the server"
+      },
+      {
+        "id": "step-3-read-tool",
+        "label": "Step 3: Add a read-only tool"
+      },
+      {
+        "id": "step-4-write-tool",
+        "label": "Step 4: Add a guarded write tool"
+      },
+      {
+        "id": "step-5-stdio",
+        "label": "Step 5: Connect over stdio"
+      },
+      {
+        "id": "step-6-test",
+        "label": "Step 6: Build and test it with a client"
+      },
+      {
+        "id": "step-7-connect",
+        "label": "Step 7: Connect it to Claude Code or Claude Desktop"
+      },
+      {
+        "id": "safety",
+        "label": "Safety rules for business tools"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      }
+    ],
+    "body": "<p>This MCP server tutorial builds a small Model Context Protocol server in TypeScript with the official <code>@modelcontextprotocol/sdk</code>. It exposes two tools over stdio: one that reads an order, and one that writes, but only a draft that a person approves later. Then you connect it to Claude Code or Claude Desktop.</p><p><strong>What you will build:</strong> an <code>orders</code> server with a read-only <code>get_order</code> tool and a guarded <code>draft_follow_up</code> tool, both with zod input schemas, plus a small client script that proves it works. I built and ran exactly this code with SDK 1.32 and zod 4. If you want the architecture side first (what to expose, what never reaches the model), read <a href=\"/blog/mcp-server-for-business-workflows/\">MCP servers for business workflows</a>.</p><p><strong>Prerequisites:</strong> Node.js 18 or newer (I used 22), npm, and basic TypeScript. For step 7 you need Claude Code or Claude Desktop installed.</p><h2 id=\"step-1-setup\">Step 1: Create the project</h2><pre><code class=\"language-bash\">mkdir orders-mcp &amp;&amp; cd orders-mcp\nnpm init -y\nnpm install @modelcontextprotocol/sdk zod\nnpm install -D typescript @types/node\nmkdir src</code></pre><p>Set <code>\"type\": \"module\"</code> and a build script in <code>package.json</code>, and a <code>tsconfig.json</code> that compiles <code>src</code> to <code>build</code> with Node16 module resolution. The SDK's import paths end in <code>.js</code>, and Node16 resolution is what makes them work.</p><pre><code class=\"language-json\">{\n  \"name\": \"orders-mcp\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"private\": true,\n  \"scripts\": {\n    \"build\": \"tsc\",\n    \"start\": \"node build/index.js\"\n  },\n  \"dependencies\": {\n    \"@modelcontextprotocol/sdk\": \"^1.32.2\",\n    \"zod\": \"^4.6.7\"\n  },\n  \"devDependencies\": {\n    \"@types/node\": \"^26.6.12\",\n    \"typescript\": \"^7.0.2\"\n  }\n}</code></pre><pre><code class=\"language-json\">{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"outDir\": \"./build\",\n    \"rootDir\": \"./src\",\n    \"strict\": true,\n    \"esModuleInterop\": true,\n    \"skipLibCheck\": true\n  },\n  \"include\": [\"src/**/*\"]\n}</code></pre><h2 id=\"step-2-server\">Step 2: Create the server</h2><p>Create <code>src/index.ts</code>. Import <code>McpServer</code>, the stdio transport and zod, and give the server a name and version. The <code>orders</code> map stands in for your real system; in production it would be a read-only database user or an API client with narrow scopes.</p><pre><code class=\"language-ts\">import { McpServer } from \"@modelcontextprotocol/sdk/server/mcp.js\";\nimport { StdioServerTransport } from \"@modelcontextprotocol/sdk/server/stdio.js\";\nimport { z } from \"zod\";\n\n// Stand-in for your real system. Replace with a read-only DB user or API client.\nconst orders = new Map([\n  [\"SO-1001\", { id: \"SO-1001\", customer: \"Retail customer A\", status: \"shipped\", total: 1250 }],\n  [\"SO-1002\", { id: \"SO-1002\", customer: \"Retail customer B\", status: \"pending\", total: 480 }],\n]);\nconst drafts: { orderId: string; note: string; createdAt: string }[] = [];\n\nconst server = new McpServer({ name: \"orders\", version: \"1.0.0\" });</code></pre><h2 id=\"step-3-read-tool\">Step 3: Add a read-only tool</h2><p>A tool has a name, a description the model reads to decide when to call it, a zod input schema, and a handler. The SDK turns the zod schema into JSON Schema for the client and validates every call against it before your handler runs, so a malformed id never reaches your code.</p><pre><code class=\"language-ts\">// Tool 1: read-only lookup\nserver.registerTool(\n  \"get_order\",\n  {\n    title: \"Get order\",\n    description: \"Look up one sales order by its id (format SO-1234). Read-only.\",\n    inputSchema: {\n      orderId: z.string().regex(/^SO-\\d{4}$/).describe(\"Sales order id, e.g. SO-1001\"),\n    },\n    annotations: { readOnlyHint: true },\n  },\n  async ({ orderId }) =&gt; {\n    const order = orders.get(orderId);\n    if (!order) {\n      return { content: [{ type: \"text\", text: `No order ${orderId}.` }], isError: true };\n    }\n    return { content: [{ type: \"text\", text: JSON.stringify(order) }] };\n  }\n);</code></pre><p>Write the description for the model, not for a human: say what the tool does, the id format, and that it is read-only. Return <code>isError: true</code> for a business failure such as \"not found\" so the model can recover, instead of throwing.</p><h2 id=\"step-4-write-tool\">Step 4: Add a guarded write tool</h2><p>Writes are where MCP servers get dangerous. This tool does not send anything. It saves a draft that a person reviews in your normal system, and it refuses unless <code>confirm</code> is true.</p><pre><code class=\"language-ts\">// Tool 2: a write that only creates a draft a human approves later\nserver.registerTool(\n  \"draft_follow_up\",\n  {\n    title: \"Draft follow-up note\",\n    description:\n      \"Create a DRAFT follow-up note on an order. Nothing is sent: a person reviews drafts. \" +\n      \"Set confirm to true only after the user has approved the exact text.\",\n    inputSchema: {\n      orderId: z.string().regex(/^SO-\\d{4}$/),\n      note: z.string().min(5).max(500),\n      confirm: z.boolean().describe(\"Must be true; the user approved this text\"),\n    },\n    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },\n  },\n  async ({ orderId, note, confirm }) =&gt; {\n    if (!confirm) {\n      return {\n        content: [{ type: \"text\", text: \"Not saved. Show the note to the user and ask for approval first.\" }],\n        isError: true,\n      };\n    }\n    if (!orders.has(orderId)) {\n      return { content: [{ type: \"text\", text: `No order ${orderId}.` }], isError: true };\n    }\n    drafts.push({ orderId, note, createdAt: new Date().toISOString() });\n    console.error(`[orders-mcp] draft saved for ${orderId}`); // stderr, never stdout\n    return { content: [{ type: \"text\", text: `Draft #${drafts.length} saved for ${orderId}.` }] };\n  }\n);</code></pre><p>Be clear about what <code>confirm</code> is. The model fills that argument, so it is a speed bump that makes the model ask the user first, not proof that the user approved. The real controls are the draft-only design, narrow credentials, and the host asking the user before each tool call.</p><h2 id=\"step-5-stdio\">Step 5: Connect over stdio</h2><p>For a local server the client starts your process and talks JSON-RPC over stdin and stdout. Connect the transport at the bottom of the file:</p><pre><code class=\"language-ts\">const transport = new StdioServerTransport();\nawait server.connect(transport);\nconsole.error(\"[orders-mcp] running on stdio\");</code></pre><p>Every log line goes to <code>console.error</code>. Stdout belongs to the protocol, and one stray <code>console.log</code> corrupts the message stream. The <a href=\"https://modelcontextprotocol.io/docs/develop/build-server\">official build-a-server guide</a> warns about exactly this.</p><h2 id=\"step-6-test\">Step 6: Build and test it with a client</h2><p>Before you plug it into an assistant, prove it with the SDK's own client. Save this as <code>test-client.mjs</code> in the project root. It starts the server, lists the tools, and calls them with good and bad input:</p><pre><code class=\"language-js\">import { Client } from \"@modelcontextprotocol/sdk/client/index.js\";\nimport { StdioClientTransport } from \"@modelcontextprotocol/sdk/client/stdio.js\";\n\nconst transport = new StdioClientTransport({ command: \"node\", args: [\"build/index.js\"] });\nconst client = new Client({ name: \"smoke-test\", version: \"1.0.0\" });\nawait client.connect(transport);\n\nconst { tools } = await client.listTools();\nconsole.log(tools.map(t =&gt; `${t.name} readOnly=${t.annotations?.readOnlyHint}`));\nconsole.log(JSON.stringify(tools[0].inputSchema));\n\nconst r1 = await client.callTool({ name: \"get_order\", arguments: { orderId: \"SO-1001\" } });\nconsole.log(\"get_order:\", r1.content[0].text);\nconst r2 = await client.callTool({ name: \"get_order\", arguments: { orderId: \"bad\" } });\nconsole.log(\"bad id:\", r2.isError, String(r2.content[0].text).slice(0, 120));\nconst r3 = await client.callTool({ name: \"draft_follow_up\", arguments: { orderId: \"SO-1002\", note: \"Please confirm delivery date\", confirm: false } });\nconsole.log(\"no confirm:\", r3.isError, r3.content[0].text);\nconst r4 = await client.callTool({ name: \"draft_follow_up\", arguments: { orderId: \"SO-1002\", note: \"Please confirm delivery date\", confirm: true } });\nconsole.log(\"confirm:\", r4.content[0].text);\nawait client.close();</code></pre><pre><code class=\"language-bash\">npm run build\nnode test-client.mjs\n\n# or explore it in the browser with the official inspector\nnpx @modelcontextprotocol/inspector node build/index.js</code></pre><p>This is the output I got. Note the bad id is rejected by the schema with error -32602 before the handler runs, and the write without confirmation is refused:</p><pre><code class=\"language-text\">[ 'get_order readOnly=true', 'draft_follow_up readOnly=false' ]\n{\"type\":\"object\",\"properties\":{\"orderId\":{\"type\":\"string\",\"pattern\":\"^SO-\\\\d{4}$\",\"description\":\"Sales order id, e.g. SO-1001\"}},\"required\":[\"orderId\"],\"$schema\":\"http://json-schema.org/draft-07/schema#\"}\nget_order: {\"id\":\"SO-1001\",\"customer\":\"Retail customer A\",\"status\":\"shipped\",\"total\":1250}\nbad id: true MCP error -32602: Input validation error: Invalid arguments for tool get_order: Invalid string: must match pattern /^SO-\nno confirm: true Not saved. Show the note to the user and ask for approval first.\nconfirm: Draft #1 saved for SO-1002.</code></pre><h2 id=\"step-7-connect\">Step 7: Connect it to Claude Code or Claude Desktop</h2><p>In Claude Code, register the server with <code>claude mcp add</code>. Everything after <code>--</code> is the command that starts your server. Use an absolute path. Add <code>--scope project</code> to write it to a shared <code>.mcp.json</code> for your team; the <a href=\"https://code.claude.com/docs/en/mcp\">Claude Code MCP docs</a> cover the scopes.</p><pre><code class=\"language-bash\">claude mcp add --transport stdio orders -- node /absolute/path/to/orders-mcp/build/index.js\n\nclaude mcp list   # check it is registered\n# then inside Claude Code: /mcp</code></pre><p>For Claude Desktop, add the server to <code>claude_desktop_config.json</code> (on macOS in <code>~/Library/Application Support/Claude/</code>, on Windows in <code>%APPDATA%\\Claude\\</code>) and restart the app:</p><pre><code class=\"language-json\">{\n  \"mcpServers\": {\n    \"orders\": {\n      \"command\": \"node\",\n      \"args\": [\"/absolute/path/to/orders-mcp/build/index.js\"]\n    }\n  }\n}</code></pre><p>Now ask \"What is the status of order SO-1001?\" and the assistant calls <code>get_order</code>. Ask it to draft a follow-up and it should show you the text and ask before it calls <code>draft_follow_up</code>.</p><h2 id=\"safety\">Safety rules for business tools</h2><ul><li><strong>Read-only by default.</strong> Start every server with read tools only. Mark them with <code>readOnlyHint: true</code>, and back that with a database user that cannot write.</li><li><strong>Annotations are hints.</strong> <code>readOnlyHint</code> and <code>destructiveHint</code> help the client decide how to prompt. The client may ignore them, so they are never your security boundary.</li><li><strong>Writes create drafts or requests, not final actions.</strong> No tool should send a payment, an email to a customer, or an ERP posting directly. The agent proposes; a person or your existing approval flow disposes. I explain where that line sits in <a href=\"/blog/ai-agents-business-gcc-where-authority-stops/\">where AI agent authority stops</a>.</li><li><strong>Validate twice.</strong> The zod schema checks shape. Your handler still checks business rules and permissions, because the model can send any value the schema allows.</li><li><strong>Return less.</strong> Only return the fields the task needs. Anything you return goes into the model context.</li></ul><h2 id=\"common-mistakes\">Common mistakes</h2><ul><li><strong>console.log in a stdio server.</strong> It breaks the protocol. Use <code>console.error</code>.</li><li><strong>Relative paths in the client config.</strong> The client starts your server from its own working directory, so <code>build/index.js</code> is not found. Use absolute paths.</li><li><strong>Forgetting to build.</strong> The config points at <code>build/index.js</code>; after editing <code>src</code>, run <code>npm run build</code> and restart or reconnect the server.</li><li><strong>Vague descriptions.</strong> The model picks tools by their descriptions. \"Gets data\" will be called at the wrong time; \"Look up one sales order by id, read-only\" will not.</li><li><strong>One giant tool.</strong> A <code>run_sql</code> tool is easy to write and impossible to secure. Expose narrow tools that match real tasks.</li></ul><p>The protocol details behind all of this are in the <a href=\"https://modelcontextprotocol.io/specification/latest\">MCP specification</a>. If you want an MCP server designed around your ERP, CRM or e-invoicing system with the right boundaries, see <a href=\"/services/\">my services</a>.</p>",
+    "faq": [
+      {
+        "q": "What is an MCP server?",
+        "a": "A program that exposes tools, resources or prompts to an AI application over the Model Context Protocol. The assistant discovers the tools, and the host runs them on the user's behalf."
+      },
+      {
+        "q": "Which package do I use to build an MCP server in TypeScript?",
+        "a": "The official @modelcontextprotocol/sdk with zod for input schemas. Create an McpServer, register tools with registerTool, and connect a StdioServerTransport."
+      },
+      {
+        "q": "Why does my stdio MCP server fail to connect?",
+        "a": "The most common causes are console.log writing to stdout, a relative path in the client config, or an unbuilt build folder. Log to stderr and use absolute paths."
+      },
+      {
+        "q": "Can an MCP tool write data safely?",
+        "a": "Yes, if the write is narrow and reversible: create a draft or a request that a person approves, use credentials that cannot do more, and keep the host approval prompt on. Do not rely on annotations or a confirm flag alone."
+      },
+      {
+        "q": "How do I add my MCP server to Claude Code?",
+        "a": "Run claude mcp add --transport stdio <name> -- node /absolute/path/build/index.js, then check it with claude mcp list or /mcp inside Claude Code."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح بناء MCP Server خطوة بخطوة (Model Context Protocol)",
+    "excerpt": "ابنِ خادم MCP بلغة TypeScript بالمكتبة الرسمية: أدوات بمخططات zod عبر stdio، أداة قراءة فقط، أداة كتابة محمية، وربطه بـ Claude Code.",
+    "metaDescription": "شرح بناء MCP Server بلغة TypeScript: المكتبة الرسمية، مخططات zod، الربط عبر stdio، أداة قراءة وأداة كتابة محمية، وربطه بـ Claude Code وDesktop.",
+    "category": "شرح",
+    "thumbLabel": "خادم MCP",
+    "tags": [
+      "MCP",
+      "TypeScript",
+      "وكلاء الذكاء الاصطناعي",
+      "Claude",
+      "شرح"
+    ],
+    "lead": "شرح بناء MCP Server خطوة بخطوة بلغة TypeScript والمكتبة الرسمية: أداتان بمخططات zod عبر stdio، واحدة للقراءة فقط وأخرى تكتب مسودات فقط، وسكربت عميل يختبره، وإعدادات ربطه بـ Claude Code أو Claude Desktop.",
+    "toc": [
+      {
+        "id": "step-1-setup",
+        "label": "الخطوة ١: إنشاء المشروع"
+      },
+      {
+        "id": "step-2-server",
+        "label": "الخطوة ٢: إنشاء الخادم"
+      },
+      {
+        "id": "step-3-read-tool",
+        "label": "الخطوة ٣: إضافة أداة قراءة فقط"
+      },
+      {
+        "id": "step-4-write-tool",
+        "label": "الخطوة ٤: إضافة أداة كتابة محمية"
+      },
+      {
+        "id": "step-5-stdio",
+        "label": "الخطوة ٥: الربط عبر stdio"
+      },
+      {
+        "id": "step-6-test",
+        "label": "الخطوة ٦: البناء والاختبار بعميل"
+      },
+      {
+        "id": "step-7-connect",
+        "label": "الخطوة ٧: ربطه بـ Claude Code أو Claude Desktop"
+      },
+      {
+        "id": "safety",
+        "label": "قواعد الأمان لأدوات الأعمال"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      }
+    ],
+    "body": "<p>في هذا الشرح نبني خادم Model Context Protocol صغيراً بلغة TypeScript باستخدام المكتبة الرسمية <code>@modelcontextprotocol/sdk</code>. الخادم يعرض أداتين عبر stdio: أداة تقرأ طلب بيع، وأداة تكتب لكن مسودة فقط يعتمدها شخص لاحقاً. ثم نربطه بـ Claude Code أو Claude Desktop.</p><p><strong>ماذا ستبني:</strong> خادم اسمه <code>orders</code> فيه أداة قراءة فقط <code>get_order</code> وأداة محمية <code>draft_follow_up</code>، كلتاهما بمخطط مدخلات zod، مع سكربت عميل صغير يثبت أنه يعمل. بنيت هذا الكود وشغلته كما هو مع SDK 1.32 وzod 4. وإذا أردت الجانب المعماري أولاً، أي ماذا تعرض وما الذي لا يصل للنموذج أبداً، اقرأ <a href=\"/ar/blog/mcp-server-for-business-workflows/\">خادم MCP لسير عمل الشركات</a>.</p><p><strong>المتطلبات:</strong> Node.js 18 أو أحدث (استخدمت 22)، وnpm، وأساسيات TypeScript. وللخطوة ٧ تحتاج Claude Code أو Claude Desktop مثبتاً.</p><h2 id=\"step-1-setup\">الخطوة ١: إنشاء المشروع</h2><pre><code class=\"language-bash\">mkdir orders-mcp &amp;&amp; cd orders-mcp\nnpm init -y\nnpm install @modelcontextprotocol/sdk zod\nnpm install -D typescript @types/node\nmkdir src</code></pre><p>اضبط <code>\"type\": \"module\"</code> وسكربت build في <code>package.json</code>، وملف <code>tsconfig.json</code> يترجم <code>src</code> إلى <code>build</code> بنمط Node16. مسارات الاستيراد في الـ SDK تنتهي بـ <code>.js</code>، ونمط Node16 هو ما يجعلها تعمل.</p><pre><code class=\"language-json\">{\n  \"name\": \"orders-mcp\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"private\": true,\n  \"scripts\": {\n    \"build\": \"tsc\",\n    \"start\": \"node build/index.js\"\n  },\n  \"dependencies\": {\n    \"@modelcontextprotocol/sdk\": \"^1.32.2\",\n    \"zod\": \"^4.6.7\"\n  },\n  \"devDependencies\": {\n    \"@types/node\": \"^26.6.12\",\n    \"typescript\": \"^7.0.2\"\n  }\n}</code></pre><pre><code class=\"language-json\">{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"outDir\": \"./build\",\n    \"rootDir\": \"./src\",\n    \"strict\": true,\n    \"esModuleInterop\": true,\n    \"skipLibCheck\": true\n  },\n  \"include\": [\"src/**/*\"]\n}</code></pre><h2 id=\"step-2-server\">الخطوة ٢: إنشاء الخادم</h2><p>أنشئ <code>src/index.ts</code>. استورد <code>McpServer</code> والـ transport الخاص بـ stdio وzod، وأعط الخادم اسماً وإصداراً. الـ map المسماة <code>orders</code> بديل مؤقت لنظامك الحقيقي؛ في الإنتاج تكون مستخدم قاعدة بيانات للقراءة فقط أو عميل API بصلاحيات ضيقة.</p><pre><code class=\"language-ts\">import { McpServer } from \"@modelcontextprotocol/sdk/server/mcp.js\";\nimport { StdioServerTransport } from \"@modelcontextprotocol/sdk/server/stdio.js\";\nimport { z } from \"zod\";\n\n// Stand-in for your real system. Replace with a read-only DB user or API client.\nconst orders = new Map([\n  [\"SO-1001\", { id: \"SO-1001\", customer: \"Retail customer A\", status: \"shipped\", total: 1250 }],\n  [\"SO-1002\", { id: \"SO-1002\", customer: \"Retail customer B\", status: \"pending\", total: 480 }],\n]);\nconst drafts: { orderId: string; note: string; createdAt: string }[] = [];\n\nconst server = new McpServer({ name: \"orders\", version: \"1.0.0\" });</code></pre><h2 id=\"step-3-read-tool\">الخطوة ٣: إضافة أداة قراءة فقط</h2><p>الأداة لها اسم، ووصف يقرؤه النموذج ليقرر متى يستدعيها، ومخطط مدخلات zod، ودالة تنفيذ. الـ SDK يحول مخطط zod إلى JSON Schema للعميل ويتحقق من كل استدعاء قبل أن تعمل دالتك، فلا يصل معرف مشوه إلى كودك.</p><pre><code class=\"language-ts\">// Tool 1: read-only lookup\nserver.registerTool(\n  \"get_order\",\n  {\n    title: \"Get order\",\n    description: \"Look up one sales order by its id (format SO-1234). Read-only.\",\n    inputSchema: {\n      orderId: z.string().regex(/^SO-\\d{4}$/).describe(\"Sales order id, e.g. SO-1001\"),\n    },\n    annotations: { readOnlyHint: true },\n  },\n  async ({ orderId }) =&gt; {\n    const order = orders.get(orderId);\n    if (!order) {\n      return { content: [{ type: \"text\", text: `No order ${orderId}.` }], isError: true };\n    }\n    return { content: [{ type: \"text\", text: JSON.stringify(order) }] };\n  }\n);</code></pre><p>اكتب الوصف للنموذج لا للإنسان: ماذا تفعل الأداة، وصيغة المعرف، وأنها للقراءة فقط. وأرجع <code>isError: true</code> عند فشل عملي مثل \"غير موجود\" حتى يتصرف النموذج، بدل رمي استثناء.</p><h2 id=\"step-4-write-tool\">الخطوة ٤: إضافة أداة كتابة محمية</h2><p>الكتابة هي المكان الذي يصبح فيه خادم MCP خطراً. هذه الأداة لا ترسل شيئاً؛ تحفظ مسودة يراجعها شخص في نظامك المعتاد، وترفض العمل إذا لم تكن <code>confirm</code> صحيحة.</p><pre><code class=\"language-ts\">// Tool 2: a write that only creates a draft a human approves later\nserver.registerTool(\n  \"draft_follow_up\",\n  {\n    title: \"Draft follow-up note\",\n    description:\n      \"Create a DRAFT follow-up note on an order. Nothing is sent: a person reviews drafts. \" +\n      \"Set confirm to true only after the user has approved the exact text.\",\n    inputSchema: {\n      orderId: z.string().regex(/^SO-\\d{4}$/),\n      note: z.string().min(5).max(500),\n      confirm: z.boolean().describe(\"Must be true; the user approved this text\"),\n    },\n    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },\n  },\n  async ({ orderId, note, confirm }) =&gt; {\n    if (!confirm) {\n      return {\n        content: [{ type: \"text\", text: \"Not saved. Show the note to the user and ask for approval first.\" }],\n        isError: true,\n      };\n    }\n    if (!orders.has(orderId)) {\n      return { content: [{ type: \"text\", text: `No order ${orderId}.` }], isError: true };\n    }\n    drafts.push({ orderId, note, createdAt: new Date().toISOString() });\n    console.error(`[orders-mcp] draft saved for ${orderId}`); // stderr, never stdout\n    return { content: [{ type: \"text\", text: `Draft #${drafts.length} saved for ${orderId}.` }] };\n  }\n);</code></pre><p>كن واضحاً بشأن <code>confirm</code>: النموذج هو من يملأ هذا المعامل، فهو مطب يجبر النموذج على سؤال المستخدم أولاً، وليس دليلاً على أن المستخدم وافق فعلاً. الضوابط الحقيقية هي تصميم المسودة فقط، والصلاحيات الضيقة، وسؤال التطبيق المضيف للمستخدم قبل كل استدعاء أداة.</p><h2 id=\"step-5-stdio\">الخطوة ٥: الربط عبر stdio</h2><p>في الخادم المحلي يشغل العميل عمليتك ويتحدث معها بـ JSON-RPC عبر stdin وstdout. اربط الـ transport في آخر الملف:</p><pre><code class=\"language-ts\">const transport = new StdioServerTransport();\nawait server.connect(transport);\nconsole.error(\"[orders-mcp] running on stdio\");</code></pre><p>كل سطر سجل يذهب إلى <code>console.error</code>. الـ stdout مخصص للبروتوكول، وسطر <code>console.log</code> واحد يفسد تدفق الرسائل. <a href=\"https://modelcontextprotocol.io/docs/develop/build-server\">الدليل الرسمي لبناء الخادم</a> يحذر من هذا تحديداً.</p><h2 id=\"step-6-test\">الخطوة ٦: البناء والاختبار بعميل</h2><p>قبل ربطه بأي مساعد، أثبت أنه يعمل بالعميل الموجود في الـ SDK نفسه. احفظ هذا باسم <code>test-client.mjs</code> في جذر المشروع؛ يشغل الخادم ويعرض الأدوات ويستدعيها بمدخلات صحيحة وخاطئة:</p><pre><code class=\"language-js\">import { Client } from \"@modelcontextprotocol/sdk/client/index.js\";\nimport { StdioClientTransport } from \"@modelcontextprotocol/sdk/client/stdio.js\";\n\nconst transport = new StdioClientTransport({ command: \"node\", args: [\"build/index.js\"] });\nconst client = new Client({ name: \"smoke-test\", version: \"1.0.0\" });\nawait client.connect(transport);\n\nconst { tools } = await client.listTools();\nconsole.log(tools.map(t =&gt; `${t.name} readOnly=${t.annotations?.readOnlyHint}`));\nconsole.log(JSON.stringify(tools[0].inputSchema));\n\nconst r1 = await client.callTool({ name: \"get_order\", arguments: { orderId: \"SO-1001\" } });\nconsole.log(\"get_order:\", r1.content[0].text);\nconst r2 = await client.callTool({ name: \"get_order\", arguments: { orderId: \"bad\" } });\nconsole.log(\"bad id:\", r2.isError, String(r2.content[0].text).slice(0, 120));\nconst r3 = await client.callTool({ name: \"draft_follow_up\", arguments: { orderId: \"SO-1002\", note: \"Please confirm delivery date\", confirm: false } });\nconsole.log(\"no confirm:\", r3.isError, r3.content[0].text);\nconst r4 = await client.callTool({ name: \"draft_follow_up\", arguments: { orderId: \"SO-1002\", note: \"Please confirm delivery date\", confirm: true } });\nconsole.log(\"confirm:\", r4.content[0].text);\nawait client.close();</code></pre><pre><code class=\"language-bash\">npm run build\nnode test-client.mjs\n\n# or explore it in the browser with the official inspector\nnpx @modelcontextprotocol/inspector node build/index.js</code></pre><p>هذه النتيجة التي حصلت عليها. لاحظ أن المعرف الخاطئ رفضه المخطط بالخطأ -32602 قبل أن تعمل الدالة، وأن الكتابة بدون تأكيد رُفضت:</p><pre><code class=\"language-text\">[ 'get_order readOnly=true', 'draft_follow_up readOnly=false' ]\n{\"type\":\"object\",\"properties\":{\"orderId\":{\"type\":\"string\",\"pattern\":\"^SO-\\\\d{4}$\",\"description\":\"Sales order id, e.g. SO-1001\"}},\"required\":[\"orderId\"],\"$schema\":\"http://json-schema.org/draft-07/schema#\"}\nget_order: {\"id\":\"SO-1001\",\"customer\":\"Retail customer A\",\"status\":\"shipped\",\"total\":1250}\nbad id: true MCP error -32602: Input validation error: Invalid arguments for tool get_order: Invalid string: must match pattern /^SO-\nno confirm: true Not saved. Show the note to the user and ask for approval first.\nconfirm: Draft #1 saved for SO-1002.</code></pre><h2 id=\"step-7-connect\">الخطوة ٧: ربطه بـ Claude Code أو Claude Desktop</h2><p>في Claude Code سجّل الخادم بالأمر <code>claude mcp add</code>. كل ما بعد <code>--</code> هو الأمر الذي يشغل خادمك. استخدم مساراً مطلقاً، وأضف <code>--scope project</code> لتكتبه في ملف <code>.mcp.json</code> مشترك مع فريقك؛ <a href=\"https://code.claude.com/docs/en/mcp\">توثيق MCP في Claude Code</a> يشرح النطاقات.</p><pre><code class=\"language-bash\">claude mcp add --transport stdio orders -- node /absolute/path/to/orders-mcp/build/index.js\n\nclaude mcp list   # check it is registered\n# then inside Claude Code: /mcp</code></pre><p>في Claude Desktop أضف الخادم إلى <code>claude_desktop_config.json</code> (على macOS في <code>~/Library/Application Support/Claude/</code>، وعلى Windows في <code>%APPDATA%\\Claude\\</code>) ثم أعد تشغيل التطبيق:</p><pre><code class=\"language-json\">{\n  \"mcpServers\": {\n    \"orders\": {\n      \"command\": \"node\",\n      \"args\": [\"/absolute/path/to/orders-mcp/build/index.js\"]\n    }\n  }\n}</code></pre><p>الآن اسأل \"ما حالة الطلب SO-1001؟\" فيستدعي المساعد <code>get_order</code>. واطلب منه صياغة متابعة فيعرض عليك النص ويسألك قبل أن يستدعي <code>draft_follow_up</code>.</p><h2 id=\"safety\">قواعد الأمان لأدوات الأعمال</h2><ul><li><strong>القراءة فقط هي الأصل.</strong> ابدأ كل خادم بأدوات قراءة فقط، وعلّمها بـ <code>readOnlyHint: true</code>، وادعم ذلك بمستخدم قاعدة بيانات لا يملك صلاحية الكتابة.</li><li><strong>الـ annotations مجرد تلميحات.</strong> <code>readOnlyHint</code> و<code>destructiveHint</code> تساعد العميل في تقرير متى يسأل المستخدم، لكنه قد يتجاهلها، فلا تعتمد عليها كحد أمني.</li><li><strong>الكتابة تنشئ مسودات أو طلبات، لا إجراءات نهائية.</strong> لا يجب أن ترسل أي أداة دفعة مالية أو بريداً لعميل أو قيداً في الـ ERP مباشرة. الوكيل يقترح، والشخص أو مسار الاعتماد الحالي يقرر. شرحت أين يقع هذا الخط في <a href=\"/ar/blog/ai-agents-business-gcc-where-authority-stops/\">أين تتوقف صلاحية وكيل الذكاء الاصطناعي</a>.</li><li><strong>تحقق مرتين.</strong> مخطط zod يفحص الشكل، ودالتك تفحص قواعد العمل والصلاحيات، لأن النموذج يستطيع إرسال أي قيمة يسمح بها المخطط.</li><li><strong>أرجع أقل.</strong> أرجع الحقول التي تحتاجها المهمة فقط؛ كل ما ترجعه يدخل في سياق النموذج.</li></ul><h2 id=\"common-mistakes\">أخطاء شائعة</h2><ul><li><strong>console.log في خادم stdio.</strong> يكسر البروتوكول. استخدم <code>console.error</code>.</li><li><strong>مسارات نسبية في إعدادات العميل.</strong> العميل يشغل خادمك من مجلد عمله هو، فلا يجد <code>build/index.js</code>. استخدم مسارات مطلقة.</li><li><strong>نسيان البناء.</strong> الإعدادات تشير إلى <code>build/index.js</code>؛ بعد تعديل <code>src</code> شغّل <code>npm run build</code> وأعد تشغيل الخادم أو اتصاله.</li><li><strong>أوصاف غامضة.</strong> النموذج يختار الأدوات من أوصافها. \"يجلب بيانات\" ستُستدعى في الوقت الخطأ، و\"يبحث عن طلب بيع واحد بمعرفه، قراءة فقط\" لن تُستدعى خطأً.</li><li><strong>أداة واحدة عملاقة.</strong> أداة <code>run_sql</code> سهلة الكتابة ومستحيلة التأمين. اعرض أدوات ضيقة تطابق مهام حقيقية.</li></ul><p>تفاصيل البروتوكول خلف كل هذا في <a href=\"https://modelcontextprotocol.io/specification/latest\">مواصفة MCP</a>. وإذا أردت خادم MCP مصمماً حول نظام الـ ERP أو الـ CRM أو الفوترة الإلكترونية لديك بحدود صحيحة، اطلع على <a href=\"/ar/services/\">خدماتي</a>.</p>",
+    "faq": [
+      {
+        "q": "ما هو خادم MCP؟",
+        "a": "برنامج يعرض أدوات أو موارد أو قوالب أوامر لتطبيق ذكاء اصطناعي عبر بروتوكول Model Context Protocol. المساعد يكتشف الأدوات، والتطبيق المضيف يشغلها نيابة عن المستخدم."
+      },
+      {
+        "q": "ما المكتبة التي أستخدمها لبناء خادم MCP بلغة TypeScript؟",
+        "a": "المكتبة الرسمية @modelcontextprotocol/sdk مع zod لمخططات المدخلات. أنشئ McpServer، وسجل الأدوات بـ registerTool، واربط StdioServerTransport."
+      },
+      {
+        "q": "لماذا لا يتصل خادم MCP الذي يعمل عبر stdio؟",
+        "a": "أشهر الأسباب: console.log يكتب على stdout، أو مسار نسبي في إعدادات العميل، أو مجلد build غير مبني. اكتب السجلات على stderr واستخدم مسارات مطلقة."
+      },
+      {
+        "q": "هل يمكن لأداة MCP أن تكتب بيانات بأمان؟",
+        "a": "نعم إذا كانت الكتابة ضيقة وقابلة للتراجع: أنشئ مسودة أو طلباً يعتمده شخص، واستخدم صلاحيات لا تسمح بأكثر من ذلك، وأبقِ سؤال الموافقة في التطبيق المضيف مفعلاً. لا تعتمد على الـ annotations أو معامل التأكيد وحدهما."
+      },
+      {
+        "q": "كيف أضيف خادم MCP إلى Claude Code؟",
+        "a": "شغّل claude mcp add --transport stdio <name> -- node /absolute/path/build/index.js، ثم تحقق منه بـ claude mcp list أو بالأمر /mcp داخل Claude Code."
+      }
+    ]
+  }
+}

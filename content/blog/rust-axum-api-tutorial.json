@@ -1,0 +1,186 @@
+{
+  "slug": "rust-axum-api-tutorial",
+  "status": "draft",
+  "date": "2026-12-12",
+  "readMinutes": 9,
+  "tone": "tone-accent",
+  "filterTags": [
+    "tutorials",
+    "performance",
+    "architecture"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "rust axum api tutorial",
+    "ar": "شرح بناء API بلغة Rust باستخدام Axum"
+  },
+  "sources": [
+    {
+      "title": "axum documentation (docs.rs)",
+      "url": "https://docs.rs/axum/latest/axum/"
+    },
+    {
+      "title": "axum official testing example",
+      "url": "https://github.com/tokio-rs/axum/tree/main/examples/testing"
+    },
+    {
+      "title": "Tokio tutorial",
+      "url": "https://tokio.rs/tokio/tutorial"
+    }
+  ],
+  "basedOn": [
+    "Tutorial. Code written against axum 0.8.9 (latest on crates.io, 2026-12-12), tokio 1.54, serde 1; APIs checked against docs.rs/axum 0.8.9 (serve, Serve::with_graceful_shutdown) and the official axum examples (testing, error-handling). Not compiled locally: no Rust toolchain on the machine, and the Rust Playground does not ship axum."
+  ],
+  "en": {
+    "title": "Rust Axum API tutorial: build a JSON API step by step",
+    "excerpt": "Build a products API with axum 0.8 and tokio: routes, Path, Json and State extractors, shared state with Arc, an IntoResponse error type and tests.",
+    "metaDescription": "Rust Axum API tutorial for axum 0.8: cargo setup, routes, Path, Json and State extractors, Arc state, an IntoResponse error type and router tests.",
+    "category": "Tutorial",
+    "thumbLabel": "Rust + Axum",
+    "tags": [
+      "Rust",
+      "Axum",
+      "Tokio",
+      "REST API",
+      "Tutorial"
+    ],
+    "lead": "This Rust Axum API tutorial builds a JSON products API with axum 0.8, tokio and serde: routes, the Path, Json and State extractors, shared state behind Arc, an error type that implements IntoResponse, graceful shutdown, and tests that call the router without starting a server.",
+    "toc": [
+      {
+        "id": "step-1-setup",
+        "label": "Step 1: Create the project and add crates"
+      },
+      {
+        "id": "step-2-types",
+        "label": "Step 2: Types and shared state with Arc"
+      },
+      {
+        "id": "step-3-errors",
+        "label": "Step 3: An error type that implements IntoResponse"
+      },
+      {
+        "id": "step-4-router",
+        "label": "Step 4: The router"
+      },
+      {
+        "id": "step-5-handlers",
+        "label": "Step 5: Handlers with Path, Json and State"
+      },
+      {
+        "id": "step-6-main",
+        "label": "Step 6: main and graceful shutdown"
+      },
+      {
+        "id": "step-7-tests",
+        "label": "Step 7: Test the router without a server"
+      },
+      {
+        "id": "step-8-run",
+        "label": "Step 8: Run it and call it"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      }
+    ],
+    "body": "<p>This Rust Axum API tutorial builds the same products API as my <a href=\"/blog/go-rest-api-tutorial-step-by-step/\">Go REST API tutorial</a>, so you can compare the two line by line. The stack is axum 0.8 on tokio, with serde for JSON. Everything lives in one file, <code>src/main.rs</code>.</p><p><strong>What you will build:</strong> <code>GET /products</code>, <code>POST /products</code> and <code>GET /products/{id}</code>, using the <code>Path</code>, <code>Json</code> and <code>State</code> extractors, shared state behind <code>Arc</code>, one error type that turns itself into an HTTP response, graceful shutdown on Ctrl+C, and tests that call the router directly.</p><p><strong>Prerequisites:</strong> a recent stable Rust installed with rustup, and basic Rust (structs, enums, <code>Result</code>, async functions). If you are deciding whether Rust is worth it for a business system at all, read <a href=\"/blog/rust-for-business-applications-2026-evaluation/\">where Rust earns its cost</a> first; for most CRUD APIs it does not.</p><h2 id=\"step-1-setup\">Step 1: Create the project and add crates</h2><pre><code class=\"language-bash\">cargo new products-api\ncd products-api\ncargo add axum@0.8\ncargo add tokio@1 --features full\ncargo add serde@1 --features derive\ncargo add serde_json@1\ncargo add --dev tower@0.5 --features util\ncargo add --dev http-body-util@0.1</code></pre><p>Your <code>Cargo.toml</code> should end up with this. The <code>util</code> feature on <code>tower</code> is what gives you <code>oneshot</code> in the tests; without it the test file does not compile.</p><pre><code class=\"language-toml\">[dependencies]\naxum = \"0.8\"\nserde = { version = \"1\", features = [\"derive\"] }\nserde_json = \"1\"\ntokio = { version = \"1\", features = [\"full\"] }\n\n[dev-dependencies]\nhttp-body-util = \"0.1\"\ntower = { version = \"0.5\", features = [\"util\"] }</code></pre><h2 id=\"step-2-types\">Step 2: Types and shared state with Arc</h2><p>Define the product, the request body, and the application state. Axum clones the state for every request, so the state itself must be cheap to clone. Wrapping the data in <code>Arc&lt;RwLock&lt;...&gt;&gt;</code> means every clone points at the same store. Money is an integer number of cents.</p><pre><code class=\"language-rust\">use std::{\n    collections::HashMap,\n    sync::{Arc, RwLock},\n};\n\nuse axum::{\n    extract::{Path, State},\n    http::StatusCode,\n    response::{IntoResponse, Response},\n    routing::get,\n    Json, Router,\n};\nuse serde::{Deserialize, Serialize};\nuse serde_json::json;\n\n#[derive(Clone, Serialize)]\nstruct Product {\n    id: u64,\n    name: String,\n    price_cents: i64,\n}\n\n#[derive(Deserialize)]\nstruct CreateProduct {\n    name: String,\n    price_cents: i64,\n}\n\n#[derive(Default)]\nstruct Db {\n    next_id: u64,\n    products: HashMap&lt;u64, Product&gt;,\n}\n\n#[derive(Clone, Default)]\nstruct AppState {\n    db: Arc&lt;RwLock&lt;Db&gt;&gt;,\n}</code></pre><h2 id=\"step-3-errors\">Step 3: An error type that implements IntoResponse</h2><p>Handlers return <code>Result&lt;T, AppError&gt;</code>. Implementing <code>IntoResponse</code> for the error type is the axum way to map every failure to a status code and a JSON body in one place, instead of building error responses inside each handler.</p><pre><code class=\"language-rust\">enum AppError {\n    NotFound,\n    Validation(String),\n}\n\nimpl IntoResponse for AppError {\n    fn into_response(self) -&gt; Response {\n        let (status, message) = match self {\n            AppError::NotFound =&gt; (StatusCode::NOT_FOUND, \"product not found\".to_string()),\n            AppError::Validation(msg) =&gt; (StatusCode::UNPROCESSABLE_ENTITY, msg),\n        };\n        (status, Json(json!({ \"error\": message }))).into_response()\n    }\n}</code></pre><p>When you add a database, add a variant like <code>Internal(anyhow::Error)</code> that logs the detail and returns a generic 500. Never send internal error text to the client.</p><h2 id=\"step-4-router\">Step 4: The router</h2><p>Axum 0.8 uses <code>{id}</code> for path parameters. Methods are chained on one route: <code>get(list).post(create)</code>. <code>with_state</code> hands the state to every handler that asks for it. A wrong method gets a 405 automatically.</p><pre><code class=\"language-rust\">fn app(state: AppState) -&gt; Router {\n    Router::new()\n        .route(\"/health\", get(|| async { \"ok\" }))\n        .route(\"/products\", get(list_products).post(create_product))\n        .route(\"/products/{id}\", get(get_product))\n        .with_state(state)\n}</code></pre><h2 id=\"step-5-handlers\">Step 5: Handlers with Path, Json and State</h2><p>Extractors are just function arguments. <code>State</code> gives you the shared state, <code>Path&lt;u64&gt;</code> parses the id (a non-number is rejected with 400 before your code runs), and <code>Json&lt;CreateProduct&gt;</code> deserializes the body. The <a href=\"https://docs.rs/axum/latest/axum/extract/index.html\">axum extractor documentation</a> lists the rest.</p><pre><code class=\"language-rust\">async fn list_products(State(state): State&lt;AppState&gt;) -&gt; Json&lt;Vec&lt;Product&gt;&gt; {\n    let db = state.db.read().unwrap();\n    let mut items: Vec&lt;Product&gt; = db.products.values().cloned().collect();\n    items.sort_by_key(|p| p.id);\n    Json(items)\n}\n\nasync fn get_product(\n    State(state): State&lt;AppState&gt;,\n    Path(id): Path&lt;u64&gt;,\n) -&gt; Result&lt;Json&lt;Product&gt;, AppError&gt; {\n    let db = state.db.read().unwrap();\n    db.products.get(&amp;id).cloned().map(Json).ok_or(AppError::NotFound)\n}\n\nasync fn create_product(\n    State(state): State&lt;AppState&gt;,\n    Json(input): Json&lt;CreateProduct&gt;,\n) -&gt; Result&lt;(StatusCode, Json&lt;Product&gt;), AppError&gt; {\n    let name = input.name.trim();\n    if name.is_empty() || name.len() &gt; 100 {\n        return Err(AppError::Validation(\"name must be 1 to 100 characters\".into()));\n    }\n    if input.price_cents &lt;= 0 {\n        return Err(AppError::Validation(\"price_cents must be greater than 0\".into()));\n    }\n\n    let mut db = state.db.write().unwrap();\n    db.next_id += 1;\n    let product = Product {\n        id: db.next_id,\n        name: name.to_string(),\n        price_cents: input.price_cents,\n    };\n    db.products.insert(product.id, product.clone());\n    Ok((StatusCode::CREATED, Json(product)))\n}</code></pre><p>Two details matter here. <code>Json</code> must be the last argument, because it consumes the request body. And the lock guard is never held across an <code>.await</code>; there is no <code>.await</code> in these handlers at all, which keeps the futures <code>Send</code> and the locks short.</p><h2 id=\"step-6-main\">Step 6: main and graceful shutdown</h2><p>The <code>#[tokio::main]</code> macro starts the async runtime (see the <a href=\"https://tokio.rs/tokio/tutorial\">tokio tutorial</a> if this is new). Bind a <code>TcpListener</code>, pass it to <code>axum::serve</code>, and add <code>with_graceful_shutdown</code> so in-flight requests finish when you press Ctrl+C or the container stops.</p><pre><code class=\"language-rust\">#[tokio::main]\nasync fn main() {\n    let listener = tokio::net::TcpListener::bind(\"0.0.0.0:3000\").await.unwrap();\n    println!(\"listening on {}\", listener.local_addr().unwrap());\n    axum::serve(listener, app(AppState::default()))\n        .with_graceful_shutdown(shutdown_signal())\n        .await\n        .unwrap();\n}\n\nasync fn shutdown_signal() {\n    tokio::signal::ctrl_c()\n        .await\n        .expect(\"failed to listen for Ctrl+C\");\n    println!(\"shutting down\");\n}</code></pre><h2 id=\"step-7-tests\">Step 7: Test the router without a server</h2><p>A <code>Router</code> is a tower <code>Service</code>, so tests can send it a request with <code>oneshot</code> and read the response. No port, no network, and the tests run in milliseconds. This is the same pattern as the <a href=\"https://github.com/tokio-rs/axum/tree/main/examples/testing\">official axum testing example</a>. Add this at the bottom of <code>main.rs</code>:</p><pre><code class=\"language-rust\">#[cfg(test)]\nmod tests {\n    use super::*;\n    use axum::{body::Body, http::Request};\n    use http_body_util::BodyExt; // for `collect`\n    use tower::ServiceExt; // for `oneshot`\n\n    fn post_json(uri: &amp;str, body: &amp;'static str) -&gt; Request&lt;Body&gt; {\n        Request::post(uri)\n            .header(\"content-type\", \"application/json\")\n            .body(Body::from(body))\n            .unwrap()\n    }\n\n    #[tokio::test]\n    async fn create_then_get_product() {\n        let app = app(AppState::default());\n\n        let res = app\n            .clone()\n            .oneshot(post_json(\"/products\", r#\"{\"name\":\"Arabic coffee\",\"price_cents\":4500}\"#))\n            .await\n            .unwrap();\n        assert_eq!(res.status(), StatusCode::CREATED);\n\n        let res = app\n            .oneshot(Request::get(\"/products/1\").body(Body::empty()).unwrap())\n            .await\n            .unwrap();\n        assert_eq!(res.status(), StatusCode::OK);\n\n        let bytes = res.into_body().collect().await.unwrap().to_bytes();\n        let product: serde_json::Value = serde_json::from_slice(&amp;bytes).unwrap();\n        assert_eq!(product[\"name\"], \"Arabic coffee\");\n    }\n\n    #[tokio::test]\n    async fn rejects_invalid_price() {\n        let res = app(AppState::default())\n            .oneshot(post_json(\"/products\", r#\"{\"name\":\"Tea\",\"price_cents\":0}\"#))\n            .await\n            .unwrap();\n        assert_eq!(res.status(), StatusCode::UNPROCESSABLE_ENTITY);\n    }\n\n    #[tokio::test]\n    async fn missing_product_is_404() {\n        let res = app(AppState::default())\n            .oneshot(Request::get(\"/products/42\").body(Body::empty()).unwrap())\n            .await\n            .unwrap();\n        assert_eq!(res.status(), StatusCode::NOT_FOUND);\n    }\n}</code></pre><p><code>oneshot</code> takes the router by value, which is why the first call uses <code>app.clone()</code>. The clone is cheap: the state inside is an <code>Arc</code>, so both calls see the product created by the first one.</p><h2 id=\"step-8-run\">Step 8: Run it and call it</h2><pre><code class=\"language-bash\">cargo test\ncargo run\n\n# in a second terminal\ncurl -i -X POST localhost:3000/products \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"Arabic coffee\",\"price_cents\":4500}'\ncurl localhost:3000/products/1\ncurl -i localhost:3000/products/abc   # 400, path rejected by Path&lt;u64&gt;</code></pre><p>You should see <code>201 Created</code>, then the product as JSON, then a 400 for the non-numeric id. Press Ctrl+C and the server prints \"shutting down\" before it exits.</p><h2 id=\"common-mistakes\">Common mistakes</h2><ul><li><strong>Using the 0.7 path syntax.</strong> Routes written as <code>/products/:id</code> come from older tutorials. Axum 0.8 uses <code>/products/{id}</code> and rejects the old form when the route is registered.</li><li><strong>Json before other extractors.</strong> The body can only be read once, so <code>Json</code> goes last. The compiler error for this is long; the fix is to reorder the arguments.</li><li><strong>Missing Content-Type.</strong> The <code>Json</code> extractor returns 415 if the request does not send <code>Content-Type: application/json</code>. Check your client before you debug your handler.</li><li><strong>Holding a std lock across .await.</strong> A <code>std::sync</code> guard alive across an <code>.await</code> makes the handler future non-<code>Send</code>, and axum refuses it. Drop the guard first, or use <code>tokio::sync::RwLock</code> if you must await while holding it.</li><li><strong>Forgetting the tower util feature.</strong> Without <code>features = [\"util\"]</code> there is no <code>ServiceExt::oneshot</code>.</li></ul><p>Next steps: replace the in-memory map with <code>sqlx</code> and a Postgres pool in the state, add <code>tower-http</code> for tracing and timeouts, and add a variant to <code>AppError</code> for database failures. If you want help deciding which part of your system deserves Rust and which should stay in Laravel, .NET or Go, see <a href=\"/services/\">my services</a>.</p>",
+    "faq": [
+      {
+        "q": "Which axum version does this tutorial use?",
+        "a": "axum 0.8 with tokio 1. The main visible change from 0.7 is the path syntax: {id} instead of :id."
+      },
+      {
+        "q": "How do I share state between axum handlers?",
+        "a": "Put it in a Clone struct, wrap mutable data in Arc with a lock, pass it with Router::with_state, and read it with the State extractor in each handler."
+      },
+      {
+        "q": "How do I return custom errors from an axum handler?",
+        "a": "Return Result<T, AppError> and implement IntoResponse for AppError, mapping each variant to a status code and a JSON body."
+      },
+      {
+        "q": "Why does my axum Json handler return 415?",
+        "a": "The request did not send Content-Type: application/json. The Json extractor requires it."
+      },
+      {
+        "q": "How do I test an axum router?",
+        "a": "Call router.oneshot(request) from tower::ServiceExt (enable the util feature), then read the body with http_body_util::BodyExt::collect. No server or port is needed."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح بناء API بلغة Rust باستخدام Axum خطوة بخطوة",
+    "excerpt": "ابنِ API للمنتجات بـ axum 0.8 وtokio: المسارات، والـ extractors Path وJson وState، وحالة مشتركة بـ Arc، ونوع خطأ IntoResponse، واختبارات.",
+    "metaDescription": "شرح بناء API بلغة Rust باستخدام Axum 0.8: إعداد cargo، المسارات، Path وJson وState، حالة مشتركة بـ Arc، نوع خطأ IntoResponse واختبارات.",
+    "category": "شرح",
+    "thumbLabel": "Rust + Axum",
+    "tags": [
+      "Rust",
+      "Axum",
+      "Tokio",
+      "REST API",
+      "شرح"
+    ],
+    "lead": "شرح بناء API بلغة Rust باستخدام Axum خطوة بخطوة: API للمنتجات بـ axum 0.8 وtokio وserde، مع المسارات والـ extractors Path وJson وState، وحالة مشتركة خلف Arc، ونوع خطأ يطبق IntoResponse، وإيقاف آمن، واختبارات تستدعي الـ router بدون تشغيل خادم.",
+    "toc": [
+      {
+        "id": "step-1-setup",
+        "label": "الخطوة ١: إنشاء المشروع وإضافة الـ crates"
+      },
+      {
+        "id": "step-2-types",
+        "label": "الخطوة ٢: الأنواع والحالة المشتركة بـ Arc"
+      },
+      {
+        "id": "step-3-errors",
+        "label": "الخطوة ٣: نوع خطأ يطبق IntoResponse"
+      },
+      {
+        "id": "step-4-router",
+        "label": "الخطوة ٤: الـ router"
+      },
+      {
+        "id": "step-5-handlers",
+        "label": "الخطوة ٥: الـ handlers مع Path وJson وState"
+      },
+      {
+        "id": "step-6-main",
+        "label": "الخطوة ٦: الدالة main والإيقاف الآمن"
+      },
+      {
+        "id": "step-7-tests",
+        "label": "الخطوة ٧: اختبار الـ router بدون خادم"
+      },
+      {
+        "id": "step-8-run",
+        "label": "الخطوة ٨: التشغيل والتجربة"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      }
+    ],
+    "body": "<p>في هذا الشرح نبني بلغة Rust وAxum نفس API المنتجات الموجود في <a href=\"/ar/blog/go-rest-api-tutorial-step-by-step/\">شرح بناء REST API بلغة Go</a>، حتى تقارن بين اللغتين سطراً بسطر. نستخدم axum 0.8 فوق tokio، وserde لتحويل JSON، وكل الكود في ملف واحد هو <code>src/main.rs</code>.</p><p><strong>ماذا ستبني:</strong> ثلاثة endpoints هي <code>GET /products</code> و<code>POST /products</code> و<code>GET /products/{id}</code>، باستخدام الـ extractors <code>Path</code> و<code>Json</code> و<code>State</code>، وحالة مشتركة خلف <code>Arc</code>، ونوع خطأ واحد يحول نفسه إلى رد HTTP، وإيقاف آمن عند Ctrl+C، واختبارات تستدعي الـ router مباشرة.</p><p><strong>المتطلبات:</strong> إصدار مستقر حديث من Rust مثبت عبر rustup، ومعرفة أساسية باللغة: الـ structs والـ enums و<code>Result</code> والدوال غير المتزامنة. وإذا كنت تقرر هل تستحق Rust كلفتها في نظام أعمال، اقرأ أولاً <a href=\"/ar/blog/rust-for-business-applications-2026-evaluation/\">لغة Rust لتطبيقات الأعمال</a>؛ أغلب واجهات CRUD لا تحتاجها.</p><h2 id=\"step-1-setup\">الخطوة ١: إنشاء المشروع وإضافة الـ crates</h2><pre><code class=\"language-bash\">cargo new products-api\ncd products-api\ncargo add axum@0.8\ncargo add tokio@1 --features full\ncargo add serde@1 --features derive\ncargo add serde_json@1\ncargo add --dev tower@0.5 --features util\ncargo add --dev http-body-util@0.1</code></pre><p>يجب أن ينتهي ملف <code>Cargo.toml</code> بهذا الشكل. خاصية <code>util</code> في <code>tower</code> هي التي توفر <code>oneshot</code> في الاختبارات، وبدونها لا يُترجم ملف الاختبار.</p><pre><code class=\"language-toml\">[dependencies]\naxum = \"0.8\"\nserde = { version = \"1\", features = [\"derive\"] }\nserde_json = \"1\"\ntokio = { version = \"1\", features = [\"full\"] }\n\n[dev-dependencies]\nhttp-body-util = \"0.1\"\ntower = { version = \"0.5\", features = [\"util\"] }</code></pre><h2 id=\"step-2-types\">الخطوة ٢: الأنواع والحالة المشتركة بـ Arc</h2><p>عرّف المنتج وجسم الطلب وحالة التطبيق. Axum ينسخ الحالة مع كل طلب، لذلك يجب أن يكون نسخها رخيصاً. تغليف البيانات بـ <code>Arc&lt;RwLock&lt;...&gt;&gt;</code> يعني أن كل نسخة تشير إلى نفس المخزن. والمبالغ أعداد صحيحة بأصغر وحدة للعملة.</p><pre><code class=\"language-rust\">use std::{\n    collections::HashMap,\n    sync::{Arc, RwLock},\n};\n\nuse axum::{\n    extract::{Path, State},\n    http::StatusCode,\n    response::{IntoResponse, Response},\n    routing::get,\n    Json, Router,\n};\nuse serde::{Deserialize, Serialize};\nuse serde_json::json;\n\n#[derive(Clone, Serialize)]\nstruct Product {\n    id: u64,\n    name: String,\n    price_cents: i64,\n}\n\n#[derive(Deserialize)]\nstruct CreateProduct {\n    name: String,\n    price_cents: i64,\n}\n\n#[derive(Default)]\nstruct Db {\n    next_id: u64,\n    products: HashMap&lt;u64, Product&gt;,\n}\n\n#[derive(Clone, Default)]\nstruct AppState {\n    db: Arc&lt;RwLock&lt;Db&gt;&gt;,\n}</code></pre><h2 id=\"step-3-errors\">الخطوة ٣: نوع خطأ يطبق IntoResponse</h2><p>الـ handlers ترجع <code>Result&lt;T, AppError&gt;</code>. تطبيق <code>IntoResponse</code> على نوع الخطأ هو طريقة axum لربط كل فشل برمز حالة وجسم JSON في مكان واحد، بدل بناء ردود الخطأ داخل كل handler.</p><pre><code class=\"language-rust\">enum AppError {\n    NotFound,\n    Validation(String),\n}\n\nimpl IntoResponse for AppError {\n    fn into_response(self) -&gt; Response {\n        let (status, message) = match self {\n            AppError::NotFound =&gt; (StatusCode::NOT_FOUND, \"product not found\".to_string()),\n            AppError::Validation(msg) =&gt; (StatusCode::UNPROCESSABLE_ENTITY, msg),\n        };\n        (status, Json(json!({ \"error\": message }))).into_response()\n    }\n}</code></pre><p>عندما تضيف قاعدة بيانات، أضف حالة مثل <code>Internal(anyhow::Error)</code> تسجل التفاصيل في السجلات وترجع 500 عاماً. لا ترسل نص الخطأ الداخلي إلى العميل أبداً.</p><h2 id=\"step-4-router\">الخطوة ٤: الـ router</h2><p>Axum 0.8 يستخدم <code>{id}</code> لمتغيرات المسار. الـ methods تُربط على نفس المسار هكذا: <code>get(list).post(create)</code>. و<code>with_state</code> يسلم الحالة لكل handler يطلبها. والـ method الخاطئ يأخذ 405 تلقائياً.</p><pre><code class=\"language-rust\">fn app(state: AppState) -&gt; Router {\n    Router::new()\n        .route(\"/health\", get(|| async { \"ok\" }))\n        .route(\"/products\", get(list_products).post(create_product))\n        .route(\"/products/{id}\", get(get_product))\n        .with_state(state)\n}</code></pre><h2 id=\"step-5-handlers\">الخطوة ٥: الـ handlers مع Path وJson وState</h2><p>الـ extractors مجرد معاملات للدالة. <code>State</code> يعطيك الحالة المشتركة، و<code>Path&lt;u64&gt;</code> يحلل المعرف (أي قيمة غير رقمية تُرفض بـ 400 قبل أن يصل الطلب إلى كودك)، و<code>Json&lt;CreateProduct&gt;</code> يحول الجسم. بقية الأنواع في <a href=\"https://docs.rs/axum/latest/axum/extract/index.html\">توثيق extractors في axum</a>.</p><pre><code class=\"language-rust\">async fn list_products(State(state): State&lt;AppState&gt;) -&gt; Json&lt;Vec&lt;Product&gt;&gt; {\n    let db = state.db.read().unwrap();\n    let mut items: Vec&lt;Product&gt; = db.products.values().cloned().collect();\n    items.sort_by_key(|p| p.id);\n    Json(items)\n}\n\nasync fn get_product(\n    State(state): State&lt;AppState&gt;,\n    Path(id): Path&lt;u64&gt;,\n) -&gt; Result&lt;Json&lt;Product&gt;, AppError&gt; {\n    let db = state.db.read().unwrap();\n    db.products.get(&amp;id).cloned().map(Json).ok_or(AppError::NotFound)\n}\n\nasync fn create_product(\n    State(state): State&lt;AppState&gt;,\n    Json(input): Json&lt;CreateProduct&gt;,\n) -&gt; Result&lt;(StatusCode, Json&lt;Product&gt;), AppError&gt; {\n    let name = input.name.trim();\n    if name.is_empty() || name.len() &gt; 100 {\n        return Err(AppError::Validation(\"name must be 1 to 100 characters\".into()));\n    }\n    if input.price_cents &lt;= 0 {\n        return Err(AppError::Validation(\"price_cents must be greater than 0\".into()));\n    }\n\n    let mut db = state.db.write().unwrap();\n    db.next_id += 1;\n    let product = Product {\n        id: db.next_id,\n        name: name.to_string(),\n        price_cents: input.price_cents,\n    };\n    db.products.insert(product.id, product.clone());\n    Ok((StatusCode::CREATED, Json(product)))\n}</code></pre><p>تفصيلتان مهمتان هنا: <code>Json</code> يجب أن يكون آخر معامل لأنه يستهلك جسم الطلب. والقفل لا يبقى محجوزاً عبر <code>.await</code>؛ لا يوجد <code>.await</code> في هذه الـ handlers أصلاً، وهذا يبقي الـ futures من نوع <code>Send</code> والأقفال قصيرة.</p><h2 id=\"step-6-main\">الخطوة ٦: الدالة main والإيقاف الآمن</h2><p>الماكرو <code>#[tokio::main]</code> يشغل بيئة التنفيذ غير المتزامنة (راجع <a href=\"https://tokio.rs/tokio/tutorial\">دليل tokio</a> إذا كانت جديدة عليك). اربط <code>TcpListener</code>، ومرره إلى <code>axum::serve</code>، وأضف <code>with_graceful_shutdown</code> حتى تكتمل الطلبات الجارية عند الضغط على Ctrl+C أو إيقاف الحاوية.</p><pre><code class=\"language-rust\">#[tokio::main]\nasync fn main() {\n    let listener = tokio::net::TcpListener::bind(\"0.0.0.0:3000\").await.unwrap();\n    println!(\"listening on {}\", listener.local_addr().unwrap());\n    axum::serve(listener, app(AppState::default()))\n        .with_graceful_shutdown(shutdown_signal())\n        .await\n        .unwrap();\n}\n\nasync fn shutdown_signal() {\n    tokio::signal::ctrl_c()\n        .await\n        .expect(\"failed to listen for Ctrl+C\");\n    println!(\"shutting down\");\n}</code></pre><h2 id=\"step-7-tests\">الخطوة ٧: اختبار الـ router بدون خادم</h2><p>الـ <code>Router</code> عبارة عن <code>Service</code> من tower، فالاختبار يرسل له طلباً بـ <code>oneshot</code> ويقرأ الرد. لا منفذ ولا شبكة، والاختبارات تنتهي في أجزاء من الثانية. هذا نفس أسلوب <a href=\"https://github.com/tokio-rs/axum/tree/main/examples/testing\">مثال الاختبار الرسمي في axum</a>. أضف هذا في آخر <code>main.rs</code>:</p><pre><code class=\"language-rust\">#[cfg(test)]\nmod tests {\n    use super::*;\n    use axum::{body::Body, http::Request};\n    use http_body_util::BodyExt; // for `collect`\n    use tower::ServiceExt; // for `oneshot`\n\n    fn post_json(uri: &amp;str, body: &amp;'static str) -&gt; Request&lt;Body&gt; {\n        Request::post(uri)\n            .header(\"content-type\", \"application/json\")\n            .body(Body::from(body))\n            .unwrap()\n    }\n\n    #[tokio::test]\n    async fn create_then_get_product() {\n        let app = app(AppState::default());\n\n        let res = app\n            .clone()\n            .oneshot(post_json(\"/products\", r#\"{\"name\":\"Arabic coffee\",\"price_cents\":4500}\"#))\n            .await\n            .unwrap();\n        assert_eq!(res.status(), StatusCode::CREATED);\n\n        let res = app\n            .oneshot(Request::get(\"/products/1\").body(Body::empty()).unwrap())\n            .await\n            .unwrap();\n        assert_eq!(res.status(), StatusCode::OK);\n\n        let bytes = res.into_body().collect().await.unwrap().to_bytes();\n        let product: serde_json::Value = serde_json::from_slice(&amp;bytes).unwrap();\n        assert_eq!(product[\"name\"], \"Arabic coffee\");\n    }\n\n    #[tokio::test]\n    async fn rejects_invalid_price() {\n        let res = app(AppState::default())\n            .oneshot(post_json(\"/products\", r#\"{\"name\":\"Tea\",\"price_cents\":0}\"#))\n            .await\n            .unwrap();\n        assert_eq!(res.status(), StatusCode::UNPROCESSABLE_ENTITY);\n    }\n\n    #[tokio::test]\n    async fn missing_product_is_404() {\n        let res = app(AppState::default())\n            .oneshot(Request::get(\"/products/42\").body(Body::empty()).unwrap())\n            .await\n            .unwrap();\n        assert_eq!(res.status(), StatusCode::NOT_FOUND);\n    }\n}</code></pre><p><code>oneshot</code> يأخذ الـ router بالقيمة، لذلك يستخدم الاستدعاء الأول <code>app.clone()</code>. النسخ رخيص لأن الحالة بداخله <code>Arc</code>، فيرى الاستدعاء الثاني المنتج الذي أنشأه الأول.</p><h2 id=\"step-8-run\">الخطوة ٨: التشغيل والتجربة</h2><pre><code class=\"language-bash\">cargo test\ncargo run\n\n# in a second terminal\ncurl -i -X POST localhost:3000/products \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"Arabic coffee\",\"price_cents\":4500}'\ncurl localhost:3000/products/1\ncurl -i localhost:3000/products/abc   # 400, path rejected by Path&lt;u64&gt;</code></pre><p>يجب أن ترى <code>201 Created</code>، ثم المنتج كـ JSON، ثم 400 للمعرف غير الرقمي. اضغط Ctrl+C فيطبع الخادم \"shutting down\" قبل أن يخرج.</p><h2 id=\"common-mistakes\">أخطاء شائعة</h2><ul><li><strong>صيغة المسار القديمة من 0.7.</strong> مسارات مثل <code>/products/:id</code> تأتي من شروحات قديمة. Axum 0.8 يستخدم <code>/products/{id}</code> ويرفض الصيغة القديمة عند تسجيل المسار.</li><li><strong>وضع Json قبل غيره.</strong> جسم الطلب يُقرأ مرة واحدة، لذلك <code>Json</code> يأتي أخيراً. رسالة المترجم هنا طويلة، والحل إعادة ترتيب المعاملات.</li><li><strong>غياب Content-Type.</strong> الـ extractor <code>Json</code> يرجع 415 إذا لم يرسل الطلب <code>Content-Type: application/json</code>. افحص العميل قبل أن تفحص الـ handler.</li><li><strong>حجز قفل std عبر .await.</strong> بقاء قفل من <code>std::sync</code> حياً عبر <code>.await</code> يجعل الـ future غير <code>Send</code> فيرفضه axum. حرر القفل أولاً، أو استخدم <code>tokio::sync::RwLock</code> إذا كان لا بد من الانتظار وهو محجوز.</li><li><strong>نسيان خاصية util في tower.</strong> بدون <code>features = [\"util\"]</code> لا يوجد <code>ServiceExt::oneshot</code>.</li></ul><p>الخطوات التالية: استبدل الـ map في الذاكرة بـ <code>sqlx</code> وpool لـ Postgres داخل الحالة، وأضف <code>tower-http</code> للتتبع والمهلات، وأضف حالة في <code>AppError</code> لأخطاء قاعدة البيانات. وإذا أردت مساعدة في تحديد أي جزء من نظامك يستحق Rust وأيه يبقى في Laravel أو .NET أو Go، اطلع على <a href=\"/ar/services/\">خدماتي</a>.</p>",
+    "faq": [
+      {
+        "q": "أي إصدار من axum يستخدم هذا الشرح؟",
+        "a": "axum 0.8 مع tokio 1. أوضح تغيير عن 0.7 هو صيغة المسار: {id} بدل :id."
+      },
+      {
+        "q": "كيف أشارك الحالة بين handlers في axum؟",
+        "a": "ضعها في struct يطبق Clone، وغلف البيانات القابلة للتعديل بـ Arc مع قفل، ومررها عبر Router::with_state، واقرأها بالـ extractor State في كل handler."
+      },
+      {
+        "q": "كيف أرجع أخطاء مخصصة من handler في axum؟",
+        "a": "أرجع Result<T, AppError> وطبق IntoResponse على AppError، واربط كل حالة برمز حالة وجسم JSON."
+      },
+      {
+        "q": "لماذا يرجع handler الـ Json عندي الخطأ 415؟",
+        "a": "الطلب لم يرسل Content-Type: application/json، والـ extractor Json يشترطه."
+      },
+      {
+        "q": "كيف أختبر router في axum؟",
+        "a": "استدعِ router.oneshot(request) من tower::ServiceExt بعد تفعيل خاصية util، ثم اقرأ الجسم بـ http_body_util::BodyExt::collect. لا تحتاج خادماً ولا منفذاً."
+      }
+    ]
+  }
+}
