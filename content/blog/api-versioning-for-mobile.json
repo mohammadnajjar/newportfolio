@@ -18,8 +18,8 @@
   ],
   "en": {
     "title": "API versioning for mobile apps: design an API your app can outlive",
-    "excerpt": "Web clients update when you deploy. Mobile clients update when the user feels like it — sometimes never. That one difference should change how you design every endpoint, and usually doesn't.",
-    "metaDescription": "Web clients update when you deploy. Mobile clients update when the user feels like it — sometimes never.",
+    "excerpt": "Web clients update when you deploy. Mobile clients update when the user feels like it, sometimes never. That one difference should change how you design every endpoint, and usually doesn't.",
+    "metaDescription": "API versioning for mobile apps: web clients update when you deploy, mobile clients when the user feels like it, sometimes never. Design for that.",
     "category": "Architecture",
     "thumbLabel": "API",
     "tags": [
@@ -28,7 +28,7 @@
       "Mobile",
       "Versioning"
     ],
-    "lead": "Eighteen months after launch, 6% of active users were still on a version we shipped in the first quarter. They were not going to update. The API had to keep working for them, and the code had to stay maintainable for us. Here is how I design for that from the start.",
+    "lead": "Eighteen months after launch, 6% of active users were still on a version we shipped in the first quarter. They were not going to update. The API had to keep working for them, and the code had to stay maintainable for us. Here is how I approach API versioning for mobile apps from the start.",
     "toc": [
       {
         "id": "the-tail",
@@ -81,8 +81,8 @@
   },
   "ar": {
     "title": "إدارة إصدارات الواجهة البرمجية لتطبيقات الجوال: API يعيش أطول من تطبيقك",
-    "excerpt": "عملاء الويب يتحدّثون حين تنشر. عملاء الجوال يتحدّثون حين يرغبون — وأحياناً أبداً. هذا الفرق وحده ينبغي أن يغيّر طريقة تصميمك لكل نقطة نهاية، وعادةً لا يفعل.",
-    "metaDescription": "عملاء الويب يتحدّثون حين تنشر. عملاء الجوال يتحدّثون حين يرغبون — وأحياناً أبداً. هذا الفرق وحده ينبغي أن يغيّر طريقة تصميمك لكل نقطة نهاية، وعادةً لا…",
+    "excerpt": "عملاء الويب يتحدّثون حين تنشر. عملاء الجوال يتحدّثون حين يرغبون، وأحياناً لا يتحدّثون أبداً. هذا الفرق وحده ينبغي أن يغيّر طريقة تصميمك لكل نقطة نهاية، وعادةً لا يفعل.",
+    "metaDescription": "إدارة إصدارات الواجهة البرمجية لتطبيقات الجوال: عملاء الويب يتحدّثون حين تنشر، وعملاء الجوال حين يرغبون، وأحياناً لا يتحدّثون أبداً.",
     "category": "المعمارية",
     "thumbLabel": "API",
     "tags": [
@@ -91,7 +91,7 @@
       "الجوال",
       "الإصدارات"
     ],
-    "lead": "بعد ثمانية عشر شهراً من الإطلاق، كان ٦٪ من المستخدمين النشطين ما يزالون على نسخة أطلقناها في الربع الأول. لم يكونوا سيحدّثون. كان على الواجهة أن تبقى تعمل لهم، وعلى الكود أن يبقى قابلاً للصيانة لنا. هكذا أصمّم لذلك من البداية.",
+    "lead": "بعد ثمانية عشر شهراً من الإطلاق، كان ٦٪ من المستخدمين النشطين ما يزالون على نسخة أطلقناها في الربع الأول. لم يكونوا سيحدّثون. كان على الواجهة أن تبقى تعمل لهم، وعلى الكود أن يبقى قابلاً للصيانة لنا. هذه هي المهمة الحقيقية لإدارة إصدارات الواجهة البرمجية لتطبيقات الجوال، وهكذا أصمّم لها من البداية.",
     "toc": [
       {
         "id": "the-tail",

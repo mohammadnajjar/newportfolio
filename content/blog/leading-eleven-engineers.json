@@ -17,15 +17,15 @@
   ],
   "en": {
     "title": "Tech lead managing an engineering team: eleven engineers, no PM hat",
-    "excerpt": "I still write code every day. Here's how I organize my week, protect maker-time, and still review every PR that matters — without becoming the bottleneck.",
-    "metaDescription": "I still write code every day. Here's how I organize my week, protect maker-time, and still review every PR that matters — without becoming the bottleneck.",
+    "excerpt": "I still write code every day. Here's how I organize my week, protect maker-time, and still review every PR that matters, without becoming the bottleneck.",
+    "metaDescription": "I still write code every day. Here's how I organize my week, protect maker-time, and still review every PR that matters, without becoming the bottleneck.",
     "category": "Leadership",
     "thumbLabel": "Team",
     "tags": [
       "Leadership",
       "Engineering Management"
     ],
-    "lead": "I lead an eleven-person engineering team and I still write code every day. Barely possible, daily fight against drift — but it works because I've cut things that look like the job but aren't. Here's the calendar, the rituals, and the hiring filter that keep both halves honest.",
+    "lead": "As a tech lead managing an engineering team of eleven, I still write code every day. Barely possible, daily fight against drift — but it works because I've cut things that look like the job but aren't. Here's the calendar, the rituals, and the hiring filter that keep both halves honest.",
     "toc": [
       {
         "id": "rule-one",
@@ -87,7 +87,7 @@
       "إدارة الهندسة",
       "قائد تقني"
     ],
-    "lead": "أقود فريقاً من أحد عشر مهندساً وما زلت أكتب كوداً كل يوم. الأمر صعب ويحتاج انتباهاً يومياً كي لا أنجرف نحو الإدارة، وينجح لأنني حذفت أشياء تبدو من صلب الوظيفة وهي ليست كذلك. هذا هو التقويم والطقوس وفلتر التوظيف.",
+    "lead": "أمارس قيادة فريق هندسي كقائد تقني لأحد عشر مهندساً، وما زلت أكتب كوداً كل يوم. الأمر صعب ويحتاج انتباهاً يومياً كي لا أنجرف نحو الإدارة، وينجح لأنني حذفت أشياء تبدو من صلب الوظيفة وهي ليست كذلك. هذا هو التقويم والطقوس وفلتر التوظيف.",
     "toc": [
       {
         "id": "rule-one",

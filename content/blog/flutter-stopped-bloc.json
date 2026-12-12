@@ -27,7 +27,7 @@
       "Riverpod",
       "State Management"
     ],
-    "lead": "I shipped four production Flutter apps with Bloc, taught it to two juniors, wrote a team style guide. Then on the last three apps I switched to Riverpod plus a thin Controller layer — and the codebase shrunk 60%. Here's what stopped working, and what replaced it.",
+    "lead": "I shipped four production Flutter apps with Bloc, taught it to two juniors, wrote a team style guide. Then on the last three apps I switched to Riverpod plus a thin Controller layer — and the codebase shrunk 60%. That is my Flutter Bloc vs Riverpod verdict. Here's what stopped working, and what replaced it.",
     "toc": [
       {
         "id": "what-bloc-was-good-at",
@@ -85,7 +85,7 @@
       "Riverpod",
       "إدارة الحالة"
     ],
-    "lead": "أطلقت أربعة تطبيقات Flutter إنتاجية بـ Bloc، ثم انتقلت في آخر ثلاثة إلى Riverpod مع طبقة Controller رفيعة، فتقلّص الكود ٦٠٪. السبب: boilerplate ثقيل، وتبعيات معقدة بين الـ Blocs، ونموذج ذهني أكبر من حاجة الفريق.",
+    "lead": "حسمت سؤال Flutter Bloc أم Riverpod بالتجربة: أطلقت أربعة تطبيقات Flutter إنتاجية بـ Bloc، ثم انتقلت في آخر ثلاثة إلى Riverpod مع طبقة Controller رفيعة، فتقلّص الكود ٦٠٪. السبب: boilerplate ثقيل، وتبعيات معقدة بين الـ Blocs، ونموذج ذهني أكبر من حاجة الفريق.",
     "toc": [
       {
         "id": "what-bloc-was-good-at",

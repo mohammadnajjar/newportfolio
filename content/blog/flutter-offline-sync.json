@@ -25,7 +25,7 @@
       "Mobile",
       "Offline"
     ],
-    "lead": "Drivers go underground. Delivery riders lose signal for 40 minutes. The naive cache-and-retry approach corrupts data. After three production sync layers — and one painful rewrite — here's the conflict-resolution model I trust on every mobile project now.",
+    "lead": "Drivers go underground. Delivery riders lose signal for 40 minutes. The naive cache-and-retry approach corrupts data. After three production Flutter offline-first sync layers, and one painful rewrite, here's the conflict-resolution model I trust on every mobile project now.",
     "toc": [
       {
         "id": "model",
@@ -87,7 +87,7 @@
       "جوال",
       "دون اتصال"
     ],
-    "lead": "اعتبر كل إجراء للمستخدم حدثاً يُحفظ محلياً في SQLite بمعرّف UUID، ثم يرسله عامل مزامنة على دفعات. الخادم يحدد الترتيب بوقته، والأحداث المكررة لا تُعالج مرتين، والتعارضات تظهر لشخص يحلها بدل أن تُدفن بصمت.",
+    "lead": "في مزامنة Flutter دون اتصال، اعتبر كل إجراء للمستخدم حدثاً يُحفظ محلياً في SQLite بمعرّف UUID، ثم يرسله عامل مزامنة على دفعات. الخادم يحدد الترتيب بوقته، والأحداث المكررة لا تُعالج مرتين، والتعارضات تظهر لشخص يحلها بدل أن تُدفن بصمت.",
     "toc": [
       {
         "id": "model",

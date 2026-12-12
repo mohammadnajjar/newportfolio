@@ -28,7 +28,7 @@
       "Architecture",
       "Strategy"
     ],
-    "lead": "I have been called in for the rewrite conversation maybe twenty times. I have recommended a full rewrite twice. Both were right. Here is the process I use to tell those two apart from the other eighteen — and what I do instead the rest of the time.",
+    "lead": "I have been called in to decide whether to rewrite or refactor legacy code maybe twenty times. I have recommended a full rewrite twice. Both were right. Here is the process I use to tell those two apart from the other eighteen — and what I do instead the rest of the time.",
     "toc": [
       {
         "id": "the-meeting",
@@ -95,7 +95,7 @@
       "المعمارية",
       "الاستراتيجية"
     ],
-    "lead": "استُدعيت إلى محادثة إعادة الكتابة نحو عشرين مرة. أوصيت بإعادة كتابة كاملة مرتين. وكانت الاثنتان صحيحتين. هذه هي العملية التي أستخدمها لتمييز تلك المرتين عن الثماني عشرة الأخرى — وما أفعله بدلاً من ذلك في بقية الحالات.",
+    "lead": "استُدعيت نحو عشرين مرة لأجيب عن سؤال: إعادة كتابة أم إعادة هيكلة الكود القديم؟ أوصيت بإعادة كتابة كاملة مرتين. وكانت الاثنتان صحيحتين. هذه هي العملية التي أستخدمها لتمييز تلك المرتين عن الثماني عشرة الأخرى — وما أفعله بدلاً من ذلك في بقية الحالات.",
     "toc": [
       {
         "id": "the-meeting",

@@ -17,8 +17,8 @@
   ],
   "en": {
     "title": "Payment gateway integration in the Gulf: what nobody tells you",
-    "excerpt": "The integration takes a week. The merchant account takes six. Here is the part of regional payments that lives outside the SDK — schemes, 3-D Secure, reconciliation, VAT, and the failure modes that only show up in production.",
-    "metaDescription": "The integration takes a week. The merchant account takes six. Here is the part of regional payments that lives outside the SDK — schemes, 3-D Secure…",
+    "excerpt": "The integration takes a week. The merchant account takes six. Here is the part of regional payments that lives outside the SDK: schemes, 3-D Secure, reconciliation, VAT, and the failure modes that only show up in production.",
+    "metaDescription": "Payment gateway integration in the Gulf: the integration takes a week, the merchant account takes six. Schemes, 3-D Secure, reconciliation and VAT.",
     "category": "Architecture",
     "thumbLabel": "Payments",
     "tags": [
@@ -28,7 +28,7 @@
       "Compliance",
       "Architecture"
     ],
-    "lead": "I have shipped payments for SaaS products, marketplaces and a delivery platform across the UAE and Saudi. The code is the easy part. What costs teams their launch date is everything around it — and almost none of it is in the documentation.",
+    "lead": "I have shipped payments for SaaS products, marketplaces and a delivery platform across the UAE and Saudi. In payment gateway integration in the Gulf, the code is the easy part. What costs teams their launch date is everything around it — and almost none of it is in the documentation.",
     "toc": [
       {
         "id": "first-decline",
@@ -85,8 +85,8 @@
   },
   "ar": {
     "title": "ربط بوابات الدفع في الخليج: ما لا يخبرك به أحد قبل أول عملية حقيقية",
-    "excerpt": "الربط التقني يستغرق أسبوعاً. حساب التاجر يستغرق ستة. هذا هو الجزء من المدفوعات الإقليمية الذي يعيش خارج الـ SDK — الشبكات، و3-D Secure، والتسوية، وضريبة القيمة المضافة، وأنماط الفشل التي لا تظهر إلا في الإنتاج.",
-    "metaDescription": "الربط التقني يستغرق أسبوعاً. حساب التاجر يستغرق ستة. هذا هو الجزء من المدفوعات الإقليمية الذي يعيش خارج الـ SDK — الشبكات، و3-D Secure، والتسوية، وضريبة…",
+    "excerpt": "الربط التقني يستغرق أسبوعاً. حساب التاجر يستغرق ستة. هذا هو الجزء من المدفوعات الإقليمية الذي يعيش خارج الـ SDK: الشبكات، و3-D Secure، والتسوية، وضريبة القيمة المضافة، وأنماط الفشل التي لا تظهر إلا في الإنتاج.",
+    "metaDescription": "ربط بوابات الدفع في الخليج: الربط التقني يستغرق أسبوعاً وحساب التاجر ستة. الشبكات، و3-D Secure، والتسوية، وضريبة القيمة المضافة.",
     "category": "المعمارية",
     "thumbLabel": "المدفوعات",
     "tags": [
@@ -96,7 +96,7 @@
       "الامتثال",
       "المعمارية"
     ],
-    "lead": "أطلقت أنظمة دفع لمنتجات SaaS ومنصّات وسيطة ومنصّة توصيل في الإمارات والسعودية. الكود هو الجزء السهل. ما يكلّف الفرق موعد إطلاقها هو كل ما حوله — ولا شيء منه تقريباً موجود في التوثيق.",
+    "lead": "أطلقت أنظمة دفع لمنتجات SaaS ومنصّات وسيطة ومنصّة توصيل في الإمارات والسعودية. وفي ربط بوابات الدفع في الخليج، الكود هو الجزء السهل. ما يكلّف الفرق موعد إطلاقها هو كل ما حوله — ولا شيء منه تقريباً موجود في التوثيق.",
     "toc": [
       {
         "id": "first-decline",

@@ -16,7 +16,7 @@
     "legacy"
   ],
   "en": {
-    "title": "IoT event ingestion with Laravel queues: 58k events a day, none dropped",
+    "title": "IoT event ingestion with Laravel queues: 58k events/day, none dropped",
     "excerpt": "MQTT into a queue worker cluster, idempotent writes, and a dead-letter strategy that actually gets read. The boring architecture that made regulatory audit possible.",
     "metaDescription": "MQTT into a queue worker cluster, idempotent writes, and a dead-letter strategy that actually gets read.",
     "category": "Architecture",
@@ -27,7 +27,7 @@
       "MQTT",
       "Laravel"
     ],
-    "lead": "58,000 events a day from waste-management sensors, regulators watching, contractual SLA that says we don't drop. After 90 days: 5.18 million events ingested, zero dropped, 99.97% uptime. The architecture isn't clever — it's the boring version, with every place I've watched a clever version fail removed.",
+    "lead": "58,000 events a day from waste-management sensors, regulators watching, contractual SLA that says we don't drop. After 90 days: 5.18 million events ingested, zero dropped, 99.97% uptime. This IoT event ingestion with Laravel queues isn't clever: it's the boring version, with every place I've watched a clever version fail removed.",
     "toc": [
       {
         "id": "problem",
@@ -94,7 +94,7 @@
       "MQTT",
       "Laravel"
     ],
-    "lead": "٥٨ ألف حدث يومياً من حساسات إدارة النفايات، وجهات تنظيمية تراقب، وSLA يمنع الإسقاط. بعد ٩٠ يوماً: ٥.١٨ مليون حدث مستقبَل، وصفر مُسقَط، وتوفر ٩٩.٩٧٪. المعمارية ليست ذكية، بل مملة عن قصد، وقد حذفت منها كل نقطة رأيت فيها حلاً ذكياً ينهار.",
+    "lead": "٥٨ ألف حدث يومياً من حساسات إدارة النفايات، وجهات تنظيمية تراقب، وSLA يمنع الإسقاط. بعد ٩٠ يوماً: ٥.١٨ مليون حدث مستقبَل، وصفر مُسقَط، وتوفر ٩٩.٩٧٪. معمارية استقبال أحداث IoT عبر طوابير Laravel هنا ليست ذكية، بل مملة عن قصد، وقد حذفت منها كل نقطة رأيت فيها حلاً ذكياً ينهار.",
     "toc": [
       {
         "id": "problem",

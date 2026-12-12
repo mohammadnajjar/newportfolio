@@ -17,7 +17,7 @@
     "legacy"
   ],
   "en": {
-    "title": "Zero-downtime database migrations: changing a 40-million-row MySQL table",
+    "title": "Zero-downtime database migrations on a 40-million-row MySQL table",
     "excerpt": "Most teams schedule a maintenance window because one ALTER TABLE scares them. It does not have to. Expand-contract, online DDL, chunked backfills, and the deploy order that makes rollback boring.",
     "metaDescription": "Most teams schedule a maintenance window because one ALTER TABLE scares them. It does not have to. Expand-contract, online DDL, chunked backfills, and…",
     "category": "Performance",
@@ -28,7 +28,7 @@
       "Laravel",
       "Deployment"
     ],
-    "lead": "The migration ran for 47 minutes and held a metadata lock the entire time. Every write to the table queued behind it. The app was up, the health check was green, and nothing worked. Here is how I have done it since.",
+    "lead": "The migration ran for 47 minutes and held a metadata lock the entire time. Every write to the table queued behind it. The app was up, the health check was green, and nothing worked. Here is how I have run zero-downtime database migrations since.",
     "toc": [
       {
         "id": "the-lock",
@@ -91,7 +91,7 @@
       "Laravel",
       "النشر"
     ],
-    "lead": "استمرت عملية التعديل ٤٧ دقيقة واحتفظت بقفل بيانات وصفية طوال الوقت. كل عملية كتابة على الجدول اصطفّت خلفها. التطبيق كان يعمل، وفحص الصحة كان أخضر، ولا شيء كان يعمل. هكذا أفعلها منذ ذلك اليوم.",
+    "lead": "استمرت عملية التعديل ٤٧ دقيقة واحتفظت بقفل بيانات وصفية طوال الوقت. كل عملية كتابة على الجدول اصطفّت خلفها. التطبيق كان يعمل، وفحص الصحة كان أخضر، ولا شيء كان يعمل. ومنذ ذلك اليوم، هكذا أنفّذ ترحيل قاعدة البيانات دون توقف.",
     "toc": [
       {
         "id": "the-lock",
