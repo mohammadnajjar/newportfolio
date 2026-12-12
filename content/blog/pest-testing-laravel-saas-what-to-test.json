@@ -1,0 +1,163 @@
+{
+  "slug": "pest-testing-laravel-saas-what-to-test",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 4,
+  "tone": "tone-ink",
+  "filterTags": [
+    "architecture",
+    "laravel",
+    "performance"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "pest testing laravel saas",
+    "ar": "اختبارات Pest في لارافيل"
+  },
+  "sources": [
+    {
+      "title": "Pest: Architecture Testing",
+      "url": "https://pestphp.com/docs/arch-testing"
+    },
+    {
+      "title": "Pest: Optimizing Tests (parallel, profile, sharding)",
+      "url": "https://pestphp.com/docs/optimizing-tests"
+    },
+    {
+      "title": "Laravel 12.x: Testing: Getting Started",
+      "url": "https://laravel.com/docs/12.x/testing"
+    }
+  ],
+  "basedOn": [
+    "private client projects: several Laravel SaaS products sharing one modular foundation, 720+ Pest tests in total",
+    "Pest and Laravel testing docs"
+  ],
+  "en": {
+    "title": "Pest testing Laravel SaaS: what 720+ tests actually protect",
+    "excerpt": "Across several Laravel SaaS products I run 720+ Pest tests. Most of the value sits in four areas: money, permissions, tenancy boundaries and state machines. Here is what I test, what I skip and how CI stays fast.",
+    "metaDescription": "Pest testing Laravel SaaS in practice: what to test (money, permissions, tenancy, state machines), what to skip, architecture tests and fast CI.",
+    "category": "Laravel",
+    "thumbLabel": "Pest tests",
+    "tags": [
+      "Pest",
+      "Laravel",
+      "Testing",
+      "SaaS",
+      "CI"
+    ],
+    "lead": "For Pest testing in a Laravel SaaS, spend your tests where a bug costs money or trust: money calculations, permissions, tenant boundaries and state machines. Add architecture tests so modules stay apart, skip tests of framework behaviour, and run the suite in parallel and in shards so CI stays fast.",
+    "toc": [
+      {
+        "id": "coverage-is-not-the-goal",
+        "label": "Coverage is not the goal"
+      },
+      {
+        "id": "four-areas",
+        "label": "The four areas I always test"
+      },
+      {
+        "id": "what-i-skip",
+        "label": "What I deliberately skip"
+      },
+      {
+        "id": "architecture-tests",
+        "label": "Architecture tests that keep modules apart"
+      },
+      {
+        "id": "fast-ci",
+        "label": "Keeping CI fast"
+      },
+      {
+        "id": "what-went-wrong",
+        "label": "What went wrong"
+      }
+    ],
+    "body": "<p>Pest testing Laravel SaaS products is not about a coverage number. Across several products I now maintain 720+ Pest tests, and I could delete a third of them without losing sleep. The rest I would defend in any code review. The difference is simple: the tests that matter protect money, access and data boundaries.</p><h2 id=\"coverage-is-not-the-goal\">Coverage is not the goal</h2><p>Laravel's own docs say most of your tests should be feature tests, because they give the most confidence that the whole system works. I agree, with one addition: a feature test is only worth writing if its failure would hurt someone. A green test that checks a getter protects nothing.</p><p>Laravel can enforce a minimum with <code>--coverage --min=</code>, and I use it as a floor, not a target. See the <a href=\"https://laravel.com/docs/12.x/testing\">Laravel testing docs</a>. A floor catches a module that was shipped with no tests at all. It does not tell me the right things are covered.</p><h2 id=\"four-areas\">The four areas I always test</h2><h3>1. Money</h3><p>Totals, tax, discounts, rounding, refunds, proration. I use plain unit tests with datasets, because the inputs are numbers and the expected outputs are numbers. Every bug that ever reached production in this area becomes a dataset row. Amounts are integers in minor units, and one test asserts that no code path produces a float.</p><h3>2. Permissions</h3><p>Every policy and every route gets a test for the role that should pass and the role that should not. The second one matters more. I write them as a matrix: roles on one axis, actions on the other, one dataset. Adding a new role forces someone to fill in a new column.</p><h3>3. Tenancy boundaries</h3><p>This is the test I would never ship without. Create two tenants, create data in each, act as tenant A, and assert that tenant B's records are invisible in lists, direct lookups, exports, queued jobs and signed URLs. In a multi-tenant product (see <a href=\"/blog/multi-tenant-laravel/\">the pattern I'd use every time</a>) a leak is the failure that ends the contract. So the test hits every entry point, not just the controller.</p><pre><code>it('never leaks invoices across tenants', function () {\n    [$a, $b] = Tenant::factory()->count(2)->create();\n    $invoice = Invoice::factory()->for($b)->create();\n\n    actingAsTenantUser($a)\n        ->getJson(&quot;/api/invoices/{$invoice->id}&quot;)\n        ->assertNotFound();\n});</code></pre><p>I return 404, not 403. A 403 confirms the record exists.</p><h3>4. State machines</h3><p>Orders, invoices, subscriptions and onboarding flows all have states. I test every allowed transition and, more importantly, a table of forbidden ones: a paid invoice cannot go back to draft, a cancelled order cannot ship. A dataset of from-state and to-state pairs is short to write and catches the bugs that otherwise surface as a support ticket three weeks later.</p><h2 id=\"what-i-skip\">What I deliberately skip</h2><ul><li><strong>Framework behaviour.</strong> I do not test that Eloquent saves a model or that validation <code>required</code> rejects an empty value.</li><li><strong>Simple CRUD with no rules.</strong> One smoke test per resource is enough.</li><li><strong>Blade markup.</strong> I assert on the data and the status code, not on HTML strings.</li><li><strong>Mocks of my own classes.</strong> If I mock the thing I wrote, the test checks my mock. I fake the edges instead: HTTP, mail, storage, queues.</li></ul><p>Skipping these is what keeps the suite readable. A suite nobody wants to open is a suite nobody maintains.</p><h2 id=\"architecture-tests\">Architecture tests that keep modules apart</h2><p>Several of my products share a modular foundation (see <a href=\"/blog/laravel-modular-monolith-vertical-saas/\">the modular monolith post</a>). Modules drift toward each other unless something stops them. Code review does not, at 6 pm on a Friday. Pest's <a href=\"https://pestphp.com/docs/arch-testing\">architecture testing</a> does.</p><pre><code>arch('billing does not reach into other modules')\n    ->expect('Modules\\\\Billing')\n    ->not->toUse(['Modules\\\\Inventory', 'Modules\\\\Crm']);\n\narch('domain code stays framework-light')\n    ->expect('Modules\\\\Billing\\\\Domain')\n    ->not->toUse('Illuminate\\\\Http');\n\narch()->preset()->php();\narch()->preset()->security();</code></pre><p>The rules I keep: modules may only talk through contracts or events, domain namespaces never import HTTP classes, no debug helpers like <code>dd</code> or <code>dump</code>, strict types everywhere, and models are used only inside their own module. Pest also ships <code>php</code>, <code>security</code>, <code>laravel</code> and <code>strict</code> presets, which are a cheap start. Each of these tests runs in milliseconds because it reads code and boots nothing.</p><h2 id=\"fast-ci\">Keeping CI fast</h2><p>Slow suites get skipped. Four habits keep mine usable:</p><ol><li><strong>Parallel by default.</strong> <code>php artisan test --parallel</code> needs <code>brianium/paratest</code> and gives each process its own database, as the Laravel docs describe. It only works if tests are isolated, so no test may depend on another's data or order. Pest has the same option in its <a href=\"https://pestphp.com/docs/optimizing-tests\">optimization guide</a>.</li><li><strong>Profile regularly.</strong> <code>--profile</code> lists the slowest tests. It usually points to a factory that creates ten related records when the test needs one.</li><li><strong>Shard in CI.</strong> Pest can split the suite by recorded run time: generate <code>tests/.pest/shards.json</code> with <code>--update-shards</code>, commit it, then run <code>--shard=1/4</code> per job.</li><li><strong>Cache config.</strong> Laravel boots the app for each test, so the <code>WithCachedConfig</code> trait saves repeated config loading.</li></ol><p>Architecture tests and pure unit tests run first. If a module boundary is broken, the pipeline fails in seconds, before any database is created.</p><h2 id=\"what-went-wrong\">What went wrong</h2><p>Two honest failures. First, early on I used shared seeders in feature tests. Parallel runs then produced flaky failures that only appeared in CI. I moved to factories created inside each test. Second, I wrote tenancy tests only for HTTP routes. A queued job ran without a tenant context and processed the wrong scope in staging. Now the tenancy suite includes jobs, notifications and scheduled commands. See also <a href=\"/blog/laravel-queues-that-dont-lie/\">the queue rules post</a>.</p><p>If you want a second pair of eyes on a Laravel test strategy, see my <a href=\"/services/\">services</a> or <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "How many tests does a Laravel SaaS need?",
+        "a": "There is no useful number. Cover money, permissions, tenant isolation and state transitions thoroughly, and keep a smoke test for the rest. My products total 720+ tests, but the value sits in a few hundred."
+      },
+      {
+        "q": "Should I use Pest or PHPUnit for Laravel?",
+        "a": "Laravel supports both out of the box. I use Pest for shorter syntax, datasets and built-in architecture tests. The tests run on PHPUnit underneath, so you can mix both."
+      },
+      {
+        "q": "What are Pest architecture tests used for?",
+        "a": "They assert structural rules on your code, such as module A must not use module B, domain code must not import HTTP classes, or all files use strict types. They run fast because they do not boot the application."
+      },
+      {
+        "q": "How do I keep a Laravel test suite fast in CI?",
+        "a": "Run it in parallel with paratest, profile slow tests, use Pest's time-balanced sharding across CI jobs, cache config in tests and run architecture tests first."
+      },
+      {
+        "q": "How do I test tenant isolation in Laravel?",
+        "a": "Create two tenants with data, act as the first, and assert the second tenant's records are not reachable through lists, direct IDs, exports, jobs or signed URLs. Return 404 rather than 403."
+      }
+    ]
+  },
+  "ar": {
+    "title": "اختبارات Pest في لارافيل: ماذا تحمي 720 اختبارًا في منتجات SaaS",
+    "excerpt": "أدير أكثر من 720 اختبار Pest عبر عدة منتجات SaaS على لارافيل. القيمة الحقيقية في أربعة مواضع: المال والصلاحيات وحدود المستأجرين وآلات الحالة. هنا ما أختبره وما أتركه وكيف يبقى CI سريعًا.",
+    "metaDescription": "اختبارات Pest في لارافيل لمنتجات SaaS: ماذا تختبر (المال، الصلاحيات، العزل بين المستأجرين، الحالات)، وما تتركه، واختبارات المعمارية وCI سريع.",
+    "category": "Laravel",
+    "thumbLabel": "اختبارات Pest",
+    "tags": [
+      "Pest",
+      "Laravel",
+      "اختبار البرمجيات",
+      "SaaS",
+      "CI"
+    ],
+    "lead": "في اختبارات Pest في لارافيل لمنتج SaaS، ضع جهدك حيث يكلّف الخطأ مالًا أو ثقة: حسابات المال، والصلاحيات، وحدود المستأجرين، وآلات الحالة. أضف اختبارات معمارية تُبقي الوحدات منفصلة، واترك اختبار سلوك الإطار نفسه، وشغّل الاختبارات بالتوازي وعلى شرائح ليبقى CI سريعًا.",
+    "toc": [
+      {
+        "id": "coverage-is-not-the-goal",
+        "label": "التغطية ليست الهدف"
+      },
+      {
+        "id": "four-areas",
+        "label": "أربعة مواضع أختبرها دائمًا"
+      },
+      {
+        "id": "what-i-skip",
+        "label": "ما أتركه عمدًا"
+      },
+      {
+        "id": "architecture-tests",
+        "label": "اختبارات معمارية تفصل الوحدات"
+      },
+      {
+        "id": "fast-ci",
+        "label": "إبقاء CI سريعًا"
+      },
+      {
+        "id": "what-went-wrong",
+        "label": "ما الذي فشل"
+      }
+    ],
+    "body": "<p>اختبارات Pest في لارافيل لا تدور حول رقم التغطية. أصون اليوم أكثر من 720 اختبارًا عبر عدة منتجات SaaS، ويمكنني حذف ثلثها دون قلق. أما الباقي فأدافع عنه في أي مراجعة كود. الفرق بسيط: الاختبارات المهمة تحمي المال والوصول وحدود البيانات.</p><h2 id=\"coverage-is-not-the-goal\">التغطية ليست الهدف</h2><p>توثيق لارافيل نفسه يقول إن أغلب اختباراتك يجب أن تكون Feature tests لأنها تعطي أعلى ثقة بأن النظام يعمل ككل. أتفق، وأضيف: لا تكتب اختبارًا إلا إذا كان فشله سيؤذي أحدًا. اختبار أخضر يتحقق من getter لا يحمي شيئًا.</p><p>يستطيع لارافيل فرض حد أدنى عبر <code>--coverage --min=</code> كما في <a href=\"https://laravel.com/docs/12.x/testing\">توثيق اختبارات لارافيل</a>. أستخدمه كأرضية لا كهدف. الأرضية تكشف وحدة وصلت دون أي اختبار، لكنها لا تخبرني إن كانت الأمور الصحيحة مغطاة.</p><h2 id=\"four-areas\">أربعة مواضع أختبرها دائمًا</h2><h3>1. المال</h3><p>المجاميع والضريبة والخصومات والتقريب والاسترداد والتناسب الزمني. أستخدم unit tests عادية مع datasets لأن المدخلات أرقام والمخرجات أرقام. كل خطأ وصل إلى الإنتاج في هذا الجانب يصبح صفًّا جديدًا في الـ dataset. المبالغ أعداد صحيحة بأصغر وحدة نقدية، وهناك اختبار يؤكد أن أي مسار لا ينتج float.</p><h3>2. الصلاحيات</h3><p>كل policy وكل route له اختبار للدور الذي يجب أن ينجح واختبار للدور الذي يجب أن يُمنع. الثاني أهم. أكتبها كمصفوفة: الأدوار في محور والإجراءات في محور آخر ضمن dataset واحد. إضافة دور جديد تجبر أحدًا على ملء عمود جديد.</p><h3>3. حدود المستأجرين (tenancy)</h3><p>هذا اختبار لا أسلّم مشروعًا بدونه. أنشئ مستأجرين، وأنشئ بيانات لكل منهما، ونفّذ كأنك المستأجر A، وتأكد أن سجلات B غير مرئية في القوائم والبحث المباشر والتصدير والـ jobs والروابط الموقّعة. في منتج multi-tenant (راجع <a href=\"/ar/blog/multi-tenant-laravel/\">النمط الذي سأستخدمه في كل مرة</a>) التسريب هو الخطأ الذي ينهي العقد، لذلك يغطي الاختبار كل نقطة دخول وليس الـ controller فقط.</p><pre><code>it('never leaks invoices across tenants', function () {\n    [$a, $b] = Tenant::factory()->count(2)->create();\n    $invoice = Invoice::factory()->for($b)->create();\n\n    actingAsTenantUser($a)\n        ->getJson(&quot;/api/invoices/{$invoice->id}&quot;)\n        ->assertNotFound();\n});</code></pre><p>أُرجع 404 لا 403، لأن 403 يؤكد وجود السجل.</p><h3>4. آلات الحالة (state machines)</h3><p>الطلبات والفواتير والاشتراكات ومسارات التسجيل كلها لها حالات. أختبر كل انتقال مسموح، والأهم جدولًا بالانتقالات الممنوعة: فاتورة مدفوعة لا ترجع إلى مسودة، وطلب ملغى لا يُشحن. dataset من أزواج (من، إلى) قصيرة الكتابة وتلتقط أخطاء كانت ستظهر كتذكرة دعم بعد ثلاثة أسابيع.</p><h2 id=\"what-i-skip\">ما أتركه عمدًا</h2><ul><li><strong>سلوك الإطار.</strong> لا أختبر أن Eloquent يحفظ نموذجًا أو أن قاعدة <code>required</code> ترفض قيمة فارغة.</li><li><strong>CRUD بسيط بلا قواعد.</strong> يكفي smoke test واحد لكل resource.</li><li><strong>HTML في Blade.</strong> أتحقق من البيانات ورمز الحالة لا من نصوص HTML.</li><li><strong>mocks لكلاسات كتبتها أنا.</strong> إن عملت mock لما كتبته فالاختبار يفحص الـ mock. أستبدل الحواف فقط: HTTP والبريد والتخزين والـ queues.</li></ul><p>هذا الترك هو ما يُبقي المجموعة مقروءة. مجموعة اختبارات لا يريد أحد فتحها لن يصونها أحد.</p><h2 id=\"architecture-tests\">اختبارات معمارية تفصل الوحدات</h2><p>عدة منتجات عندي تشترك في أساس modular (راجع <a href=\"/ar/blog/laravel-modular-monolith-vertical-saas/\">مقال الـ modular monolith</a>). الوحدات تميل إلى الالتصاق ببعضها ما لم يمنعها شيء، ومراجعة الكود لا تمنعها مساء الخميس. <a href=\"https://pestphp.com/docs/arch-testing\">اختبارات المعمارية في Pest</a> تمنعها.</p><pre><code>arch('billing does not reach into other modules')\n    ->expect('Modules\\\\Billing')\n    ->not->toUse(['Modules\\\\Inventory', 'Modules\\\\Crm']);\n\narch('domain code stays framework-light')\n    ->expect('Modules\\\\Billing\\\\Domain')\n    ->not->toUse('Illuminate\\\\Http');\n\narch()->preset()->php();\narch()->preset()->security();</code></pre><p>القواعد التي أبقيها: الوحدات تتخاطب عبر contracts أو events فقط، ومساحات الـ domain لا تستورد كلاسات HTTP، ولا دوال تصحيح مثل <code>dd</code> و<code>dump</code>، وstrict types في كل مكان، والنماذج تُستخدم داخل وحدتها فقط. يوفر Pest أيضًا presets جاهزة: <code>php</code> و<code>security</code> و<code>laravel</code> و<code>strict</code>، وهي بداية رخيصة. كل اختبار منها يعمل في أجزاء من الثانية لأنه يقرأ الكود ولا يشغّل التطبيق.</p><h2 id=\"fast-ci\">إبقاء CI سريعًا</h2><p>المجموعات البطيئة يتجاهلها الفريق. أربع عادات تُبقي مجموعتي صالحة للاستخدام:</p><ol><li><strong>التوازي افتراضيًا.</strong> الأمر <code>php artisan test --parallel</code> يحتاج حزمة <code>brianium/paratest</code> ويعطي كل عملية قاعدة بيانات خاصة، كما يشرح توثيق لارافيل. ويعمل فقط إذا كانت الاختبارات معزولة: لا اختبار يعتمد على بيانات غيره أو ترتيبه. لدى Pest الخيار نفسه في <a href=\"https://pestphp.com/docs/optimizing-tests\">دليل التحسين</a>.</li><li><strong>قياس الأداء دوريًا.</strong> الخيار <code>--profile</code> يعرض أبطأ الاختبارات، وغالبًا يشير إلى factory تنشئ عشرة سجلات مرتبطة والاختبار يحتاج واحدًا.</li><li><strong>التقسيم (sharding) في CI.</strong> يقسّم Pest المجموعة حسب زمن التشغيل المسجّل: أنشئ <code>tests/.pest/shards.json</code> بالأمر <code>--update-shards</code> وثبّته في المستودع، ثم شغّل <code>--shard=1/4</code> في كل job.</li><li><strong>تخزين الإعدادات مؤقتًا.</strong> لارافيل يشغّل التطبيق لكل اختبار، والـ trait المسمّى <code>WithCachedConfig</code> يوفر تحميل الإعدادات المتكرر.</li></ol><p>اختبارات المعمارية والـ unit الخالصة تعمل أولًا. إذا انكسرت حدود وحدة يفشل الـ pipeline في ثوانٍ قبل إنشاء أي قاعدة بيانات.</p><h2 id=\"what-went-wrong\">ما الذي فشل</h2><p>فشلان صريحان. الأول: في البداية استخدمت seeders مشتركة في feature tests، فظهرت إخفاقات متقطعة في التشغيل المتوازي داخل CI فقط. انتقلت إلى factories تُنشأ داخل كل اختبار. الثاني: كتبت اختبارات العزل لمسارات HTTP فقط، فعمل job في الـ queue بدون سياق مستأجر وعالج نطاقًا خاطئًا في بيئة staging. اليوم تشمل اختبارات العزل الـ jobs والإشعارات والأوامر المجدولة. راجع أيضًا <a href=\"/ar/blog/laravel-queues-that-dont-lie/\">قواعد الـ queue</a>.</p><p>إن أردت مراجعة ثانية لاستراتيجية الاختبار في مشروع لارافيل، راجع <a href=\"/ar/services/\">الخدمات</a> أو <a href=\"/ar/contact/\">تواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "كم اختبارًا يحتاج منتج SaaS على لارافيل؟",
+        "a": "لا يوجد رقم مفيد. غطِّ المال والصلاحيات وعزل المستأجرين وانتقالات الحالة تغطية كاملة، واكتفِ بـ smoke test لبقية الأجزاء. مجموع منتجاتي أكثر من 720 اختبارًا، لكن القيمة الحقيقية في بضع مئات منها."
+      },
+      {
+        "q": "هل أستخدم Pest أم PHPUnit مع لارافيل؟",
+        "a": "لارافيل يدعم الاثنين جاهزين. أستخدم Pest لاختصار الكتابة والـ datasets واختبارات المعمارية المدمجة. وهو يعمل فوق PHPUnit فيمكنك الجمع بينهما."
+      },
+      {
+        "q": "ما فائدة اختبارات المعمارية في Pest؟",
+        "a": "تتحقق من قواعد بنيوية في الكود، مثل منع وحدة A من استخدام وحدة B، ومنع كود الـ domain من استيراد كلاسات HTTP، وفرض strict types. وهي سريعة لأنها لا تشغّل التطبيق."
+      },
+      {
+        "q": "كيف أبقي اختبارات لارافيل سريعة في CI؟",
+        "a": "شغّلها بالتوازي عبر paratest، وقِس أبطأ الاختبارات، واستخدم sharding في Pest موزعًا حسب الزمن على jobs متعددة، وخزّن الإعدادات مؤقتًا، وشغّل اختبارات المعمارية أولًا."
+      },
+      {
+        "q": "كيف أختبر عزل المستأجرين في لارافيل؟",
+        "a": "أنشئ مستأجرين لكل منهما بيانات، ونفّذ كالأول، وتأكد أن سجلات الثاني غير متاحة عبر القوائم والمعرّفات المباشرة والتصدير والـ jobs والروابط الموقّعة. أرجع 404 بدل 403."
+      }
+    ]
+  }
+}
