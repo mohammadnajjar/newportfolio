@@ -119,7 +119,10 @@ export function checkPost(post, { blocked = [], deadLinks = [] } = {}) {
   if (names.length) add('P0', 'client_name', `Blocked client name in the text (${names.length} found). Describe the work without naming the client.`)
   const slop = AI_PHRASES.filter(p => text.includes(p.toLowerCase()))
   if (slop.length) add('P1', 'ai_phrases', `Machine-sounding phrases to cut or rewrite: ${slop.join(', ')}.`)
-  if (deadLinks.length) add('P0', 'dead_links', `Links that do not open: ${deadLinks.join(', ')}.`)
+  const geo = deadLinks.filter(d => d.endsWith('(geo-blocked)'))
+  const dead = deadLinks.filter(d => !d.endsWith('(geo-blocked)'))
+  if (dead.length) add('P0', 'dead_links', `Links that do not open: ${dead.join(', ')}.`)
+  if (geo.length) add('P2', 'geo_blocked_links', `Official links that only answer from inside their country, check them by hand: ${geo.join(', ')}.`)
 
   const score = Math.max(0, 100 - issues.reduce((s, i) => s + WEIGHT[i.level], 0))
   return { score, issues }
@@ -133,6 +136,11 @@ export function externalLinks(post) {
   return [...urls]
 }
 
+// Official sites that refuse connections from outside their country (CI runners, our server in Europe).
+// A timeout or refused connection from them is not a dead link; a real 4xx/5xx still is.
+const GEO_BLOCKED = ['zatca.gov.sa']
+const geoBlocked = url => { try { const h = new URL(url).hostname.toLowerCase(); return GEO_BLOCKED.some(d => h === d || h.endsWith(`.${d}`)) } catch { return false } }
+
 async function deadLinksOf(post) {
   const dead = []
   for (const url of externalLinks(post)) {
@@ -141,7 +149,7 @@ async function deadLinksOf(post) {
       if (res.status === 405 || res.status === 403) res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(15000) })
       if (res.status >= 400) dead.push(`${url} (${res.status})`)
     } catch (e) {
-      dead.push(`${url} (${e.name === 'TimeoutError' ? 'timeout' : 'no response'})`)
+      dead.push(geoBlocked(url) ? `${url} (geo-blocked)` : `${url} (${e.name === 'TimeoutError' ? 'timeout' : 'no response'})`)
     }
   }
   return dead
