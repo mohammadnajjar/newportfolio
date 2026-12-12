@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Script from 'next/script'
 import { notFound } from 'next/navigation'
 import { appConfig } from '@/config/app.config'
@@ -8,6 +9,12 @@ import { routing } from '@/lib/i18n/routing'
 interface LocaleLayoutProps {
   children: React.ReactNode
   params: Promise<{ locale: string }>
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params
+  // Arabic titles end with the Arabic name: people search for "محمد نجار" in Arabic.
+  return { title: { template: locale === 'ar' ? '%s — محمد نجار' : `%s — ${appConfig.author.name}`, default: appConfig.site.title } }
 }
 
 export function generateStaticParams() {
