@@ -80,18 +80,18 @@
     ]
   },
   "ar": {
-    "title": "من ٨ ثواني إلى ٦٠٠ مللي ثانية: تشريح أداء Laravel",
-    "excerpt": "كانت اللوحة بطيئة وكان العميل صبوراً — حتى لم يعد كذلك. إليك سجل التحليل الفعلي، الاختناقات الخمسة التي وجدناها، والإصلاحات التي حركت الإبرة فعلاً.",
-    "metaDescription": "كانت اللوحة بطيئة وكان العميل صبوراً — حتى لم يعد كذلك. إليك سجل التحليل الفعلي، الاختناقات الخمسة التي وجدناها، والإصلاحات التي حركت الإبرة فعلاً.",
+    "title": "من ٨ ثوانٍ إلى ٦٠٠ مللي ثانية: تشريح تحسين أداء Laravel",
+    "excerpt": "كانت لوحة التحكم بطيئة وكان العميل صبوراً، إلى أن نفد صبره. هذا سجل التحليل الفعلي، والاختناقات الخمسة التي وجدناها، والإصلاحات التي أحدثت فرقاً حقيقياً.",
+    "metaDescription": "تحسين أداء Laravel عملياً: سجل تحليل فعلي، خمسة اختناقات في الاستعلامات والكاش والواجهة، وإصلاحات خفضت التحميل من ٨ ثوانٍ إلى ٦٠٠ مللي ثانية.",
     "category": "الأداء",
     "thumbLabel": "Laravel",
     "tags": [
       "Laravel",
       "الأداء",
       "MySQL",
-      "تحليل"
+      "تحليل الأداء"
     ],
-    "lead": "٨.١ ثانية إلى ٦٠٠ مللي ثانية في ٤٨ ساعة. لا إعادة كتابة، لا بنية تحتية جديدة، لا تغييرات فريق. فقط خمسة إصلاحات جراحية بالترتيب الصحيح. الاستعلامات الفعلية، الأرقام الفعلية، الترتيب الفعلي للعمليات.",
+    "lead": "نزل زمن التحميل من ٨٫١ ثانية إلى ٦٠٠ مللي ثانية خلال ٤٨ ساعة، دون إعادة كتابة أو بنية تحتية جديدة أو تغيير في الفريق. خمسة إصلاحات محددة بالترتيب الصحيح، مع الاستعلامات والأرقام الفعلية.",
     "toc": [
       {
         "id": "baseline",
@@ -99,7 +99,7 @@
       },
       {
         "id": "bottleneck-one",
-        "label": "#١: كذبة eager-loading"
+        "label": "#١: كذبة eager loading"
       },
       {
         "id": "bottleneck-two",
@@ -107,11 +107,11 @@
       },
       {
         "id": "bottleneck-three",
-        "label": "#٣: JSON بدون فهرس"
+        "label": "#٣: عمود JSON بلا فهرس"
       },
       {
         "id": "bottleneck-four",
-        "label": "#٤: الكاش الذي لم يكن"
+        "label": "#٤: الكاش الذي لم يعمل"
       },
       {
         "id": "bottleneck-five",
@@ -119,28 +119,27 @@
       },
       {
         "id": "lessons",
-        "label": "ما أتعلمه"
+        "label": "ما أخرج به من كل حالة"
       }
     ],
-    "body": "<p>The dashboard had been slow for months. The kind of slow where you click a tab, walk to the kitchen, come back, and it's <em>almost</em> done. The team had stopped noticing. The client had stopped noticing. Then a board member opened it on a demo call, watched the spinner for eight seconds, and stopped being polite about it.</p>\n\n<p>I got the email that night. Forty-eight hours later the same dashboard rendered in 600 milliseconds. This is the autopsy — the actual order of operations, the actual queries, the actual numbers. No magic, no rewrite, no \"we switched to Postgres.\" Just five bottlenecks fixed in the right order.</p>\n\n<h2 id=\"baseline\">Step zero: measure before you guess</h2>\n\n<p>Every performance gig I've ever taken on, the team already had a theory. \"It's the database.\" \"It's the queue.\" \"It's that one report nobody uses.\" They are wrong about half the time. Profiling first isn't optional — it's the only thing that separates this work from astrology.</p>\n\n<p>I run three things, in this order, on the staging copy:</p>\n\n<ul>\n  <li><strong>Laravel Telescope</strong> with the slow-query threshold lowered to 50ms. Reveals the N+1s and the fat queries.</li>\n  <li><strong>Clockwork</strong> in the browser dev tools. Shows me the request timeline — where the time actually goes within a single page load.</li>\n  <li><strong>tideways or Blackfire</strong> on a single representative request. CPU flame graph, not aggregates.</li>\n</ul>\n\n<p>The dashboard's baseline was ugly: 8.1s wall time, 312 SQL queries, 47 of them duplicates, and a single render() call that ate 1.4s on its own.</p>\n\n<h2 id=\"bottleneck-one\">Bottleneck #1: the eager-loading lie</h2>\n\n<p>The codebase was full of <code>->with('user', 'project', 'tags')</code> eager loads. So far so good — except the controller then called a model accessor that re-queried inside a loop. Classic N+1 hidden behind a method.</p>\n\n<pre><code>// looks innocent\npublic function getStatusLabelAttribute() {\n    return $this->statusHistory()-&gt;latest()-&gt;first()?-&gt;label;\n}\n\n// renders 80 rows → 80 extra queries</code></pre>\n\n<p>Fix: load <code>statusHistory</code> as a relation with <code>->latestOfMany()</code> and read from the loaded collection instead of the accessor. Cost: 30 minutes. Saved: 1.9s and 78 queries.</p>\n\n<h2 id=\"bottleneck-two\">Bottleneck #2: the report that paginated <em>after</em> filtering in PHP</h2>\n\n<p>The most expensive query in the whole app loaded the entire <code>orders</code> table (340k rows), filtered it in a PHP collection, and <em>then</em> called <code>->forPage()</code>. Someone, years ago, had written it that way to \"keep the SQL simple.\" It was returning 25 rows to the user and loading 340,000 to do it.</p>\n\n<p>Fix: push the filter into a query scope, paginate at the database level, add a composite index on <code>(user_id, status, created_at)</code>. Cost: 90 minutes including the migration. Saved: 3.2s on every dashboard load.</p>\n\n<blockquote>If a query takes longer than 200ms, the answer is almost never \"more cache.\" The answer is \"this query is wrong.\"</blockquote>\n\n<h2 id=\"bottleneck-three\">Bottleneck #3: a JSON column scanned without an index</h2>\n\n<p>Half the dashboard widgets queried a <code>metadata</code> JSON column with <code>WHERE metadata-&gt;'$.tier' = 'pro'</code>. MySQL was doing a full table scan every time. The fix is unsexy: a generated column plus a normal B-tree index.</p>\n\n<pre><code>ALTER TABLE accounts\n  ADD COLUMN tier VARCHAR(20) GENERATED ALWAYS AS\n    (JSON_UNQUOTE(metadata-&gt;'$.tier')) STORED,\n  ADD INDEX idx_accounts_tier (tier);</code></pre>\n\n<p>This single migration cut three widgets from 400ms apiece to under 20ms. If you're storing typed data inside JSON because schema changes are scary, generated columns let you have both.</p>\n\n<h2 id=\"bottleneck-four\">Bottleneck #4: the cache that wasn't</h2>\n\n<p>The team had wrapped the most expensive computation in <code>Cache::remember(...)</code>. Beautiful. Except the cache key included the current timestamp. Every request was a cache miss. They'd been running uncached for two years and didn't know it.</p>\n\n<p>Fix: a stable cache key based on the user ID and a daily bucket. TTL of one hour. The first hit warms it; the next 600 hit Redis instead of MySQL. Saved: 1.1s per request.</p>\n\n<h2 id=\"bottleneck-five\">Bottleneck #5: a Vue component re-rendering on every keystroke</h2>\n\n<p>Backend was now under 400ms but the UI still felt sluggish. Clockwork was clean. The problem was on the front end: a search input rebound the entire dataset on every keystroke instead of debouncing. The render function alone was 600ms because it was re-creating 800 chart points twelve times per second.</p>\n\n<p>Fix: 250ms debounce, memoized chart data, virtual scrolling on the list below. Cost: a single afternoon. The page now <em>feels</em> instant.</p>\n\n<h2 id=\"lessons\">What I take away from every one of these</h2>\n\n<ol>\n  <li><strong>Profile production-shaped data, not local seed data.</strong> The seed file had 100 rows; production had 340k. The bug only existed at scale.</li>\n  <li><strong>The fix is almost never \"rewrite.\"</strong> Five surgical changes beat a four-month rewrite every time.</li>\n  <li><strong>Indexes pay rent.</strong> Two indexes accounted for 60% of the total improvement. Neither took an hour to add.</li>\n  <li><strong>Cache hits are a metric.</strong> If you don't track them, you don't have caching — you have hopeful code.</li>\n</ol>\n\n<p>From 8.1s to 0.6s in two days, no rewrite, no new infrastructure, no team changes. That's the boring secret of performance work. Most slow apps are slow for the same five reasons, and the fixes have been documented for fifteen years. You just have to actually measure.</p>",
+    "body": "<p>كانت لوحة التحكم بطيئة منذ شهور. بطيئة لدرجة أنك تضغط على تبويب، وتذهب إلى المطبخ، وتعود لتجدها <em>على وشك</em> الانتهاء. الفريق توقف عن الانتباه، والعميل كذلك. ثم فتحها أحد أعضاء مجلس الإدارة في اجتماع عرض، وراقب المؤشر الدائري ثماني ثوانٍ، ولم يعد مجاملاً.</p>\n\n<p>وصلتني الرسالة تلك الليلة. وبعد ثمانٍ وأربعين ساعة كانت اللوحة نفسها تُعرض في ٦٠٠ مللي ثانية. هذا هو التشريح: ترتيب العمليات الفعلي، والاستعلامات الفعلية، والأرقام الفعلية. لا سحر، ولا إعادة كتابة، ولا \"انتقلنا إلى Postgres\". فقط خمسة اختناقات عولجت بالترتيب الصحيح.</p>\n\n<h2 id=\"baseline\">الخطوة صفر: قِس قبل أن تخمّن</h2>\n\n<p>في كل مشروع أداء توليته، كان لدى الفريق نظرية جاهزة: \"المشكلة في قاعدة البيانات\"، \"المشكلة في الـ queue\"، \"المشكلة في ذلك التقرير الذي لا يستخدمه أحد\". يخطئون في نصف الحالات تقريباً. التحليل (profiling) أولاً ليس خياراً، فهو الفاصل الوحيد بين هذا العمل والتنجيم.</p>\n\n<p>أشغّل ثلاث أدوات بهذا الترتيب على نسخة staging:</p>\n\n<ul>\n  <li><strong>Laravel Telescope</strong> مع خفض حد الاستعلام البطيء إلى 50ms. يكشف مشاكل N+1 والاستعلامات الثقيلة.</li>\n  <li><strong>Clockwork</strong> في أدوات المتصفح. يعرض الخط الزمني للطلب: أين يذهب الوقت فعلاً داخل تحميل صفحة واحدة.</li>\n  <li><strong>tideways أو Blackfire</strong> على طلب واحد ممثِّل. رسم flame graph لاستهلاك CPU، وليس متوسطات مجمّعة.</li>\n</ul>\n\n<p>كان الوضع الأساسي سيئاً: ٨٫١ ثانية زمن كلي، و٣١٢ استعلام SQL منها ٤٧ مكرر، واستدعاء render() واحد استهلك ١٫٤ ثانية وحده.</p>\n\n<h2 id=\"bottleneck-one\">الاختناق #١: كذبة eager loading</h2>\n\n<p>الكود مليء بـ <code>->with('user', 'project', 'tags')</code>. جيد حتى الآن، لكن الـ controller كان يستدعي بعدها accessor في الـ model ينفذ استعلاماً جديداً داخل حلقة. مشكلة N+1 كلاسيكية مخبأة خلف method.</p>\n\n<pre><code>// looks innocent\npublic function getStatusLabelAttribute() {\n    return $this->statusHistory()-&gt;latest()-&gt;first()?-&gt;label;\n}\n\n// renders 80 rows → 80 extra queries</code></pre>\n\n<p>الحل: تحميل <code>statusHistory</code> كعلاقة باستخدام <code>->latestOfMany()</code> والقراءة من المجموعة المحمّلة بدل الـ accessor. التكلفة: ٣٠ دقيقة. الوفر: ١٫٩ ثانية و٧٨ استعلاماً.</p>\n\n<h2 id=\"bottleneck-two\">الاختناق #٢: تقرير يرقّم الصفحات <em>بعد</em> التصفية في PHP</h2>\n\n<p>أغلى استعلام في التطبيق كان يحمّل جدول <code>orders</code> بالكامل (٣٤٠ ألف سجل)، ويصفّيه داخل collection في PHP، <em>ثم</em> يستدعي <code>->forPage()</code>. كتبه أحدهم قبل سنوات بهذه الطريقة \"لإبقاء SQL بسيطاً\". كان يعيد ٢٥ سجلاً للمستخدم ويحمّل ٣٤٠ ألفاً ليفعل ذلك.</p>\n\n<p>الحل: نقل التصفية إلى query scope، وترقيم الصفحات على مستوى قاعدة البيانات، وإضافة فهرس مركّب على <code>(user_id, status, created_at)</code>. التكلفة: ٩٠ دقيقة مع الـ migration. الوفر: ٣٫٢ ثانية في كل تحميل للوحة.</p>\n\n<blockquote>إذا استغرق استعلام أكثر من 200ms فالجواب نادراً ما يكون \"مزيداً من الكاش\". الجواب هو \"هذا الاستعلام خاطئ\".</blockquote>\n\n<h2 id=\"bottleneck-three\">الاختناق #٣: عمود JSON يُمسح بلا فهرس</h2>\n\n<p>نصف عناصر اللوحة كانت تستعلم عن عمود JSON اسمه <code>metadata</code> بالشرط <code>WHERE metadata-&gt;'$.tier' = 'pro'</code>. وكان MySQL ينفذ مسحاً كاملاً للجدول في كل مرة. الحل غير لافت: generated column مع فهرس B-tree عادي.</p>\n\n<pre><code>ALTER TABLE accounts\n  ADD COLUMN tier VARCHAR(20) GENERATED ALWAYS AS\n    (JSON_UNQUOTE(metadata-&gt;'$.tier')) STORED,\n  ADD INDEX idx_accounts_tier (tier);</code></pre>\n\n<p>هذا الـ migration الواحد خفّض ثلاثة عناصر من 400ms لكل منها إلى أقل من 20ms. إذا كنت تخزّن بيانات ذات أنواع محددة داخل JSON لأن تغيير الـ schema مخيف، فالـ generated columns تعطيك الأمرين معاً.</p>\n\n<h2 id=\"bottleneck-four\">الاختناق #٤: الكاش الذي لم يعمل</h2>\n\n<p>لفّ الفريق أغلى عملية حسابية بـ <code>Cache::remember(...)</code>. ممتاز، إلا أن مفتاح الكاش كان يتضمن الوقت الحالي. فكل طلب كان cache miss. عملوا سنتين بلا كاش فعلي دون أن يعلموا.</p>\n\n<p>الحل: مفتاح ثابت مبني على معرّف المستخدم ونطاق يومي، مع TTL مدته ساعة. أول طلب يملأ الكاش، والـ ٦٠٠ التالية تقرأ من Redis بدل MySQL. الوفر: ١٫١ ثانية في كل طلب.</p>\n\n<h2 id=\"bottleneck-five\">الاختناق #٥: مكوّن Vue يعيد الرسم مع كل ضغطة مفتاح</h2>\n\n<p>أصبح الـ backend أقل من 400ms، لكن الواجهة ظلت ثقيلة. Clockwork كان نظيفاً. المشكلة في الواجهة الأمامية: حقل بحث يعيد ربط مجموعة البيانات كاملة مع كل ضغطة مفتاح بدل استخدام debounce. دالة الرسم وحدها استغرقت 600ms لأنها تعيد إنشاء ٨٠٠ نقطة في الرسم البياني اثنتي عشرة مرة في الثانية.</p>\n\n<p>الحل: debounce بمقدار 250ms، وحفظ بيانات الرسم البياني (memoization)، وvirtual scrolling للقائمة أسفلها. التكلفة: بعد ظهر يوم واحد. الصفحة الآن <em>تبدو</em> فورية.</p>\n\n<h2 id=\"lessons\">ما أخرج به من كل حالة</h2>\n\n<ol>\n  <li><strong>حلّل بيانات بحجم الإنتاج، لا بيانات seed محلية.</strong> ملف الـ seed فيه ١٠٠ سجل، والإنتاج فيه ٣٤٠ ألفاً. الخلل لا يظهر إلا على هذا الحجم.</li>\n  <li><strong>الحل نادراً ما يكون \"إعادة كتابة\".</strong> خمسة تعديلات محددة تتفوق على إعادة كتابة تستغرق أربعة أشهر في كل مرة.</li>\n  <li><strong>الفهارس تدفع إيجارها.</strong> فهرسان فقط حققا ٦٠٪ من التحسن الكلي، ولم يستغرق أي منهما ساعة.</li>\n  <li><strong>نسبة إصابة الكاش مقياس.</strong> إن لم تتابعها فليس لديك caching، بل كود متفائل.</li>\n</ol>\n\n<p>من ٨٫١ ثانية إلى ٠٫٦ في يومين، دون إعادة كتابة أو بنية تحتية جديدة أو تغيير في الفريق. هذا هو السر المملّ لعمل الأداء. أغلب التطبيقات البطيئة بطيئة للأسباب الخمسة نفسها، وحلولها موثقة منذ خمس عشرة سنة. المطلوب فقط أن تقيس فعلاً.</p>",
     "faq": [
       {
-        "q": "هل تقدّم تحسين أداء مضموناً؟",
-        "a": "نعم — تخفيض ٥٠٪ في تحميل الصفحة P95 أو استرداد المبلغ. عملياً كل ارتباط جاء أعلى بكثير من ذلك، لكن الضمان هو ما نلتزم به تعاقدياً."
+        "q": "هل تقدّم ضماناً لتحسين الأداء؟",
+        "a": "نعم: خفض بنسبة ٥٠٪ في زمن تحميل الصفحة عند P95 أو استرداد المبلغ. عملياً جاءت كل المشاريع أعلى من ذلك بكثير، لكن هذا هو الالتزام الذي نضعه في العقد."
       },
       {
-        "q": "كم يستغرق ارتباط أداء نموذجي؟",
-        "a": "يومان إلى خمسة للتشخيص وأهم ثلاث إصلاحات. العمل المتبقي يعتمد على ما نجده — إعادة كتابة لمسار ساخن واحد عادةً أسبوع آخر، الضبط الكامل أسبوعان إلى ثلاثة."
+        "q": "كم يستغرق مشروع تحسين أداء عادةً؟",
+        "a": "من يومين إلى خمسة أيام للتشخيص وأهم ثلاثة إصلاحات. الباقي يعتمد على ما نكتشفه: إعادة كتابة مسار ساخن واحد تحتاج عادةً أسبوعاً إضافياً، وضبط الأداء على مستوى النظام كاملاً من أسبوعين إلى ثلاثة."
       },
       {
-        "q": "هل ستحتاج وصولاً للإنتاج؟",
-        "a": "أعمل من نسخة staging حديثة ببيانات مشابهة للإنتاج ووصول للقراءة فقط لسجلات الإنتاج. لا أُشغل migrations على قاعدة بياناتك الإنتاجية بدون مهندسك في الغرفة."
+        "q": "هل ستحتاج إلى صلاحية الوصول إلى الإنتاج؟",
+        "a": "أعمل على نسخة staging حديثة ببيانات بحجم الإنتاج، مع وصول للقراءة فقط إلى سجلات الإنتاج. ولا أنفّذ أي migration على قاعدة بيانات الإنتاج إلا بحضور مهندسك."
       },
       {
         "q": "هل تعمل على Laravel فقط؟",
-        "a": "لا — نفس التقنيات تنطبق على Node و Rails و Django. Laravel فقط حيث لديّ أعمق خبرة. أرسل لي ملاحظة عن stack الخاص بك."
+        "a": "لا. التقنيات نفسها تنطبق على Node وRails وDjango، لكن Laravel هو المجال الذي أملك فيه أعمق خبرة. أرسل لي نبذة عن الـ stack عندك."
       }
-    ],
-    "bodyIsEnglish": true
+    ]
   }
 }

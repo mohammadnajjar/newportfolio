@@ -1,0 +1,39 @@
+{
+  "$comment": "Editable from the radar dashboard (najjar-radar: npm run dashboard) or the radar MCP tools. order: display order on the Work page per section. hidden: slugs removed from the Work page (their case-study pages stay). overrides: per-language field edits on top of lib/projects.ts, e.g. {\"en\": {\"damin\": {\"description\": \"...\"}}}.",
+  "order": {
+    "featured": [
+      "gonsure",
+      "damin",
+      "we-publishing",
+      "leadsbox",
+      "reparee",
+      "ysl-robotics",
+      "marah",
+      "sufra-pro",
+      "ucofy",
+      "yjoz",
+      "lootah-islamic",
+      "dirim",
+      "lootah-biofuels",
+      "stockart",
+      "carbonproof",
+      "khadoom",
+      "luxam",
+      "lootah-shop",
+      "lootah-ecommerce",
+      "offer123"
+    ],
+    "websites": [
+      "yslinvestments",
+      "zmkauto",
+      "mindtrax",
+      "procurehub",
+      "nottingham-mep"
+    ]
+  },
+  "hidden": [],
+  "overrides": {
+    "en": {},
+    "ar": {}
+  }
+}

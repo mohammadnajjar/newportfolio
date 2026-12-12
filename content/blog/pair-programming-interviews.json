@@ -77,20 +77,22 @@
     ]
   },
   "ar": {
-    "title": "الـ take-home الذي تخليت عنه — وما أسأل به المرشحين بدلاً عنه",
-    "excerpt": "الـ take-homes تُرشّح المهارة الخاطئة. إليك صيغة البرمجة الثنائية لـ ٦٠ دقيقة التي استخدمتها في آخر ٣٠ توظيفاً، ولماذا تعطيني إشارة أفضل بألم أقل للمرشح.",
-    "metaDescription": "الـ take-homes تُرشّح المهارة الخاطئة. إليك صيغة البرمجة الثنائية لـ ٦٠ دقيقة التي استخدمتها في آخر ٣٠ توظيفاً، ولماذا تعطيني إشارة أفضل بألم أقل للمرشح.",
+    "title": "الـ take-home الذي تخليت عنه، وما أطلبه من المرشحين بدلاً منه",
+    "excerpt": "الـ take-home يفلتر المهارة الخاطئة. هذه صيغة مقابلة تقنية بالبرمجة الثنائية مدتها ٦٠ دقيقة اعتمدتها في آخر ٣٠ توظيفاً، وتعطيني إشارة أوضح بجهد أقل على المرشح.",
+    "metaDescription": "الـ take-home يفلتر المهارة الخاطئة. صيغة مقابلة تقنية بالبرمجة الثنائية لمدة ٦٠ دقيقة استخدمتها في آخر ٣٠ توظيفاً، بإشارة أوضح وجهد أقل على المرشح.",
     "category": "القيادة",
     "thumbLabel": "التوظيف",
     "tags": [
       "التوظيف",
-      "القيادة"
+      "القيادة",
+      "مقابلة تقنية",
+      "البرمجة الثنائية"
     ],
-    "lead": "كنت أرسل للمرشحين take-home. ثم لاحظت أن الـ take-home يُرشّح المرشحين العاطلين عن العمل ذوي السبت الفارغ. آخر ٣٠ توظيفاً جاءت عبر جلسة برمجة ثنائية ٦٠ دقيقة على bug حقيقي، ومعدل الإصابة تضاعف تقريباً.",
+    "lead": "كنت أرسل للمرشحين take-home، ثم لاحظت أنه يفلتر لصالح من لديه سبت فارغ. آخر ٣٠ توظيفاً جاءت عبر مقابلة تقنية بالبرمجة الثنائية مدتها ٦٠ دقيقة على bug حقيقي، وتضاعفت نسبة التوظيفات الناجحة تقريباً.",
     "toc": [
       {
         "id": "problem-with-takehome",
-        "label": "ما تُرشّحه الـ take-homes"
+        "label": "ما الذي يفلتره الـ take-home فعلاً"
       },
       {
         "id": "format",
@@ -98,44 +100,43 @@
       },
       {
         "id": "setup",
-        "label": "الـ ٥ دقائق قبل"
+        "label": "الدقائق الخمس قبل البدء"
       },
       {
         "id": "what-im-watching",
-        "label": "ما أراقبه"
+        "label": "ما الذي أراقبه"
       },
       {
         "id": "rubric",
-        "label": "المعيار، مكتوب"
+        "label": "معيار التقييم مكتوباً"
       },
       {
         "id": "objections",
-        "label": "الاعتراضان اللذان أحصل عليهما"
+        "label": "الاعتراضان اللذان أسمعهما"
       },
       {
         "id": "results",
         "label": "النتائج"
       }
     ],
-    "body": "<p>I used to send candidates a take-home. The same one we'd been using for years — a small CRUD app, maybe 4–6 hours of work, \"do it on your own time.\" It filtered for something, but I gradually realized it wasn't filtering for the engineer I wanted to hire. The last 30 hires came through a different process. Here it is.</p>\n\n<h2 id=\"problem-with-takehome\">What take-homes actually filter for</h2>\n\n<p>The conventional wisdom is that take-homes are fairer because everyone gets the same problem on their own time. The reality, after running both for years:</p>\n\n<ul>\n  <li><strong>They filter for unemployed candidates.</strong> Senior engineers with full-time jobs and a family don't have a free Saturday. The best people decline.</li>\n  <li><strong>They reward solo perfectionism over collaboration.</strong> The candidate spends 12 hours polishing what should have been a 3-hour exercise. You learn nothing about how they work with others.</li>\n  <li><strong>They're game-able.</strong> Friend-of-friend reviews, AI-assisted polish, ChatGPT — none of which are bad in real work, but all of which obscure the signal.</li>\n  <li><strong>The rubric drifts.</strong> Reviewer fatigue means the third take-home of the week gets a different read than the first.</li>\n</ul>\n\n<p>The take-home filters for \"willing to spend their evenings unpaid.\" That's a real signal — but it's not the one I'm hiring on.</p>\n\n<h2 id=\"format\">The format I use now</h2>\n\n<p>One 60-minute live pair programming session. Real bug from our backlog, severity-low so it's safe to talk about. Candidate drives, I navigate. Tools: their machine, their editor, their Google, their AI — same tools they'd use on the job. We ship the bug fix together and merge it.</p>\n\n<h2 id=\"setup\">The 5 minutes before we start</h2>\n\n<p>I share three things at the start of the call:</p>\n\n<ol>\n  <li>A 200-line code snippet — the relevant module — and a one-paragraph description of the bug.</li>\n  <li>The repo URL with a fresh branch already pulled.</li>\n  <li>\"Use any tool you'd use in your normal workflow. ChatGPT is fine. Stack Overflow is fine. Talking out loud is encouraged.\"</li>\n</ol>\n\n<p>That last one matters. Half of candidates apologize when they Google something. I tell them: <em>I Google things every day. The skill is knowing what to Google.</em></p>\n\n<h2 id=\"what-im-watching\">What I'm actually watching</h2>\n\n<p>The bug fix itself is a side effect. What I'm watching is six things:</p>\n\n<ul>\n  <li><strong>Reading.</strong> When they open the file, do they read the surrounding code, or do they jump straight to the line number I mentioned? Senior engineers read context first.</li>\n  <li><strong>Hypotheses.</strong> Do they form a theory before changing things, or do they print-debug at random? Good engineers narrate: \"I think X is happening, let me verify.\"</li>\n  <li><strong>Verification.</strong> Once they think they have the fix, do they prove it? Tests, repro, manual check — what's their evidence?</li>\n  <li><strong>Communication under uncertainty.</strong> When stuck, do they say \"I'm stuck\" or do they go silent? The first is a signal of someone who works well in a team.</li>\n  <li><strong>Tool fluency.</strong> Not which tool — which level of comfort. Watching someone navigate their own editor for an hour reveals a lot.</li>\n  <li><strong>Disagreement handling.</strong> I plant one moment where I push back on their approach. Do they defend it, capitulate, or genuinely consider and respond? This predicts how they'll act in a code review.</li>\n</ul>\n\n<blockquote>I don't care if they finish. I care how they work. The candidates I've regretted hiring all \"finished\" their take-homes; the candidates I've loved hiring sometimes ran out of time.</blockquote>\n\n<h2 id=\"rubric\">The rubric, written down</h2>\n\n<p>Five lines, scored 1–4 each, written into the same Notion doc every time. Reviewer-drift killer. The lines:</p>\n\n<ol>\n  <li>Could read existing code before changing it</li>\n  <li>Stated hypotheses before testing them</li>\n  <li>Verified the fix before declaring done</li>\n  <li>Communicated naturally under pressure</li>\n  <li>Engaged genuinely with pushback</li>\n</ol>\n\n<p>Total above 14: hire. 11–14: team chat, second opinion. Below 11: pass. The rubric removes most of the bias around \"vibe\" — vibe is real, but it should follow the data, not lead it.</p>\n\n<h2 id=\"objections\">The two objections I get</h2>\n\n<p><strong>\"Pair programming favors extroverts.\"</strong> Genuinely believed this for the first six months. Then I noticed: my best hires include three people who described themselves as \"really uncomfortable being watched code.\" They were uncomfortable. They were also obviously skilled. The format reveals discomfort but doesn't penalize it — the rubric scores how they work, not how relaxed they look.</p>\n\n<p><strong>\"It's hard to scale.\"</strong> Yes. One senior engineer can do 4–5 of these a week, max. We've made the funnel earlier — a 30-minute culture chat first — so we only run pair programming on candidates we genuinely want to hire. That's the trade.</p>\n\n<h2 id=\"results\">The results</h2>\n\n<p>Last 30 hires. Two left in their first year (one personal reasons, one I'd hire again — wrong-team fit, not wrong-skill). One I'd quietly call a mistake. Twenty-seven I'd hire again. Compared to the take-home era, the hit rate roughly doubled.</p>\n\n<p>The format is harder for me. It's also easier for the candidate, more honest, and produces better data. Worth every Saturday I don't get back.</p>",
+    "body": "<p>كنت أرسل للمرشحين take-home. هو نفسه الذي استخدمناه سنوات: تطبيق CRUD صغير، يحتاج من ٤ إلى ٦ ساعات، و\"أنجزه في وقتك\". كان يفلتر شيئاً ما، لكني أدركت تدريجياً أنه لا يفلتر المهندس الذي أريد توظيفه. آخر ٣٠ توظيفاً جاءت عبر عملية مختلفة، وهذا شرحها.</p>\n\n<h2 id=\"problem-with-takehome\">ما الذي يفلتره الـ take-home فعلاً</h2>\n\n<p>الشائع أن الـ take-home أعدل لأن الجميع يحصل على المسألة نفسها في وقته الخاص. هذا ما رأيته بعد سنوات من تجربة الطريقتين:</p>\n\n<ul>\n  <li><strong>يفلتر لصالح العاطلين عن العمل.</strong> المهندس الخبير الذي لديه وظيفة بدوام كامل وأسرة لا يملك سبتاً فارغاً، فيعتذر أفضل الناس.</li>\n  <li><strong>يكافئ الكمالية الفردية على حساب التعاون.</strong> يقضي المرشح ١٢ ساعة في صقل ما كان يجب أن يكون تمريناً من ٣ ساعات، ولا تعرف شيئاً عن طريقة عمله مع الآخرين.</li>\n  <li><strong>يمكن التحايل عليه.</strong> مراجعات من معارف، وصقل بمساعدة AI، وChatGPT. لا شيء من هذا سيئ في العمل الحقيقي، لكنه يحجب الإشارة.</li>\n  <li><strong>المعيار ينجرف.</strong> إرهاق المُراجع يجعل الـ take-home الثالث في الأسبوع يُقرأ بشكل مختلف عن الأول.</li>\n</ul>\n\n<p>الـ take-home يفلتر من \"يقبل أن يقضي أمسياته دون أجر\". هذه إشارة حقيقية، لكنها ليست ما أوظف على أساسه.</p>\n\n<h2 id=\"format\">الصيغة التي أستخدمها الآن</h2>\n\n<p>جلسة برمجة ثنائية مباشرة مدتها ٦٠ دقيقة. bug حقيقي من الـ backlog لدينا، منخفض الخطورة حتى يكون الحديث عنه آمناً. المرشح يكتب الكود وأنا أوجّه. الأدوات: جهازه ومحرره وGoogle الخاص به وAI الذي يستخدمه، أي الأدوات نفسها التي سيعمل بها فعلاً. نصلح الـ bug معاً ونعمل merge.</p>\n\n<h2 id=\"setup\">الدقائق الخمس قبل البدء</h2>\n\n<p>أشارك ثلاثة أشياء في بداية المكالمة:</p>\n\n<ol>\n  <li>مقطع كود من ٢٠٠ سطر، وهو الـ module المعني، مع فقرة واحدة تصف الـ bug.</li>\n  <li>رابط الـ repo مع branch جديد جاهز.</li>\n  <li>\"استخدم أي أداة تستخدمها في عملك المعتاد. ChatGPT مقبول. Stack Overflow مقبول. وأفضّل أن تتكلم بصوت عالٍ أثناء التفكير.\"</li>\n</ol>\n\n<p>النقطة الأخيرة مهمة. نصف المرشحين يعتذرون حين يبحثون في Google. أقول لهم: <em>أبحث في Google كل يوم. المهارة أن تعرف عن ماذا تبحث.</em></p>\n\n<h2 id=\"what-im-watching\">ما الذي أراقبه فعلاً</h2>\n\n<p>إصلاح الـ bug نتيجة جانبية. أراقب ستة أشياء:</p>\n\n<ul>\n  <li><strong>القراءة.</strong> حين يفتح الملف، هل يقرأ الكود المحيط أم يقفز مباشرة إلى رقم السطر الذي ذكرته؟ المهندس الخبير يقرأ السياق أولاً.</li>\n  <li><strong>الفرضيات.</strong> هل يبني نظرية قبل أن يغيّر شيئاً، أم يضع print عشوائياً للتشخيص؟ المهندس الجيد يشرح تفكيره: \"أظن أن X يحدث، دعني أتحقق\".</li>\n  <li><strong>التحقق.</strong> حين يظن أنه وصل إلى الحل، هل يثبته؟ اختبارات، أو إعادة إنتاج للمشكلة، أو فحص يدوي. ما دليله؟</li>\n  <li><strong>التواصل عند عدم اليقين.</strong> حين يتعثر، هل يقول \"أنا عالق\" أم يصمت؟ الأول علامة على شخص يعمل جيداً ضمن فريق.</li>\n  <li><strong>إتقان الأدوات.</strong> لا يهمني أي أداة، بل مستوى الراحة فيها. مراقبة شخص يتنقل في محرره ساعة كاملة تكشف الكثير.</li>\n  <li><strong>التعامل مع الاختلاف.</strong> أتعمد لحظة واحدة أعترض فيها على أسلوبه. هل يدافع عنه، أم يستسلم، أم يفكر فعلاً ثم يرد؟ هذا يتنبأ بسلوكه في code review.</li>\n</ul>\n\n<blockquote>لا يهمني أن ينهي المرشح المهمة. يهمني كيف يعمل. كل من ندمت على توظيفهم \"أنهوا\" الـ take-home، وبعض من أحببت توظيفهم نفد وقتهم قبل الانتهاء.</blockquote>\n\n<h2 id=\"rubric\">معيار التقييم مكتوباً</h2>\n\n<p>خمسة بنود، لكل بند درجة من ١ إلى ٤، وتُكتب في مستند Notion نفسه كل مرة. هذا ما يقضي على انجراف المُراجعين. البنود:</p>\n\n<ol>\n  <li>قرأ الكود الموجود قبل أن يغيّره</li>\n  <li>صاغ الفرضيات قبل اختبارها</li>\n  <li>تحقق من الإصلاح قبل أن يعلن الانتهاء</li>\n  <li>تواصل بشكل طبيعي تحت الضغط</li>\n  <li>تفاعل بجدية مع الاعتراض</li>\n</ol>\n\n<p>المجموع فوق ١٤: توظيف. من ١١ إلى ١٤: نقاش داخل الفريق ورأي ثانٍ. أقل من ١١: اعتذار. المعيار يزيل معظم التحيز المرتبط بـ\"الانطباع\". الانطباع حقيقي، لكن يجب أن يأتي بعد البيانات لا قبلها.</p>\n\n<h2 id=\"objections\">الاعتراضان اللذان أسمعهما</h2>\n\n<p><strong>\"البرمجة الثنائية تفضّل الاجتماعيين.\"</strong> صدّقت هذا فعلاً في الأشهر الستة الأولى. ثم لاحظت أن بين أفضل من وظّفتهم ثلاثة وصفوا أنفسهم بأنهم \"غير مرتاحين إطلاقاً لأن يراقبهم أحد وهم يبرمجون\". كانوا غير مرتاحين، وكانوا أيضاً ماهرين بوضوح. الصيغة تكشف عدم الارتياح لكنها لا تعاقب عليه، فالمعيار يقيّم كيف يعملون لا مدى استرخائهم.</p>\n\n<p><strong>\"من الصعب توسيع نطاقها.\"</strong> صحيح. مهندس خبير واحد يستطيع إجراء ٤ إلى ٥ جلسات أسبوعياً كحد أقصى. لذلك قدّمنا مرحلة سابقة في المسار: محادثة ثقافة مدتها ٣٠ دقيقة، فلا نجري البرمجة الثنائية إلا مع من نريد توظيفه فعلاً. هذه هي المقايضة.</p>\n\n<h2 id=\"results\">النتائج</h2>\n\n<p>آخر ٣٠ توظيفاً: اثنان غادرا في سنتهما الأولى (أحدهما لأسباب شخصية، والآخر كنت سأوظفه مجدداً، فالمشكلة كانت في ملاءمة الفريق لا في المهارة). واحد أعدّه بيني وبين نفسي خطأ. سبعة وعشرون كنت سأوظفهم مجدداً. مقارنة بمرحلة الـ take-home، تضاعفت نسبة التوظيفات الناجحة تقريباً.</p>\n\n<p>الصيغة أصعب عليّ، لكنها أسهل على المرشح وأكثر صدقاً وتعطي بيانات أفضل. تستحق كل سبت لن أستعيده.</p>",
     "faq": [
       {
         "q": "هل تخبر المرشحين بالـ bug مسبقاً؟",
-        "a": "أخبرهم بالملف، وصف فقرة واحدة، والعرَض. لا أُري الإصلاح أو الـ diff — عمل تكوين فرضية هو نصف الإشارة."
+        "a": "أخبرهم بالملف وبفقرة واحدة تصف المشكلة وبالعَرَض الظاهر. لا أعرض الإصلاح ولا الـ diff، لأن بناء الفرضية نصف الإشارة."
       },
       {
-        "q": "ماذا لو كان المرشح متوتراً جداً للأداء؟",
-        "a": "أتوقع التوتر. أفتح بـ ٥ دقائق من حديث منخفض المخاطر، أسرد تفكيري الخاص عندما أتنقل، وأقول صراحة إن أدوات AI و Google جيدة. المعيار يقيّم كيف يعملون، لا كيف يبدون مرتاحين."
+        "q": "ماذا لو كان المرشح متوتراً أكثر من أن يؤدي جيداً؟",
+        "a": "أتوقع التوتر. أبدأ بخمس دقائق من حديث خفيف، وأشرح تفكيري بصوت عالٍ حين أوجّه، وأقول صراحة إن أدوات AI وGoogle مقبولة. المعيار يقيّم كيف يعملون لا مدى استرخائهم."
       },
       {
-        "q": "كيف تمنع المعيار من الانجراف عبر المُقيّمين؟",
-        "a": "نفس الخمسة أسطر، نفس قالب Notion، كل مرة. بعد كل مقابلة أكتب فقرة واحدة من الأدلة لكل سطر. الانجراف يأتي في الغالب من المعايير المفقودة، لا من المكسورة."
+        "q": "كيف تمنع انجراف المعيار بين المُراجعين؟",
+        "a": "البنود الخمسة نفسها وقالب Notion نفسه كل مرة. بعد كل مقابلة أكتب فقرة واحدة من الأدلة لكل بند. الانجراف يأتي غالباً من غياب المعيار لا من عيب فيه."
       },
       {
-        "q": "ماذا عن المرشحين من بلدان حيث البرمجة الثنائية غير شائعة؟",
-        "a": "أشرح الصيغة في بريد الجدولة ومرة أخرى في البداية. حوالي ١ من ٦ مرشحين لم يبرمج بشكل ثنائي من قبل؛ أول ١٠ دقائق لهم أبطأ، لكن الإشارة تتعادل."
+        "q": "ماذا عن المرشحين من بلدان لا تنتشر فيها البرمجة الثنائية؟",
+        "a": "أشرح الصيغة في رسالة تحديد الموعد، ثم أكررها في بداية الجلسة. نحو مرشح واحد من كل ستة لم يجرّب البرمجة الثنائية من قبل، وتكون أول ١٠ دقائق عنده أبطأ، لكن الإشارة تتساوى بعد ذلك."
       }
-    ],
-    "bodyIsEnglish": true
+    ]
   }
 }

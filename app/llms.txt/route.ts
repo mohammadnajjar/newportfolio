@@ -1,0 +1,44 @@
+import { appConfig } from '@/config/app.config'
+import { getContentPosts } from '@/lib/content-posts'
+import { getProjectDetails } from '@/lib/projects'
+import { absoluteUrl } from '@/lib/seo'
+
+export const dynamic = 'force-static'
+
+/** llms.txt (https://llmstxt.org): a short map of the site for AI assistants (issue #25). */
+export function GET() {
+  const posts = getContentPosts('en')
+  const projects = Object.values(getProjectDetails('en'))
+
+  const text = `# ${appConfig.author.name}
+
+> ${appConfig.author.role} in Dubai. 120+ production projects across SaaS, ERP, CRM and enterprise integrations for 14+ industries in the GCC: UnifyApps, SAP / Oracle / Microsoft Entra integration, ZATCA and UAE e-invoicing, AI agents, Laravel and .NET. The site is bilingual: English at /, Arabic at /ar/.
+
+## Main pages
+
+- [Home](${absoluteUrl('en', '')}): positioning, services, selected work
+- [Experience](${absoluteUrl('en', 'experience')}): roles, solution architecture practice, AI and agentic engineering, products in progress
+- [Services](${absoluteUrl('en', 'services')}): what can be hired and how engagements run
+- [Process](${absoluteUrl('en', 'process')}): delivery phases from discovery to hypercare
+- [Work](${absoluteUrl('en', 'work')}): all projects
+- [FAQ](${absoluteUrl('en', 'faq')}): availability, pricing, IP, support
+- [Contact](${absoluteUrl('en', 'contact')})
+
+## Writing
+
+${posts.map(p => `- [${p.title}](${absoluteUrl('en', `blog/${p.slug}`)}): ${p.metaDescription || p.excerpt}`).join('\n')}
+
+## Case studies
+
+${projects.map(p => `- [${p.title}](${absoluteUrl('en', `projects/${p.slug}`)}): ${p.category}`).join('\n')}
+
+## Optional
+
+- [Arabic home](${absoluteUrl('ar', '')})
+- [Atom feed](${appConfig.site.url}/feed.xml)
+- [Sitemap](${appConfig.site.url}/sitemap.xml)
+- [GitHub](https://github.com/mohammadnajjar)
+- [LinkedIn](${appConfig.contact.linkedin})
+`
+  return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+}

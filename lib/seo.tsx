@@ -58,6 +58,7 @@ export function buildMetadata({
     alternates: {
       canonical: url,
       languages: languageAlternates(path),
+      types: { 'application/atom+xml': '/feed.xml' },
     },
     openGraph: {
       type,
@@ -98,7 +99,13 @@ export function personJsonLd() {
     image: `${appConfig.site.url}/avatar.png`,
     email: `mailto:${appConfig.contact.email}`,
     address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' },
-    sameAs: ['https://github.com/mohammadnajjar', appConfig.contact.linkedin],
+    sameAs: [
+      'https://github.com/mohammadnajjar',
+      appConfig.contact.linkedin,
+      'https://dev.to/mohammad_najjar_5ad5cbc78',
+      'https://t.me/MGLNaJ',
+      'https://www.facebook.com/mglnaj',
+    ],
   }
 }
 
