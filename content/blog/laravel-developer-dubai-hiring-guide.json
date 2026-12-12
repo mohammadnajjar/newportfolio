@@ -1,0 +1,163 @@
+{
+  "slug": "laravel-developer-dubai-hiring-guide",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 6,
+  "tone": "tone-ink",
+  "filterTags": [
+    "laravel",
+    "leadership",
+    "architecture"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "laravel developer dubai",
+    "ar": "مطور Laravel في دبي"
+  },
+  "sources": [
+    {
+      "title": "Laravel 12.x Queues documentation",
+      "url": "https://laravel.com/docs/12.x/queues"
+    },
+    {
+      "title": "Laravel 12.x Testing: Getting Started",
+      "url": "https://laravel.com/docs/12.x/testing"
+    },
+    {
+      "title": "Laravel 12.x Eloquent Relationships: eager loading and preventing lazy loading",
+      "url": "https://laravel.com/docs/12.x/eloquent-relationships"
+    }
+  ],
+  "basedOn": [
+    "Hiring and leading an 11-person engineering team across Laravel, React, Flutter and QA in Dubai (post-release defects down 35%+, as stated on the experience page)",
+    "Hands-on Laravel delivery: multi-tenant SaaS, queue-heavy integrations, Gulf e-invoicing, performance work; related posts on queues, Pest testing, performance and pair-programming interviews"
+  ],
+  "en": {
+    "title": "Laravel developer Dubai: how to hire and evaluate one",
+    "excerpt": "What senior Laravel work looks like, the questions I ask before anyone signs, the red flags, and which engagement model fits a Dubai company.",
+    "metaDescription": "Laravel developer Dubai hiring guide: senior skills (multi-tenancy, queues, tests, performance), questions to ask, red flags and engagement models.",
+    "category": "Leadership",
+    "thumbLabel": "Hiring Laravel talent",
+    "tags": [
+      "Laravel",
+      "hiring",
+      "multi-tenancy",
+      "queues",
+      "Dubai"
+    ],
+    "lead": "A Laravel developer Dubai companies should hire is judged by what happens when the system grows: tenant data kept apart, queues that never drop work, tests that protect money and permissions, and queries measured before they are tuned. I ask to see that in real code and a pairing session, not in a CV.",
+    "toc": [
+      {
+        "id": "what-senior-looks-like",
+        "label": "What senior Laravel work looks like"
+      },
+      {
+        "id": "questions-to-ask",
+        "label": "Questions to ask before you sign"
+      },
+      {
+        "id": "red-flags",
+        "label": "Red flags"
+      },
+      {
+        "id": "how-i-evaluate",
+        "label": "How I evaluate a Laravel developer"
+      },
+      {
+        "id": "engagement-models",
+        "label": "Engagement models in Dubai"
+      },
+      {
+        "id": "where-i-fit",
+        "label": "Where I fit"
+      }
+    ],
+    "body": "<p>I have hired Laravel developers, led a team of eleven engineers across Laravel, React, Flutter and QA, and been the Laravel developer a Dubai company brought in. The CV rarely told me who would hold up in production. The questions in this guide did.</p>\n<h2 id=\"what-senior-looks-like\">What senior Laravel work looks like</h2>\n<p>Anyone can build CRUD screens in Laravel. That is the point of the framework. Seniority shows in four places where systems usually break.</p>\n<h3>Multi-tenancy</h3>\n<p>If you sell software to more than one company, every query must know whose data it touches. A senior developer decides the tenancy model on day one, enforces the tenant scope in one place instead of in each controller, and writes tests that try to read another tenant's records. I explain the pattern I use in <a href=\"/blog/multi-tenant-laravel/\">multi-tenant Laravel architecture</a>.</p>\n<h3>Queues</h3>\n<p>The Laravel docs present queues as the way to move <a href=\"https://laravel.com/docs/12.x/queues\">time-intensive tasks</a> out of the web request so the app responds quickly. The hard part is failure. By default Laravel attempts a job only once. A senior developer sets retries on purpose, makes jobs idempotent so a retry never charges a card twice, and watches failed jobs instead of discovering them a week later. My <a href=\"/blog/laravel-queues-that-dont-lie/\">five rules for Laravel queues in production</a> come from exactly those failures.</p>\n<h3>Testing</h3>\n<p>Laravel ships with Pest and PHPUnit support, and its <a href=\"https://laravel.com/docs/12.x/testing\">testing guide</a> says most of your tests should be feature tests, because they give the most confidence that the system works as a whole. I agree, with a priority order: money, permissions and tenant isolation first, then the workflows users touch every day. <a href=\"/blog/pest-testing-laravel-saas-what-to-test/\">What 720+ Pest tests actually protect</a> lists what I test and what I skip.</p>\n<h3>Performance</h3>\n<p>In the slow Laravel apps I have worked on, the cause was usually the database, not PHP. The Eloquent docs explain that <a href=\"https://laravel.com/docs/12.x/eloquent-relationships\">eager loading alleviates the \"N + 1\" query problem</a>, and they offer <code>preventLazyLoading</code> to throw an exception when a relationship is lazy loaded outside production. A senior developer switches that on in development, profiles before tuning, and can tell you which query costs the most. I walked through one real case in <a href=\"/blog/laravel-performance/\">Laravel performance optimization: from 8 seconds to 600 ms</a>.</p>\n<h2 id=\"questions-to-ask\">Questions to ask before you sign</h2>\n<ul><li><strong>\"Show me a job that can safely run twice.\"</strong> Listen for idempotency keys, unique constraints or <code>ShouldBeUnique</code>, not \"it won't run twice\".</li><li><strong>\"How do you stop one customer seeing another customer's data?\"</strong> The answer should be one enforced mechanism plus a test, not \"we are careful\".</li><li><strong>\"What do you test first in a new project?\"</strong> Good answers name money, permissions and the core workflow.</li><li><strong>\"A page went from one second to six. What do you do?\"</strong> You want measurement first: query log, profiler, then the fix.</li><li><strong>\"How do you change a large table in production?\"</strong> Look for migrations that do not lock the table, as in my notes on <a href=\"/blog/zero-downtime-migrations/\">zero-downtime migrations</a>.</li><li><strong>\"Who owns the server, the repository and the domain?\"</strong> You should, from the first day.</li></ul>\n<h2 id=\"red-flags\">Red flags</h2>\n<ul><li>No tests, or tests that only check that a page returns 200.</li><li>Business rules inside controllers and Blade views, copied from screen to screen.</li><li>Everything runs inside the web request: emails, PDFs, imports and webhooks.</li><li>Code kept in the developer's own repository or hosting account, with credentials you do not hold.</li><li>A fixed price with no written scope, or a quote that never mentions maintenance.</li><li>No plan for framework upgrades. An app left several major versions behind becomes expensive to move.</li></ul>\n<h2 id=\"how-i-evaluate\">How I evaluate a Laravel developer</h2>\n<p>I replaced take-home tests with a paired session on a small, realistic task in a real Laravel codebase: add a feature behind a permission, write its test, and handle the failure case. In an hour I learn how someone reads unfamiliar code, whether they write the test before being asked, and how they talk when they are stuck. I describe the format in <a href=\"/blog/pair-programming-interviews/\">pair programming technical interviews</a>.</p>\n<p>If your company has no engineer on staff, ask a technical person you trust to sit in, or pay for a short independent review of code the candidate wrote before, with the owner's permission. An hour of review is cheaper than six months of the wrong hire.</p>\n<h2 id=\"engagement-models\">Engagement models in Dubai</h2>\n<table><thead><tr><th>Model</th><th>Fits when</th><th>Watch for</th></tr></thead><tbody><tr><td>Freelance developer</td><td>Defined scope, one product, an owner who can review</td><td>One person is a single point of failure: insist on repository and documentation access</td></tr><tr><td>Agency team</td><td>Larger scope that also needs design, QA and project management</td><td>Who actually writes the code, and whether that changes after kickoff</td></tr><tr><td>In-house hire</td><td>The product is core to the business and will run for years</td><td>A lone hire without a senior reviewer tends to drift</td></tr><tr><td>Fractional lead or audit</td><td>You have developers and need architecture decisions, reviews or a second opinion</td><td>Clear hours and a clear written output</td></tr></tbody></table>\n<p>Many companies need two of these at once: a delivery team, plus someone senior reviewing architecture and code. When I led eleven engineers, the gains came from review habits and steady ceremonies, not heroics, and post-release defects fell by more than 35%. I wrote about what that took in <a href=\"/blog/leading-eleven-engineers/\">leading eleven engineers</a>.</p>\n<h2 id=\"where-i-fit\">Where I fit</h2>\n<p>I work as a solution architect in Dubai and still write Laravel: multi-tenant SaaS, queue-heavy integrations and Gulf e-invoicing. My <a href=\"/services/\">services page</a> lists fixed-scope builds, technical audits and fractional CTO work. If you are weighing a developer against a team, <a href=\"/contact/\">send me</a> what you are building and I will tell you which model I would choose. If the project needs architecture before code, read <a href=\"/blog/solution-architect-dubai-what-they-do/\">what a solution architect does for a GCC company</a>.</p>",
+    "faq": [
+      {
+        "q": "How do I evaluate a Laravel developer in Dubai?",
+        "a": "Look at real code and run a short paired session on a realistic task. Ask how they isolate tenant data, make queued jobs safe to retry, choose what to test first and find a slow query. Specific answers with examples matter more than years on a CV."
+      },
+      {
+        "q": "What should a senior Laravel developer know?",
+        "a": "Beyond the framework basics: multi-tenant data isolation, queues with deliberate retries and idempotent jobs, feature tests around money and permissions, eager loading and query profiling, and migrations that do not lock large tables in production."
+      },
+      {
+        "q": "Should I hire a freelancer, an agency or an in-house developer?",
+        "a": "A freelancer fits a defined scope with an owner who can review. An agency fits larger scope that needs design, QA and project management. An in-house hire fits a core product that will run for years, ideally with a senior reviewer. Many companies combine a delivery team with a fractional lead."
+      },
+      {
+        "q": "What are the red flags when hiring a Laravel developer?",
+        "a": "No meaningful tests, business rules inside controllers and views, everything running in the web request, code and credentials held in the developer's own accounts, and a fixed price without a written scope or a maintenance plan."
+      },
+      {
+        "q": "Who should own the code and the server?",
+        "a": "Your company, from the first day: the repository, the hosting account, the domain and every credential. The developer gets access, not ownership."
+      }
+    ]
+  },
+  "ar": {
+    "title": "مطور Laravel في دبي: كيف تختاره وتقيّم عمله قبل التعاقد",
+    "excerpt": "كيف يبدو العمل الاحترافي في Laravel، والأسئلة التي أطرحها قبل أي توقيع، وعلامات التحذير، وأي نموذج تعاقد يناسب شركة في دبي.",
+    "metaDescription": "مطور Laravel في دبي: كيف تقيّم الخبرة الحقيقية (تعدد المستأجرين، الـ queues، الاختبارات، الأداء)، وأسئلة قبل التوقيع، وعلامات تحذير، ونماذج التعاقد.",
+    "category": "القيادة",
+    "thumbLabel": "توظيف مطور Laravel",
+    "tags": [
+      "Laravel",
+      "التوظيف",
+      "تعدد المستأجرين",
+      "طوابير المهام",
+      "دبي"
+    ],
+    "lead": "مطور Laravel في دبي الذي يستحق التعاقد معه لا يُقاس بعدد السنوات، بل بما يفعله حين يكبر النظام: بيانات كل عميل معزولة، وطوابير مهام لا تُسقط عملاً، واختبارات تحمي المال والصلاحيات، واستعلامات تُقاس قبل أن تُحسَّن. أطلب أن أرى ذلك في كود حقيقي وجلسة برمجة مشتركة، لا في السيرة الذاتية.",
+    "toc": [
+      {
+        "id": "what-senior-looks-like",
+        "label": "كيف يبدو العمل الاحترافي في Laravel"
+      },
+      {
+        "id": "questions-to-ask",
+        "label": "أسئلة قبل التوقيع"
+      },
+      {
+        "id": "red-flags",
+        "label": "علامات تحذير"
+      },
+      {
+        "id": "how-i-evaluate",
+        "label": "كيف أقيّم مطور Laravel"
+      },
+      {
+        "id": "engagement-models",
+        "label": "نماذج التعاقد في دبي"
+      },
+      {
+        "id": "where-i-fit",
+        "label": "أين أناسبك"
+      }
+    ],
+    "body": "<p>وظّفت مطوري Laravel، وقدت فريقاً من أحد عشر مهندساً في Laravel وReact وFlutter والجودة، وكنت أنا نفسي مطور Laravel الذي تستعين به شركة في دبي. السيرة الذاتية نادراً ما أخبرتني من سيصمد في بيئة الإنتاج. الأسئلة في هذا الدليل هي التي أخبرتني.</p>\n<h2 id=\"what-senior-looks-like\">كيف يبدو العمل الاحترافي في Laravel</h2>\n<p>أي شخص يستطيع بناء شاشات إضافة وتعديل وحذف في Laravel، فهذا هدف الإطار أصلاً. الخبرة الحقيقية تظهر في أربعة مواضع تنكسر فيها الأنظمة عادةً.</p>\n<h3>تعدد المستأجرين (Multi-tenancy)</h3>\n<p>إذا كنت تبيع برنامجك لأكثر من شركة، فكل استعلام يجب أن يعرف بيانات من يلمس. المطور الخبير يحدد نموذج العزل من اليوم الأول، ويفرض نطاق المستأجر في مكان واحد بدل تكراره في كل controller، ويكتب اختبارات تحاول قراءة سجلات مستأجر آخر. أشرح النمط الذي أستخدمه في <a href=\"/ar/blog/multi-tenant-laravel/\">معمارية Laravel متعددة المستأجرين</a>.</p>\n<h3>طوابير المهام (Queues)</h3>\n<p>وثائق Laravel تقدّم الـ queues كطريقة لنقل <a href=\"https://laravel.com/docs/12.x/queues\">المهام التي تستغرق وقتاً</a> خارج طلب الويب كي يستجيب التطبيق بسرعة. الصعوبة الحقيقية في الفشل. افتراضياً يحاول Laravel تنفيذ المهمة مرة واحدة فقط. المطور الخبير يضبط إعادة المحاولة عن قصد، ويجعل المهمة آمنة للتكرار (idempotent) حتى لا تخصم إعادة المحاولة من البطاقة مرتين، ويراقب المهام الفاشلة بدل أن يكتشفها بعد أسبوع. <a href=\"/ar/blog/laravel-queues-that-dont-lie/\">قواعدي الخمس لطوابير Laravel في الإنتاج</a> جاءت من هذه الأخطاء بالذات.</p>\n<h3>الاختبارات</h3>\n<p>يأتي Laravel بدعم جاهز لـ Pest وPHPUnit، و<a href=\"https://laravel.com/docs/12.x/testing\">دليل الاختبارات</a> فيه يقول إن معظم اختباراتك يجب أن تكون feature tests، لأنها تعطي أكبر ثقة بأن النظام يعمل ككل. أتفق مع ذلك بترتيب أولويات: المال والصلاحيات وعزل المستأجرين أولاً، ثم مسارات العمل التي يستخدمها الناس يومياً. في <a href=\"/ar/blog/pest-testing-laravel-saas-what-to-test/\">ماذا تحمي 720 اختباراً بـ Pest</a> أعدّد ما أختبره وما أتركه.</p>\n<h3>الأداء</h3>\n<p>في تطبيقات Laravel البطيئة التي عملت عليها، كان السبب غالباً قاعدة البيانات وليس PHP. وثائق Eloquent توضح أن <a href=\"https://laravel.com/docs/12.x/eloquent-relationships\">التحميل المسبق (eager loading) يخفف مشكلة استعلامات N + 1</a>، وتوفر <code>preventLazyLoading</code> لرمي استثناء عند تحميل علاقة بشكل كسول خارج بيئة الإنتاج. المطور الخبير يفعّل ذلك أثناء التطوير، ويقيس قبل أن يحسّن، ويستطيع أن يخبرك أي استعلام هو الأغلى. شرحت حالة حقيقية في <a href=\"/ar/blog/laravel-performance/\">من 8 ثوانٍ إلى 600 مللي ثانية</a>.</p>\n<h2 id=\"questions-to-ask\">أسئلة تطرحها قبل التوقيع</h2>\n<ul><li><strong>«أرني مهمة يمكن تشغيلها مرتين بأمان.»</strong> انتظر إجابة فيها مفاتيح منع التكرار أو قيود unique أو <code>ShouldBeUnique</code>، لا «لن تعمل مرتين».</li><li><strong>«كيف تمنع عميلاً من رؤية بيانات عميل آخر؟»</strong> الإجابة الصحيحة آلية واحدة مفروضة مع اختبار، لا «نحن حريصون».</li><li><strong>«ماذا تختبر أولاً في مشروع جديد؟»</strong> الإجابة الجيدة تذكر المال والصلاحيات ومسار العمل الأساسي.</li><li><strong>«صفحة صار تحميلها ست ثوانٍ بدل ثانية. ماذا تفعل؟»</strong> تريد أن تسمع القياس أولاً: سجل الاستعلامات، ثم أداة التحليل، ثم الإصلاح.</li><li><strong>«كيف تعدّل جدولاً كبيراً في الإنتاج؟»</strong> ابحث عن migrations لا تقفل الجدول، كما في ملاحظاتي عن <a href=\"/ar/blog/zero-downtime-migrations/\">ترحيل قاعدة البيانات دون توقف</a>.</li><li><strong>«من يملك الخادم والمستودع والنطاق؟»</strong> أنت، من اليوم الأول.</li></ul>\n<h2 id=\"red-flags\">علامات تحذير</h2>\n<ul><li>لا توجد اختبارات، أو اختبارات تتأكد فقط أن الصفحة ترجع 200.</li><li>قواعد العمل داخل الـ controllers وقوالب Blade، منسوخة من شاشة إلى أخرى.</li><li>كل شيء يعمل داخل طلب الويب: الرسائل وملفات PDF والاستيراد والـ webhooks.</li><li>الكود في مستودع المطور أو حساب استضافته الخاص، وبيانات الدخول ليست عندك.</li><li>سعر ثابت بلا نطاق مكتوب، أو عرض سعر لا يذكر الصيانة أبداً.</li><li>لا خطة لترقية الإطار. التطبيق الذي يتأخر عدة إصدارات رئيسية يصبح نقله مكلفاً.</li></ul>\n<h2 id=\"how-i-evaluate\">كيف أقيّم مطور Laravel</h2>\n<p>استبدلت مهام الـ take-home بجلسة برمجة مشتركة على مهمة صغيرة واقعية داخل مشروع Laravel حقيقي: إضافة ميزة خلف صلاحية، وكتابة اختبارها، والتعامل مع حالة الفشل. خلال ساعة أعرف كيف يقرأ الشخص كوداً لا يعرفه، وهل يكتب الاختبار قبل أن يُطلب منه، وكيف يتكلم حين يتعثر. أشرح هذه الطريقة في <a href=\"/ar/blog/pair-programming-interviews/\">المقابلة التقنية بالبرمجة الثنائية</a>.</p>\n<p>إذا لم يكن في شركتك مهندس، فاطلب من شخص تقني تثق به أن يحضر الجلسة، أو ادفع مقابل مراجعة مستقلة قصيرة لكود كتبه المرشح سابقاً، بإذن صاحبه. ساعة مراجعة أرخص من ستة أشهر مع الشخص الخطأ.</p>\n<h2 id=\"engagement-models\">نماذج التعاقد في دبي</h2>\n<table><thead><tr><th>النموذج</th><th>يناسب حين</th><th>انتبه إلى</th></tr></thead><tbody><tr><td>مطور مستقل (freelance)</td><td>نطاق محدد ومنتج واحد ومالك يستطيع المراجعة</td><td>شخص واحد يعني نقطة فشل واحدة: اشترط الوصول إلى المستودع والتوثيق</td></tr><tr><td>فريق وكالة</td><td>نطاق أكبر يحتاج أيضاً تصميماً واختبار جودة وإدارة مشروع</td><td>من يكتب الكود فعلاً، وهل يتغير بعد بدء المشروع</td></tr><tr><td>توظيف داخلي</td><td>المنتج جوهر عملك وسيعمل لسنوات</td><td>الموظف الوحيد دون مراجع خبير ينحرف مع الوقت</td></tr><tr><td>قائد تقني جزئي أو تدقيق</td><td>لديك مطورون وتحتاج قرارات معمارية أو مراجعات أو رأياً ثانياً</td><td>ساعات واضحة ومخرجات مكتوبة واضحة</td></tr></tbody></table>\n<p>كثير من الشركات تحتاج نموذجين معاً: فريق تنفيذ، وشخصاً خبيراً يراجع المعمارية والكود. حين قدت أحد عشر مهندساً، جاء التحسن من عادات المراجعة والاجتماعات المنتظمة لا من البطولات الفردية، وانخفضت الأخطاء بعد الإطلاق بأكثر من 35%. كتبت عما تطلبه ذلك في <a href=\"/ar/blog/leading-eleven-engineers/\">قيادة فريق من أحد عشر مهندساً</a>.</p>\n<h2 id=\"where-i-fit\">أين أناسبك</h2>\n<p>أعمل مهندس حلول في دبي وما زلت أكتب Laravel: منصات SaaS متعددة المستأجرين، وتكاملات تعتمد على الـ queues، وفوترة إلكترونية خليجية. صفحة <a href=\"/ar/services/\">خدماتي</a> تعرض مشاريع بنطاق ثابت، وتدقيقاً تقنياً، وعمل CTO جزئياً. إذا كنت تقارن بين مطور وفريق، <a href=\"/ar/contact/\">أرسل لي</a> ما تبنيه وسأخبرك أي نموذج أختار. وإذا كان مشروعك يحتاج معمارية قبل الكود، فاقرأ <a href=\"/ar/blog/solution-architect-dubai-what-they-do/\">ماذا يفعل مهندس الحلول لشركة خليجية</a>.</p>",
+    "faq": [
+      {
+        "q": "كيف أقيّم مطور Laravel في دبي؟",
+        "a": "اطلب كوداً حقيقياً، وأجرِ جلسة برمجة مشتركة قصيرة على مهمة واقعية. اسأله كيف يعزل بيانات المستأجرين، وكيف يجعل المهام آمنة لإعادة المحاولة، وماذا يختبر أولاً، وكيف يجد استعلاماً بطيئاً. الإجابات المحددة بأمثلة أهم من عدد السنوات."
+      },
+      {
+        "q": "ماذا يجب أن يعرف مطور Laravel الخبير؟",
+        "a": "أكثر من أساسيات الإطار: عزل بيانات المستأجرين، وطوابير مهام بإعادة محاولة مدروسة ومهام آمنة للتكرار، واختبارات feature حول المال والصلاحيات، والتحميل المسبق وتحليل الاستعلامات، وmigrations لا تقفل الجداول الكبيرة في الإنتاج."
+      },
+      {
+        "q": "هل أتعاقد مع مطور مستقل أم وكالة أم أوظف داخلياً؟",
+        "a": "المستقل يناسب نطاقاً محدداً مع مالك يستطيع المراجعة. الوكالة تناسب نطاقاً أكبر يحتاج تصميماً واختبار جودة وإدارة مشروع. التوظيف الداخلي يناسب منتجاً جوهرياً سيعمل لسنوات، ويفضّل وجود مراجع خبير. وكثير من الشركات تجمع فريق تنفيذ مع قائد تقني جزئي."
+      },
+      {
+        "q": "ما علامات التحذير عند التعاقد مع مطور Laravel؟",
+        "a": "غياب الاختبارات الحقيقية، وقواعد العمل داخل الـ controllers والقوالب، وتشغيل كل شيء داخل طلب الويب، والكود وبيانات الدخول في حسابات المطور الخاصة، وسعر ثابت بلا نطاق مكتوب أو خطة صيانة."
+      },
+      {
+        "q": "من يجب أن يملك الكود والخادم؟",
+        "a": "شركتك، من اليوم الأول: المستودع وحساب الاستضافة والنطاق وكل بيانات الدخول. المطور يحصل على صلاحية وصول، لا على الملكية."
+      }
+    ]
+  }
+}
