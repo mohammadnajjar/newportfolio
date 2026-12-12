@@ -1,0 +1,45 @@
+{
+  "slug": "multi-tenancy",
+  "category": "architecture",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "saas",
+    "modular-monolith",
+    "e-invoicing"
+  ],
+  "relatedPosts": [
+    "multi-tenant-laravel",
+    "postgresql-jsonb-laravel-multi-tenant-custom-fields",
+    "multi-tenant-e-invoicing-zatca-uae"
+  ],
+  "sources": [
+    {
+      "title": "Microsoft Azure Architecture Center: Architect multitenant solutions",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview"
+    }
+  ],
+  "en": {
+    "term": "Multi-tenancy",
+    "alternateNames": [
+      "Multi-tenant architecture",
+      "Multitenancy",
+      "Multi-tenant SaaS"
+    ],
+    "titleQuestion": "What is multi-tenancy?",
+    "metaDescription": "Multi-tenancy means one application serves many customer organisations while keeping their data apart. Isolation models, a GCC example and common mistakes.",
+    "shortDefinition": "Multi-tenancy is an architecture where one running application serves many customers, called tenants, while keeping each tenant's data and settings separate. A tenant is an organisation, not a single user: all the staff of one company form one tenant.",
+    "body": "<p>In a multi-tenant system every customer shares the same code and usually the same infrastructure, but each request runs in the context of exactly one tenant. Isolation can sit at different levels: a tenant ID column on shared tables, a schema per tenant, or a separate database per tenant. Microsoft's Azure Architecture Center makes the same distinction: tenants are not users, and many users from one organisation form a single tenant.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Most B2B software sold in the Gulf is multi-tenant: HR, accounting, property management, e-invoicing. The isolation model decides how you answer a bank or government buyer who asks where their data lives, whether it can sit in its own database, and how one large tenant affects everyone else's performance.</p>\n<h2>Example</h2>\n<p>An e-invoicing platform serves 300 companies in Saudi Arabia and the UAE. Each company is a tenant with its own VAT number, signing certificate, invoice counter and hash chain. Most tenants share one database with a tenant_id on every row, while two enterprise clients get a dedicated database because their contracts require it.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Filtering by tenant in each controller instead of enforcing it in one place, such as a global query scope or row-level security, so one forgotten query leaks data.</li>\n<li>Sharing per-tenant state (counters, caches, queued jobs) without the tenant key.</li>\n<li>Giving every customer a separate database on day one, then paying for every migration hundreds of times.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "تعدد المستأجرين",
+    "alternateNames": [
+      "Multi-tenancy",
+      "البنية متعددة المستأجرين",
+      "Multi-tenant"
+    ],
+    "titleQuestion": "ما هو تعدد المستأجرين؟",
+    "metaDescription": "تعدد المستأجرين (Multi-tenancy): تطبيق واحد يخدم عدة شركات مع فصل بيانات كل شركة. نماذج العزل، مثال من الخليج، وأخطاء شائعة.",
+    "shortDefinition": "تعدد المستأجرين (Multi-tenancy) نمط معماري يخدم فيه تطبيق واحد عدة عملاء، يُسمّى كل منهم «مستأجرًا»، مع فصل بيانات كل مستأجر وإعداداته عن الآخرين. المستأجر شركة أو جهة وليس مستخدمًا واحدًا، فموظفو الشركة الواحدة كلهم مستأجر واحد.",
+    "body": "<p>في النظام متعدد المستأجرين يتشارك جميع العملاء الشيفرة نفسها، وغالبًا البنية التحتية نفسها، لكن كل طلب يُنفَّذ في سياق مستأجر واحد فقط. يمكن أن يكون العزل على مستويات مختلفة: عمود tenant_id في جداول مشتركة، أو مخطط (schema) لكل مستأجر، أو قاعدة بيانات مستقلة لكل مستأجر. ويفرّق مركز Azure للبنى المعمارية من Microsoft بالطريقة نفسها بين المستأجر والمستخدم.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>معظم برمجيات الشركات المباعة في الخليج متعددة المستأجرين: الموارد البشرية والمحاسبة وإدارة العقارات والفوترة الإلكترونية. ونموذج العزل هو ما يحدد إجابتك حين يسألك بنك أو جهة حكومية: أين تُحفظ بياناتنا؟ هل يمكن وضعها في قاعدة بيانات خاصة؟ وكيف يؤثر عميل كبير واحد على أداء الباقين؟</p>\n<h2>مثال</h2>\n<p>منصة فوترة إلكترونية تخدم 300 شركة في السعودية والإمارات. كل شركة مستأجر له رقمه الضريبي وشهادة التوقيع وعدّاد الفواتير وسلسلة الهاش الخاصة به. معظم المستأجرين في قاعدة بيانات واحدة مع tenant_id في كل صف، بينما يحصل عميلان كبيران على قاعدة بيانات مستقلة لأن عقديهما يشترطان ذلك.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>تصفية البيانات حسب المستأجر داخل كل وحدة تحكم بدل فرضها في مكان واحد (نطاق استعلام عام أو أمان على مستوى الصف)، فيكفي استعلام واحد منسي لتسريب البيانات.</li>\n<li>مشاركة حالة خاصة بالمستأجر مثل العدّادات والذاكرة المؤقتة والمهام المؤجلة دون مفتاح المستأجر.</li>\n<li>إعطاء كل عميل قاعدة بيانات مستقلة من اليوم الأول، ثم تنفيذ كل ترحيل مئات المرات.</li>\n</ul>"
+  }
+}

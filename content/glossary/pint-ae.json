@@ -1,0 +1,50 @@
+{
+  "slug": "pint-ae",
+  "category": "einvoicing",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "e-invoicing",
+    "sap-s4hana",
+    "idempotency"
+  ],
+  "relatedPosts": [
+    "uae-e-invoicing-pint-ae-vs-zatca-clearance",
+    "e-invoicing-integration-guide-zatca-uae"
+  ],
+  "sources": [
+    {
+      "title": "Peppol: PINT AE Billing",
+      "url": "https://docs.peppol.eu/poac/ae/pint-ae/"
+    },
+    {
+      "title": "UAE Ministry of Finance: eInvoicing",
+      "url": "https://mof.gov.ae/einvoicing/"
+    }
+  ],
+  "en": {
+    "term": "PINT AE",
+    "alternateNames": [
+      "Peppol PINT AE",
+      "UAE PINT",
+      "Peppol International (PINT) UAE",
+      "Peppol"
+    ],
+    "titleQuestion": "What is PINT AE?",
+    "metaDescription": "PINT AE is the UAE e-invoicing billing specification built on Peppol PINT. What it defines, how invoices flow through Accredited Service Providers, pitfalls.",
+    "shortDefinition": "PINT AE is the United Arab Emirates billing specification for e-invoices, built on PINT (Peppol International), the OpenPeppol model for globally interoperable invoices. UAE suppliers send invoice data in PINT AE to their Accredited Service Provider.",
+    "body": "<p>Peppol publishes PINT AE as the UAE billing specification compliant with the PINT methodology. PINT itself is a template developed by OpenPeppol so that each country can define its own rules while invoices stay interoperable across borders. PINT AE fixes which fields are mandatory, which codes are allowed and which UAE-specific rules apply, such as tax details the Federal Tax Authority needs.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Under the UAE model, the supplier's Accredited Service Provider validates the invoice, delivers it to the buyer's provider and reports tax data to the authority. If your ERP produces data that does not meet PINT AE, the invoice is rejected before it ever reaches your customer, so field mapping and validation are the real work of a UAE e-invoicing project.</p>\n<h2>Example</h2>\n<p>A Dubai distributor maps its ERP fields (customer TRN, item tax category, currency, payment terms) to PINT AE, sends the invoice to its provider through an API, stores the provider's response, and shows the finance team any rejection with the exact rule that failed.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Treating PINT AE as the same thing as the Saudi ZATCA XML; they are separate specifications.</li>\n<li>Hard-coding one version of the specification instead of tracking its releases.</li>\n<li>Not storing the provider's status messages, so disputes cannot be traced later.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "PINT AE",
+    "alternateNames": [
+      "Peppol PINT AE",
+      "معيار بيبول الإماراتي",
+      "Peppol",
+      "بيبول"
+    ],
+    "titleQuestion": "ما هو معيار PINT AE؟",
+    "metaDescription": "PINT AE مواصفة الفوترة الإلكترونية في الإمارات المبنية على Peppol PINT. ما الذي تحدده، كيف تمر الفاتورة عبر مزودي الخدمة المعتمدين، وأخطاء شائعة.",
+    "shortDefinition": "PINT AE مواصفة الفوترة الإماراتية للفواتير الإلكترونية، مبنية على PINT (Peppol International)، وهو نموذج OpenPeppol للفواتير القابلة للتبادل عالميًا. يرسل المورّد في الإمارات بيانات الفاتورة بصيغة PINT AE إلى مزود الخدمة المعتمد لديه.",
+    "body": "<p>تنشر Peppol مواصفة PINT AE بوصفها مواصفة الفوترة الإماراتية المتوافقة مع منهجية PINT. وPINT نفسه قالب طوّرته OpenPeppol حتى تحدد كل دولة قواعدها مع بقاء الفواتير قابلة للتبادل بين الدول. وتحدد PINT AE الحقول الإلزامية والرموز المسموح بها والقواعد الخاصة بالإمارات، مثل البيانات الضريبية التي تحتاجها الهيئة الاتحادية للضرائب.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>في النموذج الإماراتي يتحقق مزود الخدمة المعتمد لدى المورّد من الفاتورة، ثم يوصلها إلى مزود المشتري ويبلّغ البيانات الضريبية للجهة المختصة. فإذا أنتج نظام ERP بيانات لا تطابق PINT AE رُفضت الفاتورة قبل أن تصل إلى العميل، ولذلك فإن ربط الحقول والتحقق منها هو العمل الحقيقي في أي مشروع فوترة إلكترونية في الإمارات.</p>\n<h2>مثال</h2>\n<p>موزّع في دبي يربط حقول نظام ERP لديه (الرقم الضريبي للعميل، والفئة الضريبية للصنف، والعملة، وشروط الدفع) بصيغة PINT AE، ويرسل الفاتورة إلى المزود عبر API، ويحفظ رد المزود، ويعرض لفريق المالية أي رفض مع القاعدة التي فشلت بالتحديد.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>اعتبار PINT AE هو نفسه ملف XML الخاص بزاتكا في السعودية؛ هما مواصفتان منفصلتان.</li>\n<li>تثبيت نسخة واحدة من المواصفة في الشيفرة بدل متابعة إصداراتها.</li>\n<li>عدم حفظ رسائل الحالة من المزود، فيصعب تتبع أي خلاف لاحقًا.</li>\n</ul>"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "slug": "model-context-protocol",
+  "category": "ai",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "ai-agent",
+    "idempotency",
+    "webhook"
+  ],
+  "relatedPosts": [
+    "mcp-server-for-business-workflows",
+    "ai-agents-business-gcc-where-authority-stops"
+  ],
+  "sources": [
+    {
+      "title": "Model Context Protocol: What is MCP?",
+      "url": "https://modelcontextprotocol.io/docs/getting-started/intro"
+    }
+  ],
+  "en": {
+    "term": "Model Context Protocol (MCP)",
+    "alternateNames": [
+      "MCP",
+      "Model Context Protocol",
+      "MCP server"
+    ],
+    "titleQuestion": "What is MCP?",
+    "metaDescription": "MCP (Model Context Protocol) is an open standard that connects AI applications to data, tools and workflows. How it works, a business example and pitfalls.",
+    "shortDefinition": "MCP (Model Context Protocol) is an open-source standard for connecting AI applications to external systems. An MCP server exposes data sources, tools and workflows once, and any MCP-capable client, such as Claude or ChatGPT, can use them.",
+    "body": "<p>The official documentation compares MCP to a USB-C port for AI applications: one standard connector instead of a custom integration for every pair of AI app and system. An MCP server sits in front of a system (a database, an ERP, a ticketing tool) and describes what it offers. An MCP client, built into the AI application, discovers those capabilities and calls them when the model decides they are needed.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Companies want assistants that can read their own data: stock levels, open invoices, customer history. MCP lets you build that access once and keep control of it on your side, including which actions are read-only, which need approval, and what is logged. That control matters when the data is financial or personal.</p>\n<h2>Example</h2>\n<p>A distributor exposes an MCP server with three tools: look up a customer's balance, list overdue invoices, and draft a payment reminder. The sales team asks an AI assistant in plain Arabic or English, the assistant calls the tools, and the reminder is only sent after a person approves it.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Exposing a generic \"run SQL\" tool instead of narrow, named business actions.</li>\n<li>Letting the model move money or change records without an approval step and an audit log.</li>\n<li>Passing raw secrets or full customer records to the model when an ID and a summary would do.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "بروتوكول سياق النموذج (MCP)",
+    "alternateNames": [
+      "MCP",
+      "Model Context Protocol",
+      "خادم MCP"
+    ],
+    "titleQuestion": "ما هو بروتوكول MCP؟",
+    "metaDescription": "بروتوكول سياق النموذج (MCP) معيار مفتوح يربط تطبيقات الذكاء الاصطناعي بالبيانات والأدوات وسير العمل. كيف يعمل، مثال للشركات، وأخطاء شائعة.",
+    "shortDefinition": "بروتوكول سياق النموذج (MCP) معيار مفتوح المصدر لربط تطبيقات الذكاء الاصطناعي بالأنظمة الخارجية. يعرض خادم MCP مصادر البيانات والأدوات وسير العمل مرة واحدة، ويستطيع أي عميل يدعم MCP، مثل Claude أو ChatGPT، استخدامها.",
+    "body": "<p>تشبّه الوثائق الرسمية MCP بمنفذ USB-C لتطبيقات الذكاء الاصطناعي: موصل قياسي واحد بدل تكامل مخصص بين كل تطبيق ذكاء اصطناعي وكل نظام. يقف خادم MCP أمام نظام ما (قاعدة بيانات، نظام ERP، أداة تذاكر) ويصف ما يقدمه. والعميل المدمج في تطبيق الذكاء الاصطناعي يكتشف هذه الإمكانات ويستدعيها حين يقرر النموذج أنه يحتاجها.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>تريد الشركات مساعدًا يقرأ بياناتها: المخزون والفواتير المفتوحة وسجل العميل. يتيح MCP بناء هذا الوصول مرة واحدة مع إبقاء التحكم عندك: أي الإجراءات للقراءة فقط، وأيها يحتاج موافقة، وما الذي يُسجَّل. وهذا التحكم ضروري حين تكون البيانات مالية أو شخصية.</p>\n<h2>مثال</h2>\n<p>شركة توزيع تشغّل خادم MCP فيه ثلاث أدوات: الاستعلام عن رصيد عميل، وعرض الفواتير المتأخرة، وصياغة تذكير بالدفع. يسأل فريق المبيعات المساعد بالعربية أو الإنجليزية، فيستدعي الأدوات، ولا يُرسل التذكير إلا بعد موافقة موظف.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>عرض أداة عامة لتنفيذ أي استعلام SQL بدل إجراءات أعمال محددة ومسماة.</li>\n<li>السماح للنموذج بتحويل أموال أو تعديل سجلات دون خطوة موافقة وسجل تدقيق.</li>\n<li>تمرير أسرار أو سجلات عملاء كاملة إلى النموذج بينما يكفي معرّف وملخص.</li>\n</ul>"
+  }
+}

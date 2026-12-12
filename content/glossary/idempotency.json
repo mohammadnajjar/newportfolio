@@ -1,0 +1,46 @@
+{
+  "slug": "idempotency",
+  "category": "integration",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "webhook",
+    "message-queue",
+    "ai-agent"
+  ],
+  "relatedPosts": [
+    "laravel-enterprise-integration-queues-idempotent-webhooks",
+    "ai-agents-business-gcc-where-authority-stops",
+    "payments-in-the-gulf"
+  ],
+  "sources": [
+    {
+      "title": "Stripe API reference: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    }
+  ],
+  "en": {
+    "term": "Idempotency",
+    "alternateNames": [
+      "Idempotent request",
+      "Idempotency key",
+      "Idempotent operation"
+    ],
+    "titleQuestion": "What is idempotency?",
+    "metaDescription": "Idempotency means repeating an operation has the same effect as doing it once, so retries never charge or create twice. Idempotency keys, example, pitfalls.",
+    "shortDefinition": "Idempotency is the property that performing an operation several times has the same effect as performing it once. In APIs it lets a client safely retry a request after a timeout without creating a second order, invoice or payment.",
+    "body": "<p>Networks fail in the worst place: after the server did the work but before the client got the answer. The client cannot tell, so it retries. An idempotent design makes that retry harmless. Stripe's API does this with an Idempotency-Key header: the server saves the result of the first request with that key and returns the same result for retries, and removes keys after they are at least 24 hours old.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Payment gateways, e-invoicing providers, ERPs and WhatsApp APIs all retry, and so do queues. Without idempotency a single timeout can produce a duplicate charge, a second invoice number in a ZATCA hash chain, or two delivery orders. These are expensive to reverse and visible to customers.</p>\n<h2>Example</h2>\n<p>A checkout sends \"create payment\" with a key built from the order ID. The gateway times out, the job retries with the same key, and the gateway returns the original payment instead of charging the card again. On the receiving side, webhook handlers store each event ID and skip ones already processed.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Generating a new random key on every retry, which defeats the purpose.</li>\n<li>Checking \"already processed?\" and then writing in two steps without a unique constraint, so two concurrent retries both pass.</li>\n<li>Using personal data such as email addresses as keys.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "عدم التكرار (Idempotency)",
+    "alternateNames": [
+      "Idempotency",
+      "مفتاح منع التكرار",
+      "Idempotency key",
+      "العملية المتساوية الأثر"
+    ],
+    "titleQuestion": "ما هي الـ Idempotency؟",
+    "metaDescription": "الـ Idempotency تعني أن تكرار العملية له أثر تنفيذها مرة واحدة، فلا تسبب إعادة المحاولة دفعًا أو إنشاءً مزدوجًا. المفاتيح، مثال، وأخطاء شائعة.",
+    "shortDefinition": "الـ Idempotency (عدم تكرار الأثر) خاصية تجعل تنفيذ العملية عدة مرات يعطي الأثر نفسه لتنفيذها مرة واحدة. في واجهات API تسمح للعميل بإعادة الطلب بأمان بعد انتهاء المهلة دون إنشاء طلب أو فاتورة أو دفعة ثانية.",
+    "body": "<p>تفشل الشبكات في أسوأ لحظة: بعد أن ينفّذ الخادم العمل وقبل أن يصل الرد إلى العميل. لا يعرف العميل ما حدث فيعيد المحاولة، والتصميم المتساوي الأثر يجعل هذه الإعادة بلا ضرر. تطبّق Stripe ذلك عبر ترويسة Idempotency-Key: يحفظ الخادم نتيجة أول طلب بهذا المفتاح ويعيد النتيجة نفسها عند التكرار، ويحذف المفاتيح بعد مرور 24 ساعة على الأقل.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>بوابات الدفع ومزودو الفوترة الإلكترونية وأنظمة ERP وواجهات واتساب كلها تعيد المحاولة، وكذلك طوابير المهام. ودون Idempotency قد ينتج عن انتهاء مهلة واحدة خصم مكرر، أو رقم فاتورة ثانٍ في سلسلة الهاش لدى زاتكا، أو أمرَي توصيل للطلب نفسه. وهذه أخطاء مكلفة في التصحيح ويراها العملاء.</p>\n<h2>مثال</h2>\n<p>صفحة دفع ترسل طلب «إنشاء دفعة» بمفتاح مبني على رقم الطلب. تنتهي مهلة البوابة، فتعيد المهمة المحاولة بالمفتاح نفسه، فتعيد البوابة الدفعة الأصلية بدل خصم البطاقة مرة ثانية. وفي الجهة المستقبِلة يحفظ معالج الـ webhook معرّف كل حدث ويتجاهل ما سبقت معالجته.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>توليد مفتاح عشوائي جديد مع كل إعادة محاولة، وهذا يلغي الفكرة كلها.</li>\n<li>التحقق من «هل عولج سابقًا؟» ثم الكتابة في خطوتين دون قيد تفرّد، فتمر محاولتان متزامنتان معًا.</li>\n<li>استخدام بيانات شخصية مثل البريد الإلكتروني كمفتاح.</li>\n</ul>"
+  }
+}

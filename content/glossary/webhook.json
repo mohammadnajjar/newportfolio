@@ -1,0 +1,44 @@
+{
+  "slug": "webhook",
+  "category": "integration",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "idempotency",
+    "message-queue",
+    "model-context-protocol"
+  ],
+  "relatedPosts": [
+    "laravel-enterprise-integration-queues-idempotent-webhooks",
+    "payments-in-the-gulf"
+  ],
+  "sources": [
+    {
+      "title": "GitHub Docs: About webhooks",
+      "url": "https://docs.github.com/en/webhooks/about-webhooks"
+    }
+  ],
+  "en": {
+    "term": "Webhook",
+    "alternateNames": [
+      "HTTP callback",
+      "Event notification",
+      "Webhook endpoint"
+    ],
+    "titleQuestion": "What is a webhook?",
+    "metaDescription": "A webhook is an HTTP request a system sends to your URL when an event happens, so you do not have to poll. How it works, a payment example and common mistakes.",
+    "shortDefinition": "A webhook is an HTTP request that one system sends to a URL you register whenever a specific event happens, such as a payment succeeding. You subscribe once and receive data as it happens, instead of polling an API again and again.",
+    "body": "<p>GitHub's documentation puts it plainly: webhooks let you subscribe to events in a system, and your server receives data when those events occur, as opposed to polling an API. The sender decides when to call; your endpoint must be reachable, respond quickly, and accept that the same event may arrive more than once or out of order.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Payment gateways, e-invoicing providers, logistics companies and WhatsApp Business all report status through webhooks. Whether an order is marked paid, an invoice accepted or a shipment delivered often depends on one webhook being received, verified and processed correctly.</p>\n<h2>Example</h2>\n<p>A customer pays by card. The gateway's redirect back to the site may never happen if the phone loses signal, but the gateway also sends a \"payment captured\" webhook. The endpoint checks the signature, stores the event ID, puts a job on a queue and answers 200 at once; the job marks the order paid.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Not verifying the signature, so anyone who finds the URL can mark orders paid.</li>\n<li>Doing slow work inside the request, causing timeouts and duplicate deliveries.</li>\n<li>Processing the same event twice because event IDs are not stored.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "Webhook",
+    "alternateNames": [
+      "ويب هوك",
+      "الإشعار عبر HTTP",
+      "رد النداء"
+    ],
+    "titleQuestion": "ما هو الـ Webhook؟",
+    "metaDescription": "الـ Webhook طلب HTTP يرسله نظام إلى رابطك عند وقوع حدث، فلا تحتاج إلى السؤال المتكرر. كيف يعمل، مثال من الدفع الإلكتروني، وأخطاء شائعة.",
+    "shortDefinition": "الـ Webhook طلب HTTP يرسله نظام إلى رابط تسجّله لديه كلما وقع حدث معيّن، مثل نجاح عملية دفع. تشترك مرة واحدة وتصلك البيانات لحظة وقوعها، بدل أن تسأل الواجهة البرمجية مرارًا.",
+    "body": "<p>توضح وثائق GitHub الفكرة مباشرة: الـ webhooks تتيح لك الاشتراك في أحداث نظام ما، فيستقبل خادمك البيانات عند وقوعها، بدل الاستعلام المتكرر من الـ API. المرسِل هو من يقرر متى يتصل، ويجب أن يكون رابطك متاحًا ويرد بسرعة، وأن يتقبل وصول الحدث نفسه أكثر من مرة أو بترتيب مختلف.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>بوابات الدفع ومزودو الفوترة الإلكترونية وشركات الشحن وواتساب للأعمال كلها ترسل تحديثات الحالة عبر webhooks. وكثيرًا ما يتوقف اعتبار الطلب مدفوعًا أو الفاتورة مقبولة أو الشحنة مسلَّمة على استقبال webhook واحد والتحقق منه ومعالجته بشكل صحيح.</p>\n<h2>مثال</h2>\n<p>يدفع عميل بالبطاقة. قد لا تحدث إعادة التوجيه من البوابة إلى الموقع إذا انقطعت الشبكة عن هاتفه، لكن البوابة ترسل أيضًا webhook بأن الدفعة تمّت. يتحقق الرابط من التوقيع، ويحفظ معرّف الحدث، ويضع مهمة في الطابور، ويرد بـ 200 فورًا، ثم تعلّم المهمة الطلب بأنه مدفوع.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>عدم التحقق من التوقيع، فيستطيع أي شخص يعرف الرابط تعليم الطلبات بأنها مدفوعة.</li>\n<li>تنفيذ عمل بطيء داخل الطلب، فتنتهي المهلة ويُعاد الإرسال.</li>\n<li>معالجة الحدث نفسه مرتين لأن معرّفات الأحداث لا تُحفظ.</li>\n</ul>"
+  }
+}

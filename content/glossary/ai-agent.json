@@ -1,0 +1,45 @@
+{
+  "slug": "ai-agent",
+  "category": "ai",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "model-context-protocol",
+    "idempotency",
+    "solution-architect"
+  ],
+  "relatedPosts": [
+    "ai-agents-business-gcc-where-authority-stops",
+    "ai-voice-agent-telesales-gemini-live-pilot",
+    "mcp-server-for-business-workflows"
+  ],
+  "sources": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ],
+  "en": {
+    "term": "AI agent",
+    "alternateNames": [
+      "Agentic AI",
+      "LLM agent",
+      "Autonomous agent"
+    ],
+    "titleQuestion": "What is an AI agent?",
+    "metaDescription": "An AI agent is a system where a language model decides which steps and tools to use to finish a task. Agents vs workflows, a GCC example and common mistakes.",
+    "shortDefinition": "An AI agent is a system in which a language model directs its own process and tool use to complete a task, deciding the next step from the results so far. A workflow, by contrast, runs the model and tools along code paths fixed in advance.",
+    "body": "<p>Anthropic's engineering guide draws the line clearly: workflows orchestrate models and tools through predefined code paths, while agents let the model decide how to reach the goal. Agents suit open-ended problems where the number of steps cannot be predicted. The same guide recommends starting with the simplest solution, often a single model call, and adding autonomy only when it measurably improves results.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Agents are good at language: reading emails in Arabic and English, classifying requests, drafting replies, finding the right record. They are risky when they hold authority over money, prices or approvals. A sound design keeps the model for language and judgement, and keeps business rules, limits and payments in ordinary code that the agent calls.</p>\n<h2>Example</h2>\n<p>A customer service agent reads a WhatsApp message asking to reschedule a delivery, looks up the order, checks available slots through a tool, and proposes two options. Changing the slot is a tool call with validation in code; refunds above a limit go to a person.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Using an agent where a fixed workflow would be cheaper, faster and easier to test.</li>\n<li>Giving tools broad write access without limits, idempotency keys or an audit trail.</li>\n<li>Skipping evaluation: no test set of real requests, so nobody knows if a prompt change made things worse.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "وكيل الذكاء الاصطناعي",
+    "alternateNames": [
+      "AI agent",
+      "الوكيل الذكي",
+      "Agentic AI"
+    ],
+    "titleQuestion": "ما هو وكيل الذكاء الاصطناعي؟",
+    "metaDescription": "وكيل الذكاء الاصطناعي نظام يقرر فيه النموذج اللغوي الخطوات والأدوات اللازمة لإنجاز مهمة. الفرق بينه وبين سير العمل، مثال من الخليج، وأخطاء شائعة.",
+    "shortDefinition": "وكيل الذكاء الاصطناعي (AI agent) نظام يوجّه فيه النموذج اللغوي خطواته واستخدامه للأدوات بنفسه لإنجاز مهمة، ويختار الخطوة التالية بناءً على النتائج. أما سير العمل (workflow) فيشغّل النموذج والأدوات وفق مسارات محددة مسبقًا في الشيفرة.",
+    "body": "<p>يضع دليل Anthropic الهندسي الحد بوضوح: سير العمل ينسّق النماذج والأدوات عبر مسارات مكتوبة مسبقًا، بينما يترك الوكيل للنموذج قرار كيفية الوصول إلى الهدف. يناسب الوكيل المشكلات المفتوحة التي لا يمكن توقع عدد خطواتها. ويوصي الدليل نفسه بالبدء بأبسط حل، وكثيرًا ما يكون استدعاءً واحدًا للنموذج، وعدم إضافة الاستقلالية إلا حين تحسّن النتائج بشكل قابل للقياس.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>الوكلاء أقوياء في اللغة: قراءة الرسائل بالعربية والإنجليزية، وتصنيف الطلبات، وصياغة الردود، والعثور على السجل الصحيح. ويصبحون خطرًا حين يملكون صلاحية على المال أو الأسعار أو الموافقات. التصميم السليم يترك للنموذج اللغة والتقدير، ويُبقي قواعد العمل والحدود والمدفوعات في شيفرة عادية يستدعيها الوكيل.</p>\n<h2>مثال</h2>\n<p>وكيل خدمة عملاء يقرأ رسالة واتساب تطلب تغيير موعد التوصيل، فيبحث عن الطلب ويتحقق من المواعيد المتاحة عبر أداة ويقترح خيارين. تغيير الموعد استدعاء أداة تتحقق منه الشيفرة، والاسترداد فوق حد معين يذهب إلى موظف.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>استخدام وكيل حيث يكون سير عمل ثابت أرخص وأسرع وأسهل في الاختبار.</li>\n<li>منح الأدوات صلاحيات كتابة واسعة دون حدود أو مفاتيح منع التكرار أو سجل تدقيق.</li>\n<li>إهمال التقييم: لا توجد مجموعة اختبار من طلبات حقيقية، فلا أحد يعرف هل أفسد تعديل التعليمات شيئًا.</li>\n</ul>"
+  }
+}

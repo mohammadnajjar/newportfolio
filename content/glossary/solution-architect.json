@@ -1,0 +1,49 @@
+{
+  "slug": "solution-architect",
+  "category": "architecture",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "architecture-decision-record",
+    "modular-monolith",
+    "sap-s4hana"
+  ],
+  "relatedPosts": [
+    "solution-architect-dubai-what-they-do",
+    "go-vs-laravel-api-architect-decision-guide"
+  ],
+  "sources": [
+    {
+      "title": "Microsoft Azure Well-Architected Framework: Solution architect's responsibilities",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/architect-role/fundamentals"
+    },
+    {
+      "title": "Microsoft Azure Well-Architected Framework: Maintain an architecture decision record (ADR)",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record"
+    }
+  ],
+  "en": {
+    "term": "Solution architect",
+    "alternateNames": [
+      "Solutions architect",
+      "Software solution architect",
+      "Technical architect"
+    ],
+    "titleQuestion": "What is a solution architect?",
+    "metaDescription": "A solution architect turns business requirements into a system design, makes the key technical decisions and guides the build. Role, GCC example and mistakes.",
+    "shortDefinition": "A solution architect is the person who turns business requirements into a technical design for a specific system, chooses the components and integrations, records the key decisions and trade-offs, and guides the team through delivery and later change.",
+    "body": "<p>Microsoft's Well-Architected Framework lists the work: align technical strategy with business requirements, produce a design specification and diagrams, maintain an architecture decision record, validate risky assumptions with proofs of concept, and stay involved during implementation and later change reviews. It also warns against the \"ivory tower\" architect; the role should stay hands-on.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Projects here often combine an ERP such as SAP, government integrations such as e-invoicing, Arabic and English interfaces, and several vendors. Someone has to own how those parts fit, what is built versus bought, and what happens when one of them is down. Without that owner, each vendor optimises its own piece and the gaps land on the client.</p>\n<h2>Example</h2>\n<p>A distribution group wants a B2B ordering portal. The solution architect maps the order flow from portal to SAP to e-invoicing provider, decides that orders go through a queue so SAP downtime does not block customers, writes the decision down, and runs a two-week proof of concept against SAP's released APIs before the build is estimated.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Hiring an architect only to draw diagrams after the vendor has already been chosen.</li>\n<li>Designs with no written trade-offs, so nobody can tell later why a choice was made.</li>\n<li>An architect who never reads the code or tests the integrations.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "مهندس الحلول",
+    "alternateNames": [
+      "Solution architect",
+      "مهندس حلول تقنية",
+      "معماري الحلول",
+      "Solutions architect"
+    ],
+    "titleQuestion": "من هو مهندس الحلول (Solution Architect)؟",
+    "metaDescription": "مهندس الحلول يحوّل متطلبات العمل إلى تصميم تقني، ويتخذ القرارات التقنية الأساسية ويوجّه التنفيذ. الدور، مثال من الخليج، وأخطاء شائعة.",
+    "shortDefinition": "مهندس الحلول (Solution Architect) هو من يحوّل متطلبات العمل إلى تصميم تقني لنظام محدد، فيختار المكونات والتكاملات، ويوثّق القرارات الأساسية والمفاضلات، ويوجّه الفريق خلال التنفيذ والتغييرات اللاحقة.",
+    "body": "<p>يحدد إطار Well-Architected من Microsoft مهام هذا الدور: مواءمة الاستراتيجية التقنية مع متطلبات العمل، وإعداد مواصفة التصميم والمخططات، والاحتفاظ بسجل قرارات معمارية، والتحقق من الافتراضات الخطرة بنماذج إثبات مفهوم، والبقاء حاضرًا أثناء التنفيذ ومراجعات التغيير. ويحذّر الإطار نفسه من المعماري المنعزل في «برج عاجي»؛ فالدور يجب أن يبقى عمليًا وقريبًا من التنفيذ.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>المشاريع هنا تجمع غالبًا بين نظام ERP مثل SAP، وتكاملات حكومية مثل الفوترة الإلكترونية، وواجهات بالعربية والإنجليزية، وعدة موردين. يجب أن يملك شخص ما طريقة تركيب هذه الأجزاء معًا، وما يُبنى وما يُشترى، وما يحدث حين يتوقف أحدها. ودون هذا المالك يحسّن كل مورد جزءه فقط، وتقع الفجوات على العميل.</p>\n<h2>مثال</h2>\n<p>مجموعة توزيع تريد بوابة طلبات للشركات. يرسم مهندس الحلول مسار الطلب من البوابة إلى SAP ثم إلى مزود الفوترة الإلكترونية، ويقرر أن تمر الطلبات عبر طابور حتى لا يعطل توقف SAP العملاء، ويوثّق القرار، ثم ينفذ نموذج إثبات مفهوم لمدة أسبوعين على واجهات SAP المنشورة قبل تقدير تكلفة البناء.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>تعيين معماري لرسم المخططات فقط بعد اختيار المورد.</li>\n<li>تصاميم بلا مفاضلات مكتوبة، فلا يعرف أحد لاحقًا سبب أي اختيار.</li>\n<li>معماري لا يقرأ الشيفرة ولا يختبر التكاملات بنفسه.</li>\n</ul>"
+  }
+}
