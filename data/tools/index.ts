@@ -20,6 +20,30 @@ export const TOOLS: ToolEntry[] = [
       desc: 'أنشئ رمز QR بصيغة TLV للمرحلة الأولى، أو الصق نص الرمز لقراءة كل حقل والتحقق منه. يعمل بالكامل داخل متصفحك.',
     },
   },
+  {
+    slug: 'e-invoicing-readiness-check',
+    tag: 'KSA · UAE',
+    en: {
+      name: 'E-invoicing readiness check (KSA & UAE)',
+      desc: 'Twelve yes or no questions per country about your ERP and invoices, with a readiness level and next steps. Nothing is stored.',
+    },
+    ar: {
+      name: 'فحص الجاهزية للفوترة الإلكترونية (السعودية والإمارات)',
+      desc: 'اثنا عشر سؤالاً لكل دولة بنعم أو لا عن نظامك وفواتيرك، مع مستوى الجاهزية والخطوات التالية. لا يُحفظ أي شيء.',
+    },
+  },
+  {
+    slug: 'arabic-rtl-text-fixer',
+    tag: 'RTL · BIDI',
+    en: {
+      name: 'Arabic RTL mixed-text fixer',
+      desc: 'Paste Arabic text with English words, numbers or code and get it back in the right order, as Unicode isolates or HTML bdi.',
+    },
+    ar: {
+      name: 'مصلح النص العربي المختلط بالإنجليزي (RTL)',
+      desc: 'الصق نصاً عربياً فيه كلمات إنجليزية أو أرقام أو كود، واحصل عليه بترتيبه الصحيح، بعزل Unicode أو وسم bdi في HTML.',
+    },
+  },
 ]
 
 export const toolsIndexCopy = {
