@@ -1,0 +1,183 @@
+{
+  "slug": "solution-architect-dubai-what-they-do",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 6,
+  "tone": "tone-blue",
+  "filterTags": [
+    "architecture",
+    "leadership",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "solution architect dubai",
+    "ar": "مهندس حلول في دبي"
+  },
+  "sources": [
+    {
+      "title": "Microsoft Azure Well-Architected Framework: Maintain an architecture decision record (ADR)",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record"
+    },
+    {
+      "title": "AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
+    }
+  ],
+  "basedOn": [
+    "Own role as Solution Architect at Easy Data Group, Dubai (2026 to present): discovery, AS-IS and TO-BE, integration design on UnifyApps with SAP S/4HANA, pre-sales and bids, delivery governance, as listed on the experience page (no client names)",
+    "Earlier role leading an 11-person engineering team in Dubai; six years designing and shipping SaaS, ERP, CRM and integration projects in the GCC"
+  ],
+  "en": {
+    "title": "Solution architect Dubai: what one does for a GCC company",
+    "excerpt": "Discovery, AS-IS and TO-BE maps, an integration baseline, decision records, bids and delivery governance. What the role covers, when to hire one, and what you should receive.",
+    "metaDescription": "Solution architect Dubai guide: discovery, AS-IS and TO-BE, integration baselines, ADRs, RFPs and delivery governance. When to hire one and what you get.",
+    "category": "Architecture",
+    "thumbLabel": "The architect's job",
+    "tags": [
+      "solution architecture",
+      "ADR",
+      "integration",
+      "RFP",
+      "Dubai"
+    ],
+    "lead": "A solution architect Dubai companies bring in turns a business need into a system that can be built, bid and run: discovery workshops, AS-IS and TO-BE maps, an integration baseline, recorded decisions, and governance through go-live. I do this work at Easy Data Group, and this is what it looks like in practice.",
+    "toc": [
+      {
+        "id": "what-the-role-is",
+        "label": "What the role is, and is not"
+      },
+      {
+        "id": "discovery",
+        "label": "Discovery with business and IT"
+      },
+      {
+        "id": "as-is-to-be",
+        "label": "AS-IS and TO-BE process maps"
+      },
+      {
+        "id": "integration-baseline",
+        "label": "The integration baseline"
+      },
+      {
+        "id": "adrs",
+        "label": "Architecture decision records"
+      },
+      {
+        "id": "bids-rfps",
+        "label": "Bids, RFPs and proposals"
+      },
+      {
+        "id": "delivery-governance",
+        "label": "Delivery governance"
+      },
+      {
+        "id": "when-to-hire",
+        "label": "When to bring one in"
+      },
+      {
+        "id": "deliverables",
+        "label": "What you should receive"
+      }
+    ],
+    "body": "<p>Solution architect is one of the most loosely used titles in the Gulf. Some people mean a senior developer, some mean a pre-sales engineer, some mean the person who draws boxes. This is the version I practise as Solution Architect at Easy Data Group in Dubai, after six years designing and shipping SaaS, ERP, CRM and integration work across the GCC.</p>\n<h2 id=\"what-the-role-is\">What the role is, and is not</h2>\n<p>A solution architect owns the path from a business problem to a system that can be delivered: what gets built, on which platforms, how it connects to what already exists, and which trade-offs the client accepted. It is not an enterprise architect who sets standards across every system in a group, and it is not a project manager who owns the plan and the budget. I work closely with both.</p>\n<p>The test of the role is simple. When the team is in the middle of delivery and someone asks \"why did we do it this way?\", there is a written answer.</p>\n<h2 id=\"discovery\">Discovery with business and IT</h2>\n<p>Every engagement I lead starts with workshops where business and IT sit in the same room. Business explains how work really happens, including the exceptions nobody wrote down. IT explains which systems exist, who owns them and what they can expose. My job is to keep asking until the two descriptions agree, then to write down the agreed scope, including what is out of scope.</p>\n<p>In Gulf companies these workshops often move between Arabic and English in the same hour, so I write the outputs in both languages. A scope that only half the room can read is not an agreed scope.</p>\n<h2 id=\"as-is-to-be\">AS-IS and TO-BE process maps</h2>\n<p>The AS-IS map shows today's process with its workarounds: the spreadsheet that carries orders between two systems, the manual re-entry into the ERP, the approval that happens in a chat group. The TO-BE map shows the target process and, for each step, which system performs it and who triggers it. The gap between the two maps is the real requirements list.</p>\n<p>I built an AI-assisted toolkit for my team that turns workshop notes into first drafts of these documents, and it carries lessons from one project to the next. It saves hours of formatting. It does not replace the architect checking every step against what people actually said in the room.</p>\n<h2 id=\"integration-baseline\">The integration baseline</h2>\n<p>Most of the risk in a GCC project sits between systems, not inside them. The integration baseline lists every interface: source and target, direction, trigger, who owns the data, expected volume, error handling and what happens on a retry. On the solutions I design, that often means an ERP such as SAP S/4HANA, a commerce front end, last-mile delivery, messaging and contact-centre platforms, connected through UnifyApps.</p>\n<p>I wrote about the SAP side in the <a href=\"/blog/sap-s4hana-integration-gcc-guide/\">SAP S/4HANA integration guide for GCC companies</a>, and about posting each document exactly once in <a href=\"/blog/unifyapps-sap-s4hana-integration-guide/\">UnifyApps SAP integration</a>. Regulatory interfaces belong on the same list, which is why e-invoicing gets its own rows: see the <a href=\"/blog/e-invoicing-integration-guide-zatca-uae/\">e-invoicing integration guide for ZATCA and the UAE</a>.</p>\n<h2 id=\"adrs\">Architecture decision records</h2>\n<p>Microsoft's Well-Architected guidance calls the <a href=\"https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record\">architecture decision record</a> one of the most important deliverables of a solution architect, and describes it as an append-only log: accepted records are not edited, and a changed decision gets a new record that supersedes the old one. I follow that. Each record holds the problem and its context, the options considered, the decision, the trade-offs and a status.</p>\n<p>AWS makes a similar point in its <a href=\"https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html\">Well-Architected Framework</a>: recording decisions in a lightweight, consistent format preserves the context behind past choices and reduces repeated debates. The value shows up months later, when a new stakeholder questions a choice. The answer is a link, not another meeting.</p>\n<h2 id=\"bids-rfps\">Bids, RFPs and proposals</h2>\n<p>In the Gulf a lot of architecture happens before the contract is signed. I own pre-sales on my projects: RFP and tender responses, technical and financial proposals, bills of quantities, statements of work, BRDs, and the requirements traceability matrix that links each requirement to the part of the solution that answers it.</p>\n<p>A bid written by the person who will design the system is a bid the delivery team can meet. When pre-sales and delivery are different people who never talk, the gap between what was promised and what can be built becomes the project's first crisis.</p>\n<h2 id=\"delivery-governance\">Delivery governance through go-live</h2>\n<p>Architecture does not stop at sign-off. I run delivery through phase gates with clear entry and exit criteria, a decision log the client can read, UAT with written sign-off, a planned go-live and a hypercare period after it. Each gate is a point where the design is checked against what was built.</p>\n<p>This is also where I stay closest to the engineers, because a design the team cannot build on time is a bad design. Before this role I led an engineering team of eleven, so I read a design the way a tech lead reads a pull request: what breaks first, and who will maintain it.</p>\n<h2 id=\"when-to-hire\">When to bring in a solution architect</h2>\n<ul><li>The project touches three or more systems, or any ERP.</li><li>You are writing or answering an RFP and need the technical and financial sides to agree.</li><li>Business and IT describe the same process differently.</li><li>A vendor has proposed a platform and you want an independent view before you commit.</li><li>A regulatory deadline, such as e-invoicing, forces changes across several systems at once.</li><li>A rewrite is on the table and nobody has written down why. My <a href=\"/blog/rewrite-or-refactor/\">four questions before a rewrite</a> are a good start.</li></ul>\n<p>For a single web application with no integrations, a strong senior developer is usually enough. My guide to <a href=\"/blog/laravel-developer-dubai-hiring-guide/\">hiring a Laravel developer in Dubai</a> covers that case.</p>\n<h2 id=\"deliverables\">What you should receive</h2>\n<table><thead><tr><th>Deliverable</th><th>The question it answers</th></tr></thead><tbody><tr><td>Scope and requirements (BRD)</td><td>What are we building, and what are we not building?</td></tr><tr><td>AS-IS and TO-BE maps</td><td>How does the work change, step by step?</td></tr><tr><td>Target architecture</td><td>Which system does what, and how do they connect?</td></tr><tr><td>Integration baseline</td><td>Every interface with its owner, trigger, volume and failure handling</td></tr><tr><td>Decision log (ADRs)</td><td>Why each significant choice was made, and what it cost</td></tr><tr><td>Proposal, BoQ and SOW</td><td>What will be delivered, by whom, and for how much</td></tr><tr><td>Phase gate and UAT records</td><td>What was accepted, when, and by whom</td></tr></tbody></table>\n<p>Ask for these in English and Arabic if your company works in both. My <a href=\"/experience/\">experience page</a> lists the roles behind this way of working, the <a href=\"/services/\">services page</a> explains how I engage, and you can <a href=\"/contact/\">get in touch</a> with your system list for a first conversation.</p>",
+    "faq": [
+      {
+        "q": "What does a solution architect do?",
+        "a": "A solution architect turns a business problem into a system that can be delivered: leading discovery with business and IT, mapping AS-IS and TO-BE processes, designing the target architecture and integrations, recording decisions, shaping bids, and checking the design at each delivery gate through go-live."
+      },
+      {
+        "q": "What is the difference between a solution architect and an enterprise architect?",
+        "a": "An enterprise architect sets standards and direction across all of a group's systems. A solution architect designs one solution within those standards and stays with it from discovery through delivery."
+      },
+      {
+        "q": "When does a company need a solution architect?",
+        "a": "When a project touches several systems or an ERP, when an RFP needs technical and financial answers that agree, when business and IT describe a process differently, or when a regulatory deadline such as e-invoicing changes several systems at once."
+      },
+      {
+        "q": "What is an architecture decision record?",
+        "a": "A short, consistent record of a significant decision: the problem, the options considered, the choice, the trade-offs and a status. Microsoft's guidance treats the log as append-only, so a changed decision gets a new record that supersedes the old one."
+      },
+      {
+        "q": "What deliverables should I expect from a solution architect?",
+        "a": "Scope and requirements, AS-IS and TO-BE maps, a target architecture, an integration baseline, a decision log, proposal documents such as a BoQ and SOW, and phase gate and UAT records. In bilingual companies, ask for them in Arabic and English."
+      }
+    ]
+  },
+  "ar": {
+    "title": "مهندس حلول في دبي: ماذا يقدّم لشركة خليجية ومتى تحتاجه",
+    "excerpt": "الاستكشاف، وخرائط AS-IS وTO-BE، وخط الأساس للتكامل، وسجلات القرارات، والعطاءات، وحوكمة التنفيذ. ما يشمله الدور، ومتى تحتاجه، وما الذي يجب أن تستلمه.",
+    "metaDescription": "مهندس حلول في دبي: الاستكشاف، وخرائط AS-IS وTO-BE، وخط الأساس للتكامل، وسجلات القرارات، والعطاءات، وحوكمة التنفيذ، ومتى تحتاجه وماذا تستلم.",
+    "category": "العمارة التقنية",
+    "thumbLabel": "عمل مهندس الحلول",
+    "tags": [
+      "هندسة الحلول",
+      "سجل القرارات",
+      "التكامل",
+      "طلبات العروض",
+      "دبي"
+    ],
+    "lead": "مهندس حلول في دبي يحوّل حاجة العمل إلى نظام يمكن بناؤه وتسعيره وتشغيله: ورش استكشاف، وخرائط للوضع الحالي والمستهدف، وخط أساس للتكامل، وقرارات مكتوبة، وحوكمة حتى الإطلاق. هذا عملي اليومي في Easy Data Group، وهكذا يبدو على أرض الواقع.",
+    "toc": [
+      {
+        "id": "what-the-role-is",
+        "label": "ما هو الدور وما ليس هو"
+      },
+      {
+        "id": "discovery",
+        "label": "الاستكشاف مع الأعمال والتقنية"
+      },
+      {
+        "id": "as-is-to-be",
+        "label": "خرائط AS-IS وTO-BE"
+      },
+      {
+        "id": "integration-baseline",
+        "label": "خط الأساس للتكامل"
+      },
+      {
+        "id": "adrs",
+        "label": "سجلات القرارات المعمارية"
+      },
+      {
+        "id": "bids-rfps",
+        "label": "العطاءات وطلبات العروض"
+      },
+      {
+        "id": "delivery-governance",
+        "label": "حوكمة التنفيذ"
+      },
+      {
+        "id": "when-to-hire",
+        "label": "متى تستعين به"
+      },
+      {
+        "id": "deliverables",
+        "label": "ما الذي يجب أن تستلمه"
+      }
+    ],
+    "body": "<p>مسمى «مهندس الحلول» من أكثر المسميات استخداماً بلا تعريف في الخليج. بعضهم يقصد مطوراً خبيراً، وبعضهم يقصد مهندس ما قبل البيع، وبعضهم يقصد من يرسم المربعات والأسهم. هذا هو الدور كما أمارسه بصفتي مهندس حلول في Easy Data Group في دبي، بعد ست سنوات من تصميم وتسليم منصات SaaS وأنظمة ERP وCRM ومشاريع تكامل في دول الخليج.</p>\n<h2 id=\"what-the-role-is\">ما هو الدور وما ليس هو</h2>\n<p>مهندس الحلول مسؤول عن الطريق من مشكلة عمل إلى نظام يمكن تسليمه: ماذا نبني، وعلى أي منصات، وكيف يتصل بما هو موجود أصلاً، وما التنازلات التي قبلها العميل. ليس هو مهندس المؤسسة (enterprise architect) الذي يضع المعايير لكل أنظمة المجموعة، وليس مدير المشروع الذي يملك الخطة والميزانية. أعمل مع الاثنين عن قرب.</p>\n<p>واختبار الدور بسيط: حين يكون الفريق في منتصف التنفيذ ويسأل أحدهم «لماذا فعلناها بهذه الطريقة؟»، يجد إجابة مكتوبة.</p>\n<h2 id=\"discovery\">الاستكشاف مع الأعمال وتقنية المعلومات</h2>\n<p>كل مشروع أقوده يبدأ بورش عمل يجلس فيها فريق الأعمال وفريق تقنية المعلومات في الغرفة نفسها. فريق الأعمال يشرح كيف يجري العمل فعلاً، بما فيه الاستثناءات التي لم يكتبها أحد. وفريق التقنية يشرح ما الأنظمة الموجودة، ومن يملكها، وما الذي تستطيع أن تتيحه. مهمتي أن أستمر في السؤال حتى يتطابق الوصفان، ثم أكتب النطاق المتفق عليه، بما فيه ما هو خارج النطاق.</p>\n<p>في الشركات الخليجية تنتقل هذه الورش بين العربية والإنجليزية في الساعة نفسها، لذلك أكتب المخرجات باللغتين. نطاق لا يستطيع نصف الحاضرين قراءته ليس نطاقاً متفقاً عليه.</p>\n<h2 id=\"as-is-to-be\">خرائط الوضع الحالي والمستهدف (AS-IS وTO-BE)</h2>\n<p>خريطة الوضع الحالي تُظهر العملية كما هي اليوم بكل حلولها الالتفافية: جدول البيانات الذي ينقل الطلبات بين نظامين، وإعادة الإدخال اليدوي في الـ ERP، والموافقة التي تتم في مجموعة محادثة. وخريطة الوضع المستهدف تُظهر العملية الجديدة، ولكل خطوة أي نظام ينفذها ومن يطلقها. الفجوة بين الخريطتين هي قائمة المتطلبات الحقيقية.</p>\n<p>بنيت لفريقي مجموعة أدوات تعتمد على الذكاء الاصطناعي تحوّل ملاحظات الورش إلى مسودات أولى لهذه الوثائق، وتنقل الدروس من مشروع إلى الذي يليه. توفر ساعات من التنسيق، لكنها لا تُغني عن مراجعة المهندس لكل خطوة مقابل ما قاله الناس فعلاً في الغرفة.</p>\n<h2 id=\"integration-baseline\">خط الأساس للتكامل</h2>\n<p>معظم المخاطر في مشاريع الخليج تقع بين الأنظمة لا داخلها. خط الأساس للتكامل يسرد كل واجهة: المصدر والهدف، والاتجاه، والمُطلق، ومن يملك البيانات، والحجم المتوقع، ومعالجة الأخطاء، وما يحدث عند إعادة المحاولة. في الحلول التي أصممها يعني ذلك غالباً نظام ERP مثل SAP S/4HANA، وواجهة تجارة إلكترونية، وتوصيلاً للميل الأخير، ومنصات رسائل ومراكز اتصال، تترابط عبر UnifyApps.</p>\n<p>كتبت عن جانب SAP في <a href=\"/ar/blog/sap-s4hana-integration-gcc-guide/\">دليل تكامل SAP S/4HANA للشركات الخليجية</a>، وعن ترحيل كل مستند مرة واحدة فقط في <a href=\"/ar/blog/unifyapps-sap-s4hana-integration-guide/\">تكامل UnifyApps مع SAP</a>. والواجهات التنظيمية مكانها في القائمة نفسها، لذلك تأخذ الفوترة الإلكترونية صفوفها الخاصة: راجع <a href=\"/ar/blog/e-invoicing-integration-guide-zatca-uae/\">دليل ربط الفوترة الإلكترونية مع زاتكا والإمارات</a>.</p>\n<h2 id=\"adrs\">سجلات القرارات المعمارية (ADR)</h2>\n<p>إرشادات Microsoft في إطار Well-Architected تعتبر <a href=\"https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record\">سجل القرارات المعمارية</a> من أهم مخرجات مهندس الحلول، وتصفه بأنه سجل يُضاف إليه فقط: السجلات المعتمدة لا تُعدَّل، والقرار الذي يتغير يحصل على سجل جديد يحل محل القديم. وأنا ألتزم بذلك. كل سجل يحتوي المشكلة وسياقها، والخيارات التي دُرست، والقرار، والتنازلات، وحالته.</p>\n<p>وتقول AWS شيئاً مشابهاً في <a href=\"https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html\">إطار Well-Architected</a>: تسجيل القرارات بصيغة خفيفة وثابتة يحفظ سياق الخيارات السابقة ويقلل تكرار النقاشات. وتظهر القيمة بعد أشهر، حين يعترض صاحب مصلحة جديد على قرار ما. الإجابة رابط، لا اجتماع آخر.</p>\n<h2 id=\"bids-rfps\">العطاءات وطلبات العروض والمقترحات</h2>\n<p>في الخليج يحدث جزء كبير من المعمارية قبل توقيع العقد. أتولى مرحلة ما قبل البيع في مشاريعي: الرد على طلبات العروض (RFP) والمناقصات، والعروض الفنية والمالية، وجداول الكميات (BoQ)، ونطاقات العمل (SOW)، ووثائق متطلبات الأعمال (BRD)، ومصفوفة تتبع المتطلبات التي تربط كل متطلب بالجزء من الحل الذي يجيب عنه.</p>\n<p>العرض الذي يكتبه من سيصمم النظام هو عرض يستطيع فريق التنفيذ الوفاء به. وحين يكون فريق ما قبل البيع وفريق التنفيذ شخصين لا يتحدثان، تصبح الفجوة بين ما وُعد به وما يمكن بناؤه أول أزمة في المشروع.</p>\n<h2 id=\"delivery-governance\">حوكمة التنفيذ حتى الإطلاق</h2>\n<p>المعمارية لا تتوقف عند التوقيع. أدير التنفيذ عبر بوابات مراحل بمعايير دخول وخروج واضحة، وسجل قرارات يستطيع العميل قراءته، واختبار قبول المستخدم (UAT) بتوقيع مكتوب، وإطلاق مخطط له، وفترة دعم مكثف (hypercare) بعده. كل بوابة نقطة يُراجَع فيها التصميم مقابل ما بُني فعلاً.</p>\n<p>وهنا أيضاً أبقى أقرب ما يكون إلى المهندسين، لأن التصميم الذي لا يستطيع الفريق بناءه في الوقت تصميم سيئ. قبل هذا الدور قدت فريقاً هندسياً من أحد عشر شخصاً، لذلك أقرأ التصميم كما يقرأ القائد التقني طلب دمج الكود: ما الذي سينكسر أولاً، ومن سيصونه.</p>\n<h2 id=\"when-to-hire\">متى تستعين بمهندس حلول</h2>\n<ul><li>المشروع يلمس ثلاثة أنظمة أو أكثر، أو أي نظام ERP.</li><li>تكتب طلب عروض أو ترد عليه، وتحتاج أن يتفق الجانب الفني مع الجانب المالي.</li><li>فريق الأعمال وفريق التقنية يصفان العملية نفسها بشكل مختلف.</li><li>مورّد اقترح منصة وتريد رأياً مستقلاً قبل الالتزام.</li><li>موعد تنظيمي، مثل الفوترة الإلكترونية، يفرض تغييرات على عدة أنظمة في وقت واحد.</li><li>إعادة الكتابة مطروحة ولم يكتب أحد لماذا. <a href=\"/ar/blog/rewrite-or-refactor/\">أسئلتي الأربعة قبل إعادة الكتابة</a> بداية جيدة.</li></ul>\n<p>أما تطبيق ويب واحد بلا تكاملات فيكفيه غالباً مطور خبير قوي. دليلي عن <a href=\"/ar/blog/laravel-developer-dubai-hiring-guide/\">اختيار مطور Laravel في دبي</a> يغطي هذه الحالة.</p>\n<h2 id=\"deliverables\">ما الذي يجب أن تستلمه</h2>\n<table><thead><tr><th>المُخرَج</th><th>السؤال الذي يجيب عنه</th></tr></thead><tbody><tr><td>النطاق والمتطلبات (BRD)</td><td>ماذا نبني، وماذا لن نبني؟</td></tr><tr><td>خرائط AS-IS وTO-BE</td><td>كيف يتغير العمل خطوة بخطوة؟</td></tr><tr><td>المعمارية المستهدفة</td><td>أي نظام يفعل ماذا، وكيف تتصل الأنظمة؟</td></tr><tr><td>خط الأساس للتكامل</td><td>كل واجهة مع مالكها ومُطلقها وحجمها ومعالجة فشلها</td></tr><tr><td>سجل القرارات (ADR)</td><td>لماذا اتُّخذ كل قرار مهم، وما كلفته</td></tr><tr><td>العرض وجدول الكميات ونطاق العمل</td><td>ما الذي سيُسلَّم، ومن يسلّمه، وبكم</td></tr><tr><td>سجلات بوابات المراحل واختبار القبول</td><td>ما الذي اعتُمد، ومتى، ومن اعتمده</td></tr></tbody></table>\n<p>اطلب هذه الوثائق بالعربية والإنجليزية إذا كانت شركتك تعمل باللغتين. صفحة <a href=\"/ar/experience/\">الخبرات</a> تعرض الأدوار التي تقف خلف طريقة العمل هذه، وصفحة <a href=\"/ar/services/\">الخدمات</a> تشرح كيف أتعاون مع العملاء، ويمكنك <a href=\"/ar/contact/\">التواصل معي</a> مع قائمة أنظمتك لبدء الحديث.</p>",
+    "faq": [
+      {
+        "q": "ماذا يفعل مهندس الحلول؟",
+        "a": "يحوّل مشكلة عمل إلى نظام يمكن تسليمه: يقود الاستكشاف مع فريقي الأعمال والتقنية، ويرسم العمليات الحالية والمستهدفة، ويصمم المعمارية والتكاملات، ويوثّق القرارات، ويشارك في صياغة العروض، ويراجع التصميم عند كل بوابة تنفيذ حتى الإطلاق."
+      },
+      {
+        "q": "ما الفرق بين مهندس الحلول ومهندس المؤسسة؟",
+        "a": "مهندس المؤسسة يضع المعايير والاتجاه لكل أنظمة المجموعة. أما مهندس الحلول فيصمم حلاً واحداً ضمن هذه المعايير ويبقى معه من الاستكشاف حتى التسليم."
+      },
+      {
+        "q": "متى تحتاج الشركة مهندس حلول؟",
+        "a": "حين يلمس المشروع عدة أنظمة أو نظام ERP، أو حين يحتاج طلب عروض إجابات فنية ومالية متسقة، أو حين يصف فريق الأعمال وفريق التقنية العملية بشكل مختلف، أو حين يفرض موعد تنظيمي مثل الفوترة الإلكترونية تغييرات على عدة أنظمة معاً."
+      },
+      {
+        "q": "ما هو سجل القرارات المعمارية؟",
+        "a": "سجل قصير بصيغة ثابتة لكل قرار مهم: المشكلة، والخيارات التي دُرست، والقرار، والتنازلات، والحالة. إرشادات Microsoft تعامل السجل كقائمة يُضاف إليها فقط، فالقرار الذي يتغير يحصل على سجل جديد يحل محل القديم."
+      },
+      {
+        "q": "ما المخرجات التي أتوقعها من مهندس الحلول؟",
+        "a": "النطاق والمتطلبات، وخرائط AS-IS وTO-BE، والمعمارية المستهدفة، وخط الأساس للتكامل، وسجل القرارات، ووثائق العرض مثل جدول الكميات ونطاق العمل، وسجلات بوابات المراحل واختبار القبول. وفي الشركات ثنائية اللغة، اطلبها بالعربية والإنجليزية."
+      }
+    ]
+  }
+}
