@@ -1,0 +1,162 @@
+{
+  "slug": "ai-agents-business-gcc-where-authority-stops",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 5,
+  "tone": "tone-ink",
+  "filterTags": [
+    "architecture",
+    "ai",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "ai agents for business gcc",
+    "ar": "وكلاء الذكاء الاصطناعي للشركات"
+  },
+  "sources": [
+    {
+      "title": "Anthropic tool use overview",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+    },
+    {
+      "title": "OpenAI function calling guide",
+      "url": "https://developers.openai.com/api/docs/guides/function-calling"
+    },
+    {
+      "title": "Stripe idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    }
+  ],
+  "basedOn": [
+    "Hands-on work building AI agents for GCC businesses (private client projects: order, support and back-office agents on Laravel and UnifyApps). Generic patterns only, no client details."
+  ],
+  "en": {
+    "title": "AI agents for business GCC: the model for language, the code for money",
+    "excerpt": "Where an AI agent's authority should stop in a business system. Totals, prices, refunds, stock and permissions belong to deterministic code, and the model drafts, classifies and talks.",
+    "metaDescription": "AI agents for business GCC: keep money, stock and permissions in deterministic code. Tool contracts, idempotency keys, outbox, approvals and audit logs.",
+    "category": "AI agents",
+    "thumbLabel": "Agent authority",
+    "tags": [
+      "AI agents",
+      "Tool use",
+      "Idempotency",
+      "Architecture",
+      "GCC"
+    ],
+    "lead": "In AI agents for business in the GCC, the model should draft, classify and talk, while deterministic code computes and checks every total, price, refund, stock level and permission. Give the model tools with strict contracts, never write access, and put a human in front of anything irreversible.",
+    "toc": [
+      {
+        "id": "the-rule",
+        "label": "The rule: language to the model, money to the code"
+      },
+      {
+        "id": "tool-contracts",
+        "label": "Tool contracts the model cannot talk its way past"
+      },
+      {
+        "id": "idempotency",
+        "label": "Idempotency keys for every write"
+      },
+      {
+        "id": "outbox",
+        "label": "An outbox between the agent and the world"
+      },
+      {
+        "id": "approval",
+        "label": "Human approval for what cannot be undone"
+      },
+      {
+        "id": "audit",
+        "label": "Audit logs that answer \"why did it do that\""
+      }
+    ],
+    "body": "<p>The model is good at reading a messy customer message in Arabic or English and deciding what the person wants. It is not a ledger. Every time I build <strong>AI agents for business in the GCC</strong>, I draw one line first: the model for language, the code for money. Everything below is how I enforce that line in a real system.</p><h2 id=\"the-rule\">The rule: language to the model, money to the code</h2><p>A model produces plausible text. A total on an invoice must be correct, not plausible. So I split the work like this:</p><ul><li><strong>The model does:</strong> classify intent, extract fields from free text, draft replies, summarise a thread, choose which tool to call.</li><li><strong>The code does:</strong> totals, tax, prices, discounts, refund limits, stock counts, who is allowed to do what, and every write to a system of record.</li></ul><p>The tool-use docs from both major vendors describe the same shape. In Anthropic's flow, Claude returns a structured <code>tool_use</code> call and <em>your application runs it</em>, then sends back a <code>tool_result</code> (<a href=\"https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview\">Anthropic tool use overview</a>). OpenAI's flow is the same: the model emits a <code>function_call</code>, you run the matching code, and you return a <code>function_call_output</code> (<a href=\"https://developers.openai.com/api/docs/guides/function-calling\">OpenAI function calling guide</a>). The model never executes anything. That gap between request and execution is where your authority boundary lives. Use it.</p><h2 id=\"tool-contracts\">Tool contracts the model cannot talk its way past</h2><p>A tool is an API for a very unreliable client. I design it that way.</p><ul><li><strong>Narrow verbs.</strong> <code>propose_refund</code>, not <code>update_order</code>. A tool that can do anything will eventually do the wrong thing.</li><li><strong>No computed values as inputs.</strong> The model passes an order reference and a reason code. It never passes the amount. The code looks up the order and computes the refundable amount itself. OpenAI's guide says the same in other words: let your code supply values you already know instead of asking the model to fill them in.</li><li><strong>Strict schemas, then validate anyway.</strong> Both vendors offer a <code>strict: true</code> option so calls match your schema. Use it. Then validate on the server as if the call came from the public internet, because for business purposes it did.</li><li><strong>Errors as answers.</strong> When validation fails, return a clear error as the tool result. The model reads it and corrects itself or asks the user. OpenAI's guide notes that results can be error codes or plain text, and the model interprets them.</li></ul><pre><code>// Laravel: the model supplies references, never money\npublic function proposeRefund(array $in): array\n{\n    $v = Validator::make($in, [\n        'order_ref' =&gt; ['required', 'string', 'exists:orders,ref'],\n        'reason'    =&gt; ['required', Rule::in(RefundReason::values())],\n    ])-&gt;validate();\n\n    $order  = Order::whereRef($v['order_ref'])-&gt;firstOrFail();\n    $amount = $this-&gt;refunds-&gt;refundable($order);   // computed here\n\n    Gate::forUser($this-&gt;actingUser)-&gt;authorize('propose-refund', $order);\n\n    return $this-&gt;refunds-&gt;propose($order, $amount, $v['reason']);\n}</code></pre><p>Permissions follow the same logic. The agent acts <em>as</em> a user or a service role with a short list of abilities. It does not inherit an admin token because that was easier on day one. If the customer in the chat is not the owner of the order, the tool refuses, whatever the model was persuaded of.</p><h2 id=\"idempotency\">Idempotency keys for every write</h2><p>Agents retry. Networks time out. A model sometimes calls the same tool twice in one turn. Any of these can charge or refund twice unless the write is idempotent.</p><p>I generate the key in code, not in the model: a hash of conversation id, tool name and the business reference. Stripe documents the pattern well: a client-generated unique key lets the server recognise a retry, return the saved result of the first request, and reject the same key with different parameters (<a href=\"https://docs.stripe.com/api/idempotent_requests\">Stripe idempotent requests</a>). I copy that behaviour in my own write endpoints, including the parameter comparison. Same key, different amount is an error, not a second refund.</p><p>The same key goes downstream to the payment gateway or ERP when it supports one. The rest of the Gulf payment story is in <a href=\"/blog/payments-in-the-gulf/\">Taking payments in the Gulf</a>.</p><h2 id=\"outbox\">An outbox between the agent and the world</h2><p>The agent should not call the ERP, the gateway or WhatsApp from inside its own loop. It writes an intent to a table in the same database transaction as the business change. A separate worker reads that table and does the outside call.</p><ul><li>If the process dies after the commit, the intent is still there and gets sent.</li><li>If the outside call fails, the worker retries with the same idempotency key.</li><li>If the agent loop itself crashes or is stopped by a task limit, nothing half-done leaks out.</li></ul><p>This is the standard outbox pattern, and it is where queue discipline matters. I wrote the rules I use in <a href=\"/blog/laravel-queues-that-dont-lie/\">Your queue is not a trash can</a>. An agent makes the need sharper because its calls are less predictable than a human clicking a button.</p><p>OpenAI's guide also recommends setting a deadline and a maximum number of function calls for the whole task and checking them before each call. I enforce that in the application, per conversation. An agent that can loop forever will spend money forever.</p><h2 id=\"approval\">Human approval for what cannot be undone</h2><p>Not every action needs a person. The question is whether it can be reversed cheaply. I sort tools into three tiers:</p><table><thead><tr><th>Tier</th><th>Examples</th><th>Who decides</th></tr></thead><tbody><tr><td>Read</td><td>Order status, stock lookup, policy text</td><td>Agent, with permission checks</td></tr><tr><td>Reversible write</td><td>Draft a reply, add an internal note, hold stock for a short time</td><td>Agent, logged</td></tr><tr><td>Irreversible or costly</td><td>Refund, price change, cancel a contract, send a tax document</td><td>Code proposes, a human approves</td></tr></tbody></table><p>The third tier is a state machine, not a prompt. The tool creates a <code>pending_approval</code> record with the amount computed by code, the evidence and the agent's reasoning text. A staff member sees it, approves or rejects, and only then does the outbox send it. Limits can relax the rule: a refund under a configured amount for a verified order may auto-approve. That threshold lives in config owned by the business, never in a prompt.</p><p>A prompt that says \"never refund more than the policy allows\" is a hope. A guard in code that refuses is a control.</p><h2 id=\"audit\">Audit logs that answer \"why did it do that\"</h2><p>When a finance manager asks why an order was refunded, \"the AI decided\" is not an answer. For every tool call I store:</p><ul><li>the conversation id and the acting user or role,</li><li>the tool name, the raw arguments from the model and the validated arguments,</li><li>the computed values (amount, tax, stock before and after),</li><li>the result or the error returned to the model,</li><li>the approval record and who approved it,</li><li>the idempotency key and the outbox row it produced.</li></ul><p>The log is append-only. It is written by the tool layer, not by the model, so the model cannot omit or reword it. This is also what makes regulated work possible in the Gulf, where an auditor or a tax authority may ask for the trail. The same discipline applies to e-invoicing, covered in <a href=\"/blog/multi-tenant-e-invoicing-zatca-uae/\">multi-tenant e-invoicing for ZATCA and UAE</a>.</p><p>The result is boring on purpose. The model makes the agent feel intelligent. The tool layer makes it safe to run on real orders. If you want help drawing that boundary for your own system, see my <a href=\"/services/\">services</a> or <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "What should an AI agent never decide on its own?",
+        "a": "Totals, tax, prices, refund amounts, stock levels and permissions. Deterministic code computes and checks them. The model can propose an action and explain it, but code validates it, and a human approves irreversible actions."
+      },
+      {
+        "q": "Does strict tool schema mode remove the need for server-side validation?",
+        "a": "No. Strict mode makes the model's call match your schema, but it cannot know your business rules, ownership or limits. Validate and authorize on the server as you would for any untrusted client."
+      },
+      {
+        "q": "Why do AI agent tools need idempotency keys?",
+        "a": "Agents and networks retry. A key generated in code lets the server recognise a repeat and return the first result instead of charging or refunding twice. Stripe's API documents this pattern."
+      },
+      {
+        "q": "When does an AI agent need human approval?",
+        "a": "When the action is irreversible or costly: refunds, price changes, cancellations, tax documents. Reads and cheap reversible writes can run without approval, with logging. Thresholds belong in business-owned config, not in prompts."
+      },
+      {
+        "q": "Where does the outbox pattern fit in an agent system?",
+        "a": "Between the agent and external systems. The tool writes an intent in the same database transaction as the business change, and a worker sends it with retries and the same idempotency key."
+      }
+    ]
+  },
+  "ar": {
+    "title": "وكلاء الذكاء الاصطناعي للشركات في الخليج: النموذج للغة والكود للمال",
+    "excerpt": "أين يجب أن تتوقف صلاحيات وكيل الذكاء الاصطناعي داخل نظام الأعمال. الإجماليات والأسعار والاسترداد والمخزون والصلاحيات يحسبها كود حتمي، والنموذج يكتب المسودات ويصنّف ويتحدث.",
+    "metaDescription": "وكلاء الذكاء الاصطناعي للشركات: اترك المال والمخزون والصلاحيات لكود حتمي. عقود الأدوات ومفاتيح idempotency وoutbox والموافقة البشرية وسجل التدقيق.",
+    "category": "وكلاء الذكاء الاصطناعي",
+    "thumbLabel": "صلاحيات الوكيل",
+    "tags": [
+      "وكلاء الذكاء الاصطناعي",
+      "Tool use",
+      "Idempotency",
+      "المعمارية",
+      "الخليج"
+    ],
+    "lead": "في بناء وكلاء الذكاء الاصطناعي للشركات، يكتب النموذج المسودات ويصنّف ويتحدث، أما كل إجمالي وسعر واسترداد ومخزون وصلاحية فيحسبه ويتحقق منه كود حتمي. أعطِ النموذج أدوات بعقود صارمة دون صلاحية كتابة مباشرة، وضع إنسانًا أمام أي إجراء لا رجعة فيه.",
+    "toc": [
+      {
+        "id": "the-rule",
+        "label": "القاعدة: اللغة للنموذج والمال للكود"
+      },
+      {
+        "id": "tool-contracts",
+        "label": "عقود الأدوات التي لا يستطيع النموذج الالتفاف عليها"
+      },
+      {
+        "id": "idempotency",
+        "label": "مفاتيح idempotency لكل عملية كتابة"
+      },
+      {
+        "id": "outbox",
+        "label": "Outbox بين الوكيل والعالم الخارجي"
+      },
+      {
+        "id": "approval",
+        "label": "موافقة بشرية لما لا يمكن التراجع عنه"
+      },
+      {
+        "id": "audit",
+        "label": "سجل تدقيق يجيب: لماذا فعل الوكيل ذلك؟"
+      }
+    ],
+    "body": "<p>النموذج ممتاز في قراءة رسالة عميل فوضوية بالعربية أو الإنجليزية وفهم ما يريده. لكنه ليس دفتر حسابات. عند كل مشروع لبناء <strong>وكلاء الذكاء الاصطناعي للشركات</strong> في الخليج أرسم خطًا واحدًا أولًا: النموذج للغة، والكود للمال. وما يلي هو كيف أفرض هذا الخط في نظام حقيقي.</p><h2 id=\"the-rule\">القاعدة: اللغة للنموذج والمال للكود</h2><p>النموذج ينتج نصًا مقنعًا. أما إجمالي الفاتورة فيجب أن يكون صحيحًا لا مقنعًا. لذلك أقسّم العمل هكذا:</p><ul><li><strong>النموذج:</strong> يصنّف النية، ويستخرج الحقول من النص الحر، ويكتب مسودات الردود، ويلخّص المحادثة، ويختار الأداة المناسبة.</li><li><strong>الكود:</strong> يحسب الإجماليات والضريبة والأسعار والخصومات وحدود الاسترداد ومستوى المخزون، ويحدد من يحق له فعل ماذا، وينفّذ كل كتابة في النظام المرجعي.</li></ul><p>وثائق tool use عند المزوّدين الكبيرين تصف الشكل نفسه. في تدفق Anthropic يعيد Claude استدعاءً منظمًا من نوع <code>tool_use</code>، ثم <em>ينفّذه تطبيقك</em> ويرسل <code>tool_result</code> (<a href=\"https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview\">نظرة عامة على tool use عند Anthropic</a>). وعند OpenAI يُصدر النموذج <code>function_call</code> وتنفّذ أنت الكود المقابل وتعيد <code>function_call_output</code> (<a href=\"https://developers.openai.com/api/docs/guides/function-calling\">دليل function calling عند OpenAI</a>). النموذج لا ينفّذ شيئًا بنفسه. والفجوة بين الطلب والتنفيذ هي المكان الذي تقع فيه حدود الصلاحيات، فاستخدمها.</p><h2 id=\"tool-contracts\">عقود الأدوات التي لا يستطيع النموذج الالتفاف عليها</h2><p>الأداة هي API لعميل غير موثوق إلى حد كبير، وأصمّمها على هذا الأساس.</p><ul><li><strong>أفعال ضيقة.</strong> <code>propose_refund</code> وليس <code>update_order</code>. الأداة التي تفعل أي شيء ستفعل الشيء الخطأ يومًا ما.</li><li><strong>لا قيم محسوبة كمدخلات.</strong> النموذج يمرّر مرجع الطلب وسبب الاسترداد، ولا يمرّر المبلغ أبدًا. الكود يجلب الطلب ويحسب المبلغ القابل للاسترداد بنفسه. دليل OpenAI يقول الشيء ذاته: دع كودك يوفّر القيم التي يعرفها بدل أن تطلب من النموذج ملأها.</li><li><strong>schema صارم، ثم تحقق من جديد.</strong> كلا المزوّدين يوفّر خيار <code>strict: true</code> ليطابق الاستدعاء الـ schema. استخدمه. ثم تحقق في الخادم كأن الطلب جاء من الإنترنت العام، لأنه من ناحية الأعمال كذلك فعلًا.</li><li><strong>الأخطاء كإجابات.</strong> عند فشل التحقق أعِد رسالة خطأ واضحة كنتيجة للأداة. النموذج يقرؤها فيصحح نفسه أو يسأل المستخدم. دليل OpenAI يذكر أن النتيجة قد تكون رمز خطأ أو نصًا عاديًا والنموذج يفسّرها.</li></ul><pre><code>// Laravel: النموذج يمرّر مراجع فقط، لا مبالغ\npublic function proposeRefund(array $in): array\n{\n    $v = Validator::make($in, [\n        'order_ref' =&gt; ['required', 'string', 'exists:orders,ref'],\n        'reason'    =&gt; ['required', Rule::in(RefundReason::values())],\n    ])-&gt;validate();\n\n    $order  = Order::whereRef($v['order_ref'])-&gt;firstOrFail();\n    $amount = $this-&gt;refunds-&gt;refundable($order);   // يُحسب هنا\n\n    Gate::forUser($this-&gt;actingUser)-&gt;authorize('propose-refund', $order);\n\n    return $this-&gt;refunds-&gt;propose($order, $amount, $v['reason']);\n}</code></pre><p>الصلاحيات تتبع المنطق نفسه. الوكيل يعمل <em>باسم</em> مستخدم أو دور خدمي له قائمة قصيرة من الصلاحيات، ولا يرث توكن مدير لأن ذلك كان أسهل في اليوم الأول. إذا لم يكن العميل في المحادثة صاحب الطلب، ترفض الأداة مهما اقتنع النموذج.</p><h2 id=\"idempotency\">مفاتيح idempotency لكل عملية كتابة</h2><p>الوكلاء يعيدون المحاولة، والشبكات تنقطع، وأحيانًا يستدعي النموذج الأداة نفسها مرتين في دور واحد. أي من ذلك قد يسبب خصمًا أو استردادًا مكررًا ما لم تكن الكتابة idempotent.</p><p>أولّد المفتاح في الكود لا في النموذج: hash من معرّف المحادثة واسم الأداة والمرجع التجاري. توثّق Stripe هذا النمط جيدًا: مفتاح فريد يولّده العميل يتيح للخادم التعرف على إعادة المحاولة وإرجاع نتيجة الطلب الأول ورفض المفتاح نفسه مع معاملات مختلفة (<a href=\"https://docs.stripe.com/api/idempotent_requests\">Stripe: idempotent requests</a>). أنسخ هذا السلوك في نقاط الكتابة عندي، ومنه مقارنة المعاملات. المفتاح نفسه مع مبلغ مختلف هو خطأ وليس استردادًا ثانيًا.</p><p>ويمرّ المفتاح نفسه إلى بوابة الدفع أو الـ ERP إذا كانا يدعمانه. وبقية قصة المدفوعات في الخليج في مقال <a href=\"/ar/blog/payments-in-the-gulf/\">الدفع في الخليج</a>.</p><h2 id=\"outbox\">Outbox بين الوكيل والعالم الخارجي</h2><p>لا ينبغي للوكيل أن يستدعي الـ ERP أو بوابة الدفع أو WhatsApp من داخل حلقته. هو يكتب نيّة في جدول ضمن transaction قاعدة البيانات نفسها التي تحمل التغيير التجاري. ثم يقرأ worker منفصل هذا الجدول وينفّذ الاستدعاء الخارجي.</p><ul><li>إذا توقفت العملية بعد الـ commit تبقى النيّة وتُرسل.</li><li>إذا فشل الاستدعاء الخارجي يعيد الـ worker المحاولة بمفتاح idempotency نفسه.</li><li>إذا انهارت حلقة الوكيل أو أوقفها حدّ المهمة، لا يتسرب شيء نصف منفَّذ إلى الخارج.</li></ul><p>هذا هو نمط outbox المعروف، وهنا يظهر أثر انضباط الـ queue. كتبت القواعد التي أتبعها في <a href=\"/ar/blog/laravel-queues-that-dont-lie/\">الـ queue ليست سلة مهملات</a>. والوكيل يزيد الحاجة لأن استدعاءاته أقل توقعًا من نقرة موظف.</p><p>كما يوصي دليل OpenAI بتحديد مهلة وحد أقصى لعدد الاستدعاءات للمهمة كلها والتحقق منهما قبل كل استدعاء. أطبّق ذلك في التطبيق لكل محادثة. الوكيل الذي يستطيع الدوران بلا نهاية سيصرف المال بلا نهاية.</p><h2 id=\"approval\">موافقة بشرية لما لا يمكن التراجع عنه</h2><p>ليس كل إجراء يحتاج إنسانًا. السؤال: هل يمكن عكسه بكلفة زهيدة؟ أقسّم الأدوات إلى ثلاث طبقات:</p><table><thead><tr><th>الطبقة</th><th>أمثلة</th><th>من يقرر</th></tr></thead><tbody><tr><td>قراءة</td><td>حالة الطلب، الاستعلام عن المخزون، نص السياسة</td><td>الوكيل مع فحص الصلاحيات</td></tr><tr><td>كتابة قابلة للعكس</td><td>مسودة رد، ملاحظة داخلية، حجز مخزون لوقت قصير</td><td>الوكيل مع تسجيل</td></tr><tr><td>لا رجعة فيها أو مكلفة</td><td>استرداد، تغيير سعر، إلغاء عقد، إرسال مستند ضريبي</td><td>الكود يقترح والإنسان يوافق</td></tr></tbody></table><p>الطبقة الثالثة آلة حالات (state machine) وليست prompt. الأداة تنشئ سجل <code>pending_approval</code> بالمبلغ الذي حسبه الكود والأدلة ونص تعليل الوكيل. يراه موظف فيوافق أو يرفض، وعندها فقط يرسل الـ outbox. يمكن تخفيف القاعدة بحدود: استرداد أقل من مبلغ مُعدّ لطلب موثّق قد يُعتمد تلقائيًا. وهذا الحد يعيش في إعدادات يملكها النشاط التجاري، لا في prompt.</p><p>prompt يقول «لا تسترد أكثر مما تسمح به السياسة» هو أمنية. أما حارس في الكود يرفض فهو ضابط حقيقي.</p><h2 id=\"audit\">سجل تدقيق يجيب: لماذا فعل الوكيل ذلك؟</h2><p>حين يسأل المدير المالي لماذا استُرد طلب ما، فإجابة «الذكاء الاصطناعي قرر» ليست إجابة. لكل استدعاء أداة أخزّن:</p><ul><li>معرّف المحادثة والمستخدم أو الدور المنفِّذ،</li><li>اسم الأداة والمعاملات الخام القادمة من النموذج والمعاملات بعد التحقق،</li><li>القيم المحسوبة (المبلغ، الضريبة، المخزون قبل وبعد)،</li><li>النتيجة أو الخطأ الذي أُعيد للنموذج،</li><li>سجل الموافقة ومن وافق،</li><li>مفتاح idempotency وصف الـ outbox الناتج عنه.</li></ul><p>السجل append-only، وتكتبه طبقة الأدوات لا النموذج، فلا يستطيع النموذج حذف شيء منه أو إعادة صياغته. وهذا ما يجعل العمل الخاضع للتنظيم ممكنًا في الخليج، حيث قد يطلب مدقق أو هيئة ضريبية المسار الكامل. والانضباط نفسه ينطبق على الفوترة الإلكترونية (e-invoicing) كما في مقال <a href=\"/ar/blog/multi-tenant-e-invoicing-zatca-uae/\">الفوترة الإلكترونية متعددة المستأجرين لـ ZATCA والإمارات</a>.</p><p>النتيجة مملة عن قصد. النموذج يجعل الوكيل يبدو ذكيًا، وطبقة الأدوات تجعله آمنًا على طلبات حقيقية. وإن أردت مساعدة في رسم هذا الحد في نظامك، راجع <a href=\"/ar/services/\">الخدمات</a> أو <a href=\"/ar/contact/\">تواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "ما الذي لا يجوز لوكيل الذكاء الاصطناعي أن يقرره بنفسه؟",
+        "a": "الإجماليات والضريبة والأسعار ومبالغ الاسترداد ومستويات المخزون والصلاحيات. يحسبها كود حتمي ويتحقق منها. يستطيع النموذج اقتراح إجراء وشرحه، لكن الكود يتحقق منه، ويوافق إنسان على الإجراءات التي لا رجعة فيها."
+      },
+      {
+        "q": "هل يغني الوضع الصارم للـ schema عن التحقق في الخادم؟",
+        "a": "لا. الوضع الصارم يجعل استدعاء النموذج يطابق الـ schema، لكنه لا يعرف قواعد عملك أو ملكية البيانات أو الحدود. تحقق وافحص الصلاحيات في الخادم كما تفعل مع أي عميل غير موثوق."
+      },
+      {
+        "q": "لماذا تحتاج أدوات الوكيل إلى مفاتيح idempotency؟",
+        "a": "لأن الوكلاء والشبكات يعيدون المحاولة. مفتاح يولّده الكود يتيح للخادم التعرف على التكرار وإرجاع النتيجة الأولى بدل الخصم أو الاسترداد مرتين. وتوثّق Stripe هذا النمط في API الخاص بها."
+      },
+      {
+        "q": "متى يحتاج وكيل الذكاء الاصطناعي إلى موافقة بشرية؟",
+        "a": "عندما يكون الإجراء لا رجعة فيه أو مكلفًا: الاسترداد وتغيير الأسعار والإلغاء والمستندات الضريبية. القراءة والكتابة القابلة للعكس بكلفة قليلة يمكن أن تعمل دون موافقة مع التسجيل. والحدود تكون في إعدادات يملكها النشاط التجاري لا في prompt."
+      },
+      {
+        "q": "أين يقع نمط outbox في نظام وكلاء؟",
+        "a": "بين الوكيل والأنظمة الخارجية. تكتب الأداة نيّة في transaction قاعدة البيانات نفسها مع التغيير التجاري، ثم يرسلها worker مع إعادة المحاولة ومفتاح idempotency نفسه."
+      }
+    ]
+  }
+}
