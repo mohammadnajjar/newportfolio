@@ -11,7 +11,7 @@
   ],
   "featured": false,
   "targetKeyword": {
-    "en": "ai agents for business gcc",
+    "en": "ai agents for business",
     "ar": "وكلاء الذكاء الاصطناعي للشركات"
   },
   "sources": [
@@ -32,7 +32,7 @@
     "Hands-on work building AI agents for GCC businesses (private client projects: order, support and back-office agents on Laravel and UnifyApps). Generic patterns only, no client details."
   ],
   "en": {
-    "title": "AI agents for business GCC: the model for language, the code for money",
+    "title": "AI agents for business in the GCC: the model for language, the code for money",
     "excerpt": "Where an AI agent's authority should stop in a business system. Totals, prices, refunds, stock and permissions belong to deterministic code, and the model drafts, classifies and talks.",
     "metaDescription": "AI agents for business GCC: keep money, stock and permissions in deterministic code. Tool contracts, idempotency keys, outbox, approvals and audit logs.",
     "category": "AI agents",
@@ -44,7 +44,7 @@
       "Architecture",
       "GCC"
     ],
-    "lead": "In the AI agents for business GCC companies put into production, the model should draft, classify and talk, while deterministic code computes and checks every total, price, refund, stock level and permission. Give the model tools with strict contracts, never write access, and put a human in front of anything irreversible.",
+    "lead": "In the AI agents for business that GCC companies put into production, the model should draft, classify and talk, while deterministic code computes and checks every total, price, refund, stock level and permission. Give the model tools with strict contracts, never write access, and put a human in front of anything irreversible.",
     "toc": [
       {
         "id": "the-rule",
