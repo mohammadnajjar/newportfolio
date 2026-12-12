@@ -146,7 +146,8 @@ async function deadLinksOf(post) {
   for (const url of externalLinks(post)) {
     try {
       let res = await fetch(url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(15000) })
-      if (res.status === 405 || res.status === 403) res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(15000) })
+      // Some servers answer HEAD wrongly (Google support pages: HEAD 404, GET 200): confirm any 4xx with a GET.
+      if (res.status >= 400 && res.status < 500) res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 (radar link check)' } })
       if (res.status >= 400) dead.push(`${url} (${res.status})`)
     } catch (e) {
       dead.push(geoBlocked(url) ? `${url} (geo-blocked)` : `${url} (${e.name === 'TimeoutError' ? 'timeout' : 'no response'})`)
