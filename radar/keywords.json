@@ -38,6 +38,12 @@
     { "keyword": "laravel queues tutorial", "lang": "en", "cluster": "laravel", "page": "/blog/laravel-queues-tutorial/" },
     { "keyword": "شرح laravel queues", "lang": "ar", "cluster": "laravel", "page": "/ar/blog/laravel-queues-tutorial/" },
     { "keyword": "laravel pest tutorial", "lang": "en", "cluster": "laravel", "page": "/blog/pest-testing-laravel-tutorial/" },
-    { "keyword": "شرح اختبار laravel باستخدام pest", "lang": "ar", "cluster": "laravel", "page": "/ar/blog/pest-testing-laravel-tutorial/" }
+    { "keyword": "شرح اختبار laravel باستخدام pest", "lang": "ar", "cluster": "laravel", "page": "/ar/blog/pest-testing-laravel-tutorial/" },
+    { "keyword": "go rest api tutorial", "lang": "en", "cluster": "tutorials", "page": "/blog/go-rest-api-tutorial-step-by-step/" },
+    { "keyword": "شرح بناء REST API بلغة Go", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/go-rest-api-tutorial-step-by-step/" },
+    { "keyword": "rust axum api tutorial", "lang": "en", "cluster": "tutorials", "page": null },
+    { "keyword": "شرح بناء API بلغة Rust باستخدام Axum", "lang": "ar", "cluster": "tutorials", "page": null },
+    { "keyword": "mcp server tutorial", "lang": "en", "cluster": "tutorials", "page": "/blog/mcp-server-tutorial-typescript/" },
+    { "keyword": "شرح بناء MCP Server", "lang": "ar", "cluster": "tutorials", "page": "/ar/blog/mcp-server-tutorial-typescript/" }
   ]
 }

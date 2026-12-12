@@ -1,0 +1,195 @@
+{
+  "slug": "go-rest-api-tutorial-step-by-step",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 9,
+  "tone": "tone-blue",
+  "filterTags": [
+    "tutorials",
+    "architecture",
+    "performance"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "go rest api tutorial",
+    "ar": "شرح بناء REST API بلغة Go"
+  },
+  "sources": [
+    {
+      "title": "Go package net/http",
+      "url": "https://pkg.go.dev/net/http"
+    },
+    {
+      "title": "The Go Blog: Routing Enhancements for Go 1.22",
+      "url": "https://go.dev/blog/routing-enhancements"
+    },
+    {
+      "title": "Go package net/http/httptest",
+      "url": "https://pkg.go.dev/net/http/httptest"
+    }
+  ],
+  "basedOn": [
+    "Tutorial. The full main.go and main_test.go were type-checked, vetted and the tests run (all PASS) on the official Go Playground compile service (current Go) on 2026-12-12; main() run with the signal context replaced by a timeout to prove the shutdown path.",
+    "API facts from pkg.go.dev/net/http and the Go 1.22 routing enhancements post."
+  ],
+  "en": {
+    "title": "Go REST API tutorial: step by step with net/http",
+    "excerpt": "Build a products API in Go with only the standard library: method and path routing, JSON, validation, logging middleware, graceful shutdown and httptest.",
+    "metaDescription": "Go REST API tutorial with net/http only: Go 1.22 routing, JSON handlers, validation, logging middleware, graceful shutdown and httptest tests.",
+    "category": "Tutorial",
+    "thumbLabel": "Go REST API",
+    "tags": [
+      "Go",
+      "REST API",
+      "net/http",
+      "Testing",
+      "Tutorial"
+    ],
+    "lead": "This Go REST API tutorial builds a working products API with the standard library only: Go 1.22 method and path routing, JSON handlers, validation, a logging middleware, graceful shutdown and httptest tests. Every step adds one piece, and the final code compiles and passes its tests.",
+    "toc": [
+      {
+        "id": "step-1-setup",
+        "label": "Step 1: Create the module"
+      },
+      {
+        "id": "step-2-model",
+        "label": "Step 2: Model and in-memory store"
+      },
+      {
+        "id": "step-3-json",
+        "label": "Step 3: JSON response helpers"
+      },
+      {
+        "id": "step-4-routes",
+        "label": "Step 4: Routes with method and path patterns"
+      },
+      {
+        "id": "step-5-validation",
+        "label": "Step 5: Create handler with validation"
+      },
+      {
+        "id": "step-6-middleware",
+        "label": "Step 6: Logging middleware"
+      },
+      {
+        "id": "step-7-shutdown",
+        "label": "Step 7: Server timeouts and graceful shutdown"
+      },
+      {
+        "id": "step-8-test",
+        "label": "Step 8: Test with httptest"
+      },
+      {
+        "id": "step-9-run",
+        "label": "Step 9: Run it and call it"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      }
+    ],
+    "body": "<p>This Go REST API tutorial builds a small products API with the standard library only: <code>net/http</code>, <code>encoding/json</code> and <code>log/slog</code>. No framework. Since Go 1.22 the built-in router matches the HTTP method and reads path parameters, which removed the main reason people reached for a third-party router.</p><p><strong>What you will build:</strong> <code>GET /products</code>, <code>POST /products</code> and <code>GET /products/{id}</code>, with input validation, a request-logging middleware, server timeouts, graceful shutdown and table tests. The full code below compiles and its tests pass on current Go.</p><p><strong>Prerequisites:</strong> Go 1.22 or newer, a terminal, and <code>curl</code>. You should know basic Go syntax (structs, methods, errors). If you are still deciding whether Go belongs in your stack at all, read my <a href=\"/blog/go-vs-laravel-api-architect-decision-guide/\">Go vs Laravel decision guide</a> first.</p><h2 id=\"step-1-setup\">Step 1: Create the module</h2><p>Create a folder and a module. Everything goes in one package, <code>main</code>, split over <code>main.go</code> and <code>main_test.go</code>.</p><pre><code class=\"language-bash\">mkdir products-api &amp;&amp; cd products-api\ngo mod init example.com/products-api\ngo version   # needs go1.22 or newer</code></pre><p>Check the <code>go</code> line in <code>go.mod</code>. It must say 1.22 or higher, because the new routing patterns are switched on by that line, not just by the compiler you have installed.</p><h2 id=\"step-2-model\">Step 2: Model and in-memory store</h2><p>Start <code>main.go</code> with the imports for the whole file, then a <code>Product</code> type and a store guarded by a <code>sync.RWMutex</code>. Handlers run concurrently, one goroutine per request, so an unguarded map will crash under load. Money is an integer number of cents, never a float.</p><pre><code class=\"language-go\">package main\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\t\"errors\"\n\t\"log/slog\"\n\t\"net/http\"\n\t\"os\"\n\t\"os/signal\"\n\t\"sort\"\n\t\"strconv\"\n\t\"strings\"\n\t\"sync\"\n\t\"syscall\"\n\t\"time\"\n)\n\ntype Product struct {\n\tID         int    `json:\"id\"`\n\tName       string `json:\"name\"`\n\tPriceCents int64  `json:\"price_cents\"`\n}\n\ntype Store struct {\n\tmu     sync.RWMutex\n\tnextID int\n\titems  map[int]Product\n}\n\nfunc NewStore() *Store {\n\treturn &amp;Store{nextID: 1, items: make(map[int]Product)}\n}\n\nfunc (s *Store) Create(p Product) Product {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\tp.ID = s.nextID\n\ts.nextID++\n\ts.items[p.ID] = p\n\treturn p\n}\n\nfunc (s *Store) Get(id int) (Product, bool) {\n\ts.mu.RLock()\n\tdefer s.mu.RUnlock()\n\tp, ok := s.items[id]\n\treturn p, ok\n}\n\nfunc (s *Store) List() []Product {\n\ts.mu.RLock()\n\tdefer s.mu.RUnlock()\n\tout := make([]Product, 0, len(s.items))\n\tfor _, p := range s.items {\n\t\tout = append(out, p)\n\t}\n\tsort.Slice(out, func(i, j int) bool { return out[i].ID &lt; out[j].ID })\n\treturn out\n}</code></pre><p>The store is in memory to keep the tutorial focused. In a real service you would put <code>database/sql</code> (or <code>pgx</code>) behind the same three methods, and the handlers would not change.</p><h2 id=\"step-3-json\">Step 3: JSON response helpers</h2><p>Two small helpers keep every handler consistent: one writes any value as JSON with a status code, the other writes an error object. Note the order: headers first, then <code>WriteHeader</code>, then the body.</p><pre><code class=\"language-go\">func writeJSON(w http.ResponseWriter, status int, v any) {\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tw.WriteHeader(status)\n\tif err := json.NewEncoder(w).Encode(v); err != nil {\n\t\tslog.Error(\"encode response\", \"err\", err)\n\t}\n}\n\nfunc writeError(w http.ResponseWriter, status int, msg string) {\n\twriteJSON(w, status, map[string]string{\"error\": msg})\n}</code></pre><h2 id=\"step-4-routes\">Step 4: Routes with method and path patterns</h2><p>This is the part that changed in Go 1.22. A pattern can start with a method, and <code>{id}</code> captures one path segment that you read with <code>r.PathValue(\"id\")</code>. A request with the right path but the wrong method gets a 405 with an <code>Allow</code> header for free. The <a href=\"https://go.dev/blog/routing-enhancements\">Go blog post on routing enhancements</a> covers the full rules, including precedence.</p><pre><code class=\"language-go\">type API struct {\n\tstore *Store\n}\n\nfunc (a *API) routes() http.Handler {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /health\", a.health)\n\tmux.HandleFunc(\"GET /products\", a.listProducts)\n\tmux.HandleFunc(\"POST /products\", a.createProduct)\n\tmux.HandleFunc(\"GET /products/{id}\", a.getProduct)\n\treturn logRequests(mux)\n}\n\nfunc (a *API) health(w http.ResponseWriter, r *http.Request) {\n\twriteJSON(w, http.StatusOK, map[string]string{\"status\": \"ok\"})\n}\n\nfunc (a *API) listProducts(w http.ResponseWriter, r *http.Request) {\n\twriteJSON(w, http.StatusOK, a.store.List())\n}\n\nfunc (a *API) getProduct(w http.ResponseWriter, r *http.Request) {\n\tid, err := strconv.Atoi(r.PathValue(\"id\"))\n\tif err != nil || id &lt; 1 {\n\t\twriteError(w, http.StatusBadRequest, \"id must be a positive integer\")\n\t\treturn\n\t}\n\tp, ok := a.store.Get(id)\n\tif !ok {\n\t\twriteError(w, http.StatusNotFound, \"product not found\")\n\t\treturn\n\t}\n\twriteJSON(w, http.StatusOK, p)\n}</code></pre><p><code>PathValue</code> always returns a string, so convert and check it yourself. Return 400 for a malformed id and 404 for an id that does not exist; clients treat those very differently.</p><h2 id=\"step-5-validation\">Step 5: Create handler with validation</h2><p>Decode the body strictly: cap its size with <code>http.MaxBytesReader</code>, and reject unknown fields with <code>DisallowUnknownFields</code> so a typo like <code>\"prce_cents\"</code> fails loudly instead of saving a zero price. Malformed JSON is a 400. Well-formed JSON that breaks a business rule is a 422 with a message per field.</p><pre><code class=\"language-go\">type createProductRequest struct {\n\tName       string `json:\"name\"`\n\tPriceCents int64  `json:\"price_cents\"`\n}\n\nfunc (in createProductRequest) validate() map[string]string {\n\terrs := map[string]string{}\n\tname := strings.TrimSpace(in.Name)\n\tswitch {\n\tcase name == \"\":\n\t\terrs[\"name\"] = \"required\"\n\tcase len(name) &gt; 100:\n\t\terrs[\"name\"] = \"must be 100 characters or fewer\"\n\t}\n\tif in.PriceCents &lt;= 0 {\n\t\terrs[\"price_cents\"] = \"must be greater than 0\"\n\t}\n\treturn errs\n}</code></pre><pre><code class=\"language-go\">func (a *API) createProduct(w http.ResponseWriter, r *http.Request) {\n\tr.Body = http.MaxBytesReader(w, r.Body, 1&lt;&lt;20) // 1 MB\n\tdec := json.NewDecoder(r.Body)\n\tdec.DisallowUnknownFields()\n\n\tvar in createProductRequest\n\tif err := dec.Decode(&amp;in); err != nil {\n\t\twriteError(w, http.StatusBadRequest, \"invalid JSON body\")\n\t\treturn\n\t}\n\tif errs := in.validate(); len(errs) &gt; 0 {\n\t\twriteJSON(w, http.StatusUnprocessableEntity, map[string]any{\"errors\": errs})\n\t\treturn\n\t}\n\n\tp := a.store.Create(Product{Name: strings.TrimSpace(in.Name), PriceCents: in.PriceCents})\n\tw.Header().Set(\"Location\", \"/products/\"+strconv.Itoa(p.ID))\n\twriteJSON(w, http.StatusCreated, p)\n}</code></pre><h2 id=\"step-6-middleware\">Step 6: Logging middleware</h2><p>Middleware in Go is a function that takes an <code>http.Handler</code> and returns another one. To log the status code you need to capture it, so wrap the <code>ResponseWriter</code> and record what <code>WriteHeader</code> receives.</p><pre><code class=\"language-go\">type statusRecorder struct {\n\thttp.ResponseWriter\n\tstatus int\n}\n\nfunc (r *statusRecorder) WriteHeader(code int) {\n\tr.status = code\n\tr.ResponseWriter.WriteHeader(code)\n}\n\nfunc logRequests(next http.Handler) http.Handler {\n\treturn http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tstart := time.Now()\n\t\trec := &amp;statusRecorder{ResponseWriter: w, status: http.StatusOK}\n\t\tnext.ServeHTTP(rec, r)\n\t\tslog.Info(\"request\",\n\t\t\t\"method\", r.Method,\n\t\t\t\"path\", r.URL.Path,\n\t\t\t\"status\", rec.status,\n\t\t\t\"duration\", time.Since(start),\n\t\t)\n\t})\n}</code></pre><p>The same shape works for request IDs, auth, CORS or panic recovery. Chain them by wrapping: <code>logRequests(auth(mux))</code>.</p><h2 id=\"step-7-shutdown\">Step 7: Server timeouts and graceful shutdown</h2><p>Never ship <code>http.ListenAndServe(\":8080\", mux)</code> as is: it has no timeouts, so a slow client can hold a connection open forever. Build an <code>http.Server</code> with explicit timeouts. Then catch SIGINT and SIGTERM, and call <code>Shutdown</code>, which stops accepting new connections and waits for in-flight requests up to the deadline you give it. That is what lets a deploy or a container restart finish without dropping requests.</p><pre><code class=\"language-go\">func main() {\n\tapi := &amp;API{store: NewStore()}\n\tsrv := &amp;http.Server{\n\t\tAddr:              \":8080\",\n\t\tHandler:           api.routes(),\n\t\tReadHeaderTimeout: 5 * time.Second,\n\t\tReadTimeout:       10 * time.Second,\n\t\tWriteTimeout:      10 * time.Second,\n\t\tIdleTimeout:       60 * time.Second,\n\t}\n\n\tctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)\n\tdefer stop()\n\n\tgo func() {\n\t\tslog.Info(\"listening\", \"addr\", srv.Addr)\n\t\tif err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {\n\t\t\tslog.Error(\"server failed\", \"err\", err)\n\t\t\tos.Exit(1)\n\t\t}\n\t}()\n\n\t&lt;-ctx.Done()\n\tslog.Info(\"shutting down\")\n\n\tshutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)\n\tdefer cancel()\n\tif err := srv.Shutdown(shutdownCtx); err != nil {\n\t\tslog.Error(\"graceful shutdown failed\", \"err\", err)\n\t}\n}</code></pre><p><code>ListenAndServe</code> returns <code>http.ErrServerClosed</code> after a normal shutdown, so do not treat that as a failure. All of this is in the <a href=\"https://pkg.go.dev/net/http\">net/http package documentation</a>.</p><h2 id=\"step-8-test\">Step 8: Test with httptest</h2><p>You do not need a running server to test handlers. <code>httptest.NewRequest</code> builds a request, <code>httptest.NewRecorder</code> captures the response, and you call <code>ServeHTTP</code> on the same handler tree that production uses, middleware included. Put this in <code>main_test.go</code>:</p><pre><code class=\"language-go\">package main\n\nimport (\n\t\"encoding/json\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strconv\"\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc TestCreateThenGetProduct(t *testing.T) {\n\th := (&amp;API{store: NewStore()}).routes()\n\n\tbody := strings.NewReader(`{\"name\":\"Arabic coffee\",\"price_cents\":4500}`)\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, \"/products\", body))\n\tif rec.Code != http.StatusCreated {\n\t\tt.Fatalf(\"create: got %d, body %s\", rec.Code, rec.Body)\n\t}\n\n\tvar created Product\n\tif err := json.NewDecoder(rec.Body).Decode(&amp;created); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\trec = httptest.NewRecorder()\n\th.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, \"/products/\"+strconv.Itoa(created.ID), nil))\n\tif rec.Code != http.StatusOK {\n\t\tt.Fatalf(\"get: got %d\", rec.Code)\n\t}\n}\n\nfunc TestCreateProductRejectsBadInput(t *testing.T) {\n\th := (&amp;API{store: NewStore()}).routes()\n\tcases := map[string]struct {\n\t\tbody string\n\t\twant int\n\t}{\n\t\t\"broken json\":   {`{\"name\":`, http.StatusBadRequest},\n\t\t\"unknown field\": {`{\"name\":\"x\",\"price_cents\":1,\"admin\":true}`, http.StatusBadRequest},\n\t\t\"empty name\":    {`{\"name\":\"  \",\"price_cents\":100}`, http.StatusUnprocessableEntity},\n\t\t\"zero price\":    {`{\"name\":\"Tea\",\"price_cents\":0}`, http.StatusUnprocessableEntity},\n\t}\n\tfor name, tc := range cases {\n\t\tt.Run(name, func(t *testing.T) {\n\t\t\trec := httptest.NewRecorder()\n\t\t\th.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, \"/products\", strings.NewReader(tc.body)))\n\t\t\tif rec.Code != tc.want {\n\t\t\t\tt.Fatalf(\"got %d, want %d, body %s\", rec.Code, tc.want, rec.Body)\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestWrongMethodReturns405(t *testing.T) {\n\th := (&amp;API{store: NewStore()}).routes()\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, httptest.NewRequest(http.MethodDelete, \"/products/1\", nil))\n\tif rec.Code != http.StatusMethodNotAllowed {\n\t\tt.Fatalf(\"got %d, want 405\", rec.Code)\n\t}\n}</code></pre><p>The table test covers the cases that break APIs in production: broken JSON, an unexpected field, an empty name and a zero price. The last test proves the router returns 405 for a wrong method. See <a href=\"https://pkg.go.dev/net/http/httptest\">the httptest package</a> for <code>NewServer</code> when you need a real network round trip.</p><h2 id=\"step-9-run\">Step 9: Run it and call it</h2><pre><code class=\"language-bash\">go test ./...\ngo run .\n\n# in a second terminal\ncurl -i -X POST localhost:8080/products \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"Arabic coffee\",\"price_cents\":4500}'\ncurl localhost:8080/products/1\ncurl -i -X DELETE localhost:8080/products/1   # 405, Allow: GET, HEAD</code></pre><p>You should see <code>201 Created</code> with a <code>Location</code> header, then the product, then a 405 that lists the allowed methods. Each request prints one structured log line. Press Ctrl+C and the server logs \"shutting down\" and exits cleanly.</p><h2 id=\"common-mistakes\">Common mistakes</h2><ul><li><strong>Old go line in go.mod.</strong> With <code>go 1.21</code> the patterns are treated as literal paths, so <code>GET /products/{id}</code> never matches. Bump the line.</li><li><strong>Setting headers after writing.</strong> Anything set on <code>w.Header()</code> after <code>WriteHeader</code> or the first <code>Write</code> is silently ignored.</li><li><strong>Two overlapping patterns.</strong> If neither pattern is more specific, Go panics at registration. That is a feature: you find the conflict at startup, not in production.</li><li><strong>A mutex-free map.</strong> Concurrent writes to a map crash the whole process. Guard shared state or keep it in the database.</li><li><strong>Float money.</strong> Use integer cents or a decimal type at the edge; never <code>float64</code> for amounts.</li><li><strong>Wrapping the writer and losing features.</strong> A wrapper like <code>statusRecorder</code> hides optional interfaces such as <code>http.Flusher</code>. If you stream responses, add an <code>Unwrap()</code> method so <code>http.ResponseController</code> can reach the original writer.</li></ul><p>Next steps: swap the store for <code>database/sql</code>, add a request ID middleware, and put the binary in a small container. If you need a team to design or review a Go service for production, see <a href=\"/services/\">my services</a>.</p>",
+    "faq": [
+      {
+        "q": "Do I need Gin, Echo or Chi to build a REST API in Go?",
+        "a": "Not anymore for most APIs. Since Go 1.22 net/http matches methods and path parameters. A framework still helps if you want its middleware set or binding helpers, but the standard library is enough for a clean JSON API."
+      },
+      {
+        "q": "How do I read a path parameter in Go 1.22?",
+        "a": "Register a pattern like \"GET /products/{id}\" and call r.PathValue(\"id\") in the handler. It returns a string, so convert it with strconv and return 400 if it is invalid."
+      },
+      {
+        "q": "Why does my {id} route return 404?",
+        "a": "Usually the go line in go.mod is below 1.22, so the new pattern syntax is off and the braces are matched literally. Set it to 1.22 or higher."
+      },
+      {
+        "q": "How do I shut down a Go HTTP server gracefully?",
+        "a": "Create an http.Server, listen for SIGINT and SIGTERM with signal.NotifyContext, then call srv.Shutdown with a timeout context. It stops new connections and waits for in-flight requests."
+      },
+      {
+        "q": "How do I test Go HTTP handlers?",
+        "a": "Use httptest.NewRequest and httptest.NewRecorder, call ServeHTTP on your router, and assert on rec.Code and rec.Body. No running server is needed."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح بناء REST API بلغة Go خطوة بخطوة",
+    "excerpt": "ابنِ API للمنتجات بلغة Go بالمكتبة القياسية فقط: توجيه بالـ method والمسار، JSON، تحقق، middleware للتسجيل، إيقاف آمن واختبارات httptest.",
+    "metaDescription": "شرح بناء REST API بلغة Go خطوة بخطوة بـ net/http فقط: توجيه Go 1.22، معالجات JSON، التحقق، middleware، الإيقاف الآمن واختبارات httptest.",
+    "category": "شرح",
+    "thumbLabel": "Go REST API",
+    "tags": [
+      "Go",
+      "REST API",
+      "net/http",
+      "اختبارات",
+      "شرح"
+    ],
+    "lead": "شرح بناء REST API بلغة Go خطوة بخطوة بالمكتبة القياسية فقط: توجيه Go 1.22 بالـ method والمسار، ومعالجات JSON، والتحقق من المدخلات، وmiddleware للتسجيل، وإيقاف آمن، واختبارات httptest. كل خطوة تضيف قطعة واحدة، والكود النهائي يُترجم وتنجح اختباراته.",
+    "toc": [
+      {
+        "id": "step-1-setup",
+        "label": "الخطوة ١: إنشاء الـ module"
+      },
+      {
+        "id": "step-2-model",
+        "label": "الخطوة ٢: النموذج والمخزن في الذاكرة"
+      },
+      {
+        "id": "step-3-json",
+        "label": "الخطوة ٣: دوال مساعدة لرد JSON"
+      },
+      {
+        "id": "step-4-routes",
+        "label": "الخطوة ٤: المسارات بنمط الـ method والمسار"
+      },
+      {
+        "id": "step-5-validation",
+        "label": "الخطوة ٥: handler الإنشاء مع التحقق"
+      },
+      {
+        "id": "step-6-middleware",
+        "label": "الخطوة ٦: middleware للتسجيل"
+      },
+      {
+        "id": "step-7-shutdown",
+        "label": "الخطوة ٧: مهلات الخادم والإيقاف الآمن"
+      },
+      {
+        "id": "step-8-test",
+        "label": "الخطوة ٨: الاختبار بـ httptest"
+      },
+      {
+        "id": "step-9-run",
+        "label": "الخطوة ٩: التشغيل والتجربة"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      }
+    ],
+    "body": "<p>في هذا الشرح نبني API بسيطاً للمنتجات بلغة Go باستخدام المكتبة القياسية فقط: <code>net/http</code> و<code>encoding/json</code> و<code>log/slog</code>، بدون أي framework. منذ Go 1.22 صار الـ router المدمج يطابق الـ HTTP method ويقرأ متغيرات المسار، وهذا كان السبب الرئيسي لاستخدام router خارجي.</p><p><strong>ماذا ستبني:</strong> ثلاثة endpoints هي <code>GET /products</code> و<code>POST /products</code> و<code>GET /products/{id}</code>، مع تحقق من المدخلات، وmiddleware لتسجيل الطلبات، ومهلات للخادم، وإيقاف آمن، واختبارات جدولية. الكود الكامل أدناه يُترجم وتنجح اختباراته على إصدار Go الحالي.</p><p><strong>المتطلبات:</strong> Go 1.22 أو أحدث، وطرفية، و<code>curl</code>. يكفي أن تعرف أساسيات Go: الـ structs والـ methods ومعالجة الأخطاء. وإذا كنت ما زلت تقرر هل تحتاج Go في مشروعك أصلاً، اقرأ أولاً <a href=\"/ar/blog/go-vs-laravel-api-architect-decision-guide/\">مقارنة Go و لارافيل لبناء API</a>.</p><h2 id=\"step-1-setup\">الخطوة ١: إنشاء الـ module</h2><p>أنشئ مجلداً وmodule جديداً. كل الكود في package واحد اسمه <code>main</code>، موزع على ملفين: <code>main.go</code> و<code>main_test.go</code>.</p><pre><code class=\"language-bash\">mkdir products-api &amp;&amp; cd products-api\ngo mod init example.com/products-api\ngo version   # needs go1.22 or newer</code></pre><p>افتح <code>go.mod</code> وتأكد أن سطر <code>go</code> يقول 1.22 أو أعلى. أنماط التوجيه الجديدة يفعّلها هذا السطر، وليس فقط إصدار المترجم المثبت عندك.</p><h2 id=\"step-2-model\">الخطوة ٢: النموذج والمخزن في الذاكرة</h2><p>ابدأ <code>main.go</code> بقائمة الـ imports للملف كله، ثم نوع <code>Product</code> ومخزن محمي بـ <code>sync.RWMutex</code>. كل طلب يعمل في goroutine مستقلة، والـ map غير المحمية تُسقط البرنامج تحت الضغط. والمبالغ تُخزن كعدد صحيح بالهللات أو الفلوس، وليس كرقم عشري.</p><pre><code class=\"language-go\">package main\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\t\"errors\"\n\t\"log/slog\"\n\t\"net/http\"\n\t\"os\"\n\t\"os/signal\"\n\t\"sort\"\n\t\"strconv\"\n\t\"strings\"\n\t\"sync\"\n\t\"syscall\"\n\t\"time\"\n)\n\ntype Product struct {\n\tID         int    `json:\"id\"`\n\tName       string `json:\"name\"`\n\tPriceCents int64  `json:\"price_cents\"`\n}\n\ntype Store struct {\n\tmu     sync.RWMutex\n\tnextID int\n\titems  map[int]Product\n}\n\nfunc NewStore() *Store {\n\treturn &amp;Store{nextID: 1, items: make(map[int]Product)}\n}\n\nfunc (s *Store) Create(p Product) Product {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\tp.ID = s.nextID\n\ts.nextID++\n\ts.items[p.ID] = p\n\treturn p\n}\n\nfunc (s *Store) Get(id int) (Product, bool) {\n\ts.mu.RLock()\n\tdefer s.mu.RUnlock()\n\tp, ok := s.items[id]\n\treturn p, ok\n}\n\nfunc (s *Store) List() []Product {\n\ts.mu.RLock()\n\tdefer s.mu.RUnlock()\n\tout := make([]Product, 0, len(s.items))\n\tfor _, p := range s.items {\n\t\tout = append(out, p)\n\t}\n\tsort.Slice(out, func(i, j int) bool { return out[i].ID &lt; out[j].ID })\n\treturn out\n}</code></pre><p>المخزن هنا في الذاكرة حتى يبقى الشرح مركزاً. في خدمة حقيقية تضع <code>database/sql</code> أو <code>pgx</code> خلف نفس الدوال الثلاث، ولا يتغير أي handler.</p><h2 id=\"step-3-json\">الخطوة ٣: دوال مساعدة لرد JSON</h2><p>دالتان صغيرتان تجعلان كل الـ handlers متسقة: الأولى تكتب أي قيمة كـ JSON مع رمز الحالة، والثانية تكتب كائن خطأ. انتبه للترتيب: الـ headers أولاً، ثم <code>WriteHeader</code>، ثم الجسم.</p><pre><code class=\"language-go\">func writeJSON(w http.ResponseWriter, status int, v any) {\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tw.WriteHeader(status)\n\tif err := json.NewEncoder(w).Encode(v); err != nil {\n\t\tslog.Error(\"encode response\", \"err\", err)\n\t}\n}\n\nfunc writeError(w http.ResponseWriter, status int, msg string) {\n\twriteJSON(w, status, map[string]string{\"error\": msg})\n}</code></pre><h2 id=\"step-4-routes\">الخطوة ٤: المسارات بنمط الـ method والمسار</h2><p>هذا هو الجزء الذي تغير في Go 1.22. النمط يمكن أن يبدأ بالـ method، و<code>{id}</code> يلتقط مقطعاً واحداً من المسار تقرؤه بـ <code>r.PathValue(\"id\")</code>. وإذا جاء طلب على المسار الصحيح بـ method خاطئ، يرد الخادم تلقائياً بـ 405 مع header اسمه <code>Allow</code>. التفاصيل الكاملة وقواعد الأولوية في <a href=\"https://go.dev/blog/routing-enhancements\">مقال مدونة Go عن تحسينات التوجيه</a>.</p><pre><code class=\"language-go\">type API struct {\n\tstore *Store\n}\n\nfunc (a *API) routes() http.Handler {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /health\", a.health)\n\tmux.HandleFunc(\"GET /products\", a.listProducts)\n\tmux.HandleFunc(\"POST /products\", a.createProduct)\n\tmux.HandleFunc(\"GET /products/{id}\", a.getProduct)\n\treturn logRequests(mux)\n}\n\nfunc (a *API) health(w http.ResponseWriter, r *http.Request) {\n\twriteJSON(w, http.StatusOK, map[string]string{\"status\": \"ok\"})\n}\n\nfunc (a *API) listProducts(w http.ResponseWriter, r *http.Request) {\n\twriteJSON(w, http.StatusOK, a.store.List())\n}\n\nfunc (a *API) getProduct(w http.ResponseWriter, r *http.Request) {\n\tid, err := strconv.Atoi(r.PathValue(\"id\"))\n\tif err != nil || id &lt; 1 {\n\t\twriteError(w, http.StatusBadRequest, \"id must be a positive integer\")\n\t\treturn\n\t}\n\tp, ok := a.store.Get(id)\n\tif !ok {\n\t\twriteError(w, http.StatusNotFound, \"product not found\")\n\t\treturn\n\t}\n\twriteJSON(w, http.StatusOK, p)\n}</code></pre><p><code>PathValue</code> يرجع نصاً دائماً، فحوّله وتحقق منه بنفسك. أرجع 400 إذا كان المعرف غير صالح، و404 إذا كان صالحاً لكنه غير موجود؛ العميل يتعامل مع الحالتين بشكل مختلف تماماً.</p><h2 id=\"step-5-validation\">الخطوة ٥: handler الإنشاء مع التحقق</h2><p>اقرأ الجسم بصرامة: حدد حجمه بـ <code>http.MaxBytesReader</code>، وارفض الحقول غير المعروفة بـ <code>DisallowUnknownFields</code> حتى يفشل خطأ إملائي مثل <code>\"prce_cents\"</code> بوضوح بدل أن يحفظ سعراً صفرياً. الـ JSON المكسور يأخذ 400، والـ JSON السليم الذي يخالف قاعدة عمل يأخذ 422 مع رسالة لكل حقل.</p><pre><code class=\"language-go\">type createProductRequest struct {\n\tName       string `json:\"name\"`\n\tPriceCents int64  `json:\"price_cents\"`\n}\n\nfunc (in createProductRequest) validate() map[string]string {\n\terrs := map[string]string{}\n\tname := strings.TrimSpace(in.Name)\n\tswitch {\n\tcase name == \"\":\n\t\terrs[\"name\"] = \"required\"\n\tcase len(name) &gt; 100:\n\t\terrs[\"name\"] = \"must be 100 characters or fewer\"\n\t}\n\tif in.PriceCents &lt;= 0 {\n\t\terrs[\"price_cents\"] = \"must be greater than 0\"\n\t}\n\treturn errs\n}</code></pre><pre><code class=\"language-go\">func (a *API) createProduct(w http.ResponseWriter, r *http.Request) {\n\tr.Body = http.MaxBytesReader(w, r.Body, 1&lt;&lt;20) // 1 MB\n\tdec := json.NewDecoder(r.Body)\n\tdec.DisallowUnknownFields()\n\n\tvar in createProductRequest\n\tif err := dec.Decode(&amp;in); err != nil {\n\t\twriteError(w, http.StatusBadRequest, \"invalid JSON body\")\n\t\treturn\n\t}\n\tif errs := in.validate(); len(errs) &gt; 0 {\n\t\twriteJSON(w, http.StatusUnprocessableEntity, map[string]any{\"errors\": errs})\n\t\treturn\n\t}\n\n\tp := a.store.Create(Product{Name: strings.TrimSpace(in.Name), PriceCents: in.PriceCents})\n\tw.Header().Set(\"Location\", \"/products/\"+strconv.Itoa(p.ID))\n\twriteJSON(w, http.StatusCreated, p)\n}</code></pre><h2 id=\"step-6-middleware\">الخطوة ٦: middleware للتسجيل</h2><p>الـ middleware في Go دالة تستقبل <code>http.Handler</code> وترجع handler آخر. ولكي تسجل رمز الحالة يجب أن تلتقطه، لذلك نغلف الـ <code>ResponseWriter</code> ونحفظ القيمة التي تصل إلى <code>WriteHeader</code>.</p><pre><code class=\"language-go\">type statusRecorder struct {\n\thttp.ResponseWriter\n\tstatus int\n}\n\nfunc (r *statusRecorder) WriteHeader(code int) {\n\tr.status = code\n\tr.ResponseWriter.WriteHeader(code)\n}\n\nfunc logRequests(next http.Handler) http.Handler {\n\treturn http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tstart := time.Now()\n\t\trec := &amp;statusRecorder{ResponseWriter: w, status: http.StatusOK}\n\t\tnext.ServeHTTP(rec, r)\n\t\tslog.Info(\"request\",\n\t\t\t\"method\", r.Method,\n\t\t\t\"path\", r.URL.Path,\n\t\t\t\"status\", rec.status,\n\t\t\t\"duration\", time.Since(start),\n\t\t)\n\t})\n}</code></pre><p>نفس الشكل يصلح لمعرف الطلب والمصادقة وCORS والتعافي من الـ panic. ركّبها بالتغليف: <code>logRequests(auth(mux))</code>.</p><h2 id=\"step-7-shutdown\">الخطوة ٧: مهلات الخادم والإيقاف الآمن</h2><p>لا تنشر <code>http.ListenAndServe(\":8080\", mux)</code> كما هو، فهو بلا مهلات وأي عميل بطيء يستطيع حجز اتصال إلى ما لا نهاية. أنشئ <code>http.Server</code> بمهلات صريحة، ثم التقط إشارتي SIGINT وSIGTERM واستدعِ <code>Shutdown</code>: يتوقف عن قبول اتصالات جديدة وينتظر الطلبات الجارية حتى المهلة التي تحددها. هذا ما يجعل النشر أو إعادة تشغيل الحاوية يمر بدون طلبات ضائعة.</p><pre><code class=\"language-go\">func main() {\n\tapi := &amp;API{store: NewStore()}\n\tsrv := &amp;http.Server{\n\t\tAddr:              \":8080\",\n\t\tHandler:           api.routes(),\n\t\tReadHeaderTimeout: 5 * time.Second,\n\t\tReadTimeout:       10 * time.Second,\n\t\tWriteTimeout:      10 * time.Second,\n\t\tIdleTimeout:       60 * time.Second,\n\t}\n\n\tctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)\n\tdefer stop()\n\n\tgo func() {\n\t\tslog.Info(\"listening\", \"addr\", srv.Addr)\n\t\tif err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {\n\t\t\tslog.Error(\"server failed\", \"err\", err)\n\t\t\tos.Exit(1)\n\t\t}\n\t}()\n\n\t&lt;-ctx.Done()\n\tslog.Info(\"shutting down\")\n\n\tshutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)\n\tdefer cancel()\n\tif err := srv.Shutdown(shutdownCtx); err != nil {\n\t\tslog.Error(\"graceful shutdown failed\", \"err\", err)\n\t}\n}</code></pre><p><code>ListenAndServe</code> يرجع <code>http.ErrServerClosed</code> بعد الإيقاف الطبيعي، فلا تعامله كفشل. كل هذا موثق في <a href=\"https://pkg.go.dev/net/http\">توثيق حزمة net/http</a>.</p><h2 id=\"step-8-test\">الخطوة ٨: الاختبار بـ httptest</h2><p>لا تحتاج خادماً يعمل لاختبار الـ handlers. <code>httptest.NewRequest</code> يبني الطلب، و<code>httptest.NewRecorder</code> يلتقط الرد، وتستدعي <code>ServeHTTP</code> على نفس شجرة الـ handlers التي يستخدمها الإنتاج، بما فيها الـ middleware. ضع هذا في <code>main_test.go</code>:</p><pre><code class=\"language-go\">package main\n\nimport (\n\t\"encoding/json\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strconv\"\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc TestCreateThenGetProduct(t *testing.T) {\n\th := (&amp;API{store: NewStore()}).routes()\n\n\tbody := strings.NewReader(`{\"name\":\"Arabic coffee\",\"price_cents\":4500}`)\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, \"/products\", body))\n\tif rec.Code != http.StatusCreated {\n\t\tt.Fatalf(\"create: got %d, body %s\", rec.Code, rec.Body)\n\t}\n\n\tvar created Product\n\tif err := json.NewDecoder(rec.Body).Decode(&amp;created); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\trec = httptest.NewRecorder()\n\th.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, \"/products/\"+strconv.Itoa(created.ID), nil))\n\tif rec.Code != http.StatusOK {\n\t\tt.Fatalf(\"get: got %d\", rec.Code)\n\t}\n}\n\nfunc TestCreateProductRejectsBadInput(t *testing.T) {\n\th := (&amp;API{store: NewStore()}).routes()\n\tcases := map[string]struct {\n\t\tbody string\n\t\twant int\n\t}{\n\t\t\"broken json\":   {`{\"name\":`, http.StatusBadRequest},\n\t\t\"unknown field\": {`{\"name\":\"x\",\"price_cents\":1,\"admin\":true}`, http.StatusBadRequest},\n\t\t\"empty name\":    {`{\"name\":\"  \",\"price_cents\":100}`, http.StatusUnprocessableEntity},\n\t\t\"zero price\":    {`{\"name\":\"Tea\",\"price_cents\":0}`, http.StatusUnprocessableEntity},\n\t}\n\tfor name, tc := range cases {\n\t\tt.Run(name, func(t *testing.T) {\n\t\t\trec := httptest.NewRecorder()\n\t\t\th.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, \"/products\", strings.NewReader(tc.body)))\n\t\t\tif rec.Code != tc.want {\n\t\t\t\tt.Fatalf(\"got %d, want %d, body %s\", rec.Code, tc.want, rec.Body)\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestWrongMethodReturns405(t *testing.T) {\n\th := (&amp;API{store: NewStore()}).routes()\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, httptest.NewRequest(http.MethodDelete, \"/products/1\", nil))\n\tif rec.Code != http.StatusMethodNotAllowed {\n\t\tt.Fatalf(\"got %d, want 405\", rec.Code)\n\t}\n}</code></pre><p>الاختبار الجدولي يغطي الحالات التي تكسر الـ APIs في الإنتاج: JSON مكسور، وحقل غير متوقع، واسم فارغ، وسعر صفري. والاختبار الأخير يثبت أن الـ router يرد بـ 405 عند method خاطئ. راجع <a href=\"https://pkg.go.dev/net/http/httptest\">حزمة httptest</a> لاستخدام <code>NewServer</code> إذا احتجت اتصالاً شبكياً حقيقياً.</p><h2 id=\"step-9-run\">الخطوة ٩: التشغيل والتجربة</h2><pre><code class=\"language-bash\">go test ./...\ngo run .\n\n# in a second terminal\ncurl -i -X POST localhost:8080/products \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"Arabic coffee\",\"price_cents\":4500}'\ncurl localhost:8080/products/1\ncurl -i -X DELETE localhost:8080/products/1   # 405, Allow: GET, HEAD</code></pre><p>يجب أن ترى <code>201 Created</code> مع header اسمه <code>Location</code>، ثم المنتج، ثم 405 يذكر الـ methods المسموحة. كل طلب يطبع سطر سجل منظم واحد. اضغط Ctrl+C فيسجل الخادم \"shutting down\" ويخرج بهدوء.</p><h2 id=\"common-mistakes\">أخطاء شائعة</h2><ul><li><strong>سطر go قديم في go.mod.</strong> مع <code>go 1.21</code> تُعامل الأنماط كمسارات حرفية، فلا يطابق <code>GET /products/{id}</code> أبداً. ارفع الإصدار.</li><li><strong>ضبط headers بعد الكتابة.</strong> أي شيء تضعه في <code>w.Header()</code> بعد <code>WriteHeader</code> أو أول <code>Write</code> يُتجاهل بصمت.</li><li><strong>نمطان متداخلان.</strong> إذا لم يكن أحدهما أكثر تحديداً، يتوقف Go بـ panic عند التسجيل. وهذه ميزة: تكتشف التعارض عند التشغيل لا في الإنتاج.</li><li><strong>map بدون قفل.</strong> الكتابة المتزامنة على map تُسقط العملية كلها. احمِ الحالة المشتركة أو اتركها لقاعدة البيانات.</li><li><strong>المبالغ كأرقام عشرية.</strong> استخدم عدداً صحيحاً بأصغر وحدة للعملة، ولا تستخدم <code>float64</code> للمبالغ.</li><li><strong>تغليف الـ writer وفقدان ميزاته.</strong> غلاف مثل <code>statusRecorder</code> يخفي واجهات اختيارية مثل <code>http.Flusher</code>. إذا كنت ترسل ردوداً متدفقة، أضف دالة <code>Unwrap()</code> حتى يصل <code>http.ResponseController</code> إلى الـ writer الأصلي.</li></ul><p>الخطوات التالية: استبدل المخزن بـ <code>database/sql</code>، وأضف middleware لمعرف الطلب، وضع الملف التنفيذي في حاوية صغيرة. وإذا احتجت تصميم خدمة Go أو مراجعتها قبل الإنتاج، اطلع على <a href=\"/ar/services/\">خدماتي</a>.</p>",
+    "faq": [
+      {
+        "q": "هل أحتاج Gin أو Echo أو Chi لبناء REST API بلغة Go؟",
+        "a": "ليس في أغلب الحالات. منذ Go 1.22 صار net/http يطابق الـ method ومتغيرات المسار. الـ framework يفيد إذا أردت مجموعة middleware جاهزة أو أدوات ربط، لكن المكتبة القياسية تكفي لـ API نظيف."
+      },
+      {
+        "q": "كيف أقرأ متغير المسار في Go 1.22؟",
+        "a": "سجّل نمطاً مثل \"GET /products/{id}\" واستدعِ r.PathValue(\"id\") داخل الـ handler. القيمة نص، فحوّلها بـ strconv وأرجع 400 إذا كانت غير صالحة."
+      },
+      {
+        "q": "لماذا يرجع مسار {id} الخطأ 404؟",
+        "a": "غالباً سطر go في go.mod أقل من 1.22، فتكون صيغة الأنماط الجديدة معطلة وتُطابق الأقواس حرفياً. اجعله 1.22 أو أعلى."
+      },
+      {
+        "q": "كيف أوقف خادم Go بأمان؟",
+        "a": "أنشئ http.Server، واستمع لإشارتي SIGINT وSIGTERM عبر signal.NotifyContext، ثم استدعِ srv.Shutdown مع context له مهلة. يتوقف عن قبول اتصالات جديدة وينتظر الطلبات الجارية."
+      },
+      {
+        "q": "كيف أختبر الـ handlers في Go؟",
+        "a": "استخدم httptest.NewRequest وhttptest.NewRecorder، واستدعِ ServeHTTP على الـ router، ثم تحقق من rec.Code وrec.Body. لا تحتاج خادماً يعمل."
+      }
+    ]
+  }
+}

@@ -1419,6 +1419,10 @@
         "label": "كل التدوينات"
       },
       {
+        "id": "tutorials",
+        "label": "شروحات"
+      },
+      {
         "id": "architecture",
         "label": "المعمارية"
       },

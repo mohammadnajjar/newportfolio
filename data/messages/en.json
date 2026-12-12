@@ -1419,6 +1419,10 @@
         "label": "All posts"
       },
       {
+        "id": "tutorials",
+        "label": "Tutorials"
+      },
+      {
         "id": "architecture",
         "label": "Architecture"
       },
