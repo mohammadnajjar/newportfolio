@@ -5,6 +5,8 @@ import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
 import { BlogTOC } from '@/modules/blog'
 import { FAQAccordion } from '@/modules/faq'
 import { getBlogPostBodies, getBlogPosts } from '@/lib/blog-posts'
+import { JsonLd, absoluteUrl, buildMetadata, toIsoDate } from '@/lib/seo'
+import { appConfig } from '@/config/app.config'
 
 interface PageProps {
   params: Promise<{ slug: string; locale: string }>
@@ -18,10 +20,20 @@ export async function generateMetadata({ params }: PageProps) {
   const { slug, locale } = await params
   const post = getBlogPostBodies(locale)[slug]
   if (!post) return {}
-  return {
+  return buildMetadata({
+    locale,
+    path: `blog/${slug}`,
     title: post.title,
-    description: post.excerpt,
-  }
+    description: post.metaDescription || post.excerpt,
+    type: 'article',
+    publishedTime: post.isoDate || publishedDate(slug),
+  })
+}
+
+/** Dates are parsed from the English copy so localized date strings never break ISO output. */
+function publishedDate(slug: string): string | undefined {
+  const en = getBlogPostBodies('en')[slug]
+  return en ? toIsoDate(en.date) : undefined
 }
 
 export default async function BlogPostPage({ params }: PageProps) {
@@ -33,8 +45,26 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const related = getBlogPosts(locale).filter(p => p.slug !== slug).slice(0, 2)
 
+  const published = post.isoDate || publishedDate(slug)
+  const modified = post.isoUpdated || published
+  const postUrl = absoluteUrl(locale, `blog/${slug}`)
+  const articleLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.metaDescription || post.excerpt,
+    inLanguage: locale,
+    url: postUrl,
+    mainEntityOfPage: postUrl,
+    image: `${appConfig.site.url}/og.png`,
+    ...(published ? { datePublished: published, dateModified: modified } : {}),
+    ...(post.sources?.length ? { citation: post.sources.map(s => s.url) } : {}),
+    author: { '@type': 'Person', name: appConfig.author.name, url: `${appConfig.site.url}/` },
+  }
+
   return (
     <>
+      <JsonLd data={articleLd} />
       <SiteTicker items={`${t('tickerBy')} · ${post.category.toUpperCase()} | ${post.readTime.toUpperCase()} | ${t('tickerAuthor')}`} />
       <SiteNav active="blog" />
 
@@ -59,7 +89,25 @@ export default async function BlogPostPage({ params }: PageProps) {
               <h1>{post.title}</h1>
 
               <p className="lead">{post.lead}</p>
-              <div dangerouslySetInnerHTML={{ __html: post.body }} />
+              {/* Older posts may still carry the English body on the Arabic page (issue #26); mark its language for browsers and search engines. */}
+              <div
+                lang={post.bodyLang && post.bodyLang !== locale ? post.bodyLang : undefined}
+                dir={post.bodyLang === 'en' && locale === 'ar' ? 'ltr' : undefined}
+                dangerouslySetInnerHTML={{ __html: post.body }}
+              />
+
+              {post.sources && post.sources.length > 0 && (
+                <div className="blog-sources">
+                  <h2 id="sources">{locale === 'ar' ? 'المصادر' : 'Sources'}</h2>
+                  <ul>
+                    {post.sources.map(s => (
+                      <li key={s.url}>
+                        <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               <div className="blog-tags">
                 {post.tags.map(tag => (

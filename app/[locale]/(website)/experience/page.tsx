@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { buildMetadata } from '@/lib/seo'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
@@ -11,7 +12,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'experiencePage' })
-  return { title: t('metaTitle'), description: t('metaDesc') }
+  return buildMetadata({ locale, path: 'experience', title: t('metaTitle'), description: t('metaDesc') })
 }
 
 interface Role {
@@ -40,6 +41,10 @@ export default async function ExperiencePage({ params }: PageProps) {
   const personalSkills = t.raw('skills.personalSkills') as string[]
   const languages = t.raw('languages.items') as { name: string; level: string; pct: number }[]
   const achievements = t.raw('achievements.items') as string[]
+  const architectItems = t.raw('architect.items') as { title: string; desc: string }[]
+  const programmes = t.raw('architect.programmes') as string[]
+  const aiItems = t.raw('ai.items') as { title: string; status: string; desc: string }[]
+  const products = t.raw('building.items') as { name: string; desc: string; stack: string; private: boolean }[]
 
   return (
     <>
@@ -53,6 +58,34 @@ export default async function ExperiencePage({ params }: PageProps) {
           <p>{t('header.desc')}</p>
         </div>
       </header>
+
+      <section id="architect" style={{ background: 'var(--paper-dark)', padding: '4rem 0' }}>
+        <div className="container">
+          <div className="section-eyebrow">{t('architect.eyebrow')}</div>
+          <h2 className="section-title" style={{ marginBottom: '0.5rem' }}>
+            {t('architect.title1')} <span className="serif">{t('architect.title2')}</span>
+          </h2>
+          <p style={{ color: 'var(--ink-mute)', marginBottom: '3rem', maxWidth: 640 }}>
+            {t('architect.desc')}
+          </p>
+
+          <div className="exp-grid-2">
+            {architectItems.map(item => (
+              <div key={item.title} className="exp-info-card">
+                <h3 className="exp-info-title" style={{ marginTop: 0 }}>{item.title}</h3>
+                <p className="exp-info-sub">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="exp-info-card" style={{ marginTop: '24px' }}>
+            <h3 className="exp-info-title" style={{ marginTop: 0 }}>{t('architect.programmesTitle')}</h3>
+            <ul className="exp-bullets" style={{ marginTop: '1rem' }}>
+              {programmes.map(p => <li key={p}>{p}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
 
       <section style={{ padding: '4rem 0' }}>
         <div className="container">
@@ -89,6 +122,53 @@ export default async function ExperiencePage({ params }: PageProps) {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section id="ai" style={{ background: 'var(--paper-dark)', padding: '4rem 0' }}>
+        <div className="container">
+          <div className="section-eyebrow">{t('ai.eyebrow')}</div>
+          <h2 className="section-title" style={{ marginBottom: '0.5rem' }}>
+            {t('ai.title1')} <span className="serif">{t('ai.title2')}</span>
+          </h2>
+          <p style={{ color: 'var(--ink-mute)', marginBottom: '3rem', maxWidth: 640 }}>
+            {t('ai.desc')}
+          </p>
+
+          <div className="exp-grid-2">
+            {aiItems.map(item => (
+              <div key={item.title} className="exp-info-card">
+                <div className="exp-pill">{item.status}</div>
+                <h3 className="exp-info-title">{item.title}</h3>
+                <p className="exp-info-sub">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="building" style={{ padding: '4rem 0' }}>
+        <div className="container">
+          <div className="section-eyebrow">{t('building.eyebrow')}</div>
+          <h2 className="section-title" style={{ marginBottom: '0.5rem' }}>
+            {t('building.title1')} <span className="serif">{t('building.title2')}</span>
+          </h2>
+          <p style={{ color: 'var(--ink-mute)', marginBottom: '3rem', maxWidth: 640 }}>
+            {t('building.desc')}
+          </p>
+
+          <div className="exp-grid-2">
+            {products.map(p => (
+              <div key={p.name} className="exp-info-card">
+                <h3 className="exp-info-title" style={{ marginTop: 0 }}>{p.name}</h3>
+                <p className="exp-info-sub">{p.desc}</p>
+                <div className="exp-info-meta">
+                  <span dir="ltr">{p.stack}</span>
+                  {p.private ? <span>{t('building.privateLabel')}</span> : null}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -161,6 +241,10 @@ export default async function ExperiencePage({ params }: PageProps) {
                 <span>{t('education.period')}</span>
               </div>
               <div className="exp-pill" style={{ marginTop: '1rem' }}>{t('education.gpa')}</div>
+
+              <h3 className="exp-info-title" style={{ marginTop: '1.75rem' }}>{t('education.masters.school')}</h3>
+              <p className="exp-info-sub">{t('education.masters.degree')}</p>
+              <div className="exp-pill" style={{ marginTop: '1rem' }}>{t('education.masters.status')}</div>
             </div>
 
             <div className="exp-info-card">

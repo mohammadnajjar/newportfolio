@@ -34,3 +34,7 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Najjar Radar: private signals and secrets, never commit
+radar/inbox/
+.env*.local

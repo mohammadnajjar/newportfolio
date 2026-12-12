@@ -1,4 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { buildMetadata } from '@/lib/seo'
+import { appConfig } from '@/config/app.config'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
@@ -12,7 +14,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'blogPage' })
-  return { title: t('metaTitle'), description: t('metaDesc') }
+  return buildMetadata({ locale, path: 'blog', title: t('metaTitle'), description: t('metaDesc') })
 }
 
 export default async function BlogPage({ params }: PageProps) {
@@ -41,23 +43,15 @@ export default async function BlogPage({ params }: PageProps) {
             <p style={{ fontSize: '16px', color: 'var(--ink-soft)', maxWidth: '520px', margin: '0 auto 24px' }}>
               {t('newsletter.desc')}
             </p>
-            <form
-              style={{ display: 'flex', gap: '12px', maxWidth: '480px', margin: '0 auto', flexWrap: 'wrap' }}
-              action="mailto:mohammadnajjamgl@gmail.com"
-              method="post"
-              encType="text/plain"
+            {/* A static site has no backend to store sign-ups, so subscribing opens a
+                prefilled email instead of a form that silently goes nowhere. */}
+            <a
+              href={`mailto:${appConfig.contact.email}?subject=${encodeURIComponent(t('newsletter.mailSubject'))}`}
+              className="btn-big"
+              style={{ padding: '14px 28px', fontSize: '15px' }}
             >
-              <input
-                type="email"
-                name="email"
-                required
-                placeholder={t('newsletter.placeholder')}
-                style={{ flex: 1, minWidth: '220px', padding: '14px 18px', border: '2px solid var(--ink)', borderRadius: '50px', fontFamily: 'var(--font-display)', fontSize: '15px', background: 'var(--paper)', outline: 'none' }}
-              />
-              <button type="submit" className="btn-big" style={{ padding: '14px 28px', fontSize: '15px' }}>
-                {t('newsletter.subscribe')} <span className="arrow">↗</span>
-              </button>
-            </form>
+              {t('newsletter.subscribe')} <span className="arrow">↗</span>
+            </a>
           </div>
         </div>
       </section>

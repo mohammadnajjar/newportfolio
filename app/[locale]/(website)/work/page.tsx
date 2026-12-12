@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { buildMetadata } from '@/lib/seo'
 import { Link } from '@/lib/i18n/navigation'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
@@ -12,10 +13,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'workPage' })
-  return {
-    title: t('metaTitle'),
-    description: t('metaDesc'),
-  }
+  return buildMetadata({ locale, path: 'work', title: t('metaTitle'), description: t('metaDesc') })
 }
 
 function PortfolioCard({ p, viewLabel, visitLabel }: { p: ProjectListing; viewLabel: string; visitLabel: string }) {
@@ -30,8 +28,25 @@ function PortfolioCard({ p, viewLabel, visitLabel }: { p: ProjectListing; viewLa
       data-tags={p.filterTags.join(',')}
     >
       <div className={`portfolio-thumb ${p.tone}`}>
-        <span className="badge">{p.badge}</span>
-        {p.shortTitle || p.title}
+        {p.image ? (
+          <>
+            <img
+              src={p.image}
+              alt={p.title}
+              width={1200}
+              height={750}
+              loading="lazy"
+              decoding="async"
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
+            <span className="badge" style={{ zIndex: 2 }}>{p.badge}</span>
+          </>
+        ) : (
+          <>
+            <span className="badge">{p.badge}</span>
+            {p.shortTitle || p.title}
+          </>
+        )}
       </div>
       <div className="portfolio-body">
         <div className="cat">{p.category}</div>
@@ -54,6 +69,8 @@ export default async function WorkPage({ params }: PageProps) {
   const t = await getTranslations('workPage')
   const apps = getAppsAndSaaS(locale)
   const sites = getWebsites(locale)
+  const siteShots = websiteChips.filter((c): c is typeof c & { image: string } => !!c.image)
+  const siteChips = websiteChips.filter(c => !c.image)
 
   return (
     <>
@@ -93,8 +110,33 @@ export default async function WorkPage({ params }: PageProps) {
 
           <div style={{ marginTop: '3rem' }}>
             <div className="section-eyebrow" style={{ marginBottom: '1.25rem' }}>{t('moreWebsites')}</div>
-            <div className="websites-list">
-              {websiteChips.map(c => (
+            <div className="websites-list" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(196px,1fr))', gap: '16px' }}>
+              {siteShots.map(c => (
+                <a
+                  key={c.url}
+                  href={c.url}
+                  target="_blank"
+                  rel="noopener"
+                  style={{ display: 'block', border: '2px solid var(--ink)', borderRadius: '14px', overflow: 'hidden', background: 'var(--paper)', color: 'var(--ink)', textDecoration: 'none' }}
+                >
+                  <img
+                    src={c.image}
+                    alt={c.label}
+                    width={560}
+                    height={350}
+                    loading="lazy"
+                    decoding="async"
+                    style={{ display: 'block', width: '100%', aspectRatio: '16/10', objectFit: 'cover', objectPosition: 'top center', borderBottom: '2px solid var(--ink)' }}
+                  />
+                  <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', padding: '9px 11px', fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 500, direction: 'ltr', unicodeBidi: 'isolate' }}>
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.label}</span>
+                    <span style={{ fontSize: '10px', opacity: 0.6, flex: '0 0 auto' }}>↗</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+            <div className="websites-list" style={{ marginTop: '22px' }}>
+              {siteChips.map(c => (
                 <a key={c.url} href={c.url} target="_blank" rel="noopener" className="website-chip">
                   {c.label} <span>↗</span>
                 </a>
@@ -107,7 +149,7 @@ export default async function WorkPage({ params }: PageProps) {
       <div className="results-strip">
         <div className="results-row">
           <div className="result-item">
-            <div className="result-big">90<span className="plus">+</span></div>
+            <div className="result-big">120<span className="plus">+</span></div>
             <div className="result-lbl">{t('results.shipped')}</div>
           </div>
           <div className="result-item">

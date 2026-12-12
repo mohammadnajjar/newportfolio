@@ -3,6 +3,11 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Link } from '@/lib/i18n/navigation'
 import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
 import { getProjectDetails } from '@/lib/projects'
+import { buildMetadata } from '@/lib/seo'
+
+// Same inline styles as the live export: screenshots fill their aspect-ratio box
+const fillImage = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' } as const
+const galleryNum = { zIndex: 2, background: 'rgba(10,10,10,0.55)', color: '#f5f1e8', padding: '3px 9px', borderRadius: '999px' } as const
 
 interface PageProps {
   params: Promise<{ slug: string; locale: string }>
@@ -17,10 +22,12 @@ export async function generateMetadata({ params }: PageProps) {
   const p = getProjectDetails(locale)[slug]
   if (!p) return {}
   const t = await getTranslations({ locale, namespace: 'project' })
-  return {
+  return buildMetadata({
+    locale,
+    path: `projects/${slug}`,
     title: `${p.title} — ${t('metaCaseStudy')}`,
     description: p.summary,
-  }
+  })
 }
 
 export default async function ProjectPage({ params }: PageProps) {
@@ -66,7 +73,18 @@ export default async function ProjectPage({ params }: PageProps) {
         </div>
 
         <div className={`project-cover ${p.tone}`}>
-          <div className="project-cover-inner">{p.coverInitial}</div>
+          {p.cover ? (
+            <img
+              src={p.cover}
+              alt={p.title}
+              width={1760}
+              height={990}
+              decoding="async"
+              style={fillImage}
+            />
+          ) : (
+            <div className="project-cover-inner">{p.coverInitial}</div>
+          )}
         </div>
       </header>
 
@@ -157,12 +175,28 @@ export default async function ProjectPage({ params }: PageProps) {
           <div className="section-eyebrow">{t('galleryEyebrow')}</div>
           <h2 className="section-title">{t('galleryTitle1')} <span className="serif">{t('galleryTitle2')}</span></h2>
           <div className="gallery-grid">
-            {p.gallery.map((g, i) => (
-              <div key={i} className={`gallery-item ${g.tone}`}>
-                <span className="num">{String(i + 1).padStart(2, '0')}</span>
-                <span className="label">{g.label}</span>
-              </div>
-            ))}
+            {p.gallery.map((g, i) => {
+              const num = String(i + 1).padStart(2, '0')
+              return g.image ? (
+                <div key={i} className="gallery-item">
+                  <img
+                    src={g.image}
+                    alt={locale === 'ar' ? `${p.title} لقطة شاشة ${i + 1}` : `${p.title} screenshot ${i + 1}`}
+                    width={900}
+                    height={675}
+                    loading="lazy"
+                    decoding="async"
+                    style={fillImage}
+                  />
+                  <span className="num" style={galleryNum}>{num}</span>
+                </div>
+              ) : (
+                <div key={i} className={`gallery-item ${g.tone}`}>
+                  <span className="num">{num}</span>
+                  <span className="label">{g.label}</span>
+                </div>
+              )
+            })}
           </div>
         </div>
       </section>

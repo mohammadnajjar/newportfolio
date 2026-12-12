@@ -1,0 +1,125 @@
+import type { Metadata } from 'next'
+import { appConfig } from '@/config/app.config'
+import { routing } from '@/lib/i18n/routing'
+
+const OG_IMAGE = { url: '/og.png', width: 1200, height: 630, alt: appConfig.site.name }
+
+/** Locale-aware path: '' or '/ar' prefix, always with a trailing slash. */
+export function localePath(locale: string, path: string): string {
+  const clean = path.replace(/^\/+|\/+$/g, '')
+  const suffix = clean ? `/${clean}/` : '/'
+  return locale === routing.defaultLocale ? suffix : `/${locale}${suffix}`
+}
+
+export function absoluteUrl(locale: string, path: string): string {
+  return `${appConfig.site.url}${localePath(locale, path)}`
+}
+
+/** hreflang map for one logical page, used by metadata and the sitemap. */
+export function languageAlternates(path: string, absolute = false): Record<string, string> {
+  const build = absolute ? absoluteUrl : localePath
+  const languages: Record<string, string> = {}
+  for (const locale of routing.locales) languages[locale] = build(locale, path)
+  languages['x-default'] = build(routing.defaultLocale, path)
+  return languages
+}
+
+interface PageMetaInput {
+  locale: string
+  /** Path without locale prefix, e.g. '' for home or 'projects/damin'. */
+  path: string
+  title?: string
+  description?: string
+  type?: 'website' | 'article'
+  publishedTime?: string
+  /** Set when the title already contains the author name (skips the template). */
+  absoluteTitle?: boolean
+}
+
+export function buildMetadata({
+  locale,
+  path,
+  title,
+  description,
+  type = 'website',
+  publishedTime,
+  absoluteTitle = false,
+}: PageMetaInput): Metadata {
+  const url = localePath(locale, path)
+  const ogTitle = title
+    ? absoluteTitle
+      ? title
+      : `${title} — ${appConfig.author.name}`
+    : appConfig.site.title
+
+  return {
+    ...(title ? { title: absoluteTitle ? { absolute: title } : title } : {}),
+    ...(description ? { description } : {}),
+    alternates: {
+      canonical: url,
+      languages: languageAlternates(path),
+    },
+    openGraph: {
+      type,
+      url,
+      siteName: appConfig.site.name,
+      title: ogTitle,
+      ...(description ? { description } : {}),
+      locale: locale === 'ar' ? 'ar_AE' : 'en_US',
+      alternateLocale: locale === 'ar' ? ['en_US'] : ['ar_AE'],
+      images: [OG_IMAGE],
+      ...(type === 'article' && publishedTime
+        ? { publishedTime, authors: [appConfig.site.url] }
+        : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: ogTitle,
+      ...(description ? { description } : {}),
+      images: [OG_IMAGE.url],
+    },
+  }
+}
+
+/** '14 Apr 2026' -> '2026-04-14'. Returns undefined when unparsable. */
+export function toIsoDate(date: string): string | undefined {
+  const parsed = new Date(`${date} UTC`)
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString().slice(0, 10)
+}
+
+export function personJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    '@id': `${appConfig.site.url}/#person`,
+    name: appConfig.author.name,
+    jobTitle: appConfig.author.role,
+    url: `${appConfig.site.url}/`,
+    image: `${appConfig.site.url}/avatar.png`,
+    email: `mailto:${appConfig.contact.email}`,
+    address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' },
+    sameAs: ['https://github.com/mohammadnajjar', appConfig.contact.linkedin],
+  }
+}
+
+export function websiteJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${appConfig.site.url}/#website`,
+    url: `${appConfig.site.url}/`,
+    name: appConfig.site.name,
+    inLanguage: [...routing.locales],
+    publisher: { '@id': `${appConfig.site.url}/#person` },
+  }
+}
+
+export function JsonLd({ data }: { data: object | object[] }) {
+  return (
+    <script
+      type="application/ld+json"
+      // JSON.stringify escaping '<' prevents a stray '</script>' in content from closing the tag.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
+    />
+  )
+}

@@ -1,0 +1,145 @@
+{
+  "slug": "laravel-queues-that-dont-lie",
+  "status": "published",
+  "date": "2026-04-28",
+  "readMinutes": 11,
+  "tone": "tone-accent",
+  "filterTags": [
+    "architecture",
+    "laravel"
+  ],
+  "targetKeyword": {
+    "en": "Laravel queues in production",
+    "ar": "طوابير المهام في Laravel في الإنتاج"
+  },
+  "sources": [],
+  "basedOn": [
+    "legacy"
+  ],
+  "en": {
+    "title": "Your queue is not a trash can: five rules for Laravel jobs that survive production",
+    "excerpt": "Everything slow eventually gets pushed to a queue — and that is exactly where the bugs go to hide. Idempotency, poison messages, dead letters, and the one metric that tells you the truth.",
+    "metaDescription": "Everything slow eventually gets pushed to a queue — and that is exactly where the bugs go to hide. Idempotency, poison messages, dead letters, and the…",
+    "category": "Architecture",
+    "thumbLabel": "Queues",
+    "tags": [
+      "Laravel",
+      "Queues",
+      "Redis",
+      "Reliability"
+    ],
+    "lead": "A queue moves work out of the request cycle. It does not make the work correct, and it does not make it visible. Here are the five rules I apply to every Laravel job I have shipped in the last four years, and the incident that taught me each one.",
+    "toc": [
+      {
+        "id": "trash-can",
+        "label": "The trash can problem"
+      },
+      {
+        "id": "contract",
+        "label": "Rule 1: a job is a contract"
+      },
+      {
+        "id": "idempotency",
+        "label": "Rule 2: assume it runs twice"
+      },
+      {
+        "id": "poison",
+        "label": "Rule 3: plan for the poison message"
+      },
+      {
+        "id": "dead-letter",
+        "label": "Rule 4: a dead letter someone reads"
+      },
+      {
+        "id": "observability",
+        "label": "Rule 5: measure age, not count"
+      },
+      {
+        "id": "checklist",
+        "label": "The checklist I actually use"
+      }
+    ],
+    "body": "<p>Every application reaches the same moment. A request that used to take 200 milliseconds now takes four seconds because it sends an email, resizes an image, calls a payment provider, and writes an audit log. Someone opens a pull request titled \"move to queue,\" the request drops back to 200ms, and everyone moves on.</p>\n\n<p>Six months later there are forty job classes, three of them nobody can explain, and a table called <code>failed_jobs</code> with 11,000 rows in it that has never been opened. I have walked into this exact situation more times than I can count. The queue did not create those bugs — it just gave them somewhere to hide.</p>\n\n<h2 id=\"trash-can\">The trash can problem</h2>\n\n<p>A queue feels free. Dispatching is one line, it returns instantly, and the user sees a fast page. So the queue becomes the place you put anything you do not want to think about right now. That is the trash can problem: work goes in, and nobody watches what comes out the other side.</p>\n\n<p>The symptom is always the same. A customer says \"I never got the invoice.\" You check the logs and there is nothing, because the job failed nine days ago, the retry attempts silently exhausted, and the failure landed in a table nobody queries. The application reported success to the user the moment the job was dispatched — not the moment it actually ran.</p>\n\n<blockquote>Dispatching a job is a promise to the user. If you do not track whether the promise was kept, you are not running a queue — you are running a suggestion box.</blockquote>\n\n<h2 id=\"contract\">Rule 1: a job is a contract, not a function call</h2>\n\n<p>The most common design mistake I see is a job that takes a fat object and does five unrelated things. Look at this one, which I found more or less verbatim in a client codebase last year:</p>\n\n<pre><code>class ProcessOrder implements ShouldQueue\n{\n    public function __construct(public Order $order) {}\n\n    public function handle()\n    {\n        $this-&gt;chargeCard();\n        $this-&gt;reserveStock();\n        $this-&gt;sendConfirmation();\n        $this-&gt;notifyWarehouse();\n        $this-&gt;updateAnalytics();\n    }\n}</code></pre>\n\n<p>If <code>notifyWarehouse()</code> throws, the retry re-runs <code>chargeCard()</code>. That is not a hypothetical — that is how a customer got billed three times for the same order. Five responsibilities, one retry boundary, and the retry boundary is the one thing you do not control.</p>\n\n<p>Split it. One job, one side effect, one thing that can fail. Chain them if the order matters — Laravel's <code>Bus::chain()</code> exists precisely for this — but keep every link independently retryable. The job classes get boring and numerous. Boring and numerous is what you want at 2am.</p>\n\n<p>The second half of this rule: pass identifiers, not objects. Laravel's <code>SerializesModels</code> trait already re-fetches the model at run time, which is right, but I take it further and type the constructor with a scalar. It forces the job to re-read the world when it runs instead of trusting a snapshot from thirty seconds ago.</p>\n\n<h2 id=\"idempotency\">Rule 2: assume every job runs twice</h2>\n\n<p>It will. A worker gets SIGKILLed after the side effect but before the acknowledgment. A deploy restarts the pool mid-job. Someone re-runs a batch by hand. Redis fails over and re-delivers the message. At-least-once delivery is not a bug in your queue driver; it is the guarantee it offers.</p>\n\n<p>So the question is never \"how do I stop it running twice.\" It is \"what happens when it does.\" Three techniques cover almost everything:</p>\n\n<ul>\n  <li><strong>Idempotency keys.</strong> The job computes a deterministic key — <code>invoice:{id}:sent</code> — and writes it inside the same transaction as the side effect. A second run finds the key and returns early.</li>\n  <li><strong>Conditional state transitions.</strong> Instead of <code>$order-&gt;status = 'paid'</code>, do <code>Order::where('id', $id)-&gt;where('status', 'pending')-&gt;update(['status' =&gt; 'paid'])</code> and check the affected row count. Zero rows means someone got there first, which is information, not an error.</li>\n  <li><strong>Provider-side keys.</strong> Every serious payment API accepts an idempotency key on the request. Use it. Stripe will happily return the original charge instead of creating a second one, but only if you ask.</li>\n</ul>\n\n<p>On the order system above, adding a conditional transition and a provider idempotency key took an afternoon. It removed the entire class of double-charge incidents permanently.</p>\n\n<h2 id=\"poison\">Rule 3: plan for the poison message</h2>\n\n<p>A poison message is a job that will never succeed no matter how many times you retry it. A deleted model, a malformed payload from a webhook, a currency code that does not exist. Left alone with default settings, it retries forever, eats a worker slot on every pass, and buries the healthy jobs behind it.</p>\n\n<p>Two properties on the job class solve most of it:</p>\n\n<pre><code>public $tries = 5;\npublic $backoff = [10, 60, 300, 900];   // seconds\npublic $maxExceptions = 2;\n\npublic function retryUntil(): \\DateTime\n{\n    return now()-&gt;addHours(6);\n}</code></pre>\n\n<p>Exponential backoff matters more than the retry count. A job that hammers a rate-limited API five times in five seconds is worse than one that gives up. And <code>retryUntil()</code> gives you a wall-clock ceiling: after six hours the outcome will not change, so stop pretending it might.</p>\n\n<p>Then separate the two failure modes. A network timeout deserves a retry. A <code>ModelNotFoundException</code> does not — that job is dead on arrival, and retrying it is theatre. I catch the permanent cases explicitly and call <code>$this-&gt;fail($e)</code> immediately.</p>\n\n<h2 id=\"dead-letter\">Rule 4: a dead letter is only useful if a human reads it</h2>\n\n<p>Laravel gives you <code>failed_jobs</code> for free and almost nobody looks at it. I treat failed jobs as a product surface, not a debug table:</p>\n\n<ul>\n  <li>A daily digest to the team channel: how many failures, grouped by job class, with the top three exception messages. Five minutes of work with a scheduled command.</li>\n  <li>An alert the moment a <em>new</em> job class appears in the failure table. New failure classes are how you find out about a broken deploy before the customer does.</li>\n  <li>A retry path a non-engineer can trigger for the known-safe classes. If retrying an invoice email requires SSH access, it will not happen on a weekend.</li>\n</ul>\n\n<p>On a logistics platform I worked on, adding the daily digest surfaced 340 silently failed webhook jobs in the first week. The client had been manually reconciling those orders for months and had assumed it was a partner problem.</p>\n\n<h2 id=\"observability\">Rule 5: measure queue age, not queue depth</h2>\n\n<p>Queue depth is the metric everyone graphs and it tells you almost nothing. Ten thousand jobs that each take 3ms is a healthy system. Twelve jobs that each take four minutes is an outage in progress.</p>\n\n<p>The metric that matters is <strong>age of the oldest unprocessed job</strong>. It maps directly to the user's experience: if the oldest job in the <code>emails</code> queue is nineteen minutes old, then someone signing up right now waits nineteen minutes for their confirmation. That is a number a product manager understands and a number you can put an SLA on.</p>\n\n<p>Horizon exposes it. So does a four-line scheduled command if you are not running Horizon. Alert on it, autoscale on it, and put it on the wall. And separate your queues by latency requirement rather than by domain: <code>realtime</code>, <code>default</code>, <code>nightly</code>. A payroll export must never be able to delay a password reset.</p>\n\n<h2 id=\"checklist\">The checklist I actually use</h2>\n\n<ol>\n  <li><strong>One job, one side effect.</strong> If the class name needs an \"and,\" split it.</li>\n  <li><strong>Constructor takes IDs.</strong> Re-read state at run time, never trust the snapshot.</li>\n  <li><strong>Every side effect is idempotent</strong> — via a key, a conditional update, or a provider-side idempotency token.</li>\n  <li><strong>Backoff is exponential and bounded</strong>, with permanent failures failed immediately rather than retried.</li>\n  <li><strong>Failures are read by a human</strong> on a schedule, and new failure classes page someone.</li>\n  <li><strong>Queues are split by latency</strong>, and alerts fire on age, not depth.</li>\n</ol>\n\n<p>None of this is clever. It is the difference between a queue that absorbs load and a queue that absorbs bugs, and it costs about a day to put in place at the start of a project — versus about a week of forensics after the fact. I have done it in both orders. The first one is better.</p>",
+    "faq": [
+      {
+        "q": "Redis or SQS for a Laravel queue?",
+        "a": "Redis until you have a reason not to — it is faster, cheaper, and the tooling is better. Move to SQS when you need cross-region durability or your ops team already lives in AWS. The rules in this post apply identically to both."
+      },
+      {
+        "q": "How many workers should I run?",
+        "a": "Start with one worker per queue, not per job type, and scale on queue age rather than CPU. Most teams over-provision workers and under-provision the database connections those workers fight over."
+      },
+      {
+        "q": "Do you set up queue monitoring as part of an engagement?",
+        "a": "Yes. Horizon or an equivalent dashboard, queue-age alerts, and a dead-letter table with a review process go in before the first job ships. It is about a day of work and it pays for itself the first time something breaks at 2am."
+      },
+      {
+        "q": "Can you audit an existing queue setup?",
+        "a": "That is one of the more common things people call me about. Two to three days: I read every job class, trace what happens on retry, and come back with a ranked list of what will bite you and what it costs to fix."
+      }
+    ]
+  },
+  "ar": {
+    "title": "طابور المهام ليس سلة مهملات: خمس قواعد لمهام Laravel تصمد في الإنتاج",
+    "excerpt": "كل شيء بطيء ينتهي به المطاف في طابور المهام — وهناك بالضبط تختبئ الأخطاء. التكرار الآمن، الرسائل السامة، الرسائل الميتة، والمقياس الوحيد الذي يقول لك الحقيقة.",
+    "metaDescription": "كل شيء بطيء ينتهي به المطاف في طابور المهام — وهناك بالضبط تختبئ الأخطاء. التكرار الآمن، الرسائل السامة، الرسائل الميتة، والمقياس الوحيد الذي يقول لك…",
+    "category": "المعمارية",
+    "thumbLabel": "الطوابير",
+    "tags": [
+      "Laravel",
+      "الطوابير",
+      "Redis",
+      "الموثوقية"
+    ],
+    "lead": "الطابور ينقل العمل خارج دورة الطلب. لا يجعله صحيحاً، ولا يجعله مرئياً. هذه القواعد الخمس التي أطبّقها على كل مهمة Laravel أطلقتها في السنوات الأربع الأخيرة، والحادثة التي علّمتني كل واحدة منها.",
+    "toc": [
+      {
+        "id": "trash-can",
+        "label": "مشكلة سلة المهملات"
+      },
+      {
+        "id": "contract",
+        "label": "القاعدة ١: المهمة عقد"
+      },
+      {
+        "id": "idempotency",
+        "label": "القاعدة ٢: افترض أنها ستعمل مرتين"
+      },
+      {
+        "id": "poison",
+        "label": "القاعدة ٣: خطّط للرسالة السامة"
+      },
+      {
+        "id": "dead-letter",
+        "label": "القاعدة ٤: رسالة ميتة يقرأها أحد"
+      },
+      {
+        "id": "observability",
+        "label": "القاعدة ٥: قِس العمر لا العدد"
+      },
+      {
+        "id": "checklist",
+        "label": "القائمة التي أستخدمها فعلاً"
+      }
+    ],
+    "body": "<p>كل تطبيق يصل إلى اللحظة نفسها. طلب كان يستغرق ٢٠٠ مللي ثانية صار يستغرق أربع ثوانٍ لأنه يرسل بريداً، ويعيد تحجيم صورة، ويستدعي مزوّد دفع، ويكتب سجل تدقيق. أحدهم يفتح طلب دمج عنوانه \"انقلها إلى الطابور\"، فيعود الطلب إلى ٢٠٠ مللي ثانية، ويمضي الجميع في حياتهم.</p>\n\n<p>بعد ستة أشهر يصبح هناك أربعون صنف مهمة، ثلاثة منها لا يستطيع أحد تفسيرها، وجدول اسمه <code>failed_jobs</code> فيه ١١٬٠٠٠ صف لم يُفتح قط. دخلت على هذا المشهد بالضبط مرات أكثر مما أستطيع عدّه. الطابور لم يصنع تلك الأخطاء — فقط أعطاها مكاناً تختبئ فيه.</p>\n\n<h2 id=\"trash-can\">مشكلة سلة المهملات</h2>\n\n<p>الطابور يبدو مجانياً. الإرسال إليه سطر واحد، يعود فوراً، والمستخدم يرى صفحة سريعة. فيصبح الطابور المكان الذي تضع فيه كل ما لا تريد التفكير فيه الآن. تلك هي مشكلة سلة المهملات: العمل يدخل، ولا أحد يراقب ما يخرج من الطرف الآخر.</p>\n\n<p>العَرَض دائماً نفسه. عميل يقول \"لم تصلني الفاتورة أبداً\". تفتح السجلات فلا تجد شيئاً، لأن المهمة فشلت قبل تسعة أيام، واستُنفدت محاولات الإعادة بصمت، وهبط الفشل في جدول لا يستعلمه أحد. التطبيق أبلغ المستخدم بالنجاح لحظة إرسال المهمة إلى الطابور — لا لحظة تنفيذها فعلاً.</p>\n\n<blockquote>إرسال مهمة إلى الطابور وعدٌ للمستخدم. إن لم تتتبّع ما إذا كان الوعد قد أُوفي، فأنت لا تدير طابوراً — أنت تدير صندوق اقتراحات.</blockquote>\n\n<h2 id=\"contract\">القاعدة ١: المهمة عقد، لا استدعاء دالة</h2>\n\n<p>أكثر خطأ تصميمي أراه هو مهمة تأخذ كائناً ضخماً وتفعل خمسة أشياء غير مترابطة. انظر إلى هذه، التي وجدتها تقريباً حرفياً في كود عميل العام الماضي:</p>\n\n<pre><code>class ProcessOrder implements ShouldQueue\n{\n    public function __construct(public Order $order) {}\n\n    public function handle()\n    {\n        $this-&gt;chargeCard();\n        $this-&gt;reserveStock();\n        $this-&gt;sendConfirmation();\n        $this-&gt;notifyWarehouse();\n        $this-&gt;updateAnalytics();\n    }\n}</code></pre>\n\n<p>إذا رمى <code>notifyWarehouse()</code> استثناءً، فإن إعادة المحاولة تُعيد تنفيذ <code>chargeCard()</code>. هذا ليس افتراضاً — هكذا حُصّل من عميل ثلاث مرات لنفس الطلب. خمس مسؤوليات، حدّ إعادة محاولة واحد، وحدّ إعادة المحاولة هو الشيء الوحيد الذي لا تتحكم به.</p>\n\n<p>قسّمها. مهمة واحدة، أثر جانبي واحد، شيء واحد يمكن أن يفشل. اربطها بسلسلة إن كان الترتيب مهماً — <code>Bus::chain()</code> في Laravel موجودة لهذا بالضبط — لكن اجعل كل حلقة قابلة لإعادة المحاولة باستقلال. أصناف المهام تصبح مملّة وكثيرة. المملّ والكثير هو ما تريده الساعة الثانية فجراً.</p>\n\n<p>النصف الثاني من القاعدة: مرّر معرّفات، لا كائنات. سمة <code>SerializesModels</code> في Laravel تعيد جلب النموذج وقت التنفيذ أصلاً، وهذا صحيح، لكنني أذهب أبعد وأجعل المُنشئ يستقبل قيمة عددية. هذا يُجبر المهمة على إعادة قراءة العالم عند تشغيلها بدل الوثوق بلقطة عمرها ثلاثون ثانية.</p>\n\n<h2 id=\"idempotency\">القاعدة ٢: افترض أن كل مهمة ستعمل مرتين</h2>\n\n<p>ستعمل. عامل يُقتل بـ SIGKILL بعد الأثر الجانبي وقبل الإقرار. نشر جديد يعيد تشغيل مجموعة العمال في منتصف المهمة. أحدهم يعيد تشغيل دفعة يدوياً. Redis يقوم بتبديل احتياطي فيعيد التسليم. التسليم \"مرة واحدة على الأقل\" ليس خللاً في مشغّل الطابور؛ إنه الضمان الذي يقدّمه.</p>\n\n<p>لذا السؤال ليس أبداً \"كيف أمنعها من العمل مرتين\"، بل \"ماذا يحدث حين تفعل\". ثلاث تقنيات تغطي كل شيء تقريباً:</p>\n\n<ul>\n  <li><strong>مفاتيح التكرار الآمن.</strong> المهمة تحسب مفتاحاً حتمياً — <code>invoice:{id}:sent</code> — وتكتبه داخل نفس المعاملة مع الأثر الجانبي. التشغيل الثاني يجد المفتاح ويعود مبكراً.</li>\n  <li><strong>انتقالات حالة مشروطة.</strong> بدل <code>$order-&gt;status = 'paid'</code>، استخدم <code>Order::where('id', $id)-&gt;where('status', 'pending')-&gt;update([...])</code> وتحقّق من عدد الصفوف المتأثرة. صفر صفوف يعني أن أحداً سبقك، وهذه معلومة لا خطأ.</li>\n  <li><strong>مفاتيح من جهة المزوّد.</strong> كل واجهة دفع جادّة تقبل مفتاح تكرار آمن مع الطلب. استخدمه. Stripe سيعيد لك الدفعة الأصلية بكل سرور بدل إنشاء ثانية، لكن فقط إن طلبت ذلك.</li>\n</ul>\n\n<p>في نظام الطلبات أعلاه، استغرقت إضافة الانتقال المشروط ومفتاح المزوّد بعد ظهر يوم واحد. وأزالت صنف حوادث الخصم المزدوج بالكامل وإلى الأبد.</p>\n\n<h2 id=\"poison\">القاعدة ٣: خطّط للرسالة السامة</h2>\n\n<p>الرسالة السامة هي مهمة لن تنجح أبداً مهما أعدت المحاولة. نموذج محذوف، حمولة مشوّهة من webhook، رمز عملة غير موجود. إن تركتها بالإعدادات الافتراضية، ستعيد المحاولة إلى الأبد، وتأكل خانة عامل في كل دورة، وتدفن المهام السليمة خلفها.</p>\n\n<p>خاصيتان على صنف المهمة تحلّان معظم ذلك:</p>\n\n<pre><code>public $tries = 5;\npublic $backoff = [10, 60, 300, 900];   // ثوانٍ\npublic $maxExceptions = 2;\n\npublic function retryUntil(): \\DateTime\n{\n    return now()-&gt;addHours(6);\n}</code></pre>\n\n<p>التراجع الأسّي أهم من عدد المحاولات. مهمة تطرق واجهة محدودة المعدّل خمس مرات في خمس ثوانٍ أسوأ من مهمة تستسلم. و<code>retryUntil()</code> يعطيك سقفاً زمنياً حقيقياً: بعد ست ساعات لن تتغير النتيجة، فتوقّف عن التظاهر بأنها قد تتغير.</p>\n\n<p>ثم افصل نمطي الفشل. انتهاء مهلة شبكة يستحق إعادة محاولة. <code>ModelNotFoundException</code> لا يستحق — تلك المهمة ميتة عند الوصول، وإعادة محاولتها تمثيل. أنا ألتقط الحالات الدائمة صراحةً وأستدعي <code>$this-&gt;fail($e)</code> فوراً.</p>\n\n<h2 id=\"dead-letter\">القاعدة ٤: الرسالة الميتة مفيدة فقط إن قرأها إنسان</h2>\n\n<p>Laravel يعطيك <code>failed_jobs</code> مجاناً ولا أحد تقريباً ينظر إليه. أنا أتعامل مع المهام الفاشلة كسطح منتج، لا كجدول تصحيح:</p>\n\n<ul>\n  <li>ملخّص يومي إلى قناة الفريق: كم فشلاً، مجمّعاً حسب صنف المهمة، مع أعلى ثلاث رسائل استثناء. خمس دقائق عمل بأمر مجدول.</li>\n  <li>تنبيه في اللحظة التي يظهر فيها صنف مهمة <em>جديد</em> في جدول الفشل. أصناف الفشل الجديدة هي طريقتك لمعرفة أن نشرة ما كسرت شيئاً قبل أن يخبرك العميل.</li>\n  <li>مسار إعادة محاولة يستطيع تشغيله شخص غير مهندس للأصناف المعروفة الأمان. إن كانت إعادة إرسال فاتورة تتطلب وصول SSH، فلن تحدث في عطلة نهاية الأسبوع.</li>\n</ul>\n\n<p>على منصّة لوجستيات عملت عليها، كشف الملخّص اليومي عن ٣٤٠ مهمة webhook فاشلة بصمت في الأسبوع الأول. كان العميل يسوّي تلك الطلبات يدوياً منذ شهور وافترض أنها مشكلة عند الشريك.</p>\n\n<h2 id=\"observability\">القاعدة ٥: قِس عمر الطابور، لا عمقه</h2>\n\n<p>عمق الطابور هو المقياس الذي يرسمه الجميع ولا يقول لك شيئاً تقريباً. عشرة آلاف مهمة كل واحدة ٣ مللي ثانية نظام سليم. اثنتا عشرة مهمة كل واحدة أربع دقائق انقطاع قيد الحدوث.</p>\n\n<p>المقياس المهم هو <strong>عمر أقدم مهمة غير مُعالَجة</strong>. يرتبط مباشرة بتجربة المستخدم: إن كانت أقدم مهمة في طابور <code>emails</code> عمرها تسع عشرة دقيقة، فمن يسجّل الآن ينتظر تسع عشرة دقيقة لرسالة التأكيد. هذا رقم يفهمه مدير المنتج ورقم تستطيع وضع اتفاقية مستوى خدمة عليه.</p>\n\n<p>Horizon يعرضه. وكذلك أمر مجدول من أربعة أسطر إن لم تكن تشغّل Horizon. نبّه عليه، وسّع عليه، وضعه على الحائط. وافصل طوابيرك حسب متطلّب زمن الاستجابة لا حسب المجال: <code>realtime</code> و<code>default</code> و<code>nightly</code>. تصدير رواتب يجب ألّا يكون قادراً أبداً على تأخير إعادة تعيين كلمة مرور.</p>\n\n<h2 id=\"checklist\">القائمة التي أستخدمها فعلاً</h2>\n\n<ol>\n  <li><strong>مهمة واحدة، أثر جانبي واحد.</strong> إن احتاج اسم الصنف إلى \"و\"، قسّمه.</li>\n  <li><strong>المُنشئ يأخذ معرّفات.</strong> أعد قراءة الحالة وقت التنفيذ، ولا تثق باللقطة أبداً.</li>\n  <li><strong>كل أثر جانبي آمن التكرار</strong> — عبر مفتاح، أو تحديث مشروط، أو رمز تكرار آمن من جهة المزوّد.</li>\n  <li><strong>التراجع أسّي ومحدود</strong>، والأعطال الدائمة تفشل فوراً بدل إعادة محاولتها.</li>\n  <li><strong>الأعطال يقرأها إنسان</strong> بجدول منتظم، وأصناف الفشل الجديدة تُنبّه أحداً.</li>\n  <li><strong>الطوابير مقسّمة حسب زمن الاستجابة</strong>، والتنبيهات تنطلق على العمر لا على العمق.</li>\n</ol>\n\n<p>لا شيء من هذا ذكي. إنه الفرق بين طابور يمتصّ الحِمل وطابور يمتصّ الأخطاء، ويكلّف حوالي يوم واحد لتركيبه في بداية المشروع — مقابل نحو أسبوع من التحقيق الجنائي بعد فوات الأوان. جرّبت الترتيبين. الأول أفضل.</p>",
+    "faq": [
+      {
+        "q": "Redis أم SQS لطابور Laravel؟",
+        "a": "Redis إلى أن يكون لديك سبب لغير ذلك — أسرع وأرخص وأدواته أفضل. انتقل إلى SQS عندما تحتاج متانة عبر المناطق أو عندما يكون فريق العمليات لديك يعيش في AWS أصلاً. القواعد في هذه التدوينة تنطبق على الاثنين بالتساوي."
+      },
+      {
+        "q": "كم عامل (worker) يجب أن أشغّل؟",
+        "a": "ابدأ بعامل واحد لكل طابور، لا لكل نوع مهمة، ووسّع بناءً على عمر الطابور لا على استهلاك المعالج. معظم الفرق تبالغ في عدد العمال وتقصّر في اتصالات قاعدة البيانات التي يتنافس عليها هؤلاء العمال."
+      },
+      {
+        "q": "هل تُعدّ مراقبة الطوابير ضمن الارتباط؟",
+        "a": "نعم. Horizon أو لوحة مكافئة، تنبيهات على عمر الطابور، وجدول رسائل ميتة مع عملية مراجعة — كلها تُركّب قبل إطلاق أول مهمة. حوالي يوم عمل، ويعوّض نفسه أول مرة ينكسر شيء الساعة الثانية فجراً."
+      },
+      {
+        "q": "هل يمكنك مراجعة إعداد طوابير قائم؟",
+        "a": "من أكثر الأمور التي يتصل بي الناس بشأنها. يومان إلى ثلاثة: أقرأ كل صنف مهمة، أتتبّع ما يحدث عند إعادة المحاولة، وأعود بقائمة مرتّبة بما سيؤذيك وكم يكلّف إصلاحه."
+      }
+    ]
+  }
+}

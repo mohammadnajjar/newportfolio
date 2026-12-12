@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { buildMetadata } from '@/lib/seo'
 import { Link } from '@/lib/i18n/navigation'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
@@ -13,7 +14,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'contactPage' })
-  return { title: t('metaTitle'), description: t('metaDesc') }
+  return buildMetadata({ locale, path: 'contact', title: t('metaTitle'), description: t('metaDesc') })
 }
 
 export default async function ContactPage({ params }: PageProps) {
@@ -59,6 +60,20 @@ export default async function ContactPage({ params }: PageProps) {
                 <div className="contact-channel-body">
                   <div className="lbl">{t('channels.linkedinLabel')}</div>
                   <div className="val">linkedin.com/in/mglnaj</div>
+                </div>
+              </a>
+              <a href="https://github.com/mohammadnajjar" target="_blank" rel="noopener noreferrer" className="contact-channel">
+                <div className="contact-channel-icon">G</div>
+                <div className="contact-channel-body">
+                  <div className="lbl">{t('channels.githubLabel')}</div>
+                  <div className="val">github.com/mohammadnajjar</div>
+                </div>
+              </a>
+              <a href="https://mohammadnajjar.com" target="_blank" rel="noopener noreferrer" className="contact-channel">
+                <div className="contact-channel-icon">S</div>
+                <div className="contact-channel-body">
+                  <div className="lbl">{t('channels.websiteLabel')}</div>
+                  <div className="val">mohammadnajjar.com</div>
                 </div>
               </a>
               <a href="https://cal.com/mohammadnajjar" target="_blank" rel="noopener noreferrer" className="contact-channel">
