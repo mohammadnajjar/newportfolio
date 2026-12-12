@@ -1,0 +1,49 @@
+{
+  "slug": "sap-s4hana",
+  "category": "integration",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "clean-core",
+    "e-invoicing",
+    "message-queue"
+  ],
+  "relatedPosts": [
+    "sap-s4hana-integration-gcc-guide",
+    "unifyapps-sap-s4hana-integration-guide"
+  ],
+  "sources": [
+    {
+      "title": "SAP News: SAP S/4HANA maintenance until 2040",
+      "url": "https://news.sap.com/2020/02/sap-s4hana-maintenance-2040-clarity-choice-sap-business-suite-7/"
+    },
+    {
+      "title": "SAP Learning: Exploring released APIs (clean core extensibility)",
+      "url": "https://learning.sap.com/courses/practicing-clean-core-extensibility-for-sap-s-4hana-cloud/exploring-released-apis_d80ce197-097e-4e7b-8696-b960738089c7"
+    }
+  ],
+  "en": {
+    "term": "SAP S/4HANA",
+    "alternateNames": [
+      "S/4HANA",
+      "S4HANA",
+      "SAP S/4HANA Cloud",
+      "SAP ERP"
+    ],
+    "titleQuestion": "What is SAP S/4HANA?",
+    "metaDescription": "SAP S/4HANA is SAP's current ERP suite, running on the SAP HANA database and replacing SAP ERP 6.0. Maintenance dates, integration options and common mistakes.",
+    "shortDefinition": "SAP S/4HANA is SAP's current enterprise resource planning (ERP) suite for finance, procurement, sales, inventory and manufacturing, built to run on SAP's HANA in-memory database. It succeeds SAP Business Suite 7, which includes SAP ERP 6.0 (often called ECC).",
+    "body": "<p>In its 2020 announcement SAP committed to maintaining S/4HANA until the end of 2040, while mainstream maintenance for SAP Business Suite 7 core applications, including SAP ERP 6.0, runs to the end of 2027, with optional extended maintenance to 2030. That timeline is why many companies are moving from ECC now.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Large groups in the Gulf run finance and supply chain on SAP, and almost every new digital project has to connect to it: e-commerce, CRM, mobile apps, and now e-invoicing in Saudi Arabia and the UAE. How you integrate decides whether the next S/4HANA upgrade is routine or a project of its own.</p>\n<h2>Example</h2>\n<p>A retailer's online store creates sales orders in S/4HANA through a released OData API, receives stock updates through events, and sends posted invoices on to its e-invoicing provider through an integration layer, with no custom code inside the SAP core.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Calling internal tables or unreleased function modules that break on upgrade.</li>\n<li>Treating SAP as always available; integrations need queues and retries.</li>\n<li>Copying every ECC customisation into S/4HANA instead of using standard processes or side-by-side extensions.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "SAP S/4HANA",
+    "alternateNames": [
+      "S/4HANA",
+      "ساب S/4HANA",
+      "نظام SAP ERP"
+    ],
+    "titleQuestion": "ما هو نظام SAP S/4HANA؟",
+    "metaDescription": "SAP S/4HANA هو جيل SAP الحالي من أنظمة تخطيط موارد المؤسسات، يعمل على قاعدة بيانات HANA ويخلف SAP ERP 6.0. مواعيد الدعم وطرق الربط وأخطاء شائعة.",
+    "shortDefinition": "SAP S/4HANA هو الجيل الحالي من نظام تخطيط موارد المؤسسات (ERP) لدى SAP، ويغطي المالية والمشتريات والمبيعات والمخزون والتصنيع، وصُمم ليعمل على قاعدة بيانات HANA التي تعمل في الذاكرة. ويخلف SAP Business Suite 7 الذي يتضمن SAP ERP 6.0 المعروف غالبًا باسم ECC.",
+    "body": "<p>في إعلانها عام 2020 التزمت SAP بدعم S/4HANA حتى نهاية 2040، بينما ينتهي الدعم الرئيسي لتطبيقات SAP Business Suite 7 الأساسية، ومنها SAP ERP 6.0، بنهاية 2027، مع دعم ممتد اختياري حتى 2030. وهذا الجدول هو سبب انتقال كثير من الشركات من ECC الآن.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>تدير المجموعات الكبرى في الخليج المالية وسلاسل الإمداد على SAP، ويحتاج كل مشروع رقمي جديد تقريبًا إلى الربط معه: التجارة الإلكترونية وإدارة العملاء وتطبيقات الجوال، والآن الفوترة الإلكترونية في السعودية والإمارات. وطريقة الربط هي ما يحدد إن كانت ترقية S/4HANA القادمة عملًا روتينيًا أم مشروعًا قائمًا بذاته.</p>\n<h2>مثال</h2>\n<p>متجر إلكتروني لشركة تجزئة ينشئ أوامر البيع في S/4HANA عبر واجهة OData منشورة رسميًا، ويستقبل تحديثات المخزون عبر الأحداث، ويرسل الفواتير المرحّلة إلى مزود الفوترة الإلكترونية عبر طبقة تكامل، دون أي شيفرة مخصصة داخل نواة SAP.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>استدعاء جداول داخلية أو وحدات وظيفية غير منشورة رسميًا، فتتعطل مع الترقية.</li>\n<li>افتراض أن SAP متاح دائمًا؛ الربط يحتاج إلى طوابير وإعادة محاولة.</li>\n<li>نقل كل تخصيصات ECC إلى S/4HANA بدل استخدام العمليات القياسية أو الامتدادات الجانبية.</li>\n</ul>"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "slug": "architecture-decision-record",
+  "category": "architecture",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "solution-architect",
+    "modular-monolith",
+    "zero-downtime-migration"
+  ],
+  "relatedPosts": [
+    "solution-architect-dubai-what-they-do"
+  ],
+  "sources": [
+    {
+      "title": "Microsoft Azure Well-Architected Framework: Maintain an architecture decision record (ADR)",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record"
+    }
+  ],
+  "en": {
+    "term": "Architecture Decision Record (ADR)",
+    "alternateNames": [
+      "ADR",
+      "Architecture decision log",
+      "Decision record"
+    ],
+    "titleQuestion": "What is an ADR?",
+    "metaDescription": "An Architecture Decision Record (ADR) documents one significant design decision: context, options, outcome, trade-offs and status. Template, example, pitfalls.",
+    "shortDefinition": "An Architecture Decision Record (ADR) is a short document that captures one significant architecture decision: the problem and context, the options considered, the decision and its trade-offs, and its status. Together, the records form an append-only log of why the system looks the way it does.",
+    "body": "<p>Microsoft's Well-Architected Framework calls the ADR one of a solution architect's most important deliverables, because an architecture is the accumulation of its decisions. It recommends a consistent template (problem and context, options, outcome with trade-offs and confidence, status such as Proposed, Accepted or Superseded) and treating the log as append-only: when a decision changes, write a new record that supersedes the old one and link them.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Teams and vendors change often, and systems outlive the people who designed them. When an auditor, a new CTO or a replacement vendor asks why invoices are signed in a separate service or why a database is shared across tenants, an ADR gives the answer in minutes instead of a week of archaeology.</p>\n<h2>Example</h2>\n<p>ADR-012: \"Use one shared PostgreSQL database with a tenant_id column for standard customers; dedicated databases only for contracts that require them.\" Context: 300 small tenants, two enterprise clients. Options: database per tenant, schema per tenant, shared. Trade-off accepted: stricter query discipline in exchange for one migration path. Status: Accepted.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Recording only the choice and not the options that were rejected.</li>\n<li>Editing old records instead of superseding them, which erases the history.</li>\n<li>Writing ADRs for trivial choices until nobody reads them.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "سجل القرارات المعمارية (ADR)",
+    "alternateNames": [
+      "ADR",
+      "Architecture Decision Record",
+      "سجل القرار المعماري"
+    ],
+    "titleQuestion": "ما هو سجل القرارات المعمارية (ADR)؟",
+    "metaDescription": "سجل القرارات المعمارية (ADR) وثيقة قصيرة تدوّن قرارًا معماريًا واحدًا: السياق والخيارات والقرار والمفاضلات والحالة. قالب ومثال وأخطاء شائعة.",
+    "shortDefinition": "سجل القرارات المعمارية (ADR) وثيقة قصيرة تدوّن قرارًا معماريًا مهمًا واحدًا: المشكلة وسياقها، والخيارات التي دُرست، والقرار ومفاضلاته، وحالته. ومجموع هذه السجلات يكوّن سجلًا يُضاف إليه ولا يُعدَّل، يشرح لماذا أصبح النظام على شكله الحالي.",
+    "body": "<p>يعتبر إطار Well-Architected من Microsoft سجل القرارات المعمارية من أهم مخرجات مهندس الحلول، لأن البنية المعمارية هي مجموع قراراتها. ويوصي بقالب ثابت (المشكلة والسياق، والخيارات، والنتيجة مع المفاضلات ودرجة الثقة، والحالة مثل مقترح أو معتمد أو مستبدل)، وبمعاملة السجل كسجل إضافة فقط: إذا تغيّر القرار يُكتب سجل جديد يحل محل القديم ويُربط به.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>الفرق والموردون يتغيرون كثيرًا، والأنظمة تعيش أطول من الأشخاص الذين صمموها. وحين يسأل مدقق أو مدير تقني جديد أو مورد بديل: لماذا تُوقَّع الفواتير في خدمة منفصلة؟ أو لماذا قاعدة البيانات مشتركة بين المستأجرين؟ يعطي السجل الإجابة في دقائق بدل أسبوع من البحث.</p>\n<h2>مثال</h2>\n<p>القرار ADR-012: «استخدام قاعدة PostgreSQL مشتركة مع عمود tenant_id للعملاء العاديين، وقواعد مستقلة فقط للعقود التي تشترط ذلك». السياق: 300 مستأجر صغير وعميلان كبيران. الخيارات: قاعدة لكل مستأجر، مخطط لكل مستأجر، قاعدة مشتركة. المفاضلة المقبولة: انضباط أكبر في الاستعلامات مقابل مسار ترحيل واحد. الحالة: معتمد.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>تدوين الخيار المختار فقط دون الخيارات المرفوضة.</li>\n<li>تعديل السجلات القديمة بدل استبدالها بسجل جديد، فيضيع التاريخ.</li>\n<li>كتابة سجلات لقرارات بسيطة حتى يتوقف الجميع عن قراءتها.</li>\n</ul>"
+  }
+}

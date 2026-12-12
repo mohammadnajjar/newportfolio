@@ -1,0 +1,50 @@
+{
+  "slug": "message-queue",
+  "category": "integration",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "idempotency",
+    "webhook",
+    "modular-monolith"
+  ],
+  "relatedPosts": [
+    "laravel-queues-that-dont-lie",
+    "laravel-enterprise-integration-queues-idempotent-webhooks"
+  ],
+  "sources": [
+    {
+      "title": "AWS: What is a message queue?",
+      "url": "https://aws.amazon.com/message-queue/"
+    },
+    {
+      "title": "Laravel documentation: Queues",
+      "url": "https://laravel.com/docs/12.x/queues"
+    }
+  ],
+  "en": {
+    "term": "Message queue",
+    "alternateNames": [
+      "Job queue",
+      "Task queue",
+      "Background jobs",
+      "Queue worker"
+    ],
+    "titleQuestion": "What is a message queue?",
+    "metaDescription": "A message queue holds work until a consumer processes it, so slow or unreliable tasks run in the background. Producers, workers, retries and common mistakes.",
+    "shortDefinition": "A message queue is a component that stores messages or jobs until a consumer processes them. Producers add work to the queue and return immediately; workers take it off and run it in the background, which decouples slow or unreliable tasks from user requests.",
+    "body": "<p>AWS describes the pattern simply: a producer adds a message to the queue, the message waits until a consumer retrieves and processes it, and then it is deleted. Frameworks wrap the same idea. Laravel, for example, offers one queue API over Redis, Amazon SQS or a relational database, and its documentation uses the example of parsing an uploaded CSV file outside the web request.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Integrations with government and enterprise systems are slow and sometimes unavailable: e-invoicing providers, SAP, payment gateways, SMS and WhatsApp APIs. Putting those calls on a queue keeps the application responsive, absorbs peaks such as month-end invoicing, and gives you a controlled place to retry and to see what failed.</p>\n<h2>Example</h2>\n<p>When an order is confirmed, the web request saves it and dispatches three jobs: send the invoice to the e-invoicing provider, push the order to the ERP, and notify the customer on WhatsApp. If the ERP is down, only that job retries with backoff; the customer still gets a confirmation.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Assuming each job runs exactly once; retries and timeouts mean handlers must be idempotent.</li>\n<li>Retrying forever, or never alerting on jobs that end in the failed list.</li>\n<li>Putting large payloads in the message instead of an ID the worker loads fresh.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "طابور المهام",
+    "alternateNames": [
+      "Message queue",
+      "طابور الرسائل",
+      "Queue",
+      "المهام في الخلفية"
+    ],
+    "titleQuestion": "ما هو طابور المهام (Queue)؟",
+    "metaDescription": "طابور المهام يحفظ العمل حتى يعالجه عامل في الخلفية، فتعمل المهام البطيئة أو غير المستقرة دون إبطاء المستخدم. المنتِج والعامل وإعادة المحاولة وأخطاء شائعة.",
+    "shortDefinition": "طابور المهام أو طابور الرسائل (Message queue) مكوّن يحفظ الرسائل أو المهام حتى يعالجها مستهلك. يضيف المنتِج العمل إلى الطابور ويعود فورًا، ويأخذه العامل وينفذه في الخلفية، فتنفصل المهام البطيئة أو غير المستقرة عن طلبات المستخدم.",
+    "body": "<p>تصف AWS النمط ببساطة: يضيف المنتِج رسالة إلى الطابور، وتنتظر الرسالة حتى يأخذها مستهلك ويعالجها، ثم تُحذف. وتغلّف أطر العمل الفكرة نفسها؛ فمثلًا يقدّم Laravel واجهة طوابير موحّدة فوق Redis أو Amazon SQS أو قاعدة بيانات علائقية، وتضرب وثائقه مثال تحليل ملف CSV مرفوع خارج طلب الويب.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>الربط مع الأنظمة الحكومية وأنظمة الشركات بطيء وقد يتوقف أحيانًا: مزودو الفوترة الإلكترونية وSAP وبوابات الدفع وواجهات الرسائل النصية وواتساب. وضع هذه الاستدعاءات في طابور يُبقي التطبيق سريعًا، ويستوعب الذروة مثل فواتير نهاية الشهر، ويعطيك مكانًا منضبطًا لإعادة المحاولة ومعرفة ما فشل.</p>\n<h2>مثال</h2>\n<p>عند تأكيد طلب يحفظه طلب الويب ويرسل ثلاث مهام: إرسال الفاتورة إلى مزود الفوترة الإلكترونية، ونقل الطلب إلى نظام ERP، وإشعار العميل على واتساب. إذا توقف نظام ERP تُعاد تلك المهمة وحدها مع تأخير متزايد، ويصل التأكيد إلى العميل كالمعتاد.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>افتراض أن كل مهمة تُنفَّذ مرة واحدة فقط؛ إعادة المحاولة وانتهاء المهلة يعنيان أن المعالج يجب أن يكون متساوي الأثر.</li>\n<li>إعادة المحاولة إلى ما لا نهاية، أو عدم التنبيه عند انتهاء مهمة في قائمة المهام الفاشلة.</li>\n<li>وضع بيانات كبيرة داخل الرسالة بدل معرّف يحمّل العامل بياناته المحدّثة.</li>\n</ul>"
+  }
+}

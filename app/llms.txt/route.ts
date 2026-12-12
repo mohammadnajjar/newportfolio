@@ -1,5 +1,6 @@
 import { appConfig } from '@/config/app.config'
 import { getContentPosts } from '@/lib/content-posts'
+import { getGlossaryTerms } from '@/lib/glossary'
 import { getProjectDetails } from '@/lib/projects'
 import { absoluteUrl } from '@/lib/seo'
 
@@ -9,6 +10,7 @@ export const dynamic = 'force-static'
 export function GET() {
   const posts = getContentPosts('en')
   const projects = Object.values(getProjectDetails('en'))
+  const terms = getGlossaryTerms('en')
 
   const text = `# ${appConfig.author.name}
 
@@ -38,6 +40,11 @@ export function GET() {
 ## Writing
 
 ${posts.map(p => `- [${p.title}](${absoluteUrl('en', `blog/${p.slug}`)}): ${p.metaDescription || p.excerpt}`).join('\n')}
+
+## Glossary
+
+- [Glossary index](${absoluteUrl('en', 'glossary')}): short definitions in English and Arabic (Arabic at /ar/glossary/)
+${terms.map(t => `- [${t.term}](${absoluteUrl('en', `glossary/${t.slug}`)}): ${t.shortDefinition}`).join('\n')}
 
 ## Case studies
 

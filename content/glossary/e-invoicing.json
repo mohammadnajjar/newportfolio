@@ -1,0 +1,52 @@
+{
+  "slug": "e-invoicing",
+  "category": "einvoicing",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "pint-ae",
+    "multi-tenancy",
+    "sap-s4hana"
+  ],
+  "relatedPosts": [
+    "e-invoicing-integration-guide-zatca-uae",
+    "uae-e-invoicing-pint-ae-vs-zatca-clearance",
+    "zatca-invoice-hash-chain-qr-tlv"
+  ],
+  "sources": [
+    {
+      "title": "UAE Ministry of Finance: eInvoicing",
+      "url": "https://mof.gov.ae/einvoicing/"
+    },
+    {
+      "title": "UAE Ministry of Finance: ministerial decisions on scope and timelines",
+      "url": "https://mof.gov.ae/en/news/ministry-of-finance-announces-the-issuance-of-two-ministerial-decisions-on-the-scope-of-obligations-and-the-timelines-for-implementing-the-electronic-invoicing-system-2/"
+    }
+  ],
+  "en": {
+    "term": "E-invoicing",
+    "alternateNames": [
+      "Electronic invoicing",
+      "eInvoicing",
+      "ZATCA e-invoicing",
+      "UAE e-invoicing",
+      "FATOORA"
+    ],
+    "titleQuestion": "What is e-invoicing?",
+    "metaDescription": "E-invoicing is the exchange of invoices as structured data that tax authorities can read. A PDF is not an e-invoice. UAE timelines, ZATCA and common mistakes.",
+    "shortDefinition": "E-invoicing is issuing and exchanging invoices as structured data, such as XML, that systems and the tax authority can read automatically. A PDF, a scan or an emailed image is not an e-invoice, even if it was produced by software.",
+    "body": "<p>The UAE Ministry of Finance defines an eInvoice as a structured form of invoice data, exchanged electronically and reported to the Federal Tax Authority, and states that PDFs, Word files, images and scans do not qualify. Saudi Arabia's ZATCA runs its own mandatory e-invoicing programme, where B2B invoices are cleared by the authority before they reach the buyer. The UAE uses a decentralised, Peppol-based model in which Accredited Service Providers exchange invoices in the PINT AE format.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>E-invoicing is now a legal requirement, not a feature. In the UAE the pilot started on 1 July 2026. Businesses with annual revenue of AED 50 million or more must implement from 1 January 2027, and businesses below that threshold from 1 July 2027. Every ERP, POS and billing system that issues invoices has to produce valid structured data and handle rejections.</p>\n<h2>Example</h2>\n<p>A trading company with branches in Riyadh and Dubai issues one sales invoice from its ERP. In Saudi Arabia the invoice is signed and sent for ZATCA clearance; in the UAE the same sale is mapped to PINT AE and handed to the company's Accredited Service Provider, which delivers it to the buyer's provider and reports the tax data.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Assuming a PDF with a QR code is enough.</li>\n<li>Building one integration for Saudi Arabia and copying it to the UAE; the models are different.</li>\n<li>Ignoring credit notes, rejections and retries until go-live week.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "الفوترة الإلكترونية",
+    "alternateNames": [
+      "E-invoicing",
+      "الفاتورة الإلكترونية",
+      "فوترة زاتكا",
+      "فاتورة"
+    ],
+    "titleQuestion": "ما هي الفوترة الإلكترونية؟",
+    "metaDescription": "الفوترة الإلكترونية تبادل الفواتير كبيانات منظَّمة تقرؤها الأنظمة والجهات الضريبية، وملف PDF ليس فاتورة إلكترونية. مواعيد الإمارات، زاتكا، وأخطاء شائعة.",
+    "shortDefinition": "الفوترة الإلكترونية هي إصدار الفواتير وتبادلها كبيانات منظَّمة، مثل XML، تقرؤها الأنظمة والجهة الضريبية آليًا. ملف PDF أو صورة ممسوحة أو مرفق بريد ليس فاتورة إلكترونية حتى لو أنتجه برنامج.",
+    "body": "<p>تعرّف وزارة المالية الإماراتية الفاتورة الإلكترونية بأنها بيانات فاتورة في صيغة منظَّمة تُتبادل إلكترونيًا وتُبلَّغ إلى الهيئة الاتحادية للضرائب، وتنص على أن ملفات PDF وWord والصور والمستندات الممسوحة لا تُعد فواتير إلكترونية. وفي السعودية تطبّق هيئة الزكاة والضريبة والجمارك (زاتكا) برنامجها الإلزامي، حيث تُعتمد فواتير الشركات (B2B) من الهيئة قبل وصولها إلى المشتري. أما الإمارات فتعتمد نموذجًا لامركزيًا مبنيًا على Peppol، يتبادل فيه مزودو الخدمة المعتمدون الفواتير بصيغة PINT AE.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>الفوترة الإلكترونية أصبحت التزامًا قانونيًا لا ميزة إضافية. في الإمارات بدأ البرنامج التجريبي في 1 يوليو 2026، وعلى الشركات التي تبلغ إيراداتها السنوية 50 مليون درهم أو أكثر التطبيق اعتبارًا من 1 يناير 2027، والشركات الأقل من ذلك اعتبارًا من 1 يوليو 2027. وكل نظام ERP أو نقاط بيع أو فوترة يصدر فواتير يجب أن ينتج بيانات منظَّمة صحيحة ويتعامل مع حالات الرفض.</p>\n<h2>مثال</h2>\n<p>شركة تجارية لها فرع في الرياض وآخر في دبي تصدر فاتورة مبيعات من نظام ERP. في السعودية تُوقَّع الفاتورة وتُرسل لاعتماد زاتكا، وفي الإمارات تُحوَّل البيعة نفسها إلى صيغة PINT AE وتُسلَّم لمزود الخدمة المعتمد لدى الشركة، فيوصلها إلى مزود المشتري ويبلّغ البيانات الضريبية.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>الظن أن ملف PDF عليه رمز QR يكفي.</li>\n<li>بناء ربط واحد للسعودية ونسخه للإمارات، مع أن النموذجين مختلفان.</li>\n<li>تأجيل الإشعارات الدائنة وحالات الرفض وإعادة المحاولة إلى أسبوع الإطلاق.</li>\n</ul>"
+  }
+}

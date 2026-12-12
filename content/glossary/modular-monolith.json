@@ -1,0 +1,42 @@
+{
+  "slug": "modular-monolith",
+  "category": "architecture",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "multi-tenancy",
+    "saas",
+    "architecture-decision-record"
+  ],
+  "relatedPosts": [
+    "laravel-modular-monolith-vertical-saas"
+  ],
+  "sources": [
+    {
+      "title": "Shopify Engineering: Deconstructing the monolith",
+      "url": "https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity"
+    }
+  ],
+  "en": {
+    "term": "Modular monolith",
+    "alternateNames": [
+      "Modulith",
+      "Modular monolithic architecture"
+    ],
+    "titleQuestion": "What is a modular monolith?",
+    "metaDescription": "A modular monolith is one deployable application split into modules with strictly enforced boundaries. When to pick it over microservices, example, pitfalls.",
+    "shortDefinition": "A modular monolith is a single deployable application whose code is divided into modules with strictly enforced boundaries between business domains. It keeps the simple deployment of a monolith while gaining much of the separation people seek from microservices.",
+    "body": "<p>Shopify Engineering describes its own core system this way: all the code powers a single application, and there are strictly enforced boundaries between domains. Modules talk to each other through defined interfaces or events, not by reaching into each other's tables. Shopify chose it to get modularity without paying for separate pipelines, extra infrastructure and network latency on every cross-service call.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Most companies here run small engineering teams. A modular monolith lets a team of five ship a SaaS product with billing, invoicing, HR and CRM modules on one deployment and one database, while keeping the option to extract a module later if it truly needs to scale or deploy on its own.</p>\n<h2>Example</h2>\n<p>A vertical SaaS for clinics has modules for appointments, billing, e-invoicing and patient records. Billing never queries the appointments tables directly; it listens for an \"appointment completed\" event. When e-invoicing load grows, that module can move to its own workers without rewriting the rest.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Folders called modules with no enforced rules, so every module still imports every other one.</li>\n<li>Sharing database tables across modules, which recreates the coupling the structure was meant to stop.</li>\n<li>Splitting into microservices before the module boundaries have proven stable.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "المونوليث المعياري",
+    "alternateNames": [
+      "Modular monolith",
+      "التطبيق الموحّد المقسّم إلى وحدات",
+      "Modulith"
+    ],
+    "titleQuestion": "ما هو المونوليث المعياري (Modular monolith)؟",
+    "metaDescription": "المونوليث المعياري تطبيق واحد يُنشر دفعة واحدة لكنه مقسّم إلى وحدات بحدود صارمة. متى تختاره بدل الخدمات المصغّرة، مثال، وأخطاء شائعة.",
+    "shortDefinition": "المونوليث المعياري (Modular monolith) تطبيق واحد يُنشر كوحدة واحدة، لكن شيفرته مقسّمة إلى وحدات بحدود مفروضة بصرامة بين مجالات العمل. يحتفظ ببساطة نشر التطبيق الموحّد، ويحقق قدرًا كبيرًا من الفصل الذي يُطلب عادة من الخدمات المصغّرة.",
+    "body": "<p>تصف هندسة Shopify نظامها الأساسي بهذه الطريقة: كل الشيفرة تشغّل تطبيقًا واحدًا، مع حدود مفروضة بصرامة بين المجالات. تتواصل الوحدات عبر واجهات أو أحداث محددة، ولا تقرأ جداول بعضها مباشرة. واختارت Shopify هذا النهج لتحقيق الفصل دون تكلفة خطوط نشر منفصلة وبنية تحتية إضافية وتأخير الشبكة في كل استدعاء بين الخدمات.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>معظم الشركات هنا لديها فرق هندسية صغيرة. يتيح المونوليث المعياري لفريق من خمسة أشخاص إطلاق منتج SaaS فيه وحدات الفوترة والفوترة الإلكترونية والموارد البشرية وإدارة العملاء على نشر واحد وقاعدة بيانات واحدة، مع إبقاء خيار فصل وحدة لاحقًا إذا احتاجت فعلًا إلى توسع أو نشر مستقل.</p>\n<h2>مثال</h2>\n<p>منصة SaaS للعيادات فيها وحدات للمواعيد والفوترة والفوترة الإلكترونية وسجلات المرضى. لا تستعلم وحدة الفوترة من جداول المواعيد مباشرة، بل تستمع لحدث «اكتمل الموعد». وحين يزيد حمل الفوترة الإلكترونية يمكن نقل وحدتها إلى عمّال مستقلين دون إعادة كتابة الباقي.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>مجلدات اسمها وحدات بلا قواعد مفروضة، فتستورد كل وحدة جميع الوحدات الأخرى.</li>\n<li>مشاركة جداول قاعدة البيانات بين الوحدات، فيعود الترابط الذي صُمّم الهيكل لمنعه.</li>\n<li>التقسيم إلى خدمات مصغّرة قبل أن تثبت حدود الوحدات.</li>\n</ul>"
+  }
+}

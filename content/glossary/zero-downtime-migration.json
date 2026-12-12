@@ -1,0 +1,45 @@
+{
+  "slug": "zero-downtime-migration",
+  "category": "architecture",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "multi-tenancy",
+    "modular-monolith",
+    "architecture-decision-record"
+  ],
+  "relatedPosts": [
+    "zero-downtime-migrations"
+  ],
+  "sources": [
+    {
+      "title": "Martin Fowler: Parallel Change (expand and contract)",
+      "url": "https://martinfowler.com/bliki/ParallelChange.html"
+    }
+  ],
+  "en": {
+    "term": "Zero-downtime migration",
+    "alternateNames": [
+      "Zero-downtime deployment",
+      "Expand and contract",
+      "Parallel change",
+      "Online schema migration"
+    ],
+    "titleQuestion": "What is a zero-downtime migration?",
+    "metaDescription": "A zero-downtime migration changes a live database schema without taking the application offline, using expand, migrate and contract steps. Example and pitfalls.",
+    "shortDefinition": "A zero-downtime migration is a change to a live database schema or data that ships without taking the application offline. It is usually done with the expand and contract pattern: add the new structure, move code and data to it, then remove the old one.",
+    "body": "<p>Martin Fowler calls the pattern parallel change, also known as expand and contract, and splits it into three phases. Expand: add the new column or table alongside the old one so both work. Migrate: move readers, writers and existing data to the new shape. Contract: remove the old version once nothing uses it. Old and new application versions can run side by side during a rolling deploy because each step is backward compatible.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Platforms that take payments, issue invoices or serve customers across time zones cannot schedule a Friday-night outage every time a column changes. In multi-tenant SaaS one blocking migration stops every customer at once, and a failed rollback can corrupt invoice sequences that regulators expect to be continuous.</p>\n<h2>Example</h2>\n<p>Renaming customer_name to legal_name: release one adds legal_name and writes to both columns; a background job copies old rows in batches; release two reads from legal_name; release three stops writing customer_name and a later migration drops it.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Renaming or dropping a column in the same release that changes the code.</li>\n<li>Backfilling millions of rows in one transaction and locking the table.</li>\n<li>Adding an index or a NOT NULL constraint in a way that blocks writes on a large table.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "الترحيل دون توقف",
+    "alternateNames": [
+      "Zero-downtime migration",
+      "التوسيع ثم التقليص",
+      "Expand and contract",
+      "ترحيل قاعدة البيانات دون انقطاع"
+    ],
+    "titleQuestion": "ما هو الترحيل دون توقف (Zero-downtime)؟",
+    "metaDescription": "الترحيل دون توقف تعديل مخطط قاعدة بيانات تعمل دون إيقاف التطبيق، عبر خطوات التوسيع ثم النقل ثم التقليص. مثال عملي وأخطاء شائعة.",
+    "shortDefinition": "الترحيل دون توقف (Zero-downtime migration) تعديل مخطط قاعدة بيانات تعمل أو بياناتها دون إيقاف التطبيق. ويُنفَّذ عادة بنمط التوسيع ثم التقليص: إضافة البنية الجديدة، ثم نقل الشيفرة والبيانات إليها، ثم حذف القديمة.",
+    "body": "<p>يسمّي Martin Fowler هذا النمط «التغيير المتوازي»، ويُعرف أيضًا بالتوسيع ثم التقليص (expand and contract)، ويقسمه إلى ثلاث مراحل. التوسيع: إضافة العمود أو الجدول الجديد بجانب القديم بحيث يعمل الاثنان. النقل: تحويل القراءة والكتابة والبيانات الحالية إلى الشكل الجديد. التقليص: حذف القديم بعد أن يتوقف استخدامه. ولأن كل خطوة متوافقة مع ما قبلها، يمكن تشغيل النسختين القديمة والجديدة من التطبيق معًا أثناء النشر التدريجي.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>المنصات التي تستقبل مدفوعات أو تصدر فواتير أو تخدم عملاء في مناطق زمنية مختلفة لا تستطيع جدولة توقف ليلة الجمعة مع كل تعديل عمود. وفي SaaS متعدد المستأجرين يوقف ترحيل واحد يقفل الجداول جميع العملاء معًا، وقد يفسد التراجع الفاشل تسلسل الفواتير الذي تتوقع الجهات الرقابية أن يكون متصلًا.</p>\n<h2>مثال</h2>\n<p>تغيير اسم العمود customer_name إلى legal_name: الإصدار الأول يضيف legal_name ويكتب في العمودين، ومهمة في الخلفية تنسخ الصفوف القديمة على دفعات، والإصدار الثاني يقرأ من legal_name، والإصدار الثالث يتوقف عن الكتابة في customer_name، ثم يحذفه ترحيل لاحق.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>تغيير اسم عمود أو حذفه في الإصدار نفسه الذي يغيّر الشيفرة.</li>\n<li>تعبئة ملايين الصفوف في معاملة واحدة، فيُقفل الجدول.</li>\n<li>إضافة فهرس أو قيد NOT NULL بطريقة تمنع الكتابة على جدول كبير.</li>\n</ul>"
+  }
+}

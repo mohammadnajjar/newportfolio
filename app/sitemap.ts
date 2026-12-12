@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getProjectDetails } from '@/lib/projects'
 import { getBlogPostBodies } from '@/lib/blog-posts'
+import { readGlossaryFiles } from '@/lib/glossary'
 import { routing } from '@/lib/i18n/routing'
 import { absoluteUrl, languageAlternates, toIsoDate } from '@/lib/seo'
 
@@ -19,6 +20,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       path: `blog/${slug}`,
       lastModified: toIsoDate(post.date),
     })),
+    { path: 'glossary' },
+    ...readGlossaryFiles().map(term => ({ path: `glossary/${term.slug}`, lastModified: term.updated })),
   ]
 
   return routing.locales.flatMap(locale =>

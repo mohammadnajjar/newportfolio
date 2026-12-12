@@ -1,0 +1,44 @@
+{
+  "slug": "clean-core",
+  "category": "integration",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "sap-s4hana",
+    "architecture-decision-record",
+    "webhook"
+  ],
+  "relatedPosts": [
+    "sap-s4hana-integration-gcc-guide",
+    "unifyapps-sap-s4hana-integration-guide"
+  ],
+  "sources": [
+    {
+      "title": "SAP Learning: Exploring released APIs (clean core extensibility)",
+      "url": "https://learning.sap.com/courses/practicing-clean-core-extensibility-for-sap-s-4hana-cloud/exploring-released-apis_d80ce197-097e-4e7b-8696-b960738089c7"
+    }
+  ],
+  "en": {
+    "term": "Clean core (SAP)",
+    "alternateNames": [
+      "SAP clean core",
+      "Clean core extensibility",
+      "Keep the core clean"
+    ],
+    "titleQuestion": "What is clean core in SAP?",
+    "metaDescription": "Clean core is the SAP practice of extending S/4HANA only through released, upgrade-stable APIs and extension points, so upgrades stay simple. Example, pitfalls.",
+    "shortDefinition": "Clean core is the SAP practice of keeping the S/4HANA system close to standard by building extensions and integrations only on released, upgrade-stable APIs and extension points, rather than modifying SAP code or reading internal tables. Upgrades then apply with minimal disruption.",
+    "body": "<p>SAP's learning material ties clean core to the use of upgrade-stable interfaces. SAP publishes released APIs, both remote and local, plus local extension points, and guarantees their stability from release to release. Public APIs for S/4HANA Cloud can be found in the SAP Business Accelerator Hub. Anything built on those interfaces survives an upgrade; anything built on internals may not.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Years of custom ABAP make many ECC systems hard to upgrade, and the move to S/4HANA is the chance to stop repeating that. New requirements such as e-invoicing, e-commerce and AI assistants can be built beside SAP using released APIs, so the ERP keeps its upgrade path and the integrations keep working.</p>\n<h2>Example</h2>\n<p>Instead of adding a custom field and a Z-program to send invoices to a UAE e-invoicing provider, the team reads posted billing documents through a released API, maps them to PINT AE in an integration layer, and writes the provider's status back through a released extension point.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Treating clean core as \"no customisation at all\"; it means customising through the right, stable channels.</li>\n<li>Choosing an API because it works today without checking that it is released.</li>\n<li>Leaving existing modifications undocumented, so nobody knows what blocks the next upgrade.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "النواة النظيفة (Clean core)",
+    "alternateNames": [
+      "Clean core",
+      "SAP clean core",
+      "الحفاظ على نواة SAP نظيفة"
+    ],
+    "titleQuestion": "ما هي النواة النظيفة في SAP؟",
+    "metaDescription": "النواة النظيفة (Clean core) ممارسة في SAP تعني توسيع S/4HANA فقط عبر واجهات منشورة ومستقرة عند الترقية، لتبقى الترقيات بسيطة. مثال وأخطاء شائعة.",
+    "shortDefinition": "النواة النظيفة (Clean core) ممارسة في SAP تُبقي نظام S/4HANA قريبًا من الوضع القياسي، ببناء الامتدادات والتكاملات على واجهات API ونقاط امتداد منشورة رسميًا ومستقرة عبر الترقيات، بدل تعديل شيفرة SAP أو قراءة جداولها الداخلية. فتُطبَّق الترقيات بأقل قدر من التعطيل.",
+    "body": "<p>تربط مواد التدريب الرسمية لدى SAP مفهوم النواة النظيفة باستخدام واجهات مستقرة عبر الترقيات. تنشر SAP واجهات API رسمية، بعيدة ومحلية، ونقاط امتداد محلية، وتضمن ثباتها من إصدار إلى آخر، ويمكن العثور على الواجهات العامة لـ S/4HANA Cloud في SAP Business Accelerator Hub. ما يُبنى على هذه الواجهات يصمد مع الترقية، وما يُبنى على المكونات الداخلية قد لا يصمد.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>سنوات من شيفرة ABAP المخصصة جعلت ترقية كثير من أنظمة ECC صعبة، والانتقال إلى S/4HANA فرصة لعدم تكرار ذلك. فالمتطلبات الجديدة مثل الفوترة الإلكترونية والتجارة الإلكترونية ومساعدي الذكاء الاصطناعي يمكن بناؤها بجانب SAP عبر واجهات منشورة، فيحتفظ نظام ERP بمسار الترقية وتستمر التكاملات في العمل.</p>\n<h2>مثال</h2>\n<p>بدل إضافة حقل مخصص وبرنامج Z لإرسال الفواتير إلى مزود فوترة إلكترونية في الإمارات، يقرأ الفريق مستندات الفوترة المرحّلة عبر واجهة منشورة، ويحوّلها إلى PINT AE في طبقة تكامل، ويكتب حالة المزود عائدًا عبر نقطة امتداد منشورة.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>فهم النواة النظيفة على أنها «لا تخصيص إطلاقًا»؛ المقصود التخصيص عبر القنوات الصحيحة والمستقرة.</li>\n<li>اختيار واجهة لأنها تعمل اليوم دون التأكد من أنها منشورة رسميًا.</li>\n<li>ترك التعديلات الحالية دون توثيق، فلا أحد يعرف ما الذي يعيق الترقية القادمة.</li>\n</ul>"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "slug": "saas",
+  "category": "architecture",
+  "updated": "2026-12-12",
+  "relatedTerms": [
+    "multi-tenancy",
+    "modular-monolith",
+    "solution-architect"
+  ],
+  "relatedPosts": [
+    "saas-mvp-in-6-weeks",
+    "laravel-modular-monolith-vertical-saas",
+    "multi-tenant-laravel"
+  ],
+  "sources": [
+    {
+      "title": "Microsoft Azure: What is SaaS?",
+      "url": "https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-saas"
+    },
+    {
+      "title": "Microsoft Azure Architecture Center: Architect multitenant solutions",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview"
+    }
+  ],
+  "en": {
+    "term": "SaaS",
+    "alternateNames": [
+      "Software as a Service",
+      "Cloud software",
+      "Subscription software"
+    ],
+    "titleQuestion": "What is SaaS?",
+    "metaDescription": "SaaS (Software as a Service) is software you subscribe to and use in a browser while the provider runs it. How it works, a GCC example and common mistakes.",
+    "shortDefinition": "SaaS (Software as a Service) is a way of delivering software where customers subscribe and use the application over the internet, usually in a browser, while the provider runs the infrastructure, security, maintenance and updates.",
+    "body": "<p>With SaaS the customer installs nothing and owns no servers. They pay a subscription, log in, and the provider ships new versions to everyone at once. Microsoft's Azure dictionary describes it the same way: the provider manages the underlying infrastructure, security, maintenance and updates. Most SaaS products are built as multi-tenant systems so that one deployment can serve every customer.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>For a buyer, SaaS turns a large upfront licence and an IT project into a monthly cost. For a company building a product, it means one codebase to maintain, but also obligations that on-premise software never had: uptime, data residency questions, tenant isolation, and support for Arabic and right-to-left layouts from the first release.</p>\n<h2>Example</h2>\n<p>A property management company in Dubai stops running a desktop system on an office server and subscribes to a cloud platform for leases, invoices and maintenance requests. Its staff log in from any browser, and new features such as UAE e-invoicing support arrive without an upgrade project.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Building one custom deployment per client and calling it SaaS; that is managed hosting, and costs grow with every client.</li>\n<li>Leaving billing, tenant onboarding and audit logs until after launch.</li>\n<li>Treating Arabic as a translation file instead of a layout and data requirement.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "البرمجيات كخدمة",
+    "alternateNames": [
+      "SaaS",
+      "Software as a Service",
+      "البرمجيات السحابية بالاشتراك"
+    ],
+    "titleQuestion": "ما هي البرمجيات كخدمة (SaaS)؟",
+    "metaDescription": "البرمجيات كخدمة (SaaS): برنامج تشترك فيه وتستخدمه من المتصفح بينما يتولى المزوّد تشغيله. كيف تعمل، مثال من الخليج، وأخطاء شائعة.",
+    "shortDefinition": "البرمجيات كخدمة (SaaS) طريقة لتقديم البرمجيات يشترك فيها العميل ويستخدم التطبيق عبر الإنترنت، غالبًا من المتصفح، بينما يتولى المزوّد البنية التحتية والأمان والصيانة والتحديثات.",
+    "body": "<p>في نموذج SaaS لا يثبّت العميل شيئًا ولا يملك خوادم. يدفع اشتراكًا ويسجّل الدخول، ويُصدر المزوّد النسخ الجديدة للجميع في وقت واحد. وهذا ما يذكره قاموس Azure من Microsoft: المزوّد يدير البنية التحتية والأمان والصيانة والتحديثات. وتُبنى معظم منتجات SaaS بنمط تعدد المستأجرين حتى يخدم نشر واحد جميع العملاء.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>بالنسبة للمشتري، يحوّل SaaS الترخيص الكبير المدفوع مقدمًا ومشروع تقنية المعلومات إلى تكلفة شهرية. وبالنسبة للشركة التي تبني المنتج، يعني شيفرة واحدة للصيانة، لكنه يضيف التزامات لم تكن موجودة في البرمجيات المحلية: التوفر الدائم، وأسئلة مكان حفظ البيانات، وعزل المستأجرين، ودعم العربية والاتجاه من اليمين إلى اليسار من أول إصدار.</p>\n<h2>مثال</h2>\n<p>شركة إدارة عقارات في دبي تتوقف عن تشغيل برنامج مكتبي على خادم داخل المكتب، وتشترك في منصة سحابية للعقود والفواتير وطلبات الصيانة. يدخل الموظفون من أي متصفح، وتصل الميزات الجديدة مثل دعم الفوترة الإلكترونية في الإمارات دون مشروع ترقية.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>بناء نسخة مخصصة لكل عميل وتسميتها SaaS؛ هذه استضافة مُدارة، وتكلفتها تزيد مع كل عميل.</li>\n<li>تأجيل الفوترة وتسجيل المستأجرين الجدد وسجلات التدقيق إلى ما بعد الإطلاق.</li>\n<li>التعامل مع العربية كملف ترجمة فقط، بينما هي متطلب في التصميم والبيانات.</li>\n</ul>"
+  }
+}
