@@ -1,4 +1,6 @@
+import Script from 'next/script'
 import { notFound } from 'next/navigation'
+import { appConfig } from '@/config/app.config'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import { routing } from '@/lib/i18n/routing'
@@ -38,6 +40,10 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         <NextIntlClientProvider messages={messages} locale={locale}>
           {children}
         </NextIntlClientProvider>
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${appConfig.analytics.gaId}`} strategy="afterInteractive" />
+        <Script id="ga4" strategy="afterInteractive">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${appConfig.analytics.gaId}');`}
+        </Script>
       </body>
     </html>
   )

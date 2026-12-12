@@ -19,6 +19,10 @@ export const appConfig = {
     timezone: 'GMT+4',
     initials: 'MN',
   },
+  analytics: {
+    // Google Analytics 4 measurement id (public by design; it is in every page's HTML).
+    gaId: 'G-J313BFYDM8',
+  },
   contact: {
     email: 'mohammadnajjamgl@gmail.com',
     whatsapp: '+971501026045',
