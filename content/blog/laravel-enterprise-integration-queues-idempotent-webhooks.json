@@ -1,0 +1,155 @@
+{
+  "slug": "laravel-enterprise-integration-queues-idempotent-webhooks",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 5,
+  "tone": "tone-ink",
+  "filterTags": [
+    "architecture",
+    "laravel",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "laravel enterprise integration queues",
+    "ar": "تكامل الأنظمة مع لارافيل"
+  },
+  "sources": [
+    {
+      "title": "Laravel 12.x Queues",
+      "url": "https://laravel.com/docs/12.x/queues"
+    },
+    {
+      "title": "Laravel 12.x Horizon",
+      "url": "https://laravel.com/docs/12.x/horizon"
+    },
+    {
+      "title": "Laravel 12.x HTTP Client",
+      "url": "https://laravel.com/docs/12.x/http-client"
+    }
+  ],
+  "basedOn": [
+    "private client projects: Laravel integrations with SAP, CRM and payment providers via queues, webhooks and an outbox table",
+    "Laravel 12 docs: queues, Horizon, HTTP client"
+  ],
+  "en": {
+    "title": "Laravel enterprise integration queues: idempotent webhooks that survive SAP and payments",
+    "excerpt": "SAP times out, CRMs resend, payment providers retry for days. Here is the queue, outbox and webhook design I use so a duplicate never becomes a double posting.",
+    "metaDescription": "Laravel enterprise integration queues for SAP, CRM and payments: idempotent webhooks, backoff, outbox, dead letters and Horizon.",
+    "category": "Integration",
+    "thumbLabel": "Laravel integrations",
+    "tags": [
+      "Laravel",
+      "Queues",
+      "Webhooks",
+      "SAP",
+      "Horizon"
+    ],
+    "lead": "For Laravel enterprise integration queues, assume every message arrives twice and every call fails once. Store webhooks before processing, dedupe on the provider's event ID, write outbound calls through an outbox, retry with backoff, and send exhausted jobs to a reviewed dead-letter table.",
+    "toc": [
+      {
+        "id": "assumptions",
+        "label": "The assumptions I start from"
+      },
+      {
+        "id": "inbound",
+        "label": "Inbound: sign, store, acknowledge"
+      },
+      {
+        "id": "idempotency",
+        "label": "Idempotency at the database"
+      },
+      {
+        "id": "outbound",
+        "label": "Outbound: the outbox"
+      },
+      {
+        "id": "retries",
+        "label": "Retries, backoff and unique jobs"
+      },
+      {
+        "id": "dead-letter",
+        "label": "Dead letters and Horizon"
+      }
+    ],
+    "body": "<p>Laravel enterprise integration queues have one job: make sure a flaky network and a retrying counterparty never produce a duplicate invoice, payment or stock movement. Most integration bugs I have fixed were not logic errors. They were the same message processed twice, or never processed at all.</p><h2 id=\"assumptions\">The assumptions I start from</h2><p>Three rules, before any code.</p><ul><li>Every inbound message arrives at least twice. Payment providers and CRMs retry until you answer with a 2xx.</li><li>Every outbound call fails at least once. SAP gateways time out, and a timeout does not tell you whether the other side committed.</li><li>Nobody is watching at 3 a.m. The system has to park what it cannot finish and say so loudly.</li></ul><p>Everything below follows from these. If your design only works when the network behaves, it is a demo.</p><h2 id=\"inbound\">Inbound: sign, store, acknowledge</h2><p>The webhook controller does almost nothing. It verifies the signature, stores the raw payload, dispatches a job and returns 200. No business logic in the request cycle, because the provider's timeout is shorter than your slowest query.</p><pre><code>public function __invoke(Request $request)\n{\n    $raw = $request-&gt;getContent();\n    $expected = hash_hmac('sha256', $raw, config('services.provider.secret'));\n\n    abort_unless(hash_equals($expected, (string) $request-&gt;header('X-Signature')), 401);\n\n    $event = WebhookEvent::firstOrCreate(\n        ['provider' =&gt; 'pay', 'external_id' =&gt; $request-&gt;json('id')],\n        ['payload' =&gt; $raw, 'status' =&gt; 'received']\n    );\n\n    if ($event-&gt;wasRecentlyCreated) {\n        ProcessWebhookEvent::dispatch($event-&gt;id)-&gt;afterCommit();\n    }\n\n    return response()-&gt;noContent();\n}</code></pre><p>Two details matter. Compute the HMAC over the raw body, not the decoded JSON, because re-encoding changes bytes. And compare with <code>hash_equals</code>. The header name and algorithm differ per provider, so read their docs and keep one small verifier class per provider.</p><p>The <code>afterCommit()</code> call is from the <a href=\"https://laravel.com/docs/12.x/queues\">Laravel 12 queue docs</a>: the job is dispatched only after the open transaction commits, so a worker never looks for a row that does not exist yet.</p><h2 id=\"idempotency\">Idempotency at the database</h2><p>Cache locks are a courtesy. The guarantee comes from a unique index. The <code>webhook_events</code> table has a unique key on <code>(provider, external_id)</code>, so a second delivery cannot create a second row, even if two requests land on two servers in the same millisecond.</p><p>The job then applies the effect inside a transaction and flips the status with a conditional update: <code>where status = 'received'</code>. If zero rows change, someone else already handled it and the job exits quietly. Out-of-order delivery is the other half. A \"payment captured\" event can arrive before \"payment authorised\". I store the provider's event timestamp and ignore transitions that move a record backwards.</p><h2 id=\"outbound\">Outbound: the outbox</h2><p>The classic failure: you save an order, then call SAP, and the process dies between the two. Either the order has no SAP document, or you called SAP inside a transaction and rolled back after it succeeded.</p><p>The fix is an <code>outbox</code> table written in the same transaction as the business change. Each row holds the target system, an operation name, the payload and an idempotency key generated once, at write time. A relay job reads pending rows and makes the call. The key travels with every attempt, so a retry after a timeout asks the other side the same question, not a new one.</p><p>When the target supports an idempotency key or a client reference field, I use it. When it does not, which is common with older SAP interfaces, I store the returned document number and, before retrying a timed-out call, query by my reference to see whether the document already exists. It is slower. It is the only honest answer to an ambiguous timeout.</p><p>This is the same reasoning I used for invoice signing, where ordering is the whole problem: see <a href=\"/blog/zatca-invoice-hash-chain-qr-tlv/\">the ZATCA hash chain post</a>.</p><h2 id=\"retries\">Retries, backoff and unique jobs</h2><p>Laravel gives you the pieces. Use them deliberately.</p><ul><li><strong>Tries and backoff.</strong> Set <code>$tries</code> and a <code>backoff()</code> array on the job, for example 10, 60, 300, 900 seconds. The default is a single attempt, so an unconfigured job fails on the first blip. Horizon also accepts supervisor-level <code>tries</code> and <code>backoff</code>, but the job-level value wins.</li><li><strong>HTTP client retries.</strong> <code>Http::retry()</code> is fine for a quick second try inside one attempt. Do not stack it on job retries without thinking: three client retries times five job attempts is fifteen calls to a system that is already struggling. The <a href=\"https://laravel.com/docs/12.x/http-client\">HTTP client docs</a> cover <code>timeout</code> and <code>retry</code>. I always set an explicit timeout shorter than the worker timeout.</li><li><strong>Unique jobs.</strong> <code>ShouldBeUnique</code> with a <code>uniqueId()</code> stops the same sync from being queued twice while one is pending. It relies on an atomic cache lock, so it is an optimisation, not your correctness layer.</li><li><strong>WithoutOverlapping.</strong> For one customer or one SAP document, serialise by key. Note that overlap and rate-limit middleware consume attempts, so raise <code>$tries</code> to match.</li><li><strong>ThrottlesExceptions.</strong> When a provider is down, it stops 500 queued jobs from hammering it and burning their attempts.</li></ul><p>Also split errors into two kinds. A 5xx or timeout is retryable. A 4xx validation error is not: retrying a malformed payload five times only delays the alert. I throw a dedicated exception for permanent failures and call <code>fail()</code> immediately.</p><p>One config trap from the <a href=\"https://laravel.com/docs/12.x/horizon\">Horizon docs</a>: the worker timeout must be a few seconds shorter than <code>retry_after</code> in <code>config/queue.php</code>, or the job is picked up by a second worker while the first is still running. That gives you the duplicate you were trying to prevent.</p><h2 id=\"dead-letter\">Dead letters and Horizon</h2><p>When attempts run out, Laravel moves the job to <code>failed_jobs</code>. I add a <code>failed()</code> method that writes a row to an <code>integration_failures</code> table: system, operation, reference, last error, and a link to the original outbox or webhook row. Support can search by order number, which they cannot do in a serialized job blob. A retry button re-dispatches from the stored payload, never from a re-fetched copy.</p><p>Horizon is where the team sees the system:</p><ul><li>Separate queues per counterparty: <code>sap</code>, <code>crm</code>, <code>payments</code>. A slow SAP must not delay a payment confirmation. Define separate supervisors, because auto balancing does not enforce priority by queue order.</li><li>Set <code>waits</code> thresholds per queue so a long wait raises a notification. The default is 60 seconds, too slow for payments.</li><li>Schedule <code>horizon:snapshot</code> every five minutes so the metrics dashboard has data.</li><li>Tag jobs with the external reference so you can find all work for one order.</li></ul><p>And one alert I would not skip: any row in <code>webhook_events</code> still <code>received</code> after ten minutes. It catches dead workers, which Horizon's failed list never shows.</p><p>If you are connecting ERP, CRM and payments to a Laravel platform, my <a href=\"/services/\">services page</a> shows how I scope this work, or <a href=\"/contact/\">send me the integration list</a>.</p>",
+    "faq": [
+      {
+        "q": "How do I make a Laravel webhook idempotent?",
+        "a": "Store each event with a unique index on provider and the provider's event ID, process it in a job, and update its status with a conditional where clause. A second delivery then hits the unique key or changes zero rows, and does nothing."
+      },
+      {
+        "q": "Is ShouldBeUnique enough to prevent duplicate jobs?",
+        "a": "No. It uses an atomic cache lock and only prevents duplicates while a job is queued or running. Correctness must come from database constraints and idempotency keys on outbound calls."
+      },
+      {
+        "q": "What is the outbox pattern in Laravel?",
+        "a": "You write the business change and an outbox row in one database transaction. A separate job reads the outbox and calls the external system, retrying with the same idempotency key, so a crash never loses or duplicates the call."
+      },
+      {
+        "q": "How should I monitor integration queues with Horizon?",
+        "a": "Use one queue per counterparty, set per-queue wait thresholds, run horizon:snapshot every five minutes, tag jobs with business references, and alert on events stuck in a received state."
+      }
+    ]
+  },
+  "ar": {
+    "title": "تكامل الأنظمة مع لارافيل: queues وwebhooks لا تكرر العملية مع SAP والدفع",
+    "excerpt": "SAP يتأخر في الرد، وأنظمة CRM تعيد الإرسال، ومزودو الدفع يكررون المحاولة أياماً. هذا تصميم الـ queue والـ outbox والـ webhook الذي أستخدمه حتى لا يتحول التكرار إلى قيد مزدوج.",
+    "metaDescription": "تكامل الأنظمة مع لارافيل: queues وwebhooks idempotent مع SAP وCRM والدفع، مع backoff وoutbox ومعالجة الفشل ومراقبة Horizon.",
+    "category": "التكامل",
+    "thumbLabel": "تكامل لارافيل",
+    "tags": [
+      "Laravel",
+      "Queues",
+      "Webhooks",
+      "SAP",
+      "Horizon"
+    ],
+    "lead": "في تكامل الأنظمة مع لارافيل افترض أن كل رسالة تصل مرتين وأن كل اتصال سيفشل مرة. خزّن الـ webhook قبل معالجته، وامنع التكرار بمعرّف الحدث، ومرّر الاستدعاءات الخارجية عبر outbox، وأعد المحاولة مع backoff، وانقل الفاشل نهائياً إلى جدول مراجعة.",
+    "toc": [
+      {
+        "id": "assumptions",
+        "label": "الافتراضات التي أبدأ منها"
+      },
+      {
+        "id": "inbound",
+        "label": "الوارد: تحقق ثم خزّن ثم أكّد الاستلام"
+      },
+      {
+        "id": "idempotency",
+        "label": "منع التكرار في قاعدة البيانات"
+      },
+      {
+        "id": "outbound",
+        "label": "الصادر: جدول outbox"
+      },
+      {
+        "id": "retries",
+        "label": "إعادة المحاولة وbackoff والمهام الفريدة"
+      },
+      {
+        "id": "dead-letter",
+        "label": "المهام الفاشلة ومراقبة Horizon"
+      }
+    ],
+    "body": "<p>تكامل الأنظمة مع لارافيل له هدف واحد: ألا تنتج شبكة غير مستقرة أو جهة تعيد الإرسال فاتورة مكررة أو دفعة مكررة أو حركة مخزون مكررة. أغلب الأعطال التي أصلحتها لم تكن أخطاء منطق. كانت رسالة عولجت مرتين، أو رسالة لم تُعالج أبداً.</p><h2 id=\"assumptions\">الافتراضات التي أبدأ منها</h2><p>ثلاث قواعد قبل كتابة أي كود.</p><ul><li>كل رسالة واردة تصل مرتين على الأقل. مزودو الدفع وأنظمة CRM يعيدون الإرسال حتى تردّ بـ 2xx.</li><li>كل استدعاء صادر يفشل مرة على الأقل. بوابات SAP تنتهي مهلتها، والمهلة لا تخبرك هل نفّذ الطرف الآخر العملية أم لا.</li><li>لا أحد يراقب الساعة الثالثة فجراً. على النظام أن يوقف ما لا يستطيع إكماله ويعلن ذلك بوضوح.</li></ul><p>كل ما سيأتي ينبع من هذه القواعد. إن كان تصميمك يعمل فقط حين تتصرف الشبكة جيداً، فهو عرض تجريبي.</p><h2 id=\"inbound\">الوارد: تحقق ثم خزّن ثم أكّد الاستلام</h2><p>الـ controller الخاص بالـ webhook لا يفعل شيئاً تقريباً. يتحقق من التوقيع، ويخزّن الـ payload كما وصل، ويرسل job، ويردّ بـ 200. لا منطق أعمال داخل الطلب، لأن مهلة المزود أقصر من أبطأ استعلام عندك.</p><pre><code>public function __invoke(Request $request)\n{\n    $raw = $request-&gt;getContent();\n    $expected = hash_hmac('sha256', $raw, config('services.provider.secret'));\n\n    abort_unless(hash_equals($expected, (string) $request-&gt;header('X-Signature')), 401);\n\n    $event = WebhookEvent::firstOrCreate(\n        ['provider' =&gt; 'pay', 'external_id' =&gt; $request-&gt;json('id')],\n        ['payload' =&gt; $raw, 'status' =&gt; 'received']\n    );\n\n    if ($event-&gt;wasRecentlyCreated) {\n        ProcessWebhookEvent::dispatch($event-&gt;id)-&gt;afterCommit();\n    }\n\n    return response()-&gt;noContent();\n}</code></pre><p>تفصيلان مهمان. احسب الـ HMAC على الجسم الخام لا على JSON بعد فك ترميزه، لأن إعادة الترميز تغيّر البايتات. وقارن بـ <code>hash_equals</code>. اسم الـ header والخوارزمية يختلفان من مزود لآخر، فاقرأ وثائقه واجعل لكل مزود verifier صغيراً مستقلاً.</p><p>الاستدعاء <code>afterCommit()</code> موثق في <a href=\"https://laravel.com/docs/12.x/queues\">وثائق queues في لارافيل 12</a>: لا يُرسل الـ job إلا بعد اكتمال الـ transaction المفتوحة، فلا يبحث الـ worker عن سجل لم يُحفظ بعد.</p><h2 id=\"idempotency\">منع التكرار في قاعدة البيانات</h2><p>أقفال الـ cache مجرد مساعدة. الضمان الحقيقي يأتي من unique index. جدول <code>webhook_events</code> فيه مفتاح فريد على <code>(provider, external_id)</code>، فلا يمكن للتسليم الثاني أن ينشئ سجلاً ثانياً، حتى لو وصل طلبان إلى خادمين في اللحظة نفسها.</p><p>بعدها ينفّذ الـ job الأثر داخل transaction ويغيّر الحالة بتحديث مشروط: <code>where status = 'received'</code>. إن لم يتغير أي سجل فهذا يعني أن جهة أخرى عالجته، فيخرج الـ job بهدوء. والنصف الثاني هو وصول الأحداث بترتيب مختلف. قد يصل \"تم تحصيل الدفعة\" قبل \"تم التفويض\". أخزّن وقت الحدث عند المزود وأتجاهل أي انتقال يعيد السجل إلى حالة أقدم.</p><h2 id=\"outbound\">الصادر: جدول outbox</h2><p>الفشل المعروف: تحفظ الطلب ثم تتصل بـ SAP، وتموت العملية بين الخطوتين. إما أن يبقى الطلب بلا مستند في SAP، أو تتصل بـ SAP داخل transaction ثم تتراجع عنها بعد نجاح الاستدعاء.</p><p>الحل جدول <code>outbox</code> يُكتب في الـ transaction نفسها مع التغيير التجاري. كل صف يحمل النظام الهدف واسم العملية والـ payload ومفتاح idempotency يُولَّد مرة واحدة عند الكتابة. وjob وسيط يقرأ الصفوف المعلقة وينفّذ الاستدعاء. المفتاح يرافق كل محاولة، فإعادة المحاولة بعد timeout تسأل الطرف الآخر السؤال نفسه لا سؤالاً جديداً.</p><p>حين يدعم النظام الهدف مفتاح idempotency أو حقل مرجع من العميل أستخدمه. وحين لا يدعمه، وهذا شائع في واجهات SAP القديمة، أخزّن رقم المستند المُرجَع، وقبل إعادة استدعاء انتهت مهلته أستعلم بمرجعي لأعرف هل أُنشئ المستند. هذا أبطأ، لكنه الجواب الصادق الوحيد على timeout غامض.</p><p>المنطق نفسه استخدمته في توقيع الفواتير حيث الترتيب هو المشكلة كلها: راجع <a href=\"/ar/blog/zatca-invoice-hash-chain-qr-tlv/\">مقال hash chain في ZATCA</a>.</p><h2 id=\"retries\">إعادة المحاولة وbackoff والمهام الفريدة</h2><p>لارافيل يعطيك الأدوات، واستخدامها يحتاج قصداً.</p><ul><li><strong>tries وbackoff.</strong> حدّد <code>$tries</code> ودالة <code>backoff()</code> بمصفوفة، مثلاً 10 و60 و300 و900 ثانية. الافتراضي محاولة واحدة، فالـ job غير المضبوط يفشل عند أول تعثر. Horizon يقبل tries وbackoff على مستوى الـ supervisor، لكن قيمة الـ job تتقدم.</li><li><strong>إعادة محاولة HTTP client.</strong> <code>Http::retry()</code> مناسبة لمحاولة ثانية سريعة داخل المحاولة الواحدة. لا تجمعها مع إعادة محاولة الـ job دون حساب: ثلاث محاولات عميل في خمس محاولات job تعني خمسة عشر استدعاء لنظام متعثر أصلاً. تفاصيل <code>timeout</code> و<code>retry</code> في <a href=\"https://laravel.com/docs/12.x/http-client\">وثائق HTTP client</a>. أحدد دائماً timeout أقصر من مهلة الـ worker.</li><li><strong>المهام الفريدة.</strong> <code>ShouldBeUnique</code> مع <code>uniqueId()</code> يمنع وضع المزامنة نفسها في الطابور مرتين وهي معلقة. يعتمد على atomic lock في الـ cache، فهو تحسين لا طبقة صحة.</li><li><strong>WithoutOverlapping.</strong> لعميل واحد أو مستند SAP واحد، نفّذ المهام بالتتابع حسب المفتاح. انتبه إلى أن middleware التداخل والـ rate limit تستهلك محاولات، فارفع <code>$tries</code> بما يناسب.</li><li><strong>ThrottlesExceptions.</strong> حين يتعطل المزود، تمنع 500 job معلقة من إغراقه وحرق محاولاتها.</li></ul><p>وفرّق بين نوعين من الأخطاء. 5xx أو timeout قابل لإعادة المحاولة. وخطأ تحقق 4xx غير قابل: إعادة إرسال payload معيب خمس مرات تؤخر التنبيه فقط. أرمي exception مخصصاً للفشل الدائم وأستدعي <code>fail()</code> فوراً.</p><p>فخ إعدادات من <a href=\"https://laravel.com/docs/12.x/horizon\">وثائق Horizon</a>: يجب أن تكون مهلة الـ worker أقصر ببضع ثوانٍ من <code>retry_after</code> في <code>config/queue.php</code>، وإلا التقط worker ثانٍ الـ job بينما الأول لا يزال يعمل. فتحصل على التكرار الذي كنت تحاول منعه.</p><h2 id=\"dead-letter\">المهام الفاشلة ومراقبة Horizon</h2><p>حين تنفد المحاولات ينقل لارافيل الـ job إلى <code>failed_jobs</code>. أضيف دالة <code>failed()</code> تكتب صفاً في جدول <code>integration_failures</code>: النظام والعملية والمرجع وآخر خطأ ورابط للصف الأصلي في outbox أو webhook. فيبحث الدعم برقم الطلب، وهذا مستحيل داخل job مُسلسَل. وزر إعادة المحاولة يعيد الإرسال من الـ payload المخزّن لا من نسخة يُعاد جلبها.</p><p>أما Horizon فهو ما يرى به الفريق النظام:</p><ul><li>queue مستقلة لكل جهة: <code>sap</code> و<code>crm</code> و<code>payments</code>. بطء SAP يجب ألا يؤخر تأكيد دفعة. عرّف supervisors منفصلة، لأن الـ auto balancing لا يفرض أولوية بحسب ترتيب الـ queues.</li><li>اضبط عتبات <code>waits</code> لكل queue ليصلك تنبيه عند الانتظار الطويل. الافتراضي 60 ثانية، وهذا بطيء للدفع.</li><li>جدول <code>horizon:snapshot</code> كل خمس دقائق ليحصل لوح المقاييس على بيانات.</li><li>ضع tags بالمرجع الخارجي لتجد كل العمل المرتبط بطلب واحد.</li></ul><p>وتنبيه واحد لا أتجاهله: أي صف في <code>webhook_events</code> بقي <code>received</code> أكثر من عشر دقائق. يكشف توقف الـ workers، وهو ما لا تُظهره قائمة الفاشل في Horizon.</p><p>إن كنت تربط ERP وCRM والدفع بمنصة لارافيل، فصفحة <a href=\"/ar/services/\">الخدمات</a> توضح كيف أحدد نطاق هذا العمل، أو <a href=\"/ar/contact/\">أرسل لي قائمة التكاملات</a>.</p>",
+    "faq": [
+      {
+        "q": "كيف أجعل webhook في لارافيل idempotent؟",
+        "a": "خزّن كل حدث مع unique index على المزود ومعرّف الحدث عنده، وعالجه في job، وحدّث حالته بشرط where. التسليم الثاني يصطدم بالمفتاح الفريد أو لا يغيّر أي سجل، فلا يحدث شيء."
+      },
+      {
+        "q": "هل يكفي ShouldBeUnique لمنع تكرار المهام؟",
+        "a": "لا. يعتمد على atomic lock في الـ cache ويمنع التكرار فقط أثناء وجود الـ job في الطابور أو تنفيذه. الصحة تأتي من قيود قاعدة البيانات ومفاتيح idempotency في الاستدعاءات الصادرة."
+      },
+      {
+        "q": "ما هو نمط outbox في لارافيل؟",
+        "a": "تكتب التغيير التجاري وصف outbox في transaction واحدة. ثم يقرأ job منفصل الـ outbox ويتصل بالنظام الخارجي ويعيد المحاولة بمفتاح idempotency نفسه، فلا يضيع الاستدعاء ولا يتكرر عند انهيار العملية."
+      },
+      {
+        "q": "كيف أراقب طوابير التكامل بـ Horizon؟",
+        "a": "queue لكل جهة، وعتبات انتظار لكل queue، وhorizon:snapshot كل خمس دقائق، وtags بالمراجع التجارية، وتنبيه على الأحداث العالقة في حالة received."
+      }
+    ]
+  }
+}
