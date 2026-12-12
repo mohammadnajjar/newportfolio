@@ -1,0 +1,169 @@
+{
+  "slug": "laravel-modular-monolith-vertical-saas",
+  "status": "published",
+  "date": "2026-12-12",
+  "readMinutes": 6,
+  "tone": "tone-ink",
+  "filterTags": [
+    "architecture",
+    "laravel"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "laravel modular monolith",
+    "ar": "مونوليث معياري في لارافيل"
+  },
+  "sources": [
+    {
+      "title": "Service Providers",
+      "url": "https://laravel.com/docs/12.x/providers"
+    },
+    {
+      "title": "Package Development",
+      "url": "https://laravel.com/docs/12.x/packages"
+    },
+    {
+      "title": "Events",
+      "url": "https://laravel.com/docs/12.x/events"
+    }
+  ],
+  "basedOn": [
+    "Private projects: a shared Laravel foundation behind real-estate, clinic and agency operating-system SaaS products (tenancy, auth, billing, audit core with per-product modules)"
+  ],
+  "en": {
+    "title": "Laravel modular monolith: one foundation for several vertical SaaS products",
+    "excerpt": "I run real-estate, clinic and agency products on one Laravel codebase. Here is how modules, shared tenancy and billing fit together, and when I would pull a module out as a service.",
+    "metaDescription": "A Laravel modular monolith for vertical SaaS: module boundaries, shared tenancy, auth, billing, audit, and when a module becomes a service.",
+    "category": "Architecture",
+    "thumbLabel": "Modular monolith",
+    "tags": [
+      "Laravel",
+      "Modular monolith",
+      "SaaS",
+      "Multi-tenant",
+      "Architecture"
+    ],
+    "lead": "A Laravel modular monolith means one deployable app split into modules with explicit boundaries. For several vertical SaaS products, I put tenancy, auth, billing and audit in a shared core, build each product as modules on top, and extract a module into a service only when scaling or ownership forces it.",
+    "toc": [
+      {
+        "id": "why-one-foundation",
+        "label": "Why one foundation, not three apps"
+      },
+      {
+        "id": "layout",
+        "label": "The layout: core, shared, product"
+      },
+      {
+        "id": "boundary-rules",
+        "label": "Three rules that keep boundaries real"
+      },
+      {
+        "id": "shared-core",
+        "label": "What lives in the shared core"
+      },
+      {
+        "id": "talking-between-modules",
+        "label": "How modules talk to each other"
+      },
+      {
+        "id": "when-to-extract",
+        "label": "When a module should become a service"
+      },
+      {
+        "id": "what-went-wrong",
+        "label": "What went wrong"
+      }
+    ],
+    "body": "<p>A <strong>Laravel modular monolith</strong> is the cheapest way I know to run several vertical SaaS products without maintaining several platforms. I built real-estate, clinic and agency operating systems this way. Each one needs tenants, users, roles, subscriptions and an audit trail. None of that is the product. The product is leases, appointments or campaigns.</p><p>So the question was never monolith versus microservices. It was how to stop three products from drifting into three copies of the same login, billing and permission code.</p><h2 id=\"why-one-foundation\">Why one foundation, not three apps</h2><p>The first product always starts clean. The second one starts by copying the first. By the third, a security fix in tenant resolution has to be applied three times, and one of the three gets forgotten.</p><p>A shared foundation fixes that, but only if it is a real boundary. A shared <code>app/</code> folder where every product reaches into every other product's models is not a foundation. It is one big ball of mud with three logos.</p><p>I also want one deploy, one database server, one queue setup and one on-call rota. With a small team, operating one system well beats operating five badly. If you are weighing a rewrite instead, read <a href=\"/blog/rewrite-or-refactor/\">the four questions I ask before anyone touches the codebase</a> first.</p><h2 id=\"layout\">The layout: core, shared, product</h2><p>The repository has three kinds of module, and the direction of dependency is fixed.</p><pre><code>modules/\n  Core/        tenancy, auth, billing, audit, files, notifications\n  Shared/      value objects, money, locale, contracts (interfaces)\n  RealEstate/  properties, leases, owners, maintenance\n  Clinic/      patients, appointments, visits, prescriptions\n  Agency/      clients, projects, timesheets, invoices-to-clients</code></pre><p>Product modules depend on Core and Shared. Core never depends on a product. Products never depend on each other. If the real-estate module needs something from the clinic module, my first assumption is that the code is in the wrong place.</p><p>Each module registers itself through its own service provider. Laravel's docs say a provider is the central place for bootstrapping, and that <code>register</code> should only bind into the container while <code>boot</code> runs after every provider has registered (<a href=\"https://laravel.com/docs/12.x/providers\">Service Providers</a>). I follow that literally. Bindings in <code>register</code>. Routes, listeners and policies in <code>boot</code>.</p><pre><code>final class ClinicServiceProvider extends ServiceProvider\n{\n    public function register(): void\n    {\n        $this-&gt;app-&gt;bind(AppointmentCalendar::class, DatabaseCalendar::class);\n    }\n\n    public function boot(): void\n    {\n        $this-&gt;loadRoutesFrom(__DIR__.'/../routes/api.php');\n        $this-&gt;loadMigrationsFrom(__DIR__.'/../database/migrations');\n    }\n}</code></pre><p>The package documentation shows the same helpers a module needs: <code>loadRoutesFrom</code>, views, translations and migrations, each loaded from the provider (<a href=\"https://laravel.com/docs/12.x/packages\">Package Development</a>). A module is a package that happens to live in the same repository. That framing keeps me honest: if I would not put the code in a package, it does not belong in a module's public surface.</p><h2 id=\"boundary-rules\">Three rules that keep boundaries real</h2><p>Conventions rot. Rules that a build can check survive.</p><ol><li><strong>Each module has a public namespace.</strong> Only classes under <code>Contracts</code>, <code>Events</code> and <code>Data</code> may be imported from outside. Eloquent models, actions and controllers are private. A static analysis rule or an architecture test fails CI when someone imports a private class across modules.</li><li><strong>No cross-module foreign keys by default.</strong> A table in <code>Clinic</code> stores a <code>tenant_id</code> and, where needed, a plain <code>user_id</code>. It does not join into a table owned by another product. Inside Core and one product, normal foreign keys are fine.</li><li><strong>Migrations belong to the module.</strong> Each module owns its tables and its migration folder. Dropping a product later means dropping a folder and its tables, not untangling a shared migration history.</li></ol><p>The second rule hurts at first. Reports that want to join across products need a read model or an event, not a join. That is the point. The day a module has to leave, the join is the thing that would have stopped it.</p><h2 id=\"shared-core\">What lives in the shared core</h2><p>The core holds the parts every vertical needs and no vertical should reimplement.</p><ul><li><strong>Tenancy.</strong> Tenant resolution, scoping and isolation. I use the same approach I describe in <a href=\"/blog/multi-tenant-laravel/\">multi-tenant Laravel: the pattern I'd use every time</a>. Product modules never resolve a tenant themselves; they receive the current one.</li><li><strong>Auth and permissions.</strong> Users, sessions, tokens, roles. Products register their own permissions (for example <code>lease.approve</code> or <code>visit.close</code>) into the core's registry at boot. The core owns checking, the product owns naming.</li><li><strong>Billing.</strong> Plans, subscriptions, usage, invoices to the tenant. A product declares which features and limits a plan unlocks. It never touches the payment provider. For the Gulf payment side, see <a href=\"/blog/payments-in-the-gulf/\">what nobody tells you before the first live transaction</a>.</li><li><strong>Audit.</strong> One append-only log of who did what to which record, tagged with tenant and module. A clinic and a property manager both need to answer \"who changed this, and when\", and they should get the answer from the same place.</li></ul><p>What I keep out of the core is just as important: anything with a product noun in it. The moment the core knows what a patient is, it stops being shared.</p><h2 id=\"talking-between-modules\">How modules talk to each other</h2><p>Two mechanisms, and I pick by direction.</p><p><strong>Downward, product to core:</strong> call a contract. The clinic module asks a <code>Billing</code> interface whether the tenant's plan allows a feature. Synchronous, typed, in-process.</p><p><strong>Sideways or upward, core to product:</strong> dispatch an event. When a subscription lapses, Core fires <code>SubscriptionSuspended</code>. Each product listens and decides what suspension means for its own data. The core does not know that a clinic should keep read access to patient records while an agency can freeze everything.</p><p>Laravel's event system supports this directly, including queued listeners and dispatching only after the database transaction commits (<a href=\"https://laravel.com/docs/12.x/events\">Events</a>). I use the after-commit behaviour for anything that crosses a module line. A listener that runs before the transaction commits can read state that then rolls back. Queued listeners are also where <a href=\"/blog/laravel-queues-that-dont-lie\">queue discipline</a> matters most, because a failed listener in one product must not block another.</p><p>An event payload is a small data object with ids and a tenant id, not an Eloquent model. Passing models across a boundary quietly leaks the private schema.</p><h2 id=\"when-to-extract\">When a module should become a service</h2><p>I do not extract because monoliths are unfashionable. I extract when one of these is true, and I can name it.</p><ul><li><strong>Different scaling profile.</strong> One module has a load shape the rest does not, such as heavy ingestion or document processing, and scaling the whole app for it wastes money or causes noisy-neighbour problems.</li><li><strong>Different failure tolerance.</strong> A module must stay up while the rest deploys, or must be isolated so its bugs cannot take the core down.</li><li><strong>Different team and release cadence.</strong> A separate team ships daily, and the shared deploy has become the bottleneck.</li><li><strong>Different compliance boundary.</strong> The module handles data that needs separate storage, access control or residency.</li></ul><p>If none of those is true, extraction only adds network calls, partial failures and a second deploy pipeline.</p><p>The rules above are what make extraction cheap when it does come. A module with a public contract, its own tables, and event-based communication already looks like a service. Extraction becomes: replace the in-process contract with an HTTP or queue client, move the tables, keep the events as messages. A module that reached into others' models cannot be moved at all.</p><p>Notifications, file processing and document generation are my usual first candidates. Patient records and leases are not: they are the heart of the product and change with it.</p><h2 id=\"what-went-wrong\">What went wrong</h2><p>Three mistakes, in order of cost.</p><p>First, I let the core grow a product noun. A \"status\" enum that began generic gained clinic-specific cases, and the other products had to ignore them. I moved the enum into the product and kept only the generic state machine in the core.</p><p>Second, I allowed a convenient cross-module join in a dashboard. It worked until a schema change in one module broke an unrelated product's screen. Dashboards now read from small read models fed by events.</p><p>Third, I treated the audit log as optional per module. Two products logged, one did not, and the gap showed up during a customer's own review. Audit is now written by the core from model events, so a module cannot forget it.</p><p>If you are planning a multi-product platform and want a second opinion on module boundaries, see my <a href=\"/services/\">services</a> or reach out via <a href=\"/contact/\">contact</a>.</p>",
+    "faq": [
+      {
+        "q": "What is a Laravel modular monolith?",
+        "a": "It is one Laravel application and one deployment, organised into modules that each own their routes, migrations and logic and expose only a small public surface. Modules are registered through service providers, and cross-module calls go through contracts or events."
+      },
+      {
+        "q": "Is a modular monolith better than microservices for a small team?",
+        "a": "Usually yes. You get clear boundaries without network failures, distributed transactions or several pipelines to run. Extract a module only when it has a different scaling profile, failure tolerance, team ownership or compliance boundary."
+      },
+      {
+        "q": "How do modules share tenancy, auth and billing in Laravel?",
+        "a": "Put them in a core module that product modules depend on, never the reverse. Products receive the current tenant, register their own permissions, and ask billing contracts what a plan allows. The core notifies products through events."
+      },
+      {
+        "q": "How do you stop modules from importing each other's code?",
+        "a": "Define a public namespace per module and enforce it with an architecture test or static analysis rule in CI. Avoid cross-module foreign keys and pass ids and data objects in events, not Eloquent models."
+      },
+      {
+        "q": "Which module should become a service first?",
+        "a": "Peripheral, load-heavy parts such as notifications, file or document processing and ingestion. Core product domains like patients or leases change with the product and are better kept in the monolith."
+      }
+    ]
+  },
+  "ar": {
+    "title": "مونوليث معياري في لارافيل: أساس واحد لعدة منتجات SaaS عمودية",
+    "excerpt": "أشغّل منتجات للعقارات والعيادات والوكالات على قاعدة كود لارافيل واحدة. أشرح هنا كيف تتوزع الوحدات والـ tenancy والفوترة المشتركة، ومتى أفصل وحدة كخدمة مستقلة.",
+    "metaDescription": "مونوليث معياري في لارافيل لمنتجات SaaS عمودية: حدود الوحدات، tenancy وauth والفوترة والتدقيق مشتركة، ومتى تتحول الوحدة إلى خدمة.",
+    "category": "الهندسة المعمارية",
+    "thumbLabel": "مونوليث معياري",
+    "tags": [
+      "Laravel",
+      "Modular monolith",
+      "SaaS",
+      "Multi-tenant",
+      "Architecture"
+    ],
+    "lead": "المونوليث المعياري في لارافيل تطبيق واحد قابل للنشر مقسّم إلى وحدات بحدود صريحة. عند بناء عدة منتجات SaaS عمودية أضع الـ tenancy والـ auth والفوترة والتدقيق في نواة مشتركة، وأبني كل منتج كوحدات فوقها، ولا أفصل وحدة كخدمة إلا إذا فرض ذلك الحمل أو الملكية.",
+    "toc": [
+      {
+        "id": "why-one-foundation",
+        "label": "لماذا أساس واحد وليس ثلاثة تطبيقات"
+      },
+      {
+        "id": "layout",
+        "label": "الهيكل: core وshared والمنتج"
+      },
+      {
+        "id": "boundary-rules",
+        "label": "ثلاث قواعد تُبقي الحدود حقيقية"
+      },
+      {
+        "id": "shared-core",
+        "label": "ماذا تحتوي النواة المشتركة"
+      },
+      {
+        "id": "talking-between-modules",
+        "label": "كيف تتواصل الوحدات"
+      },
+      {
+        "id": "when-to-extract",
+        "label": "متى تتحول الوحدة إلى خدمة"
+      },
+      {
+        "id": "what-went-wrong",
+        "label": "ما الذي حدث بشكل خاطئ"
+      }
+    ],
+    "body": "<p>بناء <strong>مونوليث معياري في لارافيل</strong> هو أرخص طريق أعرفه لتشغيل عدة منتجات SaaS عمودية دون صيانة عدة منصات. بنيت بهذه الطريقة أنظمة تشغيل للعقارات وللعيادات وللوكالات. كل منتج يحتاج إلى مستأجرين (tenants) ومستخدمين وأدوار واشتراكات وسجل تدقيق. لا شيء من هذا هو المنتج نفسه. المنتج هو عقود الإيجار أو المواعيد أو الحملات.</p><p>فالسؤال لم يكن مونوليث أم microservices. كان: كيف أمنع ثلاثة منتجات من التحول إلى ثلاث نسخ من كود تسجيل الدخول والفوترة والصلاحيات؟</p><h2 id=\"why-one-foundation\">لماذا أساس واحد وليس ثلاثة تطبيقات</h2><p>المنتج الأول يبدأ نظيفاً دائماً. الثاني يبدأ بنسخ الأول. وعند الثالث يصبح إصلاح أمني في تحديد الـ tenant مطلوباً في ثلاثة أماكن، ويُنسى أحدها.</p><p>الأساس المشترك يحل ذلك، لكن بشرط أن يكون حداً حقيقياً. مجلد <code>app/</code> مشترك يمد فيه كل منتج يده إلى نماذج المنتج الآخر ليس أساساً. هو كتلة واحدة متشابكة بثلاثة شعارات.</p><p>وأريد أيضاً نشراً واحداً، وخادم قاعدة بيانات واحداً، وإعداد queue واحداً، وجدول مناوبة واحداً. مع فريق صغير، تشغيل نظام واحد بإتقان أفضل من تشغيل خمسة بإهمال. وإن كنت تفكر في إعادة الكتابة بدل ذلك، فاقرأ أولاً <a href=\"/ar/blog/rewrite-or-refactor/\">الأسئلة الأربعة التي أطرحها قبل أن يلمس أحد الكود</a>.</p><h2 id=\"layout\">الهيكل: core وshared والمنتج</h2><p>المستودع فيه ثلاثة أنواع من الوحدات، واتجاه الاعتماد ثابت.</p><pre><code>modules/\n  Core/        tenancy, auth, billing, audit, files, notifications\n  Shared/      value objects, money, locale, contracts (interfaces)\n  RealEstate/  properties, leases, owners, maintenance\n  Clinic/      patients, appointments, visits, prescriptions\n  Agency/      clients, projects, timesheets, invoices-to-clients</code></pre><p>وحدات المنتجات تعتمد على Core وShared. أما Core فلا تعتمد على أي منتج. والمنتجات لا تعتمد على بعضها. إذا احتاجت وحدة العقارات شيئاً من وحدة العيادات، فافتراضي الأول أن الكود في المكان الخطأ.</p><p>كل وحدة تسجّل نفسها عبر service provider خاص بها. توثيق لارافيل يقول إن الـ provider هو المكان المركزي للإقلاع (bootstrapping)، وإن <code>register</code> يجب أن يربط (bind) أشياء في الـ container فقط، بينما <code>boot</code> يعمل بعد تسجيل كل الـ providers (<a href=\"https://laravel.com/docs/12.x/providers\">Service Providers</a>). ألتزم بذلك حرفياً: الـ bindings في <code>register</code>، والمسارات والـ listeners والـ policies في <code>boot</code>.</p><pre><code>final class ClinicServiceProvider extends ServiceProvider\n{\n    public function register(): void\n    {\n        $this-&gt;app-&gt;bind(AppointmentCalendar::class, DatabaseCalendar::class);\n    }\n\n    public function boot(): void\n    {\n        $this-&gt;loadRoutesFrom(__DIR__.'/../routes/api.php');\n        $this-&gt;loadMigrationsFrom(__DIR__.'/../database/migrations');\n    }\n}</code></pre><p>توثيق تطوير الحزم يعرض الدوال نفسها التي تحتاجها الوحدة: <code>loadRoutesFrom</code> والـ views والترجمات والـ migrations، وكلها تُحمَّل من الـ provider (<a href=\"https://laravel.com/docs/12.x/packages\">Package Development</a>). الوحدة هي حزمة تعيش في المستودع نفسه. هذا التصور يبقيني صادقاً: إن كنت لن أضع الكود في حزمة، فلا مكان له في الواجهة العامة للوحدة.</p><h2 id=\"boundary-rules\">ثلاث قواعد تُبقي الحدود حقيقية</h2><p>الاتفاقات الشفهية تتآكل. القواعد التي يستطيع الـ build فحصها هي التي تبقى.</p><ol><li><strong>لكل وحدة namespace عام.</strong> يُسمح باستيراد الفئات تحت <code>Contracts</code> و<code>Events</code> و<code>Data</code> فقط من خارج الوحدة. نماذج Eloquent والـ actions والـ controllers خاصة. قاعدة تحليل ساكن أو اختبار معماري يفشل في CI إذا استورد أحد فئة خاصة من وحدة أخرى.</li><li><strong>لا مفاتيح أجنبية بين الوحدات افتراضياً.</strong> جدول في <code>Clinic</code> يخزّن <code>tenant_id</code> وعند الحاجة <code>user_id</code> عادياً. ولا يعمل join مع جدول يملكه منتج آخر. داخل Core ومنتج واحد، المفاتيح الأجنبية العادية مقبولة.</li><li><strong>الـ migrations ملك الوحدة.</strong> كل وحدة تملك جداولها ومجلد migrations الخاص بها. إسقاط منتج لاحقاً يعني حذف مجلد وجداوله، لا فك تاريخ migrations مشترك.</li></ol><p>القاعدة الثانية مؤلمة في البداية. التقارير التي تريد الربط بين المنتجات تحتاج read model أو حدثاً، لا join. وهذا هو المقصود: يوم تضطر وحدة إلى المغادرة، الـ join هو ما كان سيمنعها.</p><h2 id=\"shared-core\">ماذا تحتوي النواة المشتركة</h2><p>النواة تحمل ما يحتاجه كل منتج ولا يجوز لأي منتج أن يعيد بناءه.</p><ul><li><strong>Tenancy.</strong> تحديد الـ tenant والعزل. أستخدم الأسلوب الذي شرحته في <a href=\"/ar/blog/multi-tenant-laravel/\">multi-tenant Laravel: النمط الذي أستخدمه في كل مرة</a>. وحدات المنتجات لا تحدد الـ tenant بنفسها، بل تستلم الحالي.</li><li><strong>Auth والصلاحيات.</strong> المستخدمون والجلسات والـ tokens والأدوار. كل منتج يسجّل صلاحياته (مثل <code>lease.approve</code> أو <code>visit.close</code>) في سجل النواة عند الإقلاع. النواة تملك التحقق، والمنتج يملك التسمية.</li><li><strong>الفوترة.</strong> الخطط والاشتراكات والاستهلاك وفواتير الـ tenant. المنتج يصرّح بالميزات والحدود التي تفتحها كل خطة، ولا يلمس مزوّد الدفع أبداً. وعن الدفع في الخليج: <a href=\"/ar/blog/payments-in-the-gulf/\">ما لا يخبرك به أحد قبل أول عملية حية</a>.</li><li><strong>التدقيق (audit).</strong> سجل واحد للإضافة فقط يبيّن من فعل ماذا في أي سجل، موسوماً بالـ tenant والوحدة. العيادة ومدير العقارات كلاهما يحتاج الجواب عن \"من غيّر هذا ومتى\"، ويجب أن يأتي الجواب من المكان نفسه.</li></ul><p>وما أُبقيه خارج النواة بأهمية ما أضعه فيها: أي شيء فيه اسم من لغة المنتج. عندما تعرف النواة ما هو \"المريض\"، تتوقف عن كونها مشتركة.</p><h2 id=\"talking-between-modules\">كيف تتواصل الوحدات</h2><p>آليتان، وأختار حسب الاتجاه.</p><p><strong>نزولاً، من المنتج إلى النواة:</strong> استدعاء contract. وحدة العيادات تسأل واجهة <code>Billing</code> هل تسمح خطة الـ tenant بميزة معينة. استدعاء متزامن ومحدد الأنواع داخل العملية نفسها.</p><p><strong>جانباً أو صعوداً، من النواة إلى المنتج:</strong> إطلاق حدث. عند انتهاء اشتراك تُطلق Core الحدث <code>SubscriptionSuspended</code>. كل منتج يستمع ويقرر ماذا يعني الإيقاف لبياناته. النواة لا تعرف أن العيادة يجب أن تبقي قراءة سجلات المرضى متاحة بينما يمكن للوكالة تجميد كل شيء.</p><p>نظام الأحداث في لارافيل يدعم ذلك مباشرة، بما في ذلك الـ listeners المؤجلة إلى queue وإطلاق الحدث بعد اكتمال معاملة قاعدة البيانات (<a href=\"https://laravel.com/docs/12.x/events\">Events</a>). أستخدم سلوك ما بعد الـ commit لكل ما يعبر حدود الوحدات. الـ listener الذي يعمل قبل اكتمال المعاملة قد يقرأ حالة تُلغى لاحقاً. وهنا أيضاً يظهر أثر <a href=\"/ar/blog/laravel-queues-that-dont-lie/\">انضباط الـ queue</a>: فشل listener في منتج واحد يجب ألا يعطّل منتجاً آخر.</p><p>حمولة الحدث كائن بيانات صغير فيه معرّفات ومعرّف الـ tenant، وليس نموذج Eloquent. تمرير النماذج عبر الحدود يسرّب المخطط الخاص بصمت.</p><h2 id=\"when-to-extract\">متى تتحول الوحدة إلى خدمة</h2><p>لا أفصل لأن المونوليث خرج من الموضة. أفصل عندما يتحقق أحد الشروط التالية وأستطيع تسميته.</p><ul><li><strong>نمط حمل مختلف.</strong> وحدة لها شكل حمل لا تشاركها فيه البقية، مثل استيعاب بيانات ثقيل أو معالجة مستندات، وتكبير التطبيق كله من أجلها يهدر المال أو يسبب ضجيج الجيران (noisy neighbour).</li><li><strong>تحمّل أعطال مختلف.</strong> وحدة يجب أن تبقى تعمل أثناء نشر بقية النظام، أو تُعزل كي لا تُسقط أخطاؤها النواة.</li><li><strong>فريق ووتيرة إصدار مختلفان.</strong> فريق منفصل ينشر يومياً، والنشر المشترك صار عنق زجاجة.</li><li><strong>حدّ امتثال مختلف.</strong> الوحدة تتعامل مع بيانات تتطلب تخزيناً أو صلاحيات أو إقامة بيانات منفصلة.</li></ul><p>إن لم يتحقق أي منها، فالفصل لا يضيف إلا استدعاءات شبكة وأعطالاً جزئية وخط نشر ثانياً.</p><p>القواعد السابقة هي ما يجعل الفصل رخيصاً عندما يحين وقته. وحدة لها contract عام وجداولها الخاصة وتتواصل بالأحداث تشبه الخدمة أصلاً. الفصل يصبح: استبدال الـ contract داخل العملية بعميل HTTP أو queue، ونقل الجداول، وإبقاء الأحداث كرسائل. أما وحدة مدّت يدها إلى نماذج غيرها فلا يمكن نقلها أبداً.</p><p>مرشحاتي الأولى عادة: الإشعارات ومعالجة الملفات وتوليد المستندات. أما سجلات المرضى وعقود الإيجار فلا: هي قلب المنتج وتتغير معه.</p><h2 id=\"what-went-wrong\">ما الذي حدث بشكل خاطئ</h2><p>ثلاثة أخطاء، مرتبة حسب كلفتها.</p><p>الأول: تركت النواة تكتسب اسماً من لغة منتج. بدأ enum للحالة عاماً ثم أضيفت إليه حالات خاصة بالعيادة، واضطرت المنتجات الأخرى لتجاهلها. نقلت الـ enum إلى المنتج وأبقيت في النواة آلة الحالات العامة فقط.</p><p>الثاني: سمحت بـ join مريح بين وحدتين في لوحة معلومات. اشتغل إلى أن كسر تغيير في مخطط وحدة شاشة منتج آخر لا علاقة له. اللوحات الآن تقرأ من read models صغيرة تغذيها الأحداث.</p><p>الثالث: جعلت التدقيق اختيارياً لكل وحدة. منتجان كانا يسجلان وثالث لا، وظهرت الفجوة أثناء مراجعة أجراها عميل بنفسه. الآن تكتب النواة سجل التدقيق من أحداث النماذج، فلا تستطيع وحدة أن تنساه.</p><p>إذا كنت تخطط لمنصة متعددة المنتجات وتريد رأياً ثانياً في حدود الوحدات، فراجع <a href=\"/ar/services/\">الخدمات</a> أو تواصل عبر <a href=\"/ar/contact/\">صفحة التواصل</a>.</p>",
+    "faq": [
+      {
+        "q": "ما هو المونوليث المعياري في لارافيل؟",
+        "a": "تطبيق لارافيل واحد ونشر واحد، منظّم في وحدات تملك كل منها مساراتها وmigrations ومنطقها، وتكشف واجهة عامة صغيرة فقط. تُسجَّل الوحدات عبر service providers، وتمر الاستدعاءات بينها عبر contracts أو أحداث."
+      },
+      {
+        "q": "هل المونوليث المعياري أفضل من microservices لفريق صغير؟",
+        "a": "في الغالب نعم. تحصل على حدود واضحة دون أعطال الشبكة والمعاملات الموزعة وتعدد خطوط النشر. افصل وحدة فقط عندما يكون لها نمط حمل أو تحمّل أعطال أو ملكية فريق أو حدّ امتثال مختلف."
+      },
+      {
+        "q": "كيف تتشارك الوحدات الـ tenancy والـ auth والفوترة في لارافيل؟",
+        "a": "تُوضع في وحدة core تعتمد عليها وحدات المنتجات ولا يحدث العكس. المنتج يستلم الـ tenant الحالي، ويسجّل صلاحياته، ويسأل contracts الفوترة عما تسمح به الخطة. والنواة تُبلغ المنتجات بالأحداث."
+      },
+      {
+        "q": "كيف تمنع الوحدات من استيراد كود بعضها؟",
+        "a": "عرّف namespace عاماً لكل وحدة وافرضه باختبار معماري أو قاعدة تحليل ساكن في CI. تجنب المفاتيح الأجنبية بين الوحدات، ومرّر المعرّفات وكائنات البيانات في الأحداث بدل نماذج Eloquent."
+      },
+      {
+        "q": "أي وحدة تُفصل كخدمة أولاً؟",
+        "a": "الأجزاء الطرفية الثقيلة مثل الإشعارات ومعالجة الملفات والمستندات واستيعاب البيانات. أما نطاقات المنتج الأساسية كالمرضى والعقود فتتغير مع المنتج، والأفضل إبقاؤها داخل المونوليث."
+      }
+    ]
+  }
+}
