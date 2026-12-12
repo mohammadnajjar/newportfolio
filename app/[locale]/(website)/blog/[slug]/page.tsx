@@ -4,6 +4,7 @@ import { Link } from '@/lib/i18n/navigation'
 import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
 import { BlogTOC } from '@/modules/blog'
 import { FAQAccordion } from '@/modules/faq'
+import { isolateLatin, isolateLatinHtml } from '@/lib/bidi'
 import { getBlogPostBodies, getBlogPosts } from '@/lib/blog-posts'
 import { JsonLd, absoluteUrl, buildMetadata, toIsoDate } from '@/lib/seo'
 import { appConfig } from '@/config/app.config'
@@ -62,6 +63,12 @@ export default async function BlogPostPage({ params }: PageProps) {
     author: { '@type': 'Person', name: appConfig.author.name, url: `${appConfig.site.url}/` },
   }
 
+  // Arabic pages: isolate Latin runs so quotes and punctuation stay in place (display only, not metadata).
+  const ar = locale === 'ar' && post.bodyLang !== 'en'
+  const bidi = (s: string) => (ar ? isolateLatin(s) : s)
+  const tocItems = ar ? post.toc.map(i => ({ ...i, label: isolateLatin(i.label) })) : post.toc
+  const faqItems = ar ? post.faq.map(f => ({ ...f, q: isolateLatin(f.q), a: isolateLatin(f.a) })) : post.faq
+
   return (
     <>
       <JsonLd data={articleLd} />
@@ -71,7 +78,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       <section style={{ paddingTop: '40px' }}>
         <div className="container">
           <div className="faq-layout">
-            <BlogTOC items={post.toc} title={t('tocTitle')} />
+            <BlogTOC items={tocItems} title={t('tocTitle')} />
 
             <article className="blog-article">
               <Link href={'/blog' as never} className="project-back" style={{ marginTop: '24px', display: 'inline-block' }}>{t('back')}</Link>
@@ -86,14 +93,14 @@ export default async function BlogPostPage({ params }: PageProps) {
                 <span>{t('by')}</span>
               </div>
 
-              <h1>{post.title}</h1>
+              <h1>{bidi(post.title)}</h1>
 
-              <p className="lead">{post.lead}</p>
+              <p className="lead">{bidi(post.lead)}</p>
               {/* Older posts may still carry the English body on the Arabic page (issue #26); mark its language for browsers and search engines. */}
               <div
                 lang={post.bodyLang && post.bodyLang !== locale ? post.bodyLang : undefined}
                 dir={post.bodyLang === 'en' && locale === 'ar' ? 'ltr' : undefined}
-                dangerouslySetInnerHTML={{ __html: post.body }}
+                dangerouslySetInnerHTML={{ __html: ar ? isolateLatinHtml(post.body) : post.body }}
               />
 
               {post.sources && post.sources.length > 0 && (
@@ -134,7 +141,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             {t('faqTitle1')} <span className="serif">{t('faqTitle2')}</span>
           </h2>
           <div style={{ maxWidth: '880px' }}>
-            <FAQAccordion items={post.faq} />
+            <FAQAccordion items={faqItems} />
           </div>
         </div>
       </section>

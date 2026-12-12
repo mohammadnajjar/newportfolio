@@ -3766,6 +3766,17 @@ body.locale-ar {
   font-family: 'IBM Plex Sans Arabic', 'Archivo', sans-serif;
 }
 
+/* JetBrains Mono has no Arabic glyphs: Arabic text in mono labels (nav, eyebrows, TOC title, ticker)
+   falls back to the Arabic face instead of a system monospace that spaces the letters apart. */
+html[dir="rtl"] {
+  --font-mono: 'JetBrains Mono', 'IBM Plex Sans Arabic', monospace;
+}
+
+/* Arabic letters are joined: any letter-spacing tears the word apart (labels, eyebrows, TOC title). */
+html[dir="rtl"] body *:not(code):not(pre):not(kbd):not(samp) {
+  letter-spacing: 0 !important;
+}
+
 html[dir="rtl"] code,
 html[dir="rtl"] pre,
 html[dir="rtl"] .hcc-code,
@@ -3850,8 +3861,22 @@ html[dir="rtl"] .website-chip {
 html[dir="rtl"] .blog-article {
   text-align: right;
 }
-html[dir="rtl"] .blog-article > div {
-  /* Long-form prose stays in English direction until translated */
+/* Code is always left-to-right, even inside Arabic prose; inline code is isolated from the sentence. */
+html[dir="rtl"] .blog-article pre {
+  direction: ltr;
+  text-align: left;
+}
+html[dir="rtl"] .blog-article :not(pre) > code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* Meta line (date, read time): each item takes its direction from its own text. */
+html[dir="rtl"] .blog-meta > span {
+  unicode-bidi: plaintext;
+}
+
+html[dir="rtl"] .blog-article > div[dir="ltr"] {
+  /* An English body still shown on an Arabic page (bodyLang en) keeps its own direction. */
   direction: ltr;
   text-align: left;
 }
