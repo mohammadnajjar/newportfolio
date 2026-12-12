@@ -1,0 +1,46 @@
+{
+  "slug": "global-scope",
+  "category": "architecture",
+  "updated": "2026-12-13",
+  "relatedTerms": [
+    "multi-tenancy",
+    "saas",
+    "pest"
+  ],
+  "relatedPosts": [
+    "laravel-multi-tenancy-tutorial",
+    "multi-tenant-laravel"
+  ],
+  "sources": [
+    {
+      "title": "Laravel 12.x documentation: Eloquent query scopes (global scopes)",
+      "url": "https://laravel.com/docs/12.x/eloquent#global-scopes"
+    }
+  ],
+  "en": {
+    "term": "Global scope (Laravel)",
+    "alternateNames": [
+      "Eloquent global scope",
+      "Laravel global scope",
+      "addGlobalScope",
+      "Query scope"
+    ],
+    "titleQuestion": "What is a Laravel global scope?",
+    "metaDescription": "A Laravel global scope adds a condition to every Eloquent query for a model, such as tenant_id. How it works, a multi-tenant example and the traps to avoid.",
+    "shortDefinition": "A global scope in Laravel is a query constraint that Eloquent adds automatically to every query for a model. Multi-tenant SaaS apps use one to filter every read by the current tenant, so a developer cannot forget the tenant_id condition.",
+    "body": "<p>The Laravel documentation describes global scopes as a way to add constraints to all queries for a given model; Laravel's own soft deletes use one to hide deleted rows. You write a class that implements the <code>Scope</code> interface and its <code>apply</code> method, then attach it with the <code>#[ScopedBy]</code> attribute or <code>static::addGlobalScope()</code> in the model's <code>booted</code> method. A query can opt out with <code>withoutGlobalScope()</code> or <code>withoutGlobalScopes()</code>.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Most Gulf SaaS products, from clinic systems to e-invoicing platforms, keep many customers in one database. One missing <code>where tenant_id = ?</code> shows one company's invoices or patients to another, which is both a contract breach and a data protection problem. A global scope moves that rule from every developer's memory into one tested place.</p>\n<h2>Example</h2>\n<p>A <code>BelongsToTenant</code> trait registers a <code>TenantScope</code> that adds <code>where tenant_id = current tenant</code> to every read, and a <code>creating</code> hook that fills <code>tenant_id</code> on new rows. If no tenant is set, the scope throws an exception instead of returning every tenant's data, so a mistake fails in tests rather than in production.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Assuming the scope protects raw <code>DB::table()</code> queries; it only applies to Eloquent models.</li>\n<li>Calling <code>withoutGlobalScopes()</code> in an admin report and copying that code into a tenant-facing screen.</li>\n<li>Forgetting queued jobs: a job runs outside the web request, so it must restore the tenant before it queries.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "النطاق العام في Laravel (Global scope)",
+    "alternateNames": [
+      "Global scope",
+      "Eloquent global scope",
+      "النطاق العام",
+      "addGlobalScope"
+    ],
+    "titleQuestion": "ما هو الـ Global scope في Laravel؟",
+    "metaDescription": "الـ Global scope في Laravel شرط يضيفه Eloquent إلى كل استعلام على النموذج، مثل tenant_id. كيف يعمل، مثال من نظام متعدد المستأجرين، وأخطاء يجب تجنبها.",
+    "shortDefinition": "النطاق العام (Global scope) في Laravel شرط استعلام يضيفه Eloquent تلقائيًا إلى كل استعلام على نموذج معيّن. تستخدمه تطبيقات SaaS متعددة المستأجرين لتصفية كل قراءة حسب المستأجر الحالي، فلا ينسى المطوّر شرط tenant_id.",
+    "body": "<p>تصف وثائق Laravel النطاقات العامة بأنها طريقة لإضافة شروط إلى كل الاستعلامات على نموذج معيّن، وتستخدم ميزة الحذف المرن (soft deletes) في Laravel نفسها نطاقًا عامًا لإخفاء الصفوف المحذوفة. تكتب صنفًا يطبّق واجهة <code>Scope</code> ودالتها <code>apply</code>، ثم تربطه بالنموذج عبر الخاصية <code>#[ScopedBy]</code> أو <code>static::addGlobalScope()</code> داخل الدالة <code>booted</code>. ويمكن لاستعلام معيّن أن يتجاوزه بـ <code>withoutGlobalScope()</code> أو <code>withoutGlobalScopes()</code>.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>معظم منتجات SaaS في الخليج، من أنظمة العيادات إلى منصات الفوترة الإلكترونية، تحفظ عملاء كثيرين في قاعدة بيانات واحدة. وشرط <code>where tenant_id = ?</code> واحد منسيّ يكفي لعرض فواتير شركة أو بيانات مرضاها على شركة أخرى، وهذا إخلال بالعقد ومشكلة في حماية البيانات معًا. النطاق العام ينقل هذه القاعدة من ذاكرة كل مطوّر إلى مكان واحد مختبَر.</p>\n<h2>مثال</h2>\n<p>سمة (trait) باسم <code>BelongsToTenant</code> تسجّل <code>TenantScope</code> يضيف شرط المستأجر الحالي إلى كل قراءة، وخطّاف <code>creating</code> يملأ <code>tenant_id</code> في الصفوف الجديدة. وإذا لم يُحدَّد مستأجر يرمي النطاق استثناءً بدل إرجاع بيانات كل المستأجرين، فيظهر الخطأ في الاختبارات لا في بيئة الإنتاج.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>افتراض أن النطاق يحمي استعلامات <code>DB::table()</code> المباشرة، وهو لا يعمل إلا مع نماذج Eloquent.</li>\n<li>استدعاء <code>withoutGlobalScopes()</code> في تقرير للإدارة ثم نسخ الشيفرة نفسها إلى شاشة يراها المستأجر.</li>\n<li>نسيان المهام في الطابور: المهمة تعمل خارج طلب الويب، فيجب أن تستعيد المستأجر قبل أي استعلام.</li>\n</ul>"
+  }
+}

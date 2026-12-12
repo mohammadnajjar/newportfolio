@@ -1,0 +1,47 @@
+{
+  "slug": "rest-api",
+  "category": "integration",
+  "updated": "2026-12-13",
+  "relatedTerms": [
+    "api-versioning",
+    "idempotency",
+    "webhook"
+  ],
+  "relatedPosts": [
+    "go-rest-api-tutorial-step-by-step",
+    "go-vs-laravel-api-architect-decision-guide",
+    "api-versioning-for-mobile"
+  ],
+  "sources": [
+    {
+      "title": "Roy Fielding: Representational State Transfer (REST), dissertation chapter 5",
+      "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm"
+    }
+  ],
+  "en": {
+    "term": "REST API",
+    "alternateNames": [
+      "RESTful API",
+      "REST",
+      "Representational State Transfer",
+      "HTTP API"
+    ],
+    "titleQuestion": "What is a REST API?",
+    "metaDescription": "A REST API exposes resources at URLs that clients read and change with standard HTTP methods. The constraints, an ERP example and common design mistakes.",
+    "shortDefinition": "A REST API is a web interface that exposes business data as resources at URLs, which clients read and change with standard HTTP methods such as GET, POST, PUT and DELETE, usually exchanging JSON. Each request carries everything the server needs to answer it.",
+    "body": "<p>REST (Representational State Transfer) is the architectural style Roy Fielding described in his dissertation. It names a set of constraints: client-server, stateless, cacheable, a uniform interface, a layered system and optional code-on-demand. Statelessness means each request from client to server must contain all of the information necessary to understand it, so any server behind a load balancer can answer. In practice most teams use \"REST API\" to mean resource URLs, HTTP methods, status codes and JSON bodies.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>Almost every system a Gulf company connects to speaks HTTP and JSON: payment gateways, e-invoicing providers, delivery apps, WhatsApp Business, and the APIs in front of SAP or Oracle. A consistent REST API on your own platform is what lets a mobile app, a partner and an AI agent use the same business rules instead of each getting a private shortcut into the database.</p>\n<h2>Example</h2>\n<p>An order platform exposes <code>GET /orders/{id}</code> to read an order, <code>POST /orders</code> to create one (returning 201 with the new resource) and <code>POST /orders/{id}/cancel</code> for a business action that is not a plain field update. Validation errors return 422 with field messages; a missing order returns 404, not 200 with an empty body.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Returning 200 for every response and hiding the real result in the body, so clients and monitoring cannot tell failures apart.</li>\n<li>Making POST endpoints that create records without an idempotency key, so a retry creates a duplicate.</li>\n<li>Exposing database tables one to one, which freezes your schema into a public contract.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "واجهة REST API",
+    "alternateNames": [
+      "REST API",
+      "RESTful API",
+      "واجهة برمجية REST",
+      "نقل الحالة التمثيلية"
+    ],
+    "titleQuestion": "ما هي الـ REST API؟",
+    "metaDescription": "الـ REST API واجهة تعرض البيانات كموارد على روابط تُقرأ وتُعدَّل بأوامر HTTP القياسية. القيود الأساسية، مثال من أنظمة ERP، وأخطاء تصميم شائعة.",
+    "shortDefinition": "الـ REST API واجهة برمجية على الويب تعرض بيانات العمل كموارد لكلٍّ منها رابط، يقرؤها العميل ويعدّلها بأوامر HTTP القياسية مثل GET وPOST وPUT وDELETE، وغالبًا بصيغة JSON. ويحمل كل طلب كل ما يحتاجه الخادم للرد عليه.",
+    "body": "<p>الـ REST (نقل الحالة التمثيلية) هو النمط المعماري الذي وصفه روي فيلدينغ في أطروحته، ويقوم على مجموعة قيود: فصل العميل عن الخادم، وعدم حفظ الحالة، وقابلية التخزين المؤقت، وواجهة موحّدة، ونظام متعدد الطبقات، وإرسال الشيفرة عند الطلب كخيار اختياري. عدم حفظ الحالة يعني أن كل طلب يحمل كل المعلومات اللازمة لفهمه، فيستطيع أي خادم خلف موزّع الأحمال أن يرد عليه. وفي الواقع يقصد معظم الفرق بـ REST API روابطَ للموارد وأوامر HTTP ورموز حالة ومحتوى JSON.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>تقريبًا كل نظام تتصل به شركة خليجية يتحدث HTTP وJSON: بوابات الدفع، ومزودو الفوترة الإلكترونية، وتطبيقات التوصيل، وواتساب للأعمال، والواجهات أمام SAP أو Oracle. ووجود REST API متسقة في منصتك هو ما يسمح لتطبيق الجوال والشريك ووكيل الذكاء الاصطناعي باستخدام قواعد العمل نفسها، بدل أن يحصل كلٌّ منهم على طريق خاص إلى قاعدة البيانات.</p>\n<h2>مثال</h2>\n<p>منصة طلبات توفّر <code>GET /orders/{id}</code> لقراءة طلب، و<code>POST /orders</code> لإنشاء طلب جديد مع رد 201 يحمل المورد الجديد، و<code>POST /orders/{id}/cancel</code> لإجراء عمل لا يمثّل مجرد تعديل حقل. أخطاء التحقق ترجع 422 مع رسالة لكل حقل، والطلب غير الموجود يرجع 404، لا 200 بمحتوى فارغ.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>إرجاع 200 لكل رد وإخفاء النتيجة الحقيقية داخل المحتوى، فلا يميّز العملاء وأدوات المراقبة الفشل من النجاح.</li>\n<li>نقاط POST تنشئ سجلات دون مفتاح Idempotency، فتنشئ إعادة المحاولة سجلًا مكررًا.</li>\n<li>عرض جداول قاعدة البيانات كما هي، فيتحول المخطط الداخلي إلى عقد عام يصعب تغييره.</li>\n</ul>"
+  }
+}

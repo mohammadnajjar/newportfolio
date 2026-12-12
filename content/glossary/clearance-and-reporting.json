@@ -1,0 +1,50 @@
+{
+  "slug": "clearance-and-reporting",
+  "category": "einvoicing",
+  "updated": "2026-12-13",
+  "relatedTerms": [
+    "e-invoicing",
+    "tlv-encoding",
+    "pint-ae",
+    "idempotency"
+  ],
+  "relatedPosts": [
+    "multi-tenant-e-invoicing-zatca-uae",
+    "uae-e-invoicing-pint-ae-vs-zatca-clearance",
+    "e-invoicing-integration-guide-zatca-uae"
+  ],
+  "sources": [
+    {
+      "title": "UAE Ministry of Finance: eInvoicing",
+      "url": "https://mof.gov.ae/einvoicing/"
+    }
+  ],
+  "en": {
+    "term": "Clearance and reporting (e-invoicing)",
+    "alternateNames": [
+      "Invoice clearance",
+      "E-invoice reporting",
+      "ZATCA clearance",
+      "Clearance model",
+      "Pre-clearance"
+    ],
+    "titleQuestion": "What is e-invoice clearance?",
+    "metaDescription": "Clearance means the tax authority approves an e-invoice before the buyer gets it; reporting means it is sent after issue. ZATCA vs UAE, an example and pitfalls.",
+    "shortDefinition": "In e-invoicing, clearance means the tax authority validates and approves an invoice before it reaches the buyer; reporting means the seller issues the invoice first and sends it to the authority afterwards. Saudi ZATCA clears standard B2B invoices and takes simplified B2C invoices by reporting.",
+    "body": "<p>The two words describe when the authority sees the invoice. Under clearance the invoice is not legally complete until the authority returns it cleared, so the call sits inside your sales process. Under reporting the seller signs and hands over the invoice immediately, then submits it within the deadline set in the official rules.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>In Saudi Arabia, ZATCA Phase 2 uses clearance for standard (B2B) tax invoices and reporting for simplified (B2C) invoices such as point-of-sale receipts. The UAE takes a different path: under its five-corner model the supplier's Accredited Service Provider validates the invoice, delivers it to the buyer's provider and reports tax data to the authority, so there is no government approval step before the buyer receives it. One ERP serving both countries needs both flows.</p>\n<h2>Example</h2>\n<p>A Riyadh distributor issues a B2B invoice: the ERP submits it, waits for the cleared response with a tight timeout and only then prints and sends it. The same company's shops issue B2C receipts on the spot, queue them, and report them in the background, with a dashboard showing what is still pending and how old it is.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Sending a B2B invoice to the customer before clearance comes back.</li>\n<li>Treating reporting as \"later, whenever\", and discovering a backlog only when the deadline has passed.</li>\n<li>Handling a failed submission by signing a new invoice instead of resending the same signed one, which adds a duplicate to the device's hash chain.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "الاعتماد والإبلاغ في الفوترة الإلكترونية",
+    "alternateNames": [
+      "Clearance",
+      "Reporting",
+      "اعتماد الفاتورة",
+      "الإبلاغ عن الفاتورة",
+      "اعتماد زاتكا"
+    ],
+    "titleQuestion": "ما هو اعتماد الفاتورة الإلكترونية؟",
+    "metaDescription": "الاعتماد (Clearance) يعني موافقة الجهة الضريبية على الفاتورة قبل وصولها للمشتري، والإبلاغ يعني إرسالها بعد إصدارها. زاتكا مقابل الإمارات، مثال وأخطاء.",
+    "shortDefinition": "في الفوترة الإلكترونية، الاعتماد (Clearance) يعني أن الجهة الضريبية تتحقق من الفاتورة وتعتمدها قبل وصولها إلى المشتري، أما الإبلاغ (Reporting) فيعني أن البائع يصدر الفاتورة أولًا ثم يرسلها إلى الجهة بعد ذلك. وتعتمد زاتكا الفواتير القياسية وتستقبل المبسطة بالإبلاغ.",
+    "body": "<p>الكلمتان تصفان متى ترى الجهة الضريبية الفاتورة. في الاعتماد لا تكتمل الفاتورة نظاميًا حتى تعود من الجهة معتمدة، فيصبح الاتصال جزءًا من عملية البيع نفسها. وفي الإبلاغ يوقّع البائع الفاتورة ويسلّمها فورًا، ثم يرسلها خلال المهلة المحددة في القواعد الرسمية.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>في السعودية تستخدم المرحلة الثانية من زاتكا الاعتماد للفواتير الضريبية القياسية (بين الشركات) والإبلاغ للفواتير المبسطة (للأفراد) مثل إيصالات نقاط البيع. أما الإمارات فتسلك طريقًا مختلفًا: في نموذج الأركان الخمسة يتحقق مزود الخدمة المعتمد لدى المورّد من الفاتورة، ويوصلها إلى مزود المشتري، ويبلغ الجهة الضريبية بالبيانات، فلا توجد خطوة موافقة حكومية قبل وصولها إلى المشتري. ونظام ERP واحد يخدم البلدين يحتاج إلى المسارين معًا.</p>\n<h2>مثال</h2>\n<p>موزّع في الرياض يصدر فاتورة لشركة: يرسلها النظام للاعتماد وينتظر الرد بمهلة قصيرة، ولا يطبعها أو يرسلها للعميل إلا بعد اعتمادها. ومتاجر الشركة نفسها تصدر إيصالات للأفراد فورًا، وتضعها في طابور، وتبلغ عنها في الخلفية، مع لوحة تعرض ما زال معلّقًا وعمر كل فاتورة.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>إرسال الفاتورة القياسية للعميل قبل عودة الاعتماد.</li>\n<li>التعامل مع الإبلاغ على أنه «لاحقًا في أي وقت»، ثم اكتشاف التراكم بعد فوات المهلة.</li>\n<li>معالجة فشل الإرسال بتوقيع فاتورة جديدة بدل إعادة إرسال الفاتورة الموقّعة نفسها، فتُضاف نسخة مكررة إلى سلسلة الهاش في الجهاز.</li>\n</ul>"
+  }
+}

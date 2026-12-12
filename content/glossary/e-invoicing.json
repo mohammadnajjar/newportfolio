@@ -5,7 +5,9 @@
   "relatedTerms": [
     "pint-ae",
     "multi-tenancy",
-    "sap-s4hana"
+    "sap-s4hana",
+    "clearance-and-reporting",
+    "tlv-encoding"
   ],
   "relatedPosts": [
     "e-invoicing-integration-guide-zatca-uae",

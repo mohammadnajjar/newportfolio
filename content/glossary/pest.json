@@ -1,0 +1,46 @@
+{
+  "slug": "pest",
+  "category": "architecture",
+  "updated": "2026-12-13",
+  "relatedTerms": [
+    "ci-cd",
+    "global-scope",
+    "multi-tenancy"
+  ],
+  "relatedPosts": [
+    "pest-testing-laravel-tutorial",
+    "pest-testing-laravel-saas-what-to-test"
+  ],
+  "sources": [
+    {
+      "title": "Pest documentation: Installation",
+      "url": "https://pestphp.com/docs/installation"
+    }
+  ],
+  "en": {
+    "term": "Pest (PHP testing framework)",
+    "alternateNames": [
+      "Pest PHP",
+      "PestPHP",
+      "Laravel Pest",
+      "Automated testing in Laravel"
+    ],
+    "titleQuestion": "What is Pest in PHP?",
+    "metaDescription": "Pest is a PHP testing framework with a short, readable syntax, widely used to test Laravel apps automatically. What to test, an example and common mistakes.",
+    "shortDefinition": "Pest is an open-source testing framework for PHP that describes itself as \"the elegant PHP Testing Framework\". Laravel teams use it to write automated tests as short closures, run on every change, that prove features still work.",
+    "body": "<p>Automated tests are code that checks other code: they create data, call the application and assert on the result, in seconds and on every change. Pest gives PHP developers a compact syntax for this, with <code>it()</code> and <code>test()</code> closures, <code>expect()</code> assertions and datasets for repeating a test with different inputs. New Laravel projects can choose Pest at install time; in an existing project, existing PHPUnit test classes keep running under Pest, so a team can migrate file by file.</p>\n<h2>Why it matters for a GCC business</h2>\n<p>The costliest bugs in a Gulf SaaS are rarely visual: a wrong VAT rounding on an invoice, one tenant seeing another's records, a payment webhook processed twice. Those are exactly the rules a few dozen focused tests can lock in, so that a Thursday deployment does not become a Sunday incident.</p>\n<h2>Example</h2>\n<p>A test creates two tenants with factories, signs in as a user of the first, requests <code>/invoices</code> and asserts that only the first tenant's invoices come back. A second test uses a dataset to check that VAT is calculated correctly for 0%, 5% and 15% rates. Both run in GitHub Actions on every pull request.</p>\n<h2>Common mistakes</h2>\n<ul>\n<li>Testing framework behaviour (that Eloquent saves a model) instead of your business rules.</li>\n<li>Not pinning the Pest major version, so a fresh install pulls a release with different PHP requirements.</li>\n<li>Writing tests that only run on one developer's laptop and never in CI.</li>\n</ul>"
+  },
+  "ar": {
+    "term": "Pest (إطار اختبار PHP)",
+    "alternateNames": [
+      "Pest PHP",
+      "PestPHP",
+      "الاختبار الآلي في Laravel",
+      "الاختبارات المؤتمتة"
+    ],
+    "titleQuestion": "ما هو إطار الاختبار Pest؟",
+    "metaDescription": "Pest إطار اختبار لـ PHP بصياغة قصيرة وواضحة، ويُستخدم كثيرًا لاختبار تطبيقات Laravel آليًا. ماذا تختبر، مثال عملي، وأخطاء شائعة.",
+    "shortDefinition": "Pest إطار اختبار مفتوح المصدر للغة PHP، يصف نفسه بأنه «إطار اختبار PHP الأنيق». تستخدمه فرق Laravel لكتابة اختبارات آلية قصيرة تعمل مع كل تغيير وتثبت أن الميزات ما زالت تعمل.",
+    "body": "<p>الاختبارات الآلية شيفرة تتحقق من شيفرة أخرى: تنشئ بيانات، وتستدعي التطبيق، وتتأكد من النتيجة، في ثوانٍ ومع كل تغيير. ويقدّم Pest لمطوري PHP صياغة مختصرة لذلك عبر دوال <code>it()</code> و<code>test()</code>، وتأكيدات <code>expect()</code>، ومجموعات بيانات (datasets) لتكرار الاختبار بمدخلات مختلفة. يمكن اختيار Pest عند إنشاء مشروع Laravel جديد، وفي المشاريع القائمة تستمر اختبارات PHPUnit الحالية بالعمل تحت Pest، فيمكن الانتقال ملفًا بملف.</p>\n<h2>لماذا يهم الشركات في الخليج</h2>\n<p>أغلى الأخطاء في منتجات SaaS الخليجية نادرًا ما تكون في الشكل: تقريب خاطئ لضريبة القيمة المضافة في فاتورة، أو مستأجر يرى سجلات غيره، أو webhook دفع يُعالَج مرتين. وهذه بالضبط القواعد التي تحميها بضع عشرات من الاختبارات المركّزة، حتى لا يتحول نشر يوم الخميس إلى حادث يوم الأحد.</p>\n<h2>مثال</h2>\n<p>اختبار ينشئ مستأجرَين باستخدام factories، ويسجّل الدخول بمستخدم من الأول، ويطلب <code>/invoices</code>، ثم يتأكد أن فواتير المستأجر الأول فقط هي التي تعود. واختبار ثانٍ يستخدم dataset للتحقق من حساب الضريبة بنسب 0% و5% و15%. ويعمل الاثنان في GitHub Actions مع كل طلب دمج.</p>\n<h2>أخطاء شائعة</h2>\n<ul>\n<li>اختبار سلوك الإطار نفسه (أن Eloquent يحفظ النموذج) بدل اختبار قواعد عملك.</li>\n<li>عدم تثبيت الإصدار الرئيسي من Pest، فيسحب التثبيت الجديد إصدارًا بمتطلبات PHP مختلفة.</li>\n<li>كتابة اختبارات لا تعمل إلا على جهاز مطوّر واحد ولا تُشغَّل أبدًا في CI.</li>\n</ul>"
+  }
+}
