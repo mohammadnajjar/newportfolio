@@ -69,7 +69,7 @@ export default async function ServicesPage({ params }: PageProps) {
           '@id': `${appConfig.site.url}/#service`,
           name: `${appConfig.author.name} · ${appConfig.author.role}`,
           url: absoluteUrl(locale, 'services'),
-          image: `${appConfig.site.url}/og.png`,
+          image: `${appConfig.site.url}/og-card.png`,
           email: appConfig.contact.email,
           address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' },
           areaServed: [{ '@type': 'City', name: 'Dubai' }, { '@type': 'Country', name: 'United Arab Emirates' }],

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { appConfig } from '@/config/app.config'
 import { routing } from '@/lib/i18n/routing'
 
-const OG_IMAGE = { url: '/og.png', width: 1200, height: 630, alt: appConfig.site.name }
+const OG_IMAGE = { url: '/og-card.png', width: 1200, height: 630, alt: appConfig.site.name }
 
 /** Locale-aware path: '' or '/ar' prefix, always with a trailing slash. */
 export function localePath(locale: string, path: string): string {

@@ -57,7 +57,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     inLanguage: locale,
     url: postUrl,
     mainEntityOfPage: postUrl,
-    image: `${appConfig.site.url}/og.png`,
+    image: `${appConfig.site.url}/og-card.png`,
     ...(published ? { datePublished: published, dateModified: modified } : {}),
     ...(post.sources?.length ? { citation: post.sources.map(s => s.url) } : {}),
     author: personRef(),
