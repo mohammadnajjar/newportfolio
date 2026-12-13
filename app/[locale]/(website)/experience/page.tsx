@@ -242,10 +242,6 @@ export default async function ExperiencePage({ params }: PageProps) {
                 <span>{t('education.period')}</span>
               </div>
               <div className="exp-pill" style={{ marginTop: '1rem' }}>{t('education.gpa')}</div>
-
-              <h3 className="exp-info-title" style={{ marginTop: '1.75rem' }}>{t('education.masters.school')}</h3>
-              <p className="exp-info-sub">{t('education.masters.degree')}</p>
-              <div className="exp-pill" style={{ marginTop: '1rem' }}>{t('education.masters.status')}</div>
             </div>
 
             <div className="exp-info-card">

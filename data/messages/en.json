@@ -71,7 +71,7 @@
       "card1Desc": "production projects across 14 industries",
       "card2Label": "Currently",
       "card2Big": "Solution Architect",
-      "card2Desc": "@ Easy Data Group"
+      "card2Desc": "@ Easy Data Integration"
     },
     "stats": {
       "yearsLabel": "Years building",
@@ -1062,7 +1062,7 @@
       "eyebrow": "Experience",
       "title1": "Six years,",
       "title2": "one craft",
-      "desc": "Solution Architect at Easy Data Group with six years designing and delivering SaaS platforms, ERPs, CRMs and enterprise integrations. I take work from client discovery and pre-sales to architecture, hands-on engineering and production."
+      "desc": "Solution Architect at Easy Data Integration with six years designing and delivering SaaS platforms, ERPs, CRMs and enterprise integrations. I take work from client discovery and pre-sales to architecture, hands-on engineering and production."
     },
     "work": {
       "eyebrow": "Work experience",
@@ -1073,7 +1073,7 @@
     },
     "roles": [
       {
-        "company": "Easy Data Group",
+        "company": "Easy Data Integration",
         "location": "Dubai",
         "title": "Solution Architect",
         "type": "Full-time",
@@ -1235,12 +1235,7 @@
       "degree": "Bachelor of Information Technology, Major in Computer Science",
       "gpa": "GPA: 3.03 / 4.00",
       "location": "Aleppo, Syria",
-      "period": "10/2016 — 09/2022",
-      "masters": {
-        "school": "Syrian Virtual University",
-        "degree": "M.Sc. Web Science",
-        "status": "In progress"
-      }
+      "period": "10/2016 — 09/2022"
     },
     "languages": {
       "eyebrow": "Languages",
