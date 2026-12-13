@@ -81,7 +81,7 @@ const en: AboutCopy = {
     {
       id: 'where-does-he-work',
       q: 'Where does Mohammad Najjar work now?',
-      a: 'He is a Solution Architect at Easy Data Group in Dubai (2026 to present), where he designs enterprise solutions on UnifyApps, including direct-to-consumer commerce integrated with SAP S/4HANA, last-mile delivery, messaging and contact-centre systems.',
+      a: 'He is a Solution Architect at Easy Data Integration in Dubai (2026 to present), where he designs enterprise solutions on UnifyApps, including direct-to-consumer commerce integrated with SAP S/4HANA, last-mile delivery, messaging and contact-centre systems.',
       bullets: [
         'Before that: Lead Full-Stack Engineer and Team Lead at YS Lootah Tech, Dubai (06/2024 to 2026), managing an 11-person engineering team across Laravel, React, Flutter and QA.',
         'Earlier: Team Leader and Web Developer at Newline Information Technology & Marketing, Dubai (05/2023 to 06/2024).',
@@ -109,7 +109,7 @@ const en: AboutCopy = {
         'Shipped and maintained 50+ live websites end-to-end as a freelancer.',
         'Led the engineering of two production CRM platforms.',
         'Champion of SCPC 2019, Private Universities category.',
-        'Bachelor of Information Technology (Computer Science), Ittihad Private University; M.Sc. Web Science in progress at the Syrian Virtual University.',
+        'Bachelor of Information Technology (Computer Science), Ittihad Private University.',
         'Speaks Arabic (native) and English (fluent).',
       ],
     },
@@ -186,7 +186,7 @@ const ar: AboutCopy = {
     {
       id: 'where-does-he-work',
       q: 'أين يعمل محمد نجار حالياً؟',
-      a: 'يعمل مهندس حلول في Easy Data Group في دبي (من 2026 حتى الآن)، حيث يصمم حلولاً مؤسسية على UnifyApps، منها تجارة مباشرة للمستهلك متكاملة مع SAP S/4HANA والتوصيل للميل الأخير وأنظمة المراسلة ومراكز الاتصال.',
+      a: 'يعمل مهندس حلول في Easy Data Integration في دبي (من 2026 حتى الآن)، حيث يصمم حلولاً مؤسسية على UnifyApps، منها تجارة مباشرة للمستهلك متكاملة مع SAP S/4HANA والتوصيل للميل الأخير وأنظمة المراسلة ومراكز الاتصال.',
       bullets: [
         'قبل ذلك: مهندس برمجيات متكامل قائد وقائد فريق في YS Lootah Tech في دبي (06/2024 إلى 2026)، حيث أدار فريقاً هندسياً من 11 شخصاً عبر Laravel وReact وFlutter وQA.',
         'وقبلها: قائد فريق ومطور ويب في Newline لتقنية المعلومات والتسويق في دبي (05/2023 إلى 06/2024).',
@@ -214,7 +214,7 @@ const ar: AboutCopy = {
         'نفّذ وصان أكثر من 50 موقعاً حياً من البداية للنهاية في عمله الحر.',
         'قاد الهندسة الكاملة لمنصتي CRM إنتاجيتين.',
         'بطل SCPC 2019 في فئة الجامعات الخاصة.',
-        'بكالوريوس تقنية المعلومات (علوم الحاسوب) من جامعة الاتحاد الخاصة، وماجستير علوم الويب قيد الدراسة في الجامعة الافتراضية السورية.',
+        'بكالوريوس تقنية المعلومات (علوم الحاسوب) من جامعة الاتحاد الخاصة.',
         'يتحدث العربية (اللغة الأم) والإنجليزية (بطلاقة).',
       ],
     },

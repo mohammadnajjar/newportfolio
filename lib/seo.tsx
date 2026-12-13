@@ -99,7 +99,7 @@ export function personJsonLd() {
     jobTitle: appConfig.author.role,
     knowsAbout: ['Solution Architecture', 'Enterprise Integration', 'SAP S/4HANA Integration', 'UnifyApps', 'AI Agents', 'Laravel', 'Multi-tenant SaaS', 'ZATCA E-Invoicing', 'UAE E-Invoicing', 'ERP', 'CRM', 'Flutter', 'React'],
     knowsLanguage: ['ar', 'en'],
-    worksFor: { '@type': 'Organization', name: 'Easy Data Group' },
+    worksFor: { '@type': 'Organization', name: 'Easy Data Integration' },
     homeLocation: { '@type': 'Place', name: 'Dubai, United Arab Emirates' },
     url: `${appConfig.site.url}/`,
     image: `${appConfig.site.url}/avatar.png`,
