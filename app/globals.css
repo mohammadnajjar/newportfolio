@@ -4946,3 +4946,13 @@ html[dir="rtl"] .post-toc a { padding: 7px 14px 7px 0; }
   .start-steps { grid-template-columns: 1fr; }
   .services-grid.services-grid-4 { grid-template-columns: 1fr; }
 }
+
+/* Tech logos sit on a light disc so dark marks stay visible when the chip turns dark on hover. */
+.tech-item-logo {
+  width: 30px;
+  height: 30px;
+  justify-content: center;
+  border-radius: 999px;
+  background: #fbf9f4;
+}
+.tech-item-logo img { width: 18px; height: 18px; object-fit: contain; }

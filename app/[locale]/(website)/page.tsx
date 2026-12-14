@@ -1,3 +1,4 @@
+import { appConfig } from '@/config/app.config'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Browser, Buildings, DeviceMobile, TreeStructure } from '@phosphor-icons/react/dist/ssr'
 import { Link } from '@/lib/i18n/navigation'
@@ -97,9 +98,9 @@ export default async function HomePage({ params }: Props) {
               </h1>
               <p>{t('hero.description')}</p>
               <div className="hero-cta-group">
-                <Link href="/#contact" className="btn-big">
+                <a href={appConfig.contact.cal} target="_blank" rel="noopener noreferrer" className="btn-big">
                   {t('hero.ctaPrimary')} <span className="arrow">↗</span>
-                </Link>
+                </a>
                 <Link href="/work" className="btn-ghost">
                   {t('hero.ctaSecondary')}
                 </Link>
