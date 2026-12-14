@@ -1,0 +1,202 @@
+{
+  "slug": "claude-widgets-tutorial-phone-home-screen",
+  "status": "published",
+  "date": "2026-12-14",
+  "readMinutes": 7,
+  "tone": "tone-lime",
+  "filterTags": [
+    "tutorials",
+    "ai",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "claude widgets",
+    "ar": "شرح Claude widgets"
+  },
+  "sources": [
+    {
+      "title": "Claude: Make your own phone widgets with Claude",
+      "url": "https://claude.com/resources/articles/make-widgets"
+    },
+    {
+      "title": "Claude Help Center: widgets on iOS",
+      "url": "https://support.claude.com/en/articles/18999074"
+    },
+    {
+      "title": "Claude Help Center: widgets on Android",
+      "url": "https://support.claude.com/en/articles/18999073"
+    },
+    {
+      "title": "Claude Help Center: custom connectors using remote MCP",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
+    }
+  ],
+  "basedOn": [
+    "Anthropic's widget announcement and Help Center articles for iOS and Android, opened 2026-12-14 (feature is in beta, launched that day; no hands-on testing is claimed)",
+    "Mohammad's general integration and AI agent design practice: single source of truth, read-only first, explicit business rules",
+    "Existing site posts on MCP servers and AI agent authority limits",
+    "The sample orders sheet and prompts are written fresh for this tutorial"
+  ],
+  "en": {
+    "title": "Claude widgets tutorial: build a phone widget step by step",
+    "excerpt": "Build a Home Screen widget with Claude that shows late orders from one sheet. Prompts, permissions, limits, and the rules I would set for a Gulf team.",
+    "metaDescription": "Claude widgets tutorial: build a phone widget for late orders step by step, with prompts, permissions, limits and rules for Gulf teams.",
+    "category": "Tutorial",
+    "thumbLabel": "Claude widgets",
+    "tags": [
+      "Claude",
+      "AI",
+      "Widgets",
+      "Connectors",
+      "Gulf"
+    ],
+    "lead": "Claude widgets are Home Screen widgets you describe in chat. Claude builds them, they can read one connected app, and they refresh in the background. Start with one question, one data source and a read-only design. You need a Pro, Max or Ultra plan and iOS 26.4 or Android 12.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "What you will build"
+      },
+      {
+        "id": "prerequisites",
+        "label": "Prerequisites"
+      },
+      {
+        "id": "step-1-question",
+        "label": "Step 1: Pick one question"
+      },
+      {
+        "id": "step-2-data",
+        "label": "Step 2: Prepare one data source"
+      },
+      {
+        "id": "step-3-prompt",
+        "label": "Step 3: Write the prompt"
+      },
+      {
+        "id": "step-4-add",
+        "label": "Step 4: Allow access and add it"
+      },
+      {
+        "id": "step-5-test",
+        "label": "Step 5: Test it against the source"
+      },
+      {
+        "id": "step-6-team",
+        "label": "Step 6: Set the team rules"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      },
+      {
+        "id": "next-steps",
+        "label": "Next steps"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">What you will build</h2><p>A Home Screen widget that answers one question a business owner asks ten times a day: which orders are late? It reads a spreadsheet, counts the late orders, lists them by city and changes nothing. It is written against <a href=\"https://claude.com/resources/articles/make-widgets\">Anthropic's widget announcement</a> and the Help Center pages as they read on 14 December 2026.</p><p>That is also the launch date, and the feature is in beta. Nobody has months of experience with it, me included. What follows comes from the documentation and from how I design anything that reads business data. Treat the prompts as starting points and check the result on your own phone.</p><h2 id=\"prerequisites\">Prerequisites</h2><ul><li>A Claude Pro, Max or Ultra plan. Team and Enterprise are not listed for widgets.</li><li>The latest Claude app on an iPhone or iPad with <a href=\"https://support.claude.com/en/articles/18999074\">iOS or iPadOS 26.4 or later</a>, or on a phone with <a href=\"https://support.claude.com/en/articles/18999073\">Android 12 or later and Android System WebView 140 or later</a>.</li><li>A spreadsheet in an app you can connect to Claude. The Android page confirms that Google Sheets works.</li><li>A normal chat. Widgets cannot be created in incognito chats.</li><li>No coding knowledge.</li></ul><h2 id=\"step-1-question\">Step 1: Pick one question</h2><p>A widget is a glance, not a dashboard. If you cannot say its question in one sentence, you will get a crowded card that nobody reads. These are the ones I would consider for a Gulf business:</p><table><thead><tr><th>Who</th><th>Question</th><th>Source</th></tr></thead><tbody><tr><td>Store owner</td><td>Which orders are late today?</td><td>Orders sheet</td></tr><tr><td>Operations manager</td><td>Which deliveries in Riyadh or Dubai have no driver?</td><td>Dispatch sheet</td></tr><tr><td>Founder</td><td>What is left before launch?</td><td>Task app</td></tr><tr><td>Engineer on an e-invoicing project</td><td>How many invoices were rejected and not yet fixed?</td><td>Status export without customer data</td></tr><tr><td>Sales lead</td><td>What do I need to know before the next meeting?</td><td>Calendar</td></tr></tbody></table><p>How to check: read your question to a colleague. If they ask \"late compared to what?\", write that rule down now. You will need it in step 3.</p><h2 id=\"step-2-data\">Step 2: Prepare one data source</h2><p><a href=\"https://support.claude.com/en/articles/18999074\">Each widget can use one connected app</a>. This shapes the design. If your orders are in the store, your delivery status is with the courier and your payments are in the ERP, do not ask the widget to join them. Join them upstream, into one sheet or one view. A scheduled task can combine content from more than one app, but for a first widget I would keep the joining where you can see it.</p><p>Create a sheet called <code>orders-widget</code> with this sample data:</p><pre><code class=\"language-csv\">order_id,city,status,amount_aed,promised_date,updated_at\nA-1001,Dubai,delivered,240,2026-12-12,2026-12-12 16:10\nA-1002,Sharjah,out_for_delivery,180,2026-12-13,2026-12-14 09:05\nA-1003,Abu Dhabi,preparing,520,2026-12-14,2026-12-14 08:30\nA-1004,Dubai,preparing,95,2026-12-12,2026-12-13 11:45</code></pre><p>Note what is missing: customer names, phone numbers and addresses. A Home Screen is visible to whoever stands next to you. Keep the sheet to what the question needs.</p><p>Then connect the app that holds the sheet to Claude. How to check: in a chat, ask Claude to read <code>orders-widget</code> and list the rows. If it cannot do that in chat, do not move on to the widget.</p><h2 id=\"step-3-prompt\">Step 3: Write the prompt</h2><p>Write it like a small specification: source, rule, layout, empty state and what the widget must not do.</p><pre><code class=\"language-text\">Make me a Home Screen widget from my sheet \"orders-widget\".\nLate order: promised_date is before today (Asia/Dubai) and status is not \"delivered\".\nShow: the number of late orders in large type, then up to 4 of them,\noldest first, with order_id, city and status.\nShow the latest updated_at value as \"Data as of\".\nIf nothing is late, say \"No late orders\".\nIf the sheet cannot be read, say so. Never show zero in that case.\nRead only: do not edit the sheet or send anything.\nDo not ask Claude on each refresh, only when I tap a button.</code></pre><p>For an Arabic-speaking team, ask for Arabic explicitly and check the right-to-left layout yourself. I found no promise about it in the pages I opened.</p><pre><code class=\"language-text\">أنشئ لي ويدجت للشاشة الرئيسية من ملف \"orders-widget\".\nالطلب المتأخر: promised_date قبل تاريخ اليوم (Asia/Dubai) وحالته ليست \"delivered\".\nاعرض عدد الطلبات المتأخرة بخط كبير، ثم أقدم 4 منها: رقم الطلب والمدينة والحالة.\nاعرض أحدث قيمة في updated_at بعنوان \"البيانات حتى\".\nإذا لم يوجد تأخير فاكتب \"لا توجد طلبات متأخرة\".\nإذا تعذرت قراءة الملف فاذكر ذلك، ولا تعرض صفراً.\nللقراءة فقط: لا تعدل الملف ولا ترسل شيئاً.\nالواجهة بالعربية من اليمين إلى اليسار.</code></pre><p>The two lines I would never drop are the failure state and \"read only\". A widget that shows 0 because it lost access is worse than no widget. How to check: the preview should show late orders and a data timestamp.</p><h2 id=\"step-4-add\">Step 4: Allow access and add it</h2><p>A widget that uses a connected app, your location, Claude or an outside website waits until you approve it. Read the permission sheet. If it says the widget can read and make changes, remember that a button in the widget may edit the app, even if your prompt said read only. The prompt is a request, the permission is the boundary.</p><p>On iPhone, <a href=\"https://support.claude.com/en/articles/18999074\">open the Claude app once</a>, then:</p><ol><li>Touch and hold the Home Screen and tap Edit.</li><li>Tap Add Widget, choose Claude and pick a size.</li><li>Tap Choose on the widget and select yours.</li></ol><p>On Android, <a href=\"https://support.claude.com/en/articles/18999073\">tap \"Add to home screen\" from the chat</a>, or touch and hold the Home Screen, tap Widgets and find Claude. Android also lets you scroll lists, type into the widget and match your wallpaper.</p><p>How to check: the widget on the Home Screen shows the same rows as the preview.</p><h2 id=\"step-5-test\">Step 5: Test it against the source</h2><p>Do not trust a number because it looks tidy. With the sample data on 14 December, A-1002 and A-1004 are late. A-1003 is due today, so it is not. The widget must say 2.</p><ol><li>Change A-1004 to <code>delivered</code>.</li><li>Wait. Updates usually arrive every 15 to 60 minutes, and the phone's system controls the timing.</li><li>Confirm the count drops to 1 and the \"Data as of\" value makes sense. Change <code>updated_at</code> in the same edit.</li><li>Rename the sheet for a moment and confirm you get an error message, not a zero. Rename it back.</li></ol><p>To fix something, ask in the original chat: \"A-1003 is counted as late but it is due today. Compare dates only, in Asia/Dubai.\" Some changes need your approval in the app.</p><h2 id=\"step-6-team\">Step 6: Set the team rules</h2><p><a href=\"https://claude.com/resources/articles/make-widgets\">You cannot share a widget yet</a>. For a team, that means each person builds their own on their own eligible plan. Share the prompt and the sheet, not the widget, and keep the prompt in the same place as your other operating procedures.</p><p>Know the limits before people depend on it:</p><ul><li>Creating widgets and their requests to Claude count toward plan limits, even with the app closed. Past the limit they use usage credits if you have turned them on.</li><li>Each widget can ask Claude 30 times per day per device. A 15 minute cycle is 96 refreshes a day, so a design that calls Claude on every refresh will not fit.</li><li>If you do not open the app for about seven days, updates pause.</li><li>Zapier, Square, Amazon Selling Partner, most finance, health and fitness apps, and sites that need an API key are unsupported (<a href=\"https://support.claude.com/en/articles/18999073\">Android list</a>).</li><li>Data typed into a widget stays on that device. It does not sync and is not backed up, so it is never your system of record.</li><li>A scheduled task keeps running after you remove the widget from the screen. Delete it under Scheduled.</li></ul><p>My rule would be simple: a widget informs, a system alerts. The Android page says timers and reminders do not send notifications. A rejected invoice or a failed payment webhook belongs in monitoring with a named owner, not on somebody's Home Screen.</p><h2 id=\"common-mistakes\">Common mistakes</h2><ul><li><strong>Pointing it at the ERP API with a key.</strong> Sites that need a key are unsupported. Export a narrow view, or add your own connector. A <a href=\"https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp\">custom connector</a> is a remote MCP server that must be reachable over public HTTPS on port 443, so treat it as a public service: authentication, read-only tools, no extra fields. My <a href=\"/blog/mcp-server-tutorial-typescript/\">MCP server tutorial</a> covers the basics of building one.</li><li><strong>\"Can't reach\" on your own connector.</strong> The iOS page suggests giving it a short, plain name and trying again.</li><li><strong>Claude is missing from Add Widget on iPhone.</strong> The iOS page says to turn off Face ID or Touch ID locking for the Claude app. Missing widgets can also mean iOS or the app needs an update.</li><li><strong>Stale numbers on Android.</strong> With Battery Saver on, widgets update only when you tap them or open Claude.</li><li><strong>Sensitive values on a locked iPhone.</strong> Claude tries to mark money, health and messages as private, and it can miss some. Leave them out of the source.</li></ul><h2 id=\"next-steps\">Next steps</h2><p>Run one widget for a week before you build a second. If the team starts asking it to approve refunds or change orders, you are designing an agent, and I wrote about <a href=\"/blog/ai-agents-business-gcc-where-authority-stops/\">where its authority should stop</a>. If the hard part is getting clean data out of your ERP and store into one view, that is integration work: see my <a href=\"/services/\">services</a>.</p>",
+    "faq": [
+      {
+        "q": "Which plans and phones support Claude widgets?",
+        "a": "They are in beta on Pro, Max and Ultra plans. You need the latest Claude app with iOS or iPadOS 26.4 or later, or Android 12 or later with Android System WebView 140 or later."
+      },
+      {
+        "q": "Can a Claude widget connect to my ERP?",
+        "a": "Each widget can use one connected app, and sites that require an API key are unsupported. The practical routes are a narrow export to a supported app, or your own custom connector exposing read-only data."
+      },
+      {
+        "q": "How often does a Claude widget refresh?",
+        "a": "Usually every 15 to 60 minutes, with timing controlled partly by the phone. It can pause after about seven days without opening the app, so it is not suitable for real-time alerts."
+      },
+      {
+        "q": "Can I share a Claude widget with my team?",
+        "a": "No, not at the moment. Share the prompt and the data source, and let each person build their own widget on their own eligible plan."
+      },
+      {
+        "q": "Do Claude widgets use up my usage limits?",
+        "a": "Yes. Creating them and their requests to Claude count toward your plan, even when the app is closed. Past the limit they can draw on usage credits if you enabled them."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح Claude widgets خطوة بخطوة: ويدجت على شاشة هاتفك للطلبات المتأخرة",
+    "excerpt": "ابنِ مع Claude ويدجت للشاشة الرئيسية يعرض الطلبات المتأخرة من ملف واحد، مع الأوامر والصلاحيات والقيود وقواعد الاستخدام لفرق الخليج.",
+    "metaDescription": "شرح Claude widgets خطوة بخطوة: ويدجت للطلبات المتأخرة مع الأوامر الجاهزة والصلاحيات والقيود وقواعد الفريق.",
+    "category": "شرح",
+    "thumbLabel": "Claude widgets",
+    "tags": [
+      "Claude",
+      "الذكاء الاصطناعي",
+      "Widgets",
+      "Connectors",
+      "الخليج"
+    ],
+    "lead": "شرح Claude widgets باختصار: تصف الويدجت في المحادثة فيبنيه Claude، ويمكنه قراءة تطبيق واحد متصل ويتحدث في الخلفية. ابدأ بسؤال واحد ومصدر بيانات واحد وتصميم للقراءة فقط. تحتاج إلى اشتراك Pro أو Max أو Ultra، ونظام iOS 26.4 أو Android 12.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "ماذا سنبني"
+      },
+      {
+        "id": "prerequisites",
+        "label": "المتطلبات"
+      },
+      {
+        "id": "step-1-question",
+        "label": "الخطوة ١: اختر سؤالاً واحداً"
+      },
+      {
+        "id": "step-2-data",
+        "label": "الخطوة ٢: جهّز مصدر بيانات واحداً"
+      },
+      {
+        "id": "step-3-prompt",
+        "label": "الخطوة ٣: اكتب الأمر"
+      },
+      {
+        "id": "step-4-add",
+        "label": "الخطوة ٤: امنح الصلاحية وأضف الويدجت"
+      },
+      {
+        "id": "step-5-test",
+        "label": "الخطوة ٥: اختبره مقابل المصدر"
+      },
+      {
+        "id": "step-6-team",
+        "label": "الخطوة ٦: ضع قواعد الفريق"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      },
+      {
+        "id": "next-steps",
+        "label": "الخطوات التالية"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">ماذا سنبني</h2><p>ويدجت (widget) على الشاشة الرئيسية يجيب عن سؤال يطرحه صاحب العمل مرات كثيرة في اليوم: ما الطلبات المتأخرة؟ يقرأ ملف جداول، ويعدّ المتأخر منها، ويعرضه مع المدينة، ولا يغيّر شيئاً. اعتمدت في كتابته على <a href=\"https://claude.com/resources/articles/make-widgets\">إعلان Anthropic عن الميزة</a> وصفحات مركز المساعدة كما كانت في 14 ديسمبر 2026.</p><p>هذا هو يوم الإطلاق نفسه، والميزة ما زالت في مرحلة beta. لا أحد يملك خبرة أشهر معها، وأنا منهم. ما ستقرأه مبني على التوثيق وعلى الطريقة التي أصمم بها أي شيء يقرأ بيانات الشركة. اعتبر الأوامر نقطة بداية، وتحقق من النتيجة على هاتفك.</p><h2 id=\"prerequisites\">المتطلبات</h2><ul><li>اشتراك Claude من فئة Pro أو Max أو Ultra. خطط Team وEnterprise غير مذكورة ضمن الخطط التي تدعم الويدجت.</li><li>أحدث إصدار من تطبيق Claude على iPhone أو iPad بنظام <a href=\"https://support.claude.com/en/articles/18999074\">iOS أو iPadOS 26.4 فأحدث</a>، أو على هاتف بنظام <a href=\"https://support.claude.com/en/articles/18999073\">Android 12 فأحدث مع Android System WebView 140 فأحدث</a>.</li><li>ملف جداول في تطبيق يمكنك ربطه مع Claude. صفحة Android تؤكد أن Google Sheets يعمل.</li><li>محادثة عادية، فلا يمكن إنشاء ويدجت من محادثة incognito.</li><li>لا تحتاج إلى معرفة بالبرمجة.</li></ul><h2 id=\"step-1-question\">الخطوة ١: اختر سؤالاً واحداً</h2><p>الويدجت نظرة سريعة وليس لوحة تحكم. إن لم تستطع صياغة سؤاله في جملة واحدة فستحصل على بطاقة مزدحمة لا يقرؤها أحد. هذه أمثلة أراها تستحق التجربة في شركة خليجية:</p><table><thead><tr><th>المستخدم</th><th>السؤال</th><th>المصدر</th></tr></thead><tbody><tr><td>صاحب متجر</td><td>ما الطلبات المتأخرة اليوم؟</td><td>ملف الطلبات</td></tr><tr><td>مدير العمليات</td><td>أي شحنات في الرياض أو دبي بلا سائق؟</td><td>ملف التوزيع</td></tr><tr><td>مؤسس شركة</td><td>ما الذي تبقى قبل الإطلاق؟</td><td>تطبيق المهام</td></tr><tr><td>مهندس في مشروع الفوترة الإلكترونية (e-invoicing)</td><td>كم فاتورة رُفضت ولم تُعالج بعد؟</td><td>تصدير للحالات دون بيانات العملاء</td></tr><tr><td>مسؤول المبيعات</td><td>ماذا يجب أن أعرف قبل الاجتماع القادم؟</td><td>التقويم</td></tr></tbody></table><p>طريقة التحقق: اقرأ السؤال على زميلك. إن سألك \"متأخر بالنسبة إلى ماذا؟\" فاكتب القاعدة الآن، لأنك ستحتاجها في الخطوة الثالثة.</p><h2 id=\"step-2-data\">الخطوة ٢: جهّز مصدر بيانات واحداً</h2><p><a href=\"https://support.claude.com/en/articles/18999074\">كل ويدجت يستخدم تطبيقاً متصلاً واحداً</a>. هذا يحدد التصميم. إن كانت الطلبات في المتجر، وحالة التوصيل عند شركة الشحن، والمدفوعات في ERP، فلا تطلب من الويدجت أن يجمعها. اجمعها قبل ذلك في ملف واحد أو view واحد. تستطيع مهمة مجدولة (scheduled task) أن تجمع من أكثر من تطبيق، لكني في أول ويدجت أفضّل أن يبقى الجمع في مكان تراه بعينك.</p><p>أنشئ ملفاً باسم <code>orders-widget</code> بهذه البيانات التجريبية:</p><pre><code class=\"language-csv\">order_id,city,status,amount_aed,promised_date,updated_at\nA-1001,Dubai,delivered,240,2026-12-12,2026-12-12 16:10\nA-1002,Sharjah,out_for_delivery,180,2026-12-13,2026-12-14 09:05\nA-1003,Abu Dhabi,preparing,520,2026-12-14,2026-12-14 08:30\nA-1004,Dubai,preparing,95,2026-12-12,2026-12-13 11:45</code></pre><p>لاحظ ما ليس في الملف: أسماء العملاء وأرقامهم وعناوينهم. الشاشة الرئيسية يراها من يقف بجانبك، فاكتفِ بما يحتاجه السؤال.</p><p>ثم اربط التطبيق الذي يحوي الملف مع Claude. طريقة التحقق: اطلب من Claude في محادثة أن يقرأ <code>orders-widget</code> ويعرض الصفوف. إن لم ينجح في المحادثة فلا تنتقل إلى الويدجت.</p><h2 id=\"step-3-prompt\">الخطوة ٣: اكتب الأمر</h2><p>اكتبه كمواصفة صغيرة: المصدر، والقاعدة، والشكل، وحالة الفراغ، وما يُمنع على الويدجت فعله.</p><pre><code class=\"language-text\">Make me a Home Screen widget from my sheet \"orders-widget\".\nLate order: promised_date is before today (Asia/Dubai) and status is not \"delivered\".\nShow: the number of late orders in large type, then up to 4 of them,\noldest first, with order_id, city and status.\nShow the latest updated_at value as \"Data as of\".\nIf nothing is late, say \"No late orders\".\nIf the sheet cannot be read, say so. Never show zero in that case.\nRead only: do not edit the sheet or send anything.\nDo not ask Claude on each refresh, only when I tap a button.</code></pre><p>إن كان فريقك يعمل بالعربية فاطلبها صراحة، وتحقق بنفسك من اتجاه الواجهة من اليمين إلى اليسار، فلم أجد في الصفحات التي فتحتها وعداً بذلك.</p><pre><code class=\"language-text\">أنشئ لي ويدجت للشاشة الرئيسية من ملف \"orders-widget\".\nالطلب المتأخر: promised_date قبل تاريخ اليوم (Asia/Dubai) وحالته ليست \"delivered\".\nاعرض عدد الطلبات المتأخرة بخط كبير، ثم أقدم 4 منها: رقم الطلب والمدينة والحالة.\nاعرض أحدث قيمة في updated_at بعنوان \"البيانات حتى\".\nإذا لم يوجد تأخير فاكتب \"لا توجد طلبات متأخرة\".\nإذا تعذرت قراءة الملف فاذكر ذلك، ولا تعرض صفراً.\nللقراءة فقط: لا تعدل الملف ولا ترسل شيئاً.\nالواجهة بالعربية من اليمين إلى اليسار.</code></pre><p>سطران لا أحذفهما أبداً: حالة الفشل، و\"للقراءة فقط\". ويدجت يعرض صفراً لأنه فقد الوصول أسوأ من عدم وجوده. طريقة التحقق: تعرض المعاينة الطلبات المتأخرة ووقت البيانات.</p><h2 id=\"step-4-add\">الخطوة ٤: امنح الصلاحية وأضف الويدجت</h2><p>الويدجت الذي يستخدم تطبيقاً متصلاً أو موقعك أو Claude أو موقعاً خارجياً ينتظر موافقتك. اقرأ شاشة الصلاحيات. إن ذكرت أنه يستطيع القراءة والتعديل، فقد يعدّل زر داخل الويدجت في التطبيق حتى لو طلبت في الأمر القراءة فقط. الأمر طلب، أما الصلاحية فهي الحد الفعلي.</p><p>على iPhone، <a href=\"https://support.claude.com/en/articles/18999074\">افتح تطبيق Claude مرة واحدة</a> ثم:</p><ol><li>اضغط مطولاً على الشاشة الرئيسية واختر Edit.</li><li>اختر Add Widget ثم Claude وحدد الحجم.</li><li>اضغط Choose على الويدجت واختر ما أنشأته.</li></ol><p>على Android، <a href=\"https://support.claude.com/en/articles/18999073\">اضغط \"Add to home screen\" من المحادثة</a>، أو اضغط مطولاً على الشاشة الرئيسية واختر Widgets ثم Claude. ويتيح Android كذلك التمرير داخل القوائم والكتابة في الويدجت ومطابقة ألوانه مع الخلفية.</p><p>طريقة التحقق: يعرض الويدجت على الشاشة الصفوف نفسها التي ظهرت في المعاينة.</p><h2 id=\"step-5-test\">الخطوة ٥: اختبره مقابل المصدر</h2><p>لا تثق برقم لأنه يبدو مرتباً. بالبيانات التجريبية وبتاريخ 14 ديسمبر يكون الطلبان A-1002 وA-1004 متأخرين. أما A-1003 فموعده اليوم وليس متأخراً. يجب أن يعرض الويدجت 2.</p><ol><li>غيّر حالة A-1004 إلى <code>delivered</code>.</li><li>انتظر. يصل التحديث عادة كل 15-60 دقيقة، ونظام الهاتف يتحكم في التوقيت.</li><li>تأكد أن العدد صار 1 وأن قيمة \"البيانات حتى\" منطقية، وعدّل <code>updated_at</code> في التغيير نفسه.</li><li>غيّر اسم الملف مؤقتاً وتأكد أنك ترى رسالة خطأ لا صفراً، ثم أعد الاسم.</li></ol><p>للتصحيح اكتب في المحادثة الأصلية: \"الطلب A-1003 محسوب متأخراً وموعده اليوم. قارن التواريخ فقط بتوقيت Asia/Dubai\". بعض التغييرات تحتاج إلى موافقتك داخل التطبيق.</p><h2 id=\"step-6-team\">الخطوة ٦: ضع قواعد الفريق</h2><p><a href=\"https://claude.com/resources/articles/make-widgets\">لا يمكن مشاركة الويدجت حالياً</a>. معنى ذلك للفريق أن كل شخص يبني نسخته على اشتراك مؤهل خاص به. شاركوا الأمر وملف البيانات لا الويدجت، واحفظوا الأمر مع إجراءات العمل الأخرى.</p><p>اعرف القيود قبل أن يعتمد الناس عليه:</p><ul><li>إنشاء الويدجت وطلباته إلى Claude تُحسب من حدود اشتراكك حتى والتطبيق مغلق، وبعد الحد تُستهلك usage credits إن كنت فعّلتها.</li><li>كل ويدجت يستطيع سؤال Claude 30 مرة في اليوم على الجهاز الواحد. دورة كل 15 دقيقة تعني 96 تحديثاً في اليوم، فالتصميم الذي يستدعي Claude مع كل تحديث لن يكفيه الحد.</li><li>إن لم تفتح التطبيق قرابة سبعة أيام تتوقف التحديثات.</li><li>لا يدعم Zapier وSquare وAmazon Selling Partner ومعظم تطبيقات المال والصحة واللياقة والمواقع التي تتطلب API key (<a href=\"https://support.claude.com/en/articles/18999073\">قائمة Android</a>).</li><li>ما تكتبه داخل الويدجت يبقى على ذلك الجهاز، لا يتزامن ولا يدخل في النسخ الاحتياطي، فلا تجعله سجلك الرسمي.</li><li>المهمة المجدولة تستمر بعد إزالة الويدجت من الشاشة. احذفها من Scheduled.</li></ul><p>قاعدتي بسيطة: الويدجت يُعلم، والنظام يُنبّه. صفحة Android تذكر أن المؤقتات والتذكيرات لا ترسل إشعارات. الفاتورة المرفوضة أو webhook الدفع الفاشل مكانهما المراقبة مع مسؤول محدد، لا شاشة هاتف أحدهم.</p><h2 id=\"common-mistakes\">أخطاء شائعة</h2><ul><li><strong>توجيهه إلى API الخاص بـ ERP باستخدام key.</strong> المواقع التي تتطلب مفتاحاً غير مدعومة. صدّر view ضيقاً، أو أضف connector خاصاً بك. الـ <a href=\"https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp\">custom connector</a> هو remote MCP server يجب أن يصل إليه Claude عبر الإنترنت العام بـ HTTPS على المنفذ 443، فعامله كخدمة عامة: مصادقة، وأدوات للقراءة فقط، ودون حقول زائدة. في <a href=\"/ar/blog/mcp-server-tutorial-typescript/\">شرح MCP server</a> تجد أساسيات بنائه.</li><li><strong>رسالة \"Can't reach\" مع الـ connector الخاص بك.</strong> صفحة iOS تقترح إعطاءه اسماً قصيراً وبسيطاً ثم إعادة المحاولة.</li><li><strong>لا يظهر Claude في Add Widget على iPhone.</strong> صفحة iOS تنصح بإيقاف قفل Face ID أو Touch ID لتطبيق Claude. وقد يكون السبب أن iOS أو التطبيق يحتاج إلى تحديث.</li><li><strong>أرقام قديمة على Android.</strong> مع تفعيل Battery Saver لا يتحدث الويدجت إلا عند لمسه أو فتح Claude.</li><li><strong>قيم حساسة على iPhone مقفل.</strong> يحاول Claude إخفاء المال والصحة والرسائل، وقد يفوته بعضها. الأفضل ألا تضعها في المصدر أصلاً.</li></ul><h2 id=\"next-steps\">الخطوات التالية</h2><p>شغّل ويدجت واحداً أسبوعاً قبل أن تبني الثاني. إن بدأ الفريق يطلب منه اعتماد المرتجعات أو تعديل الطلبات فأنت تصمم AI agent، وقد كتبت عن <a href=\"/ar/blog/ai-agents-business-gcc-where-authority-stops/\">أين يجب أن تتوقف صلاحياته</a>. وإن كانت الصعوبة في إخراج بيانات نظيفة من ERP والمتجر إلى مكان واحد فهذا عمل تكامل، وتجده ضمن <a href=\"/ar/services/\">خدماتي</a>.</p>",
+    "faq": [
+      {
+        "q": "ما الخطط والهواتف التي تدعم Claude widgets؟",
+        "a": "الميزة في مرحلة beta على خطط Pro وMax وUltra. تحتاج إلى أحدث تطبيق Claude مع iOS أو iPadOS 26.4 فأحدث، أو Android 12 فأحدث مع Android System WebView 140 فأحدث."
+      },
+      {
+        "q": "هل يمكن ربط الويدجت مع نظام ERP؟",
+        "a": "كل ويدجت يستخدم تطبيقاً متصلاً واحداً، والمواقع التي تتطلب API key غير مدعومة. الطريقان العمليان: تصدير محدود إلى تطبيق مدعوم، أو custom connector خاص بك يعرض بيانات للقراءة فقط."
+      },
+      {
+        "q": "كل كم يتحدث الويدجت؟",
+        "a": "عادة كل 15-60 دقيقة، ويتحكم الهاتف جزئياً في التوقيت. وقد يتوقف التحديث بعد قرابة سبعة أيام دون فتح التطبيق، فلا يصلح للتنبيهات الفورية."
+      },
+      {
+        "q": "هل أستطيع مشاركة الويدجت مع فريقي؟",
+        "a": "ليس حالياً. شاركوا الأمر ومصدر البيانات، ويبني كل شخص الويدجت على اشتراكه المؤهل."
+      },
+      {
+        "q": "هل يستهلك الويدجت من حدود الاستخدام؟",
+        "a": "نعم. إنشاؤه وطلباته إلى Claude تُحسب من اشتراكك حتى والتطبيق مغلق، وبعد الحد قد تُستهلك usage credits إن فعّلتها."
+      }
+    ]
+  },
+  "image": "/blog/claude-widgets-tutorial-phone-home-screen.webp"
+}
