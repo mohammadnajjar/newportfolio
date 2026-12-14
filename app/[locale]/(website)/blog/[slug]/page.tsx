@@ -85,6 +85,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     <>
       <JsonLd data={[articleLd, breadcrumbLd]} />
       <SiteTicker items={`${t('tickerBy')} · ${post.category.toUpperCase()} | ${post.readTime.toUpperCase()} | ${t('tickerAuthor')}`} />
+      <div className="theme-ink">
       <SiteNav active="blog" />
 
       <header className="post-head">
@@ -196,7 +197,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                     <h3>{p.title}</h3>
                     <p>{p.excerpt}</p>
                     <div className="blog-read">
-                      Read — {p.readTime.replace(' read', '')} <span>→</span>
+                      Read · {p.readTime.replace(' read', '')} <span>→</span>
                     </div>
                   </div>
                 </Link>
@@ -205,6 +206,8 @@ export default async function BlogPostPage({ params }: PageProps) {
           </div>
         </section>
       )}
+
+      </div>
 
       <SiteFooter headline="talk" />
     </>

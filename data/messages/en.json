@@ -1,6 +1,6 @@
 {
   "site": {
-    "title": "Mohammad Najjar — Senior software engineer",
+    "title": "Mohammad Najjar | Senior software engineer",
     "tagline": "Notes from the build."
   },
   "nav": {
@@ -37,7 +37,11 @@
     "headlineContact2": "I'll reply.",
     "headlineDefault1": "Got a project",
     "headlineDefault2": "in mind?",
-    "github": "GitHub"
+    "github": "GitHub",
+    "groupWork": "Work",
+    "groupContent": "Writing & tools",
+    "backToTop": "Back to top",
+    "replyNote": "Dubai based, working with teams across the GCC. I reply within a few hours."
   },
   "common": {
     "readMore": "Read more",
@@ -55,7 +59,7 @@
     "metaDesc": "Solution Architect and Technical Lead in Dubai. 120+ production projects across SaaS, ERP, CRM and enterprise integrations for 14+ industries in the GCC.",
     "ticker": "SOLUTION ARCHITECT · TECH LEAD | 120+ SHIPPED PROJECTS | LARAVEL · .NET · REACT · NEXT.JS | DUBAI · GMT+4",
     "hero": {
-      "available": "Available for new projects · Q3 2026",
+      "available": "Available for new projects · Q1 2027",
       "monoCaption": "whoami",
       "monoComment": "// solution architect · tech lead · dubai",
       "title1": "I build",
@@ -111,7 +115,7 @@
         },
         {
           "title": "Fractional CTO",
-          "desc": "Need CTO-level thinking without full-time cost? 10–20 hours/week: architecture decisions, code reviews, hiring, roadmap planning, team mentoring.",
+          "desc": "Need CTO-level thinking without full-time cost? 10 - 20 hours/week: architecture decisions, code reviews, hiring, roadmap planning, team mentoring.",
           "priceLabel": "From",
           "price": "$2,000 / mo"
         },
@@ -130,7 +134,7 @@
       "desc": "Recent CRM, SaaS, insurance, education, IoT, and product work - shipped for real teams, with real operational pressure.",
       "seeAllTag": "All work",
       "seeAllTitle": "See all 120+ →",
-      "seeAllDesc": "Apps, websites, e-commerce — full portfolio."
+      "seeAllDesc": "Apps, websites, e-commerce, full portfolio."
     },
     "skills": {
       "eyebrow": "Skills",
@@ -159,18 +163,18 @@
         },
         {
           "t": "Proposal & Plan",
-          "d": "Within 48 hours: stack recommendation, timeline, itemized budget, deliverables. No vague promises — everything is specific and measurable.",
+          "d": "Within 48 hours: stack recommendation, timeline, itemized budget, deliverables. No vague promises, everything is specific and measurable.",
           "time": "48 hours"
         },
         {
           "t": "Design & Architecture",
           "d": "Wireframes, database schema, API contracts, UI mockups. Everything documented before a single line of code is written. You approve every step.",
-          "time": "1–2 weeks"
+          "time": "1 - 2 weeks"
         },
         {
           "t": "Weekly Sprints",
           "d": "Live demo every Friday. You see real progress, give feedback, and we adjust before changes become expensive. Maximum transparency.",
-          "time": "4–12 weeks"
+          "time": "4 - 12 weeks"
         },
         {
           "t": "Testing & Launch",
@@ -202,7 +206,7 @@
         },
         {
           "q": "Do you work with international clients?",
-          "a": "Yes — I'm in Dubai (GMT+4) but work with founders from Europe, the US, and across MENA. Async-friendly and on-call when needed."
+          "a": "Yes, I'm in Dubai (GMT+4) but work with founders from Europe, the US, and across MENA. Async-friendly and on-call when needed."
         },
         {
           "q": "What if my project changes mid-build?",
@@ -210,7 +214,7 @@
         },
         {
           "q": "Can you refer me if you're not the right fit?",
-          "a": "Absolutely. I have a small network of trusted designers and engineers I refer to. No commission — just trying to help you ship."
+          "a": "Absolutely. I have a small network of trusted designers and engineers I refer to. No commission, just trying to help you ship."
         }
       ]
     }
@@ -239,18 +243,18 @@
   "workPage": {
     "metaTitle": "Portfolio: 120+ SaaS, Web & App Projects",
     "metaDesc": "Selected work from 120+ shipped projects. SaaS, IoT, mobile apps, e-commerce, and corporate websites.",
-    "ticker": "SELECTED WORK · 2019 — 2026 | 120+ PROJECTS SHIPPED | DUBAI · MENA · WORLDWIDE | SAAS · ENTERPRISE · MOBILE · IOT",
+    "ticker": "SELECTED WORK · 2019 - 2026 | 120+ PROJECTS SHIPPED | DUBAI · MENA · WORLDWIDE | SAAS · ENTERPRISE · MOBILE · IOT",
     "header": {
       "eyebrow": "Selected work",
       "title1": "Real projects,",
       "title2": "real impact",
-      "desc": "A curated selection from 120+ shipped projects. SaaS platforms, enterprise systems, mobile apps, and IoT integrations — each one running in production, serving real users, delivering measurable results."
+      "desc": "A curated selection from 120+ shipped projects. SaaS platforms, enterprise systems, mobile apps, and IoT integrations, each one running in production, serving real users, delivering measurable results."
     },
     "featuredEyebrow": "Featured projects",
     "websitesEyebrow": "Websites & web projects",
     "websitesTitle1": "Every pixel,",
     "websitesTitle2": "solo",
-    "websitesDesc": "100+ websites designed and built end-to-end — solo. From concept and design to deployment and DNS.",
+    "websitesDesc": "100+ websites designed and built end-to-end, solo. From concept and design to deployment and DNS.",
     "moreWebsites": "+ More websites built solo",
     "viewCase": "View case study",
     "visitSite": "Visit site",
@@ -269,7 +273,7 @@
       "eyebrow": "What I offer",
       "title1": "Services built on",
       "title2": "real experience",
-      "desc": "No generic offerings. Every service below reflects work I've already delivered multiple times — refined until it became repeatable and reliable. Fixed pricing, clear deliverables, real accountability."
+      "desc": "No generic offerings. Every service below reflects work I've already delivered multiple times, refined until it became repeatable and reliable. Fixed pricing, clear deliverables, real accountability."
     },
     "items": [
       {
@@ -277,7 +281,7 @@
         "slug": "saas-mvp",
         "icon": "S",
         "title": "SaaS MVP in 6 weeks",
-        "desc": "From idea to production launch. My signature offer — the fastest way to validate a SaaS idea with real paying users.",
+        "desc": "From idea to production launch. My signature offer, the fastest way to validate a SaaS idea with real paying users.",
         "features": [
           "Laravel + React architecture",
           "Authentication, billing & admin dashboard",
@@ -292,7 +296,7 @@
         "slug": "enterprise-web",
         "icon": "E",
         "title": "Enterprise Web Application",
-        "desc": "Complex, multi-role platforms with custom workflows. Think UCOFY — 5 integrated apps, IoT tracking, real-time monitoring. Built for scale from day one.",
+        "desc": "Complex, multi-role platforms with custom workflows. Think UCOFY, 5 integrated apps, IoT tracking, real-time monitoring. Built for scale from day one.",
         "features": [
           "Multi-role access control from the start",
           "Reporting, audit log & data export",
@@ -337,7 +341,7 @@
         "slug": "fractional-cto",
         "icon": "C",
         "title": "Fractional CTO",
-        "desc": "Need CTO-level thinking without the full-time cost? 10–20 hours a week: architecture decisions, code reviews, hiring, roadmap, team mentoring.",
+        "desc": "Need CTO-level thinking without the full-time cost? 10 - 20 hours a week: architecture decisions, code reviews, hiring, roadmap, team mentoring.",
         "features": [
           "Architecture & tech stack decisions",
           "Hiring pipeline & technical interviews",
@@ -397,7 +401,7 @@
         "slug": "iot",
         "icon": "I",
         "title": "IoT & Real-time Systems",
-        "desc": "MQTT pipelines, real-time tracking, sensor data ingestion. The UCOFY platform ingests 58k IoT events/day. I've done this in production — not as a demo.",
+        "desc": "MQTT pipelines, real-time tracking, sensor data ingestion. The UCOFY platform ingests 58k IoT events/day. I've done this in production, not as a demo.",
         "features": [
           "MQTT broker + ingestion pipeline",
           "Real-time WebSocket dashboards",
@@ -427,7 +431,7 @@
         "slug": "admin-dashboard",
         "icon": "D",
         "title": "Admin Dashboard & Internal Tools",
-        "desc": "Custom dashboards that replace Excel sheets and chaos. HR, ops, finance, reporting — built for the team that actually uses them, not for the boardroom slide.",
+        "desc": "Custom dashboards that replace Excel sheets and chaos. HR, ops, finance, reporting, built for the team that actually uses them, not for the boardroom slide.",
         "features": [
           "Role-based access & permissions",
           "Real-time data views & exports",
@@ -457,7 +461,7 @@
         "slug": "wordpress",
         "icon": "WP",
         "title": "WordPress Development",
-        "desc": "Custom WordPress sites: corporate, blog, portfolio, multilingual. Custom theme from scratch or Elementor / ACF stack — your choice. Speed-optimized and SEO-ready.",
+        "desc": "Custom WordPress sites: corporate, blog, portfolio, multilingual. Custom theme from scratch or Elementor / ACF stack, your choice. Speed-optimized and SEO-ready.",
         "features": [
           "Custom theme or page builder",
           "WooCommerce store setup",
@@ -472,7 +476,7 @@
         "slug": "shopify",
         "icon": "SH",
         "title": "Shopify Store Build",
-        "desc": "Shopify stores from scratch or migrating an existing catalog. Custom theme, app integrations, checkout customization, and full launch — including DNS and email.",
+        "desc": "Shopify stores from scratch or migrating an existing catalog. Custom theme, app integrations, checkout customization, and full launch, including DNS and email.",
         "features": [
           "Custom Shopify theme (Liquid)",
           "Product import & catalog setup",
@@ -487,7 +491,7 @@
         "slug": "crm",
         "icon": "CR",
         "title": "CRM System Development",
-        "desc": "Custom CRMs that fit how your team actually works. I've built lead-generation CRMs and contract-management CRMs in production — not generic Salesforce wrappers.",
+        "desc": "Custom CRMs that fit how your team actually works. I've built lead-generation CRMs and contract-management CRMs in production, not generic Salesforce wrappers.",
         "features": [
           "Lead capture, scoring & assignment",
           "Pipeline stages & follow-up automation",
@@ -502,7 +506,7 @@
         "slug": "landing-pages",
         "icon": "L",
         "title": "High-Conversion Landing Pages",
-        "desc": "Built 40+ landing pages optimized for Google Ads — improved quality score, lower CPC, higher lead capture. Fast, clean, A/B-ready, conversion-focused copy.",
+        "desc": "Built 40+ landing pages optimized for Google Ads, improved quality score, lower CPC, higher lead capture. Fast, clean, A/B-ready, conversion-focused copy.",
         "features": [
           "Optimized for Google Ads quality score",
           "Sub-2s load on 4G mobile",
@@ -517,7 +521,7 @@
         "slug": "mentoring",
         "icon": "T",
         "title": "Engineering Team Mentoring",
-        "desc": "Lead an 11-person team in production. Train juniors. Coach ICPC contestants. If your team needs hands-on technical mentorship — code review, pair programming, growth — I've done it.",
+        "desc": "Lead an 11-person team in production. Train juniors. Coach ICPC contestants. If your team needs hands-on technical mentorship, code review, pair programming, growth, I've done it.",
         "features": [
           "Weekly 1-on-1s with each engineer",
           "Code review + architecture coaching",
@@ -532,7 +536,7 @@
         "slug": "seo",
         "icon": "SE",
         "title": "SEO & Multilingual Optimization",
-        "desc": "Get found in Arabic and English. Technical SEO, multilingual hreflang, schema, Core Web Vitals, on-page rewrite. Practical SEO — not a 60-page report nobody reads.",
+        "desc": "Get found in Arabic and English. Technical SEO, multilingual hreflang, schema, Core Web Vitals, on-page rewrite. Practical SEO, not a 60-page report nobody reads.",
         "features": [
           "Technical SEO audit + fixes",
           "Multilingual setup (AR / EN hreflang)",
@@ -550,7 +554,7 @@
       "eyebrow": "What's included",
       "title1": "Baked into every",
       "title2": "engagement.",
-      "desc": "Not a menu of optional add-ons. Whatever you hire me for, these are the defaults — no upsells, no surprise invoices. The ✓ / — pattern just shows where each item naturally applies.",
+      "desc": "Not a menu of optional add-ons. Whatever you hire me for, these are the defaults, no upsells, no surprise invoices. The ✓ /, pattern just shows where each item naturally applies.",
       "headerWhat": "What you get",
       "headerBuild": "Build",
       "headerBuildSub": "MVP · Web · E-comm",
@@ -564,7 +568,7 @@
         "Free NDA, signed before any code is shown",
         "Fixed price agreed up front (or monthly retainer for advisory)",
         "Weekly Friday demo of working software",
-        "Full source-code ownership — 100% yours, day one",
+        "Full source-code ownership, 100% yours, day one",
         "Deployed to your infrastructure, with handover docs",
         "30 days of free bug fixes after launch",
         "Written architecture / decision document",
@@ -585,7 +589,7 @@
         {
           "icon": "♻️",
           "title": "Sustainability & IoT",
-          "desc": "UCOFY — waste-tracking platform with MQTT sensor ingestion, weighbridge integration and regulatory reporting. 58k events a day, zero dropped.",
+          "desc": "UCOFY, waste-tracking platform with MQTT sensor ingestion, weighbridge integration and regulatory reporting. 58k events a day, zero dropped.",
           "proof": "UCOFY · 5 integrated apps"
         },
         {
@@ -615,7 +619,7 @@
         {
           "icon": "💸",
           "title": "FinTech & Payments",
-          "desc": "Stripe + local gateway integrations, Saudi payments (HyperPay, Tap, Tabby), refund flows, audit trails — built into SaaS and e-commerce.",
+          "desc": "Stripe + local gateway integrations, Saudi payments (HyperPay, Tap, Tabby), refund flows, audit trails, built into SaaS and e-commerce.",
           "proof": "Production billing · 3 PSPs"
         },
         {
@@ -636,13 +640,13 @@
       "eyebrow": "Stack",
       "title1": "The technology I",
       "title2": "trust.",
-      "desc": "No résumé-padding here — these are the tools I reach for daily, in production, on real client work. Boring, battle-tested, fast."
+      "desc": "No résumé-padding here, these are the tools I reach for daily, in production, on real client work. Boring, battle-tested, fast."
     },
     "megaCta": {
       "title1": "Not sure which",
       "title2": "one",
       "title3": "fits?",
-      "desc": "30-minute free call. Tell me the goal, the constraints and the deadline — I'll tell you honestly which service fits (or if none of them do).",
+      "desc": "30-minute free call. Tell me the goal, the constraints and the deadline, I'll tell you honestly which service fits (or if none of them do).",
       "ctaPrimary": "Book a discovery call",
       "ctaSecondary": "Or WhatsApp directly →",
       "note": "✓ Free 30-min call  ·  ✓ Free NDA on request  ·  ✓ Reply under 4h"
@@ -657,7 +661,7 @@
       "title1": "Simple,",
       "title2": "transparent",
       "title3": "process.",
-      "desc": "No surprises, no vague promises. Six clearly-defined stages from the first call to post-launch support. You see real progress every week, and you're always in control — of the scope, the schedule, and the code."
+      "desc": "No surprises, no vague promises. Six clearly-defined stages from the first call to post-launch support. You see real progress every week, and you're always in control, of the scope, the schedule, and the code."
     },
     "stages": [
       {
@@ -668,7 +672,7 @@
         "li": [
           "What problem does this solve, and for whom?",
           "What's your budget, and is it realistic for the scope?",
-          "What does success look like — in metrics, not adjectives?"
+          "What does success look like, in metrics, not adjectives?"
         ],
         "time": "30 min · Free"
       },
@@ -676,7 +680,7 @@
         "n": "02",
         "t": "Proposal & Plan",
         "sub": "Written, itemized, specific",
-        "p": "Within 48 hours of our call, you get a document — stack recommendation, timeline, itemized budget, and concrete deliverables. No vague promises, everything specific and measurable.",
+        "p": "Within 48 hours of our call, you get a document, stack recommendation, timeline, itemized budget, and concrete deliverables. No vague promises, everything specific and measurable.",
         "li": [
           "Architecture decisions (and why)",
           "Milestone-by-milestone timeline",
@@ -688,13 +692,13 @@
         "n": "03",
         "t": "Design & Architecture",
         "sub": "Paper before code",
-        "p": "Wireframes, database schema, API contracts, UI mockups — everything documented before a single line of production code is written. You approve every step.",
+        "p": "Wireframes, database schema, API contracts, UI mockups, everything documented before a single line of production code is written. You approve every step.",
         "li": [
           "Figma mockups for every screen",
           "Database schema & relationships",
           "API contract (OpenAPI spec)"
         ],
-        "time": "1–2 weeks"
+        "time": "1 - 2 weeks"
       },
       {
         "n": "04",
@@ -702,17 +706,17 @@
         "sub": "Build · Demo · Adjust",
         "p": "A live demo every Friday. You see real progress, give real feedback, and we adjust before small changes become expensive. Your staging environment is always reachable.",
         "li": [
-          "Friday demo call, 30–45 min",
+          "Friday demo call, 30 - 45 min",
           "Always-on staging environment",
           "Daily commits visible in your repo"
         ],
-        "time": "4–12 weeks"
+        "time": "4 - 12 weeks"
       },
       {
         "n": "05",
         "t": "Testing & Launch",
         "sub": "QA · Perf · Security",
-        "p": "Full QA pass, performance testing, security review, and deployment on your infrastructure — your servers or your cloud, not mine. Complete handover with written documentation.",
+        "p": "Full QA pass, performance testing, security review, and deployment on your infrastructure, your servers or your cloud, not mine. Complete handover with written documentation.",
         "li": [
           "Load & performance testing",
           "Security review (OWASP Top 10)",
@@ -724,7 +728,7 @@
         "n": "06",
         "t": "Post-Launch Support",
         "sub": "30 days free · Retainer optional",
-        "p": "30 days of free bug fixes — you shouldn't pay to fix my mistakes. Optional monthly retainer afterwards for ongoing features, security patches, and improvements.",
+        "p": "30 days of free bug fixes, you shouldn't pay to fix my mistakes. Optional monthly retainer afterwards for ongoing features, security patches, and improvements.",
         "li": [
           "30 days of bug fixes, free",
           "Optional retainer from $800 / mo",
@@ -751,7 +755,7 @@
         [
           "03",
           "Fixed price, flexible scope",
-          "The price you sign is the price you pay. If scope changes, we renegotiate openly — no silent overruns, no billed surprises."
+          "The price you sign is the price you pay. If scope changes, we renegotiate openly, no silent overruns, no billed surprises."
         ],
         [
           "04",
@@ -761,7 +765,7 @@
         [
           "05",
           "Honest over optimistic",
-          "If I don't know, I'll say so. If a deadline is at risk, you'll hear it early — not the day it slips."
+          "If I don't know, I'll say so. If a deadline is at risk, you'll hear it early, not the day it slips."
         ],
         [
           "06",
@@ -821,19 +825,19 @@
       "title1": "Ready when",
       "title2": "you",
       "title3": "are.",
-      "desc": "Start with the discovery call. 30 minutes, no pitch — just a conversation about what you're trying to build and whether I'm the right fit.",
+      "desc": "Start with the discovery call. 30 minutes, no pitch, just a conversation about what you're trying to build and whether I'm the right fit.",
       "cta": "Book the call"
     }
   },
   "faqPage": {
     "metaTitle": "Software Project FAQ: Pricing & Process",
-    "metaDesc": "Frequently asked questions about working together — availability, pricing, payment, IP, and support.",
+    "metaDesc": "Frequently asked questions about working together, availability, pricing, payment, IP, and support.",
     "ticker": "FAQ · ANSWERS BEFORE YOU ASK | AVAILABILITY · PRICING · IP · SUPPORT | EMAIL ME ANYTIME",
     "header": {
       "eyebrow": "Questions answered",
       "title1": "Frequently",
       "title2": "asked.",
-      "desc": "Everything clients typically ask before we start — availability, pricing, payments, IP ownership, support, working style. Honest answers, no marketing fluff. If something's missing, send me a note."
+      "desc": "Everything clients typically ask before we start, availability, pricing, payments, IP ownership, support, working style. Honest answers, no marketing fluff. If something's missing, send me a note."
     },
     "jumpTo": "Jump to",
     "groups": [
@@ -845,7 +849,7 @@
         "items": [
           {
             "q": "What's your current availability?",
-            "a": "I accept a maximum of 3 concurrent projects to protect quality. Typical project start is 1–2 weeks after contract signing. For urgent needs I offer a rush option with a 20% premium."
+            "a": "I accept a maximum of 3 concurrent projects to protect quality. Typical project start is 1 - 2 weeks after contract signing. For urgent needs I offer a rush option with a 20% premium."
           },
           {
             "q": "Do you work with international clients?",
@@ -853,15 +857,15 @@
           },
           {
             "q": "Do you work alone or with a team?",
-            "a": "For small-to-medium projects (under $10k): solo. For larger enterprise engagements I lead a hand-picked team of 2–5 trusted engineers under my direct supervision. You always deal with me as the primary contact."
+            "a": "For small-to-medium projects (under $10k): solo. For larger enterprise engagements I lead a hand-picked team of 2 - 5 trusted engineers under my direct supervision. You always deal with me as the primary contact."
           },
           {
             "q": "What if I only have a rough idea, not a spec?",
-            "a": "That's the norm, not the exception. The discovery call and proposal stage exist exactly for that — we turn your rough idea into a scoped, estimated, realistic plan. No need to write a spec to get started."
+            "a": "That's the norm, not the exception. The discovery call and proposal stage exist exactly for that, we turn your rough idea into a scoped, estimated, realistic plan. No need to write a spec to get started."
           },
           {
             "q": "Can you take over a project someone else started?",
-            "a": "Yes, but I require a paid technical audit first ($1,200, fixed). This protects us both — I can see what I'm inheriting, and you get a written report either way, even if we decide not to continue together."
+            "a": "Yes, but I require a paid technical audit first ($1,200, fixed). This protects us both, I can see what I'm inheriting, and you get a written report either way, even if we decide not to continue together."
           }
         ]
       },
@@ -873,11 +877,11 @@
         "items": [
           {
             "q": "What's your payment structure?",
-            "a": "Standard: 30% upfront, 40% at mid-project milestone, 30% upon delivery. Accepted methods: bank transfer (AED, USD, EUR), Wise, PayPal, or crypto (USDT). All fees are fixed — no hidden surprises."
+            "a": "Standard: 30% upfront, 40% at mid-project milestone, 30% upon delivery. Accepted methods: bank transfer (AED, USD, EUR), Wise, PayPal, or crypto (USDT). All fees are fixed, no hidden surprises."
           },
           {
             "q": "Do you offer hourly rates?",
-            "a": "For ad-hoc work, yes — $75/hour. For full projects, I strongly prefer fixed pricing. Fixed pricing aligns incentives: I'm paid to deliver outcomes, not to spend hours."
+            "a": "For ad-hoc work, yes, $75/hour. For full projects, I strongly prefer fixed pricing. Fixed pricing aligns incentives: I'm paid to deliver outcomes, not to spend hours."
           },
           {
             "q": "What happens if scope changes mid-project?",
@@ -889,7 +893,7 @@
           },
           {
             "q": "Are there any discounts?",
-            "a": "Nonprofits and early-stage founders (pre-seed, no funding) can ask for a 15% scope discount. I don't negotiate pricing otherwise — my rates are already set fairly for the deliverable."
+            "a": "Nonprofits and early-stage founders (pre-seed, no funding) can ask for a 15% scope discount. I don't negotiate pricing otherwise, my rates are already set fairly for the deliverable."
           }
         ]
       },
@@ -909,11 +913,11 @@
           },
           {
             "q": "What if you become unavailable mid-project?",
-            "a": "Every project has a written continuity plan — repository access, deployment runbook, and architecture doc. If something happens to me, any competent Laravel/React engineer can pick up where I left off. No lock-in."
+            "a": "Every project has a written continuity plan, repository access, deployment runbook, and architecture doc. If something happens to me, any competent Laravel/React engineer can pick up where I left off. No lock-in."
           },
           {
             "q": "Do you provide documentation?",
-            "a": "Yes — architecture overview, API reference (OpenAPI spec), a deployment runbook, and a short handover video. All included. Documentation is a deliverable, not an afterthought."
+            "a": "Yes, architecture overview, API reference (OpenAPI spec), a deployment runbook, and a short handover video. All included. Documentation is a deliverable, not an afterthought."
           },
           {
             "q": "How fast do you respond during a project?",
@@ -929,7 +933,7 @@
         "items": [
           {
             "q": "How do you handle intellectual property?",
-            "a": "I sign NDAs before any detailed discussion — free of charge. All code, files, and documentation belong to you 100%. I don't use your project in my portfolio without explicit written permission."
+            "a": "I sign NDAs before any detailed discussion, free of charge. All code, files, and documentation belong to you 100%. I don't use your project in my portfolio without explicit written permission."
           },
           {
             "q": "Do you use open-source or proprietary libraries?",
@@ -937,15 +941,15 @@
           },
           {
             "q": "What contract do you work under?",
-            "a": "Either my standard MSA + SOW, or yours — I'm happy to review and sign reasonable client agreements. Dubai jurisdiction by default, but I've worked under English, EU and US law as well."
+            "a": "Either my standard MSA + SOW, or yours, I'm happy to review and sign reasonable client agreements. Dubai jurisdiction by default, but I've worked under English, EU and US law as well."
           },
           {
             "q": "Can I see examples of past NDAs or contracts?",
-            "a": "Templates yes, signed ones no — that would defeat the point of the NDA. Ask and I'll send you my current MSA and mutual NDA templates for your legal team to review."
+            "a": "Templates yes, signed ones no, that would defeat the point of the NDA. Ask and I'll send you my current MSA and mutual NDA templates for your legal team to review."
           },
           {
             "q": "Do you carry professional insurance?",
-            "a": "Yes — professional indemnity coverage via a Dubai-based insurer. Certificate of coverage available on request during contracting."
+            "a": "Yes, professional indemnity coverage via a Dubai-based insurer. Certificate of coverage available on request during contracting."
           }
         ]
       }
@@ -954,29 +958,29 @@
       "title1": "Didn't find",
       "title2": "your",
       "title3": "answer?",
-      "desc": "No problem. Send me the question directly — I'll reply within a few hours, and I won't charge you to ask.",
+      "desc": "No problem. Send me the question directly, I'll reply within a few hours, and I won't charge you to ask.",
       "emailMe": "Email me",
       "whatsapp": "WhatsApp"
     }
   },
   "contactPage": {
     "metaTitle": "Contact a Solution Architect in Dubai",
-    "metaDesc": "Get in touch — email, WhatsApp, LinkedIn, or book a free 30-minute discovery call. Replies in under 4 hours, GMT+4.",
+    "metaDesc": "Get in touch, email, WhatsApp, LinkedIn, or book a free 30-minute discovery call. Replies in under 4 hours, GMT+4.",
     "ticker": "CONTACT · DUBAI · GMT+4 | RESPONSE UNDER 4H IN BUSINESS HOURS | FREE NDA · FREE DISCOVERY CALL",
     "header": "Get in touch",
     "intro": {
       "title1": "Let's build",
       "title2": "something",
       "title3": "useful.",
-      "desc": "Tell me what you're trying to ship. I reply inside 4 hours in business hours (Dubai, GMT+4), often much faster. No obligation, no sales pitch — if we're not the right fit I'll say so and point you somewhere better."
+      "desc": "Tell me what you're trying to ship. I reply inside 4 hours in business hours (Dubai, GMT+4), often much faster. No obligation, no sales pitch, if we're not the right fit I'll say so and point you somewhere better."
     },
     "channels": {
-      "emailLabel": "Email — fastest",
-      "whatsappLabel": "WhatsApp — for quick questions",
-      "linkedinLabel": "LinkedIn — for long threads",
-      "bookCallLabel": "Book a call — 30 minutes, free",
-      "githubLabel": "GitHub — code & OSS",
-      "websiteLabel": "Website — portfolio & case studies"
+      "emailLabel": "Email, fastest",
+      "whatsappLabel": "WhatsApp, for quick questions",
+      "linkedinLabel": "LinkedIn, for long threads",
+      "bookCallLabel": "Book a call, 30 minutes, free",
+      "githubLabel": "GitHub, code & OSS",
+      "websiteLabel": "Website, portfolio & case studies"
     },
     "sla": {
       "headline": "4-hour average response",
@@ -987,7 +991,7 @@
       "title1": "Dubai,",
       "title2": "UAE.",
       "desc": "Based in Dubai (GMT+4). Most engagements are remote, but I meet local clients in person when it helps. Regularly work across MENA, Europe, and the US with live overlap hours.",
-      "hours": "Business hours · Sun — Thu · 09:00 — 19:00 GST",
+      "hours": "Business hours · Sun, Thu · 09:00 - 19:00 GST",
       "weekend": "Weekend response · within 24h for urgent items",
       "travel": "Travel · available for on-site kickoffs"
     },
@@ -1010,7 +1014,7 @@
         },
         {
           "q": "Can we meet in person if I'm in Dubai?",
-          "a": "Happy to — DIFC, Business Bay or Downtown. Just propose a coffee spot in the form or on WhatsApp and I'll confirm."
+          "a": "Happy to, DIFC, Business Bay or Downtown. Just propose a coffee spot in the form or on WhatsApp and I'll confirm."
         }
       ],
       "fullFaq": "See full FAQ →"
@@ -1018,7 +1022,7 @@
     "form": {
       "title": "Start a project",
       "subtitle": "Takes less than 2 minutes. Every field helps me reply with something useful.",
-      "preFilled": "✓ Pre-filled for {service} — change anything below.",
+      "preFilled": "✓ Pre-filled for {service}, change anything below.",
       "labelName": "Your name",
       "placeholderName": "e.g. Sara Al-Hashimi",
       "labelEmail": "Email",
@@ -1029,9 +1033,9 @@
       "selectRange": "Select a range",
       "budgetOptions": [
         "Under $3,000",
-        "$3,000 — $8,000",
-        "$8,000 — $20,000",
-        "$20,000 — $50,000",
+        "$3,000, $8,000",
+        "$8,000, $20,000",
+        "$20,000, $50,000",
         "$50,000+",
         "Not sure yet"
       ],
@@ -1040,23 +1044,23 @@
       "labelTimeline": "Timeline",
       "selectTimeline": "Select a timeline",
       "timelineOptions": [
-        "ASAP — I have a hard deadline",
+        "ASAP, I have a hard deadline",
         "Within 1 month",
-        "Within 1–3 months",
-        "3+ months — still planning",
+        "Within 1 - 3 months",
+        "3+ months, still planning",
         "Just exploring"
       ],
       "labelMessage": "Tell me about your project",
-      "placeholderMessage": "What are you building, who's it for, and what does success look like? Even two or three sentences is fine — I'll ask for details on the call.",
+      "placeholderMessage": "What are you building, who's it for, and what does success look like? Even two or three sentences is fine, I'll ask for details on the call.",
       "submit": "Send the message",
-      "submitted": "✓ Sent — talk soon",
+      "submitted": "✓ Sent, talk soon",
       "footnote": "✓ I reply personally · ✓ NDA available on request · ✓ No cold sales follow-ups",
       "somethingElse": "Something else"
     }
   },
   "experiencePage": {
     "metaTitle": "Experience · Solution Architect & Technical Lead",
-    "metaDesc": "Work experience, leadership roles, education, achievements, languages, and the full skill stack — Mohammad Najjar.",
+    "metaDesc": "Work experience, leadership roles, education, achievements, languages, and the full skill stack, Mohammad Najjar.",
     "ticker": "6+ YEARS | SOLUTION ARCHITECT · TECH LEAD | 120+ PROJECTS · 14 INDUSTRIES | DUBAI · GCC",
     "header": {
       "eyebrow": "Experience",
@@ -1077,7 +1081,7 @@
         "location": "Dubai",
         "title": "Solution Architect",
         "type": "Full-time",
-        "period": "2026 — Present",
+        "period": "2026, Present",
         "bullets": [
           "Lead client discovery with business and IT stakeholders and turn it into agreed scope, AS-IS and TO-BE process maps and target architecture.",
           "Design enterprise solutions on UnifyApps, including direct-to-consumer commerce integrated with SAP S/4HANA, last-mile delivery, messaging and contact-centre systems.",
@@ -1091,7 +1095,7 @@
         "location": "Dubai, UAE",
         "title": "Lead Full-Stack Engineer & Team Lead",
         "type": "Full-time",
-        "period": "06/2024 — 2026",
+        "period": "06/2024 - 2026",
         "bullets": [
           "Manage and mentor an 11-person engineering team across Laravel, React, Flutter, and QA, contributing to a 35%+ drop in post-release defects.",
           "Architected and released 10 Android applications across multiple business lines.",
@@ -1104,7 +1108,7 @@
         "location": "Remote",
         "title": "Full-Stack Developer",
         "type": "Part-time",
-        "period": "10/2022 — Present",
+        "period": "10/2022, Present",
         "bullets": [
           "Shipped and maintained 50+ live websites end-to-end, ensuring strong performance, design consistency, and ongoing feature delivery.",
           "Created and launched 10+ high-conversion landing pages that improved user experience and campaign performance."
@@ -1115,7 +1119,7 @@
         "location": "Dubai, UAE",
         "title": "Team Leader & Web Developer",
         "type": "Full-time",
-        "period": "05/2023 — 06/2024",
+        "period": "05/2023 - 06/2024",
         "bullets": [
           "Led the end-to-end engineering of two production CRM platforms: a multi-company lead-generation system automating lead distribution, and a contract-management system streamlining lifecycle workflows.",
           "Delivered 10 modern client websites and 30+ Google Ads landing pages, driving measurable gains in lead capture, conversion, and campaign ROI."
@@ -1126,7 +1130,7 @@
         "location": "Dubai, UAE",
         "title": "Full-Stack Web Developer",
         "type": "Full-time",
-        "period": "02/2023 — 04/2023",
+        "period": "02/2023 - 04/2023",
         "bullets": [
           "Crafted 4 responsive WordPress websites from scratch with custom themes, ACF, Elementor layouts, and multilingual SEO.",
           "Launched and optimized 2 conversion-focused landing pages for Google Ads campaigns, improving quality score and lead capture rates."
@@ -1137,7 +1141,7 @@
         "location": "Remote",
         "title": "Frontend Instructor",
         "type": "Part-time",
-        "period": "01/2023 — 12/2023",
+        "period": "01/2023 - 12/2023",
         "bullets": [
           "Designed a practical frontend curriculum for 15 students and provided ongoing technical support.",
           "Raised student proficiency through structured mentoring, review sessions, and hands-on guidance."
@@ -1147,7 +1151,7 @@
         "company": "ICPC Community",
         "title": "Coach",
         "type": "Part-time",
-        "period": "06/2022 — 09/2022",
+        "period": "06/2022 - 09/2022",
         "bullets": [
           "Ran an intensive training camp for 70+ students covering C++, data structures, and algorithms.",
           "Coached competitive-programming students with a strong emphasis on problem solving and contest readiness."
@@ -1158,7 +1162,7 @@
         "location": "Remote",
         "title": "Junior Full-Stack Developer",
         "type": "Full-time",
-        "period": "08/2021 — 02/2022",
+        "period": "08/2021 - 02/2022",
         "bullets": [
           "Built five client-facing projects with an emphasis on clean UI, fast delivery, and performance-minded implementation.",
           "Worked across JavaScript, jQuery, PHP, and frontend-heavy product requirements."
@@ -1168,27 +1172,27 @@
         "company": "Injaz",
         "title": "Back-End Developer Intern",
         "type": "Internship",
-        "period": "10/2020 — 12/2020",
+        "period": "10/2020 - 12/2020",
         "bullets": [
           "Developed two Laravel and PHP web applications, including an education-focused platform.",
           "Designed MySQL-backed data flows to support application features and day-to-day operations."
         ]
       },
       {
-        "company": "ICPC — International Collegiate Programming Contest",
+        "company": "ICPC, International Collegiate Programming Contest",
         "title": "Contestant",
         "type": "Part-time",
-        "period": "05/2019 — 06/2020",
+        "period": "05/2019 - 06/2020",
         "bullets": [
           "Won the SCPC 2019 Private Universities category.",
           "Placed 8th across all Aleppo universities in AleppoCPC 2019."
         ]
       },
       {
-        "company": "Wikilogia Hackathon — MyTaxi",
+        "company": "Wikilogia Hackathon, MyTaxi",
         "title": "Front-End Developer",
         "type": "Hackathon",
-        "period": "02/2018 — 04/2018",
+        "period": "02/2018 - 04/2018",
         "bullets": [
           "Built frontend and database pieces for the MyTaxi hackathon project during one of my earliest shipped team experiences."
         ]
@@ -1198,12 +1202,12 @@
       "eyebrow": "Volunteering & extracurriculars",
       "title1": "Leadership",
       "title2": "beyond code",
-      "desc": "Elected representation, community organizing, and student advocacy — the non-engineering side of the resume.",
+      "desc": "Elected representation, community organizing, and student advocacy, the non-engineering side of the resume.",
       "items": [
         {
           "org": "National Union of Syrian Students",
           "title": "Student Body President",
-          "period": "01/2018 — 06/2022",
+          "period": "01/2018 - 06/2022",
           "bullets": [
             "Represented students in direct coordination with university administration on academic and operational concerns.",
             "Ran large-scale student listening sessions and advocacy initiatives across campus.",
@@ -1235,7 +1239,7 @@
       "degree": "Bachelor of Information Technology, Major in Computer Science",
       "gpa": "GPA: 3.03 / 4.00",
       "location": "Aleppo, Syria",
-      "period": "10/2016 — 09/2022"
+      "period": "10/2016 - 09/2022"
     },
     "languages": {
       "eyebrow": "Languages",
@@ -1255,18 +1259,18 @@
     "achievements": {
       "eyebrow": "Achievements",
       "items": [
-        "Champion — SCPC 2019, Private Universities category.",
-        "8th place — AleppoCPC 2019.",
-        "Join Imagine Program — top 10% of peer group (2023).",
-        "Student Body President — National Union of Syrian Students (2018 — 2022), elected with 90% of the vote."
+        "Champion, SCPC 2019, Private Universities category.",
+        "8th place, AleppoCPC 2019.",
+        "Join Imagine Program, top 10% of peer group (2023).",
+        "Student Body President, National Union of Syrian Students (2018 - 2022), elected with 90% of the vote."
       ]
     },
     "recommendation": {
       "eyebrow": "Recommendation",
-      "quote1": "Endorsed by Join Imagine with an official recommendation letter — ranked in the top",
+      "quote1": "Endorsed by Join Imagine with an official recommendation letter, ranked in the top",
       "quote2": "10%",
       "quote3": "of their peer group.",
-      "by": "— Join Imagine Program · 2023"
+      "by": "- Join Imagine Program · 2023"
     },
     "results": {
       "years": "Years Building",
@@ -1473,7 +1477,7 @@
       "faqTitle2": "post.",
       "ctaTitle1": "Got a SaaS idea?",
       "ctaTitle2": "Let's scope it.",
-      "ctaDesc": "30-minute discovery call, free, no obligation. We'll figure out together whether six weeks is realistic — or what a smarter scope looks like.",
+      "ctaDesc": "30-minute discovery call, free, no obligation. We'll figure out together whether six weeks is realistic, or what a smarter scope looks like.",
       "ctaBtn": "Book a call",
       "relatedEyebrow": "Keep reading",
       "relatedTitle1": "Related",

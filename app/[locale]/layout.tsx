@@ -14,7 +14,7 @@ interface LocaleLayoutProps {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
   // Arabic titles end with the Arabic name: people search for "محمد نجار" in Arabic.
-  return { title: { template: locale === 'ar' ? '%s — محمد نجار' : `%s — ${appConfig.author.name}`, default: appConfig.site.title } }
+  return { title: { template: locale === 'ar' ? '%s | محمد نجار' : `%s | ${appConfig.author.name}`, default: appConfig.site.title } }
 }
 
 export function generateStaticParams() {

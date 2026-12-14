@@ -39,6 +39,7 @@ export default async function BlogPage({ params }: PageProps) {
         }}
       />
       <SiteTicker items={t('ticker')} />
+      <div className="theme-ink">
       <SiteNav active="blog" />
 
       <header className="page-header hub-header">
@@ -49,6 +50,8 @@ export default async function BlogPage({ params }: PageProps) {
       </header>
 
       <BlogHub posts={posts} mailHref={mailHref} />
+
+      </div>
 
       <SiteFooter headline="talk" />
     </>

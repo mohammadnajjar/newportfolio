@@ -5,7 +5,7 @@ import { appConfig } from '@/config/app.config'
 export const metadata: Metadata = {
   metadataBase: new URL(appConfig.site.url),
   title: {
-    template: `%s — ${appConfig.author.name}`,
+    template: `%s | ${appConfig.author.name}`,
     default: appConfig.site.title,
   },
   description: appConfig.site.description,

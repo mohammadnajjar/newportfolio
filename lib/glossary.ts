@@ -56,7 +56,7 @@ const LOCALE_FIELDS: (keyof GlossaryLocale)[] = ['term', 'titleQuestion', 'metaD
 
 const TITLE_TAIL = { en: ' Definition and examples', ar: ' تعريف وشرح مبسط' }
 // Must match the title template in app/[locale]/layout.tsx.
-const TEMPLATE_SUFFIX = { en: ` — ${appConfig.author.name}`, ar: ' — محمد نجار' }
+const TEMPLATE_SUFFIX = { en: ` | ${appConfig.author.name}`, ar: ' | محمد نجار' }
 
 /**
  * Page title for a term. Uses the site template (adds the author name) only

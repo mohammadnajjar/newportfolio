@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps) {
   return buildMetadata({
     locale,
     path: `projects/${slug}`,
-    title: `${p.title} — ${t('metaCaseStudy')}`,
+    title: `${p.title} | ${t('metaCaseStudy')}`,
     description: getProjectMetaDescription(locale, slug, p.summary),
   })
 }

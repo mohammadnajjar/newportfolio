@@ -119,7 +119,7 @@ export default async function ServicesPage({ params }: PageProps) {
                     <Link
                       href={`/contact?service=${s.slug}` as never}
                       className="service-cta"
-                      aria-label={`${t('getQuote')} — ${s.title}`}
+                      aria-label={`${t('getQuote')}: ${s.title}`}
                     >
                       {t('getQuote')} <span className="arrow">→</span>
                     </Link>
@@ -128,7 +128,7 @@ export default async function ServicesPage({ params }: PageProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="service-cta-secondary"
-                      aria-label={`${t('askWhatsapp')} — ${s.title}`}
+                      aria-label={`${t('askWhatsapp')}: ${s.title}`}
                     >
                       {t('askWhatsapp')}
                     </a>
@@ -164,7 +164,7 @@ export default async function ServicesPage({ params }: PageProps) {
                   <tr key={i}>
                     <td>{label}</td>
                     {compareValues[i].map((v, j) => (
-                      <td key={j} className={v ? 'yes' : 'no'}>{v ? '✓' : '—'}</td>
+                      <td key={j} className={v ? 'yes' : 'no'}>{v ? '✓' : '-'}</td>
                     ))}
                   </tr>
                 ))}

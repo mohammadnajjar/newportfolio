@@ -107,7 +107,7 @@ export default async function ExperiencePage({ params }: PageProps) {
                     <div>
                       <div className="exp-company">
                         {r.company}
-                        {r.location ? <span className="exp-loc"> — {r.location}</span> : null}
+                        {r.location ? <span className="exp-loc"> · {r.location}</span> : null}
                       </div>
                       <h3 className="exp-title">{r.title}</h3>
                     </div>
