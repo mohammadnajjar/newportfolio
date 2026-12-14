@@ -4,7 +4,7 @@ import { appConfig } from '@/config/app.config'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
-import BlogList from '@/modules/blog/BlogList'
+import BlogHub from '@/modules/blog/BlogHub'
 import { getBlogPosts } from '@/lib/blog-posts'
 
 interface PageProps {
@@ -23,8 +23,7 @@ export default async function BlogPage({ params }: PageProps) {
   const t = await getTranslations('blogPage')
 
   const posts = getBlogPosts(locale)
-  const featured = posts.find(p => p.featured)!
-  const others = posts.filter(p => !p.featured)
+  const mailHref = `mailto:${appConfig.contact.email}?subject=${encodeURIComponent(t('newsletter.mailSubject'))}`
 
   return (
     <>
@@ -42,30 +41,14 @@ export default async function BlogPage({ params }: PageProps) {
       <SiteTicker items={t('ticker')} />
       <SiteNav active="blog" />
 
-      <BlogList featured={featured} posts={others} />
-
-      <section style={{ paddingTop: 0 }}>
+      <header className="page-header hub-header">
         <div className="container">
-          <div style={{ padding: '48px', border: '2px solid var(--ink)', borderRadius: '24px', background: 'var(--paper-dark)', textAlign: 'center' }}>
-            <div className="section-eyebrow" style={{ marginBottom: '12px' }}>{t('newsletter.eyebrow')}</div>
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 900, letterSpacing: '-0.03em', marginBottom: '14px' }}>
-              {t('newsletter.title1')} <span style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 }}>{t('newsletter.title2')}</span>
-            </h3>
-            <p style={{ fontSize: '16px', color: 'var(--ink-soft)', maxWidth: '520px', margin: '0 auto 24px' }}>
-              {t('newsletter.desc')}
-            </p>
-            {/* A static site has no backend to store sign-ups, so subscribing opens a
-                prefilled email instead of a form that silently goes nowhere. */}
-            <a
-              href={`mailto:${appConfig.contact.email}?subject=${encodeURIComponent(t('newsletter.mailSubject'))}`}
-              className="btn-big"
-              style={{ padding: '14px 28px', fontSize: '15px' }}
-            >
-              {t('newsletter.subscribe')} <span className="arrow">↗</span>
-            </a>
-          </div>
+          <h1>{t('header.title1')} {t('header.title2')} <span className="serif">{t('header.title3')}</span></h1>
+          <p>{t('desc')}</p>
         </div>
-      </section>
+      </header>
+
+      <BlogHub posts={posts} mailHref={mailHref} />
 
       <SiteFooter headline="talk" />
     </>

@@ -13,6 +13,7 @@
     "test:bidi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-bidi.mjs"
   },
   "dependencies": {
+    "@phosphor-icons/react": "2.1.10",
     "next": "^15.5.0",
     "next-intl": "^3.26.0",
     "qrcode": "^1.5.4",

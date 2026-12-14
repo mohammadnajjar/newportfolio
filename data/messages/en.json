@@ -1477,7 +1477,47 @@
       "ctaBtn": "Book a call",
       "relatedEyebrow": "Keep reading",
       "relatedTitle1": "Related",
-      "relatedTitle2": "posts."
+      "relatedTitle2": "posts.",
+      "meta": {
+        "category": "Category",
+        "type": "Type",
+        "date": "Published",
+        "readingTime": "Reading time",
+        "share": "Share",
+        "copy": "Copy link",
+        "copied": "Link copied",
+        "contents": "Contents"
+      }
+    },
+    "hub": {
+      "byTopic": "By topic",
+      "byType": "By type",
+      "jumpTo": "Jump to",
+      "seeAll": "See all {count}",
+      "showLess": "Show less",
+      "types": {
+        "tutorial": "Tutorials",
+        "comparison": "Comparisons",
+        "article": "Articles",
+        "tutorialOne": "Tutorial",
+        "comparisonOne": "Comparison",
+        "articleOne": "Article"
+      },
+      "typeDesc": {
+        "tutorial": "Step-by-step guides with code that was run before it was published.",
+        "comparison": "Side-by-side choices with the trade-offs that decide them.",
+        "article": "Opinions and lessons from systems running in production."
+      },
+      "topicDesc": {
+        "ai": "Agents, tool calling, MCP and voice AI for real business workflows.",
+        "integration": "Connecting ERP, CRM, payments and e-invoicing so the data stays right.",
+        "laravel": "Laravel for multi-tenant SaaS, queues, testing and speed.",
+        "flutter": "Flutter apps that ship, sync offline and survive release day.",
+        "performance": "Making slow systems fast, measured before and after.",
+        "leadership": "Running engineering teams, hiring and delivery.",
+        "saas": "Building and launching SaaS products.",
+        "architecture": "Architecture decisions for systems that have to last."
+      }
     }
   },
   "filters": {

@@ -7,7 +7,8 @@ interface TOCItem {
   label: string
 }
 
-export default function BlogTOC({ items, title = 'Table of contents' }: { items: TOCItem[]; title?: string }) {
+/** Sticky "Contents" list beside the article; the section being read is highlighted. */
+export default function BlogTOC({ items, title = 'Contents' }: { items: TOCItem[]; title?: string }) {
   const [activeId, setActiveId] = useState<string>('')
 
   useEffect(() => {
@@ -29,31 +30,16 @@ export default function BlogTOC({ items, title = 'Table of contents' }: { items:
     return () => observer.disconnect()
   }, [items])
 
+  if (!items.length) return <div className="post-toc" aria-hidden />
+
   return (
-    <div className="faq-sidebar" style={{ position: 'sticky', top: '100px' }}>
-      <h4>{title}</h4>
+    <nav className="post-toc" aria-label={title}>
+      <div className="post-toc-title">{title}</div>
       {items.map(item => (
-        <a
-          key={item.id}
-          href={`#${item.id}`}
-          style={{
-            display: 'block',
-            padding: '10px 12px',
-            fontFamily: 'var(--font-display)',
-            fontSize: '14px',
-            fontWeight: activeId === item.id ? 700 : 500,
-            color: activeId === item.id ? 'var(--accent)' : 'var(--ink)',
-            textDecoration: 'none',
-            borderRadius: '10px',
-            background: activeId === item.id ? 'var(--accent-soft)' : 'transparent',
-            transition: 'all 0.2s',
-            marginBottom: '2px',
-            borderLeft: activeId === item.id ? '3px solid var(--accent)' : '3px solid transparent',
-          }}
-        >
+        <a key={item.id} href={`#${item.id}`} className={activeId === item.id ? 'on' : undefined} aria-current={activeId === item.id ? 'location' : undefined}>
           {item.label}
         </a>
       ))}
-    </div>
+    </nav>
   )
 }

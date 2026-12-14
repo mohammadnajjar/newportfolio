@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Link } from '@/lib/i18n/navigation'
 import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
 import { BlogTOC } from '@/modules/blog'
+import PostMeta from '@/modules/blog/PostMeta'
+import { postKind } from '@/lib/blog-kind'
 import { FAQAccordion } from '@/modules/faq'
 import { isolateLatin, isolateLatinHtml } from '@/lib/bidi'
 import { getBlogPostBodies, getBlogPosts } from '@/lib/blog-posts'
@@ -44,6 +46,8 @@ export default async function BlogPostPage({ params }: PageProps) {
   const post = getBlogPostBodies(locale)[slug]
   if (!post) notFound()
   const t = await getTranslations('blogPage.post')
+  const tHub = await getTranslations('blogPage.hub')
+  const kind = postKind(post)
 
   const related = getBlogPosts(locale).filter(p => p.slug !== slug).slice(0, 2)
 
@@ -83,27 +87,30 @@ export default async function BlogPostPage({ params }: PageProps) {
       <SiteTicker items={`${t('tickerBy')} · ${post.category.toUpperCase()} | ${post.readTime.toUpperCase()} | ${t('tickerAuthor')}`} />
       <SiteNav active="blog" />
 
-      <section style={{ paddingTop: '40px' }}>
+      <header className="post-head">
+        <div className="container post-head-grid">
+          <div className="post-head-main">
+            <Link href={'/blog' as never} className="project-back">{t('back')}</Link>
+            <h1>{bidi(post.title)}</h1>
+            <p className="lead">{bidi(post.lead)}</p>
+          </div>
+          <PostMeta
+            labels={t.raw('meta') as never}
+            category={post.category}
+            kind={kind}
+            kindLabel={tHub(`types.${kind}One`)}
+            date={post.date}
+            readTime={post.readTime}
+          />
+        </div>
+      </header>
+
+      <section className="post-body-section">
         <div className="container">
-          <div className="faq-layout">
-            <BlogTOC items={tocItems} title={t('tocTitle')} />
+          <div className="post-layout">
+            <BlogTOC items={tocItems} title={t('meta.contents')} />
 
             <article className="blog-article">
-              <Link href={'/blog' as never} className="project-back" style={{ marginTop: '24px', display: 'inline-block' }}>{t('back')}</Link>
-
-              <div className="blog-meta">
-                <span className="cat">{post.category}</span>
-                <span className="dot"></span>
-                <span>{post.date}</span>
-                <span className="dot"></span>
-                <span>{post.readTime}</span>
-                <span className="dot"></span>
-                <span>{t('by')}</span>
-              </div>
-
-              <h1>{bidi(post.title)}</h1>
-
-              <p className="lead">{bidi(post.lead)}</p>
               {post.image && (
                 <figure className="blog-cover">
                   <img src={post.image} alt={post.title} width={1600} height={900} fetchPriority="high" decoding="async" />
