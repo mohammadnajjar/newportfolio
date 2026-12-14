@@ -39,19 +39,17 @@ export default async function BlogPage({ params }: PageProps) {
         }}
       />
       <SiteTicker items={t('ticker')} />
-      <div className="theme-ink">
       <SiteNav active="blog" />
 
-      <header className="page-header hub-header">
+      <header className="page-header">
         <div className="container">
-          <h1>{t('header.title1')} {t('header.title2')} <span className="serif">{t('header.title3')}</span></h1>
+          <div className="eyebrow">{t('header.eyebrow')}</div>
+          <h1>{t('header.title1')}<br />{t('header.title2')} <span className="serif">{t('header.title3')}</span></h1>
           <p>{t('desc')}</p>
         </div>
       </header>
 
       <BlogHub posts={posts} mailHref={mailHref} />
-
-      </div>
 
       <SiteFooter headline="talk" />
     </>

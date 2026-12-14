@@ -4543,8 +4543,6 @@ html[dir="rtl"] .zq-tool textarea[dir="ltr"] { text-align: right; }
    links, subscribe) + one section per group: a featured post and the
    latest cards. Layout inspired by resource hubs; brand tokens only.
    =================================================================== */
-.hub-header { padding-bottom: 40px; }
-.hub-header h1 { font-size: clamp(44px, 7vw, 96px); }
 .hub { padding: 8px 0 96px; }
 .hub-layout {
   display: grid;
@@ -4799,11 +4797,12 @@ html[dir="rtl"] .post-toc a { padding: 7px 14px 7px 0; }
 }
 
 /* ===================================================================
-   Dark reading theme for the blog (2026-12-14): the brand tokens are
-   swapped inside .theme-ink, so every component flips with them. The
-   ticker above and the footer below stay as they are (already dark).
+   Dark theme (2026-12-14): <html data-theme="dark"> swaps the brand
+   tokens, so every component flips with them. Set before paint by the
+   theme script (saved choice, else the system setting).
    =================================================================== */
-.theme-ink {
+html[data-theme="dark"] {
+  color-scheme: dark;
   --paper: #141413;
   --paper-dark: #1e1d1b;
   --ink: #f3efe6;
@@ -4811,40 +4810,38 @@ html[dir="rtl"] .post-toc a { padding: 7px 14px 7px 0; }
   --ink-mute: #9a9488;
   --accent: #ff5a26;
   --accent-soft: #3a1d12;
-  background: var(--paper);
-  color: var(--ink);
 }
 /* Hairlines and card borders read softer on dark. */
-.theme-ink .hub-card,
-.theme-ink .hub-feature-media,
-.theme-ink .hub-subscribe,
-.theme-ink .blog-cover,
-.theme-ink .hub-more,
-.theme-ink .hub-toggle { border-color: #3a3835; }
-.theme-ink .hub-group + .hub-group,
-.theme-ink .post-head,
-.theme-ink .hub-card-top,
-.theme-ink .hub-jump-label { border-color: #2f2d2a; }
-.theme-ink .hub-card { background: #1a1917; }
-.theme-ink .hub-card:hover { box-shadow: 6px 6px 0 var(--accent); }
-.theme-ink .hub-tags span { border-color: #3a3835; color: var(--ink-soft); }
-.theme-ink .post-toc a { border-inline-start-color: #2f2d2a; }
-.theme-ink .post-toc a.on { border-inline-start-color: var(--accent); }
+html[data-theme="dark"] .hub-card,
+html[data-theme="dark"] .hub-feature-media,
+html[data-theme="dark"] .hub-subscribe,
+html[data-theme="dark"] .blog-cover,
+html[data-theme="dark"] .hub-more,
+html[data-theme="dark"] .hub-toggle { border-color: #3a3835; }
+html[data-theme="dark"] .hub-group + .hub-group,
+html[data-theme="dark"] .post-head,
+html[data-theme="dark"] .hub-card-top,
+html[data-theme="dark"] .hub-jump-label { border-color: #2f2d2a; }
+html[data-theme="dark"] .hub-card { background: #1a1917; }
+html[data-theme="dark"] .hub-card:hover { box-shadow: 6px 6px 0 var(--accent); }
+html[data-theme="dark"] .hub-tags span { border-color: #3a3835; color: var(--ink-soft); }
+html[data-theme="dark"] .post-toc a { border-inline-start-color: #2f2d2a; }
+html[data-theme="dark"] .post-toc a.on { border-inline-start-color: var(--accent); }
 /* Code stays a dark block with light text (the token swap would invert it). */
-.theme-ink .blog-article pre {
+html[data-theme="dark"] .blog-article pre {
   background: #0b0b0a;
   color: #f3efe6;
   border: 1px solid #2f2d2a;
 }
-.theme-ink .blog-article code { background: #24221f; color: #f3efe6; }
-.theme-ink .blog-article pre code { background: none; }
-.theme-ink .blog-article a { color: var(--ink); text-decoration-color: var(--accent); }
-.theme-ink .blog-article a:hover { color: var(--accent); }
-.theme-ink .hub-read,
-.theme-ink .hub-subscribe-btn { background: var(--ink); color: #141413; }
-.theme-ink .hub-feature:hover .hub-read,
-.theme-ink .hub-subscribe-btn:hover { background: var(--accent); color: #141413; }
-.theme-ink .hub-toggle button.on { background: var(--ink); color: #141413; }
+html[data-theme="dark"] .blog-article code { background: #24221f; color: #f3efe6; }
+html[data-theme="dark"] .blog-article pre code { background: none; }
+html[data-theme="dark"] .blog-article a { color: var(--ink); text-decoration-color: var(--accent); }
+html[data-theme="dark"] .blog-article a:hover { color: var(--accent); }
+html[data-theme="dark"] .hub-read,
+html[data-theme="dark"] .hub-subscribe-btn { background: var(--ink); color: #141413; }
+html[data-theme="dark"] .hub-feature:hover .hub-read,
+html[data-theme="dark"] .hub-subscribe-btn:hover { background: var(--accent); color: #141413; }
+html[data-theme="dark"] .hub-toggle button.on { background: var(--ink); color: #141413; }
 
 /* Footer (2026-12-14): call to action on top, three short columns, bottom bar. */
 .footer-cta {
@@ -4956,3 +4953,47 @@ html[dir="rtl"] .post-toc a { padding: 7px 14px 7px 0; }
   background: #fbf9f4;
 }
 .tech-item-logo img { width: 18px; height: 18px; object-fit: contain; }
+
+/* Dark theme: the bands that are dark by design (ticker, stats, principles, footer, ...) keep their
+   light-theme tokens, so they stay a deep band with light text instead of flipping to cream. */
+html[data-theme="dark"] :is(.ticker, .stats-strip, .results-strip, .testimonial-section, .principles-section,
+  .help-section, footer, .tech-strip, .next-project, .project-cover, .work-item.featured) {
+  --paper: #f5f1e8;
+  --paper-dark: #e8e2d0;
+  --ink: #0b0b0a;
+  --ink-soft: #2a2a2a;
+  --ink-mute: #6b6b6b;
+  --accent: #ff3d00;
+  --accent-soft: #ffe0d1;
+}
+html[data-theme="dark"] :is(.ticker, .stats-strip, .results-strip, .testimonial-section, .principles-section,
+  .help-section, footer, .tech-strip, .next-project) {
+  border-color: #2f2d2a;
+}
+
+/* Theme switch in the nav, sized like the language pill. */
+.nav-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-inline-end: 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.nav-theme:hover { background: var(--ink); color: var(--paper); }
+
+/* Theme changes fade instead of snapping. */
+@media (prefers-reduced-motion: no-preference) {
+  body { transition: background-color 0.25s ease, color 0.25s ease; }
+}
+/* Grid children may shrink below their content (the jump links scroll sideways on phones). */
+.hub-layout > *, .post-layout > *, .post-head-grid > * { min-width: 0; }
+/* Long hashes and identifiers in inline code wrap instead of pushing the page wider on phones. */
+.blog-article :not(pre) > code { overflow-wrap: anywhere; word-break: break-word; }
+.blog-article pre { max-width: 100%; }

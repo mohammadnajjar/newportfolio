@@ -16,7 +16,9 @@
     "toggle": "فتح القائمة",
     "language": "اللغة",
     "english": "English",
-    "arabic": "العربية"
+    "arabic": "العربية",
+    "themeDark": "الوضع الداكن",
+    "themeLight": "الوضع الفاتح"
   },
   "footer": {
     "glossary": "قاموس المصطلحات",

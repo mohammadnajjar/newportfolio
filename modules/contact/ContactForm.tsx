@@ -41,7 +41,7 @@ function ContactFormInner() {
       }}
     >
       <input type="text" name={HONEYPOT} tabIndex={-1} autoComplete="off" aria-hidden="true"
-        style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, opacity: 0 }} />
+        style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap', opacity: 0 }} />
       <h2>{t('title')}</h2>
       <p>{t('subtitle')}</p>
 

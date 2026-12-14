@@ -5,6 +5,7 @@ import { appConfig } from '@/config/app.config'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import { routing } from '@/lib/i18n/routing'
+import { THEME_SCRIPT } from '@/modules/common/ThemeToggle'
 
 interface LocaleLayoutProps {
   children: React.ReactNode
@@ -39,6 +40,8 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <meta name="color-scheme" content="light dark" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href={fontHref} rel="stylesheet" />
