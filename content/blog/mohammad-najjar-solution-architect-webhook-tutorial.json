@@ -1,0 +1,257 @@
+{
+  "slug": "mohammad-najjar-solution-architect-webhook-tutorial",
+  "status": "published",
+  "date": "2026-12-14",
+  "readMinutes": 7,
+  "tone": "tone-blue",
+  "filterTags": [
+    "tutorials",
+    "architecture",
+    "laravel",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "mohammad najjar solution architect",
+    "ar": "محمد نجار مهندس حلول"
+  },
+  "sources": [
+    {
+      "title": "Laravel 13: Installation",
+      "url": "https://laravel.com/docs/13.x/installation"
+    },
+    {
+      "title": "Laravel 13: Release notes and support policy",
+      "url": "https://laravel.com/docs/13.x/releases"
+    },
+    {
+      "title": "Laravel 13: Routing",
+      "url": "https://laravel.com/docs/13.x/routing"
+    },
+    {
+      "title": "Laravel 13: Migrations",
+      "url": "https://laravel.com/docs/13.x/migrations"
+    },
+    {
+      "title": "Laravel 13: Middleware",
+      "url": "https://laravel.com/docs/13.x/middleware"
+    },
+    {
+      "title": "PHP manual: hash_equals",
+      "url": "https://www.php.net/manual/en/function.hash-equals.php"
+    },
+    {
+      "title": "Laravel 13: Controllers",
+      "url": "https://laravel.com/docs/13.x/controllers"
+    },
+    {
+      "title": "Laravel 13: Query builder",
+      "url": "https://laravel.com/docs/13.x/queries"
+    },
+    {
+      "title": "Laravel 13: Queues",
+      "url": "https://laravel.com/docs/13.x/queues"
+    },
+    {
+      "title": "Laravel 13: Task scheduling",
+      "url": "https://laravel.com/docs/13.x/scheduling"
+    },
+    {
+      "title": "Laravel 13: HTTP tests",
+      "url": "https://laravel.com/docs/13.x/http-tests"
+    },
+    {
+      "title": "Laravel 13: Database testing",
+      "url": "https://laravel.com/docs/13.x/database-testing"
+    },
+    {
+      "title": "Pest: Installation",
+      "url": "https://pestphp.com/docs/installation"
+    },
+    {
+      "title": "Michael Nygard: Documenting architecture decisions",
+      "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+    }
+  ],
+  "basedOn": [
+    "Public portfolio: solution architect role, ADR and target architecture work, HMAC-verified webhooks on an insurance CRM",
+    "Existing site post on Laravel queue rules",
+    "Laravel 13 official documentation; tutorial code written fresh"
+  ],
+  "en": {
+    "title": "Mohammad Najjar, solution architect: a webhook tutorial step by step",
+    "excerpt": "Who I am as a solution architect, shown through one job: deciding, building and testing a signed, duplicate-safe webhook receiver in Laravel 13.",
+    "metaDescription": "Mohammad Najjar, solution architect in Dubai: a Laravel 13 webhook tutorial with HMAC signatures, deduplication, queues and Pest tests.",
+    "category": "Tutorial",
+    "thumbLabel": "Webhook design",
+    "tags": [
+      "Solution architecture",
+      "Laravel 13",
+      "Webhooks",
+      "Integration",
+      "Pest"
+    ],
+    "lead": "Mohammad Najjar, solution architect and engineering lead in Dubai, designs SaaS, ERP, CRM and enterprise integrations for the GCC. If you searched \"mohammad najjar solution architect\", here is how I work: write the decision down, then build it. This tutorial does that with a Laravel 13 webhook receiver.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "What you will build"
+      },
+      {
+        "id": "prerequisites",
+        "label": "Prerequisites"
+      },
+      {
+        "id": "step-1-decide",
+        "label": "Step 1: Write the decision"
+      },
+      {
+        "id": "step-2-setup",
+        "label": "Step 2: Create the project"
+      },
+      {
+        "id": "step-3-store",
+        "label": "Step 3: Create the tables"
+      },
+      {
+        "id": "step-4-verify",
+        "label": "Step 4: Verify the signature"
+      },
+      {
+        "id": "step-5-accept",
+        "label": "Step 5: Accept and deduplicate"
+      },
+      {
+        "id": "step-6-process",
+        "label": "Step 6: Process in a job"
+      },
+      {
+        "id": "step-7-recover",
+        "label": "Step 7: Recover stuck events"
+      },
+      {
+        "id": "step-8-test",
+        "label": "Step 8: Test the promises"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      },
+      {
+        "id": "next-steps",
+        "label": "Next steps"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">What you will build</h2><p>I work as a solution architect at Easy Data Integration, and before that I led an 11-person engineering team. The full history is on my <a href=\"/experience/\">experience page</a>. A title says little, so here is a piece of the work.</p><p>You will build an endpoint that receives shipment updates from a logistics carrier. It verifies an HMAC signature, stores each event once, answers quickly, processes it on a queue and recovers events that got stuck. The code is written against <a href=\"https://laravel.com/docs/13.x/releases\">Laravel 13</a>, PHP 8.4 and Pest 5. The carrier and its payload are made up for the tutorial.</p><h2 id=\"prerequisites\">Prerequisites</h2><ul><li>PHP 8.4 or newer. Laravel 13 accepts 8.3, but <a href=\"https://pestphp.com/docs/installation\">Pest 5 needs 8.4</a>.</li><li>Composer and the <a href=\"https://laravel.com/docs/13.x/installation\">Laravel CLI</a>.</li><li>SQLite for local work. Use PostgreSQL or MySQL in production.</li><li><code>curl</code> and <code>openssl</code> in a bash shell.</li><li>Basic knowledge of routes, migrations and queued jobs.</li></ul><h2 id=\"step-1-decide\">Step 1: Write the decision before the code</h2><p>Most integration arguments are about promises nobody wrote down. Is delivery once, or at least once? Who retries? What happens when events arrive out of order? I answer these in an <a href=\"https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions\">architecture decision record</a> (ADR): title, status, context, decision and consequences.</p><p>Save this as <code>docs/adr/0001-inbound-carrier-webhooks.md</code> once the project exists:</p><pre><code class=\"language-markdown\"># ADR 1: Inbound carrier webhooks\n\n## Status\nAccepted\n\n## Context\nThe carrier may send an event more than once, late or out of order.\nOur processing can be slow or fail. The endpoint is public.\n\n## Decision\nWe will verify an HMAC signature over the timestamp and raw body.\nWe will store each event under a unique (source, event_id) key.\nWe will respond before processing, and process on a queue.\nWe will ignore updates older than the state we already hold.\n\n## Consequences\nDuplicates are harmless. We need a queue worker and a scheduler.\nStatus is eventually consistent. Failed events need an owner.</code></pre><p><strong>Check:</strong> someone outside the team can read it and say what happens when the same event arrives twice.</p><h2 id=\"step-2-setup\">Step 2: Create the project and the secret</h2><p>Create the app, choosing PHP, SQLite and Pest if asked. Then <a href=\"https://laravel.com/docs/13.x/routing\">enable API routes</a>:</p><pre><code class=\"language-bash\">laravel new webhook-demo\ncd webhook-demo\nphp artisan install:api</code></pre><p>If the project came with PHPUnit instead, <a href=\"https://pestphp.com/docs/installation\">switch to Pest</a>:</p><pre><code class=\"language-bash\">composer remove phpunit/phpunit\ncomposer require pestphp/pest --dev --with-all-dependencies\n./vendor/bin/pest --init</code></pre><p>Add the secret to <code>.env</code>:</p><pre><code class=\"language-bash\">CARRIER_WEBHOOK_SECRET=local-webhook-secret</code></pre><p>Then add this entry inside the array in <code>config/services.php</code>. Application code reads config, never <code>env()</code> directly, so config caching cannot blank your secret.</p><pre><code class=\"language-php\">'carrier' =&gt; [\n    'webhook_secret' =&gt; env('CARRIER_WEBHOOK_SECRET'),\n],</code></pre><p><strong>Check:</strong> <code>routes/api.php</code> exists.</p><h2 id=\"step-3-store\">Step 3: Create the tables</h2><p>The unique index is the deduplication. Not an <code>if</code> statement, not a cache key. Two requests can pass an <code>if</code> at the same moment, but they cannot both insert the same key.</p><pre><code class=\"language-bash\">php artisan make:migration create_webhook_events_table</code></pre><p>Replace the generated file's contents (see <a href=\"https://laravel.com/docs/13.x/migrations\">migrations</a>):</p><pre><code class=\"language-php\">&lt;?php\n\nuse Illuminate\\Database\\Migrations\\Migration;\nuse Illuminate\\Database\\Schema\\Blueprint;\nuse Illuminate\\Support\\Facades\\Schema;\n\nreturn new class extends Migration\n{\n    public function up(): void\n    {\n        Schema::create('webhook_events', function (Blueprint $table) {\n            $table-&gt;id();\n            $table-&gt;string('source', 50);\n            $table-&gt;string('event_id', 100);\n            $table-&gt;longText('payload');\n            $table-&gt;string('status', 20)-&gt;default('pending')-&gt;index();\n            $table-&gt;timestamps();\n            $table-&gt;unique(['source', 'event_id']);\n        });\n\n        Schema::create('shipments', function (Blueprint $table) {\n            $table-&gt;id();\n            $table-&gt;string('reference', 100)-&gt;unique();\n            $table-&gt;string('status', 30);\n            $table-&gt;dateTime('status_changed_at');\n            $table-&gt;timestamps();\n        });\n    }\n\n    public function down(): void\n    {\n        Schema::dropIfExists('shipments');\n        Schema::dropIfExists('webhook_events');\n    }\n};</code></pre><pre><code class=\"language-bash\">php artisan migrate\nphp artisan migrate:status</code></pre><p><strong>Check:</strong> the new migration shows as run.</p><h2 id=\"step-4-verify\">Step 4: Verify the signature</h2><p>Sign the raw bytes, not the decoded array. Re-encoding JSON can change spacing or escaping, and the signature stops matching. Including the timestamp limits how long a captured request can be replayed.</p><pre><code class=\"language-bash\">php artisan make:middleware VerifyCarrierSignature</code></pre><p>This <a href=\"https://laravel.com/docs/13.x/middleware\">middleware</a> goes in <code>app/Http/Middleware/VerifyCarrierSignature.php</code>:</p><pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Http\\Middleware;\n\nuse Closure;\nuse Illuminate\\Http\\Request;\nuse Symfony\\Component\\HttpFoundation\\Response;\n\nclass VerifyCarrierSignature\n{\n    public function handle(Request $request, Closure $next): Response\n    {\n        $secret = (string) config('services.carrier.webhook_secret');\n        $timestamp = (string) $request-&gt;header('X-Timestamp');\n        $signature = (string) $request-&gt;header('X-Signature');\n\n        abort_if($secret === '', 500);\n        abort_unless(\n            ctype_digit($timestamp)\n                &amp;&amp; abs(now()-&gt;getTimestamp() - (int) $timestamp) &lt;= 300,\n            401\n        );\n\n        $expected = hash_hmac('sha256', $timestamp.'.'.$request-&gt;getContent(), $secret);\n\n        abort_unless(hash_equals($expected, $signature), 401);\n\n        return $next($request);\n    }\n}</code></pre><p><a href=\"https://www.php.net/manual/en/function.hash-equals.php\">hash_equals</a> compares without leaking timing, with your value first and the caller's second. The empty-secret guard fails closed. Real providers define their own header names and signing strings, so follow theirs exactly. <strong>Check:</strong> you will prove it in steps 5 and 8.</p><h2 id=\"step-5-accept\">Step 5: Accept, deduplicate, answer</h2><p>The request does three things: validate, insert, dispatch. No business logic. Generate an <a href=\"https://laravel.com/docs/13.x/controllers\">invokable controller</a> and the job it will call:</p><pre><code class=\"language-bash\">php artisan make:controller CarrierWebhookController --invokable\nphp artisan make:job ProcessWebhookEvent</code></pre><pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Http\\Controllers;\n\nuse App\\Jobs\\ProcessWebhookEvent;\nuse Illuminate\\Http\\JsonResponse;\nuse Illuminate\\Http\\Request;\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Support\\Facades\\Validator;\n\nclass CarrierWebhookController extends Controller\n{\n    public function __invoke(Request $request): JsonResponse\n    {\n        $raw = $request-&gt;getContent();\n        $body = json_decode($raw, true);\n\n        $validator = Validator::make(is_array($body) ? $body : [], [\n            'id' =&gt; ['required', 'string', 'max:100'],\n            'type' =&gt; ['required', 'in:shipment.updated'],\n            'occurred_at' =&gt; ['required', 'date'],\n            'data.reference' =&gt; ['required', 'string', 'max:100'],\n            'data.status' =&gt; ['required', 'string', 'max:30'],\n        ]);\n\n        abort_if($validator-&gt;fails(), 422);\n\n        $inserted = DB::table('webhook_events')-&gt;insertOrIgnore([\n            'source' =&gt; 'carrier',\n            'event_id' =&gt; $body['id'],\n            'payload' =&gt; $raw,\n            'created_at' =&gt; now(),\n            'updated_at' =&gt; now(),\n        ]);\n\n        if ($inserted === 0) {\n            return response()-&gt;json(['received' =&gt; true, 'duplicate' =&gt; true]);\n        }\n\n        $id = DB::table('webhook_events')\n            -&gt;where('source', 'carrier')\n            -&gt;where('event_id', $body['id'])\n            -&gt;value('id');\n\n        ProcessWebhookEvent::dispatch((int) $id);\n\n        return response()-&gt;json(['received' =&gt; true], 202);\n    }\n}</code></pre><p>A duplicate gets a 200, because an error would only make the sender retry. Note that <a href=\"https://laravel.com/docs/13.x/queries\">insertOrIgnore</a> can swallow other database errors too, which is why validation runs first. Register the route in <code>routes/api.php</code>:</p><pre><code class=\"language-php\">use App\\Http\\Controllers\\CarrierWebhookController;\nuse App\\Http\\Middleware\\VerifyCarrierSignature;\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::post('/webhooks/carrier', CarrierWebhookController::class)\n    -&gt;middleware(VerifyCarrierSignature::class);</code></pre><p><strong>Check:</strong> <code>php artisan route:list --path=api</code> lists <code>api/webhooks/carrier</code>.</p><h2 id=\"step-6-process\">Step 6: Process in a job that can run twice</h2><p>Assume it will run twice. I explain why in <a href=\"/blog/laravel-queues-that-dont-lie/\">my rules for Laravel jobs</a>. The job locks the event row, checks its status and applies the change in one transaction. It also drops updates older than what we hold.</p><pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Jobs;\n\nuse Illuminate\\Contracts\\Queue\\ShouldQueue;\nuse Illuminate\\Foundation\\Queue\\Queueable;\nuse Illuminate\\Queue\\Attributes\\Backoff;\nuse Illuminate\\Queue\\Attributes\\Tries;\nuse Illuminate\\Support\\Carbon;\nuse Illuminate\\Support\\Facades\\DB;\nuse Throwable;\n\n#[Tries(5)]\n#[Backoff([10, 60, 300])]\nclass ProcessWebhookEvent implements ShouldQueue\n{\n    use Queueable;\n\n    public function __construct(public int $webhookEventId) {}\n\n    public function handle(): void\n    {\n        DB::transaction(function () {\n            $event = DB::table('webhook_events')\n                -&gt;where('id', $this-&gt;webhookEventId)\n                -&gt;lockForUpdate()\n                -&gt;first();\n\n            if (! $event || $event-&gt;status !== 'pending') {\n                return;\n            }\n\n            $body = json_decode($event-&gt;payload, true, flags: JSON_THROW_ON_ERROR);\n            $occurredAt = Carbon::parse($body['occurred_at'])-&gt;utc();\n\n            $shipment = DB::table('shipments')\n                -&gt;where('reference', $body['data']['reference'])\n                -&gt;lockForUpdate()\n                -&gt;first();\n\n            if (! $shipment || $occurredAt-&gt;greaterThan(Carbon::parse($shipment-&gt;status_changed_at))) {\n                DB::table('shipments')-&gt;updateOrInsert(\n                    ['reference' =&gt; $body['data']['reference']],\n                    [\n                        'status' =&gt; $body['data']['status'],\n                        'status_changed_at' =&gt; $occurredAt,\n                        'updated_at' =&gt; now(),\n                    ]\n                );\n            }\n\n            DB::table('webhook_events')\n                -&gt;where('id', $event-&gt;id)\n                -&gt;update(['status' =&gt; 'processed', 'updated_at' =&gt; now()]);\n        });\n    }\n\n    public function failed(?Throwable $exception): void\n    {\n        DB::table('webhook_events')\n            -&gt;where('id', $this-&gt;webhookEventId)\n            -&gt;where('status', 'pending')\n            -&gt;update(['status' =&gt; 'failed', 'updated_at' =&gt; now()]);\n    }\n}</code></pre><p>The retry settings are documented under <a href=\"https://laravel.com/docs/13.x/queues\">queues</a>. Run the app and a worker in two terminals:</p><pre><code class=\"language-bash\">php artisan serve\nphp artisan queue:work</code></pre><p>In a third terminal, send a signed event twice:</p><pre><code class=\"language-bash\">BODY='{\"id\":\"evt_1001\",\"type\":\"shipment.updated\",\"occurred_at\":\"2026-12-14T09:00:00Z\",\"data\":{\"reference\":\"SHP-1001\",\"status\":\"delivered\"}}'\nTS=$(date +%s)\nSIG=$(printf '%s.%s' \"$TS\" \"$BODY\" | openssl dgst -sha256 -hmac 'local-webhook-secret' | awk '{print $NF}')\n\nfor i in 1 2; do\n  curl -i http://127.0.0.1:8000/api/webhooks/carrier \\\n    -H \"Content-Type: application/json\" \\\n    -H \"X-Timestamp: $TS\" \\\n    -H \"X-Signature: $SIG\" \\\n    --data-raw \"$BODY\"\ndone</code></pre><p><strong>Check:</strong> you get 202, then 200, and the worker runs one job.</p><h2 id=\"step-7-recover\">Step 7: Recover events that got stuck</h2><p>There is a gap between the insert and the dispatch. If the process dies there, or the queue is down, the row exists but no job does. The sender's retry is then treated as a duplicate. I will not ship a receiver without closing that gap. Add this to <code>routes/console.php</code>, keeping the <code>use</code> lines at the top:</p><pre><code class=\"language-php\">use App\\Jobs\\ProcessWebhookEvent;\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Support\\Facades\\Schedule;\n\nSchedule::call(function () {\n    DB::table('webhook_events')\n        -&gt;where('status', 'pending')\n        -&gt;where('created_at', '&lt;', now()-&gt;subMinutes(10))\n        -&gt;orderBy('id')\n        -&gt;limit(100)\n        -&gt;pluck('id')\n        -&gt;each(fn ($id) =&gt; ProcessWebhookEvent::dispatch((int) $id));\n})-&gt;everyFiveMinutes();</code></pre><p>Sending a job twice is safe because step 6 checks the status. <strong>Check:</strong> <code>php artisan schedule:list</code> shows the task, and <code>php artisan schedule:work</code> runs it locally (<a href=\"https://laravel.com/docs/13.x/scheduling\">scheduling docs</a>).</p><h2 id=\"step-8-test\">Step 8: Test the promises in the ADR</h2><p>Each test maps to a sentence in the decision. Confirm <code>tests/Pest.php</code> extends <code>Tests\\TestCase</code> for the <code>Feature</code> folder, then create the file:</p><pre><code class=\"language-bash\">php artisan make:test CarrierWebhookTest</code></pre><pre><code class=\"language-php\">&lt;?php\n\nuse App\\Jobs\\ProcessWebhookEvent;\nuse Illuminate\\Foundation\\Testing\\RefreshDatabase;\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Support\\Facades\\Queue;\n\npest()-&gt;use(RefreshDatabase::class);\n\nbeforeEach(function () {\n    config(['services.carrier.webhook_secret' =&gt; 'test-secret']);\n    Queue::fake();\n});\n\nfunction carrierPayload(): array\n{\n    return [\n        'id' =&gt; 'evt_1001',\n        'type' =&gt; 'shipment.updated',\n        'occurred_at' =&gt; '2026-12-14T09:00:00Z',\n        'data' =&gt; ['reference' =&gt; 'SHP-1001', 'status' =&gt; 'delivered'],\n    ];\n}\n\nfunction signedHeaders(array $payload, string $secret = 'test-secret'): array\n{\n    $timestamp = (string) now()-&gt;getTimestamp();\n\n    return [\n        'X-Timestamp' =&gt; $timestamp,\n        'X-Signature' =&gt; hash_hmac('sha256', $timestamp.'.'.json_encode($payload), $secret),\n    ];\n}\n\ntest('the same event is stored and queued once', function () {\n    $payload = carrierPayload();\n    $headers = signedHeaders($payload);\n\n    $this-&gt;postJson('/api/webhooks/carrier', $payload, $headers)-&gt;assertStatus(202);\n    $this-&gt;postJson('/api/webhooks/carrier', $payload, $headers)-&gt;assertStatus(200);\n\n    $this-&gt;assertDatabaseCount('webhook_events', 1);\n    Queue::assertPushedTimes(ProcessWebhookEvent::class, 1);\n});\n\ntest('a wrong signature is rejected', function () {\n    $payload = carrierPayload();\n\n    $this-&gt;postJson('/api/webhooks/carrier', $payload, signedHeaders($payload, 'wrong'))\n        -&gt;assertStatus(401);\n\n    $this-&gt;assertDatabaseCount('webhook_events', 0);\n    Queue::assertNothingPushed();\n});\n\ntest('running the job twice applies the event once', function () {\n    $payload = carrierPayload();\n    $this-&gt;postJson('/api/webhooks/carrier', $payload, signedHeaders($payload));\n    $id = (int) DB::table('webhook_events')-&gt;value('id');\n\n    (new ProcessWebhookEvent($id))-&gt;handle();\n    (new ProcessWebhookEvent($id))-&gt;handle();\n\n    $this-&gt;assertDatabaseCount('shipments', 1);\n    $this-&gt;assertDatabaseHas('shipments', ['reference' =&gt; 'SHP-1001', 'status' =&gt; 'delivered']);\n});</code></pre><pre><code class=\"language-bash\">php artisan test</code></pre><p><strong>Check:</strong> the three new tests pass. They use <a href=\"https://laravel.com/docs/13.x/http-tests\">HTTP tests</a>, <a href=\"https://laravel.com/docs/13.x/database-testing\">database assertions</a> and the <a href=\"https://laravel.com/docs/13.x/queues\">queue fake</a>.</p><h2 id=\"common-mistakes\">Common mistakes</h2><ul><li><strong>Every signature fails.</strong> You hashed a re-encoded array, or the sender signs a different string. Compare the exact bytes and the documented format.</li><li><strong>Comparing with <code>==</code>.</strong> Use <code>hash_equals</code>.</li><li><strong>Check, then insert.</strong> Concurrent retries slip through. Let the unique index decide.</li><li><strong>Doing the work in the request.</strong> A slow ERP call becomes a sender timeout, then a retry, then more load.</li><li><strong>The worker runs old code.</strong> Workers are long-lived processes. Run <code>php artisan queue:restart</code> on deploy.</li><li><strong>Nobody reads failed events.</strong> Alert on <code>status = 'failed'</code> and name the person who replays them.</li><li><strong>Relying on SQLite for locking behaviour.</strong> Test concurrency on the database you run in production.</li></ul><h2 id=\"next-steps\">Next steps</h2><p>Put the ADR in the same pull request as the code, then add a second source and see which assumptions break. If the app serves several customers, decide how tenant scope reaches the job, which I cover in <a href=\"/blog/multi-tenant-laravel/\">multi-tenant Laravel</a>. If you want this thinking applied to your integrations, see my <a href=\"/services/\">services</a> or <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "Who is Mohammad Najjar, solution architect?",
+        "a": "A solution architect and engineering lead based in Dubai, working on SaaS, ERP, CRM and enterprise integrations across the GCC, including UnifyApps solution design. He previously led an 11-person engineering team."
+      },
+      {
+        "q": "Why does my webhook signature never match in Laravel?",
+        "a": "Usually because the HMAC was computed over a decoded and re-encoded body. Use $request->getContent() and follow the provider's exact signing string, header names and encoding."
+      },
+      {
+        "q": "How do I stop a webhook from being processed twice?",
+        "a": "Put a unique index on the source and event ID, so a duplicate insert is ignored. Then make the job check the event status under a row lock, because a queued job can run more than once."
+      },
+      {
+        "q": "Should a duplicate webhook return an error?",
+        "a": "No. Return a success status. The event is already stored, and an error tells most senders to retry."
+      },
+      {
+        "q": "Do I need a package for Laravel webhooks?",
+        "a": "Not for this case. Middleware, a unique index, a queued job and a scheduled sweep cover it. A package can help when you handle many providers."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح استقبال Webhook خطوة بخطوة مع محمد نجار مهندس حلول",
+    "excerpt": "تعريف عملي بي مهندسَ حلول من خلال مهمة واحدة: اتخاذ القرار ثم بناء واختبار مستقبِل Webhook موقّع ومحمي من التكرار في Laravel 13.",
+    "metaDescription": "محمد نجار مهندس حلول في دبي يشرح استقبال Webhook في Laravel 13 بتوقيع HMAC ومنع التكرار والطوابير واختبارات Pest.",
+    "category": "شرح",
+    "thumbLabel": "تصميم Webhook",
+    "tags": [
+      "هندسة الحلول",
+      "Laravel 13",
+      "Webhooks",
+      "التكامل",
+      "Pest"
+    ],
+    "lead": "محمد نجار مهندس حلول وقائد هندسي في دبي، يصمّم أنظمة SaaS وERP وCRM وتكاملات المؤسسات لدول الخليج. إن كنت تبحث عن «محمد نجار مهندس حلول» فهذه طريقتي: أكتب القرار أولاً ثم أبنيه. وهنا أطبّقها على مستقبِل Webhook في Laravel 13.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "ماذا سنبني"
+      },
+      {
+        "id": "prerequisites",
+        "label": "المتطلبات"
+      },
+      {
+        "id": "step-1-decide",
+        "label": "الخطوة ١: اكتب القرار"
+      },
+      {
+        "id": "step-2-setup",
+        "label": "الخطوة ٢: أنشئ المشروع"
+      },
+      {
+        "id": "step-3-store",
+        "label": "الخطوة ٣: أنشئ الجداول"
+      },
+      {
+        "id": "step-4-verify",
+        "label": "الخطوة ٤: تحقق من التوقيع"
+      },
+      {
+        "id": "step-5-accept",
+        "label": "الخطوة ٥: استقبل وامنع التكرار"
+      },
+      {
+        "id": "step-6-process",
+        "label": "الخطوة ٦: عالج داخل job"
+      },
+      {
+        "id": "step-7-recover",
+        "label": "الخطوة ٧: استرجع الأحداث العالقة"
+      },
+      {
+        "id": "step-8-test",
+        "label": "الخطوة ٨: اختبر الوعود"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      },
+      {
+        "id": "next-steps",
+        "label": "الخطوات التالية"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">ماذا سنبني</h2><p>أعمل مهندس حلول في Easy Data Integration، وقبلها قدت فريقاً هندسياً من 11 شخصاً. التفاصيل في <a href=\"/ar/experience/\">صفحة الخبرات</a>. المسمّى الوظيفي لا يقول الكثير، لذلك أعرض قطعة من العمل نفسه.</p><p>سنبني endpoint يستقبل تحديثات الشحنات من شركة نقل. يتحقق من توقيع HMAC، ويخزّن كل حدث مرة واحدة، ويرد بسرعة، ويعالج في queue، ويسترجع الأحداث العالقة. الكود مكتوب على <a href=\"https://laravel.com/docs/13.x/releases\">Laravel 13</a> وPHP 8.4 وPest 5. شركة النقل وصيغة البيانات مفترضة لغرض الشرح.</p><h2 id=\"prerequisites\">المتطلبات</h2><ul><li>PHP 8.4 أو أحدث. يقبل Laravel 13 الإصدار 8.3، لكن <a href=\"https://pestphp.com/docs/installation\">Pest 5 يحتاج 8.4</a>.</li><li>Composer و<a href=\"https://laravel.com/docs/13.x/installation\">Laravel CLI</a>.</li><li>SQLite للعمل المحلي، وPostgreSQL أو MySQL في الإنتاج.</li><li>أداتا <code>curl</code> و<code>openssl</code> داخل bash.</li><li>معرفة أساسية بالـ routes والـ migrations والـ queued jobs.</li></ul><h2 id=\"step-1-decide\">الخطوة ١: اكتب القرار قبل الكود</h2><p>أغلب خلافات التكامل سببها وعود لم يكتبها أحد. هل التسليم مرة واحدة أم مرة على الأقل؟ من يعيد المحاولة؟ ماذا لو وصلت الأحداث بغير ترتيبها؟ أجيب عن ذلك في <a href=\"https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions\">سجل القرار المعماري</a> (ADR): العنوان والحالة والسياق والقرار والنتائج.</p><p>احفظه في <code>docs/adr/0001-inbound-carrier-webhooks.md</code> بعد إنشاء المشروع:</p><pre><code class=\"language-markdown\"># ADR 1: استقبال Webhooks من شركة النقل\n\n## الحالة\nمعتمد\n\n## السياق\nقد ترسل شركة النقل الحدث أكثر من مرة أو متأخراً أو بغير ترتيبه.\nالمعالجة عندنا قد تبطؤ أو تفشل. الـ endpoint مكشوف للعموم.\n\n## القرار\nسنتحقق من توقيع HMAC على الطابع الزمني والـ body الخام.\nسنخزّن كل حدث بمفتاح فريد (source, event_id).\nسنرد قبل المعالجة، ونعالج في queue.\nسنتجاهل التحديث الأقدم من الحالة المخزّنة.\n\n## النتائج\nالتكرار غير مؤذٍ. نحتاج إلى queue worker وscheduler.\nالحالة تتسق لاحقاً لا فوراً. الأحداث الفاشلة تحتاج مسؤولاً.</code></pre><p><strong>التحقق:</strong> يستطيع شخص من خارج الفريق أن يقرأه ويقول ماذا يحدث إن وصل الحدث مرتين.</p><h2 id=\"step-2-setup\">الخطوة ٢: أنشئ المشروع والمفتاح السري</h2><p>أنشئ التطبيق واختر PHP وSQLite وPest إن سُئلت، ثم <a href=\"https://laravel.com/docs/13.x/routing\">فعّل مسارات الـ API</a>:</p><pre><code class=\"language-bash\">laravel new webhook-demo\ncd webhook-demo\nphp artisan install:api</code></pre><p>إن جاء المشروع بـ PHPUnit، <a href=\"https://pestphp.com/docs/installation\">انتقل إلى Pest</a>:</p><pre><code class=\"language-bash\">composer remove phpunit/phpunit\ncomposer require pestphp/pest --dev --with-all-dependencies\n./vendor/bin/pest --init</code></pre><p>أضف المفتاح السري إلى <code>.env</code>:</p><pre><code class=\"language-bash\">CARRIER_WEBHOOK_SECRET=local-webhook-secret</code></pre><p>ثم أضف هذا العنصر داخل المصفوفة في <code>config/services.php</code>. كود التطبيق يقرأ من config لا من <code>env()</code> مباشرة، حتى لا يختفي المفتاح عند تخزين الإعدادات مؤقتاً.</p><pre><code class=\"language-php\">'carrier' =&gt; [\n    'webhook_secret' =&gt; env('CARRIER_WEBHOOK_SECRET'),\n],</code></pre><p><strong>التحقق:</strong> الملف <code>routes/api.php</code> موجود.</p><h2 id=\"step-3-store\">الخطوة ٣: أنشئ الجداول</h2><p>الفهرس الفريد (unique index) هو آلية منع التكرار. ليس شرط <code>if</code> ولا مفتاحاً في الـ cache. قد يمر طلبان من الشرط في اللحظة نفسها، لكنهما لا يستطيعان إدخال المفتاح نفسه معاً.</p><pre><code class=\"language-bash\">php artisan make:migration create_webhook_events_table</code></pre><p>استبدل محتوى الملف المولَّد (راجع <a href=\"https://laravel.com/docs/13.x/migrations\">migrations</a>):</p><pre><code class=\"language-php\">&lt;?php\n\nuse Illuminate\\Database\\Migrations\\Migration;\nuse Illuminate\\Database\\Schema\\Blueprint;\nuse Illuminate\\Support\\Facades\\Schema;\n\nreturn new class extends Migration\n{\n    public function up(): void\n    {\n        Schema::create('webhook_events', function (Blueprint $table) {\n            $table-&gt;id();\n            $table-&gt;string('source', 50);\n            $table-&gt;string('event_id', 100);\n            $table-&gt;longText('payload');\n            $table-&gt;string('status', 20)-&gt;default('pending')-&gt;index();\n            $table-&gt;timestamps();\n            $table-&gt;unique(['source', 'event_id']);\n        });\n\n        Schema::create('shipments', function (Blueprint $table) {\n            $table-&gt;id();\n            $table-&gt;string('reference', 100)-&gt;unique();\n            $table-&gt;string('status', 30);\n            $table-&gt;dateTime('status_changed_at');\n            $table-&gt;timestamps();\n        });\n    }\n\n    public function down(): void\n    {\n        Schema::dropIfExists('shipments');\n        Schema::dropIfExists('webhook_events');\n    }\n};</code></pre><pre><code class=\"language-bash\">php artisan migrate\nphp artisan migrate:status</code></pre><p><strong>التحقق:</strong> يظهر الـ migration الجديد منفَّذاً.</p><h2 id=\"step-4-verify\">الخطوة ٤: تحقق من التوقيع</h2><p>وقّع على البايتات الخام لا على المصفوفة بعد فك ترميزها. إعادة ترميز JSON قد تغيّر المسافات أو الترميز فلا يتطابق التوقيع. وإدخال الطابع الزمني في التوقيع يحدّ من مدة إعادة إرسال طلب ملتقَط.</p><pre><code class=\"language-bash\">php artisan make:middleware VerifyCarrierSignature</code></pre><p>هذا الـ <a href=\"https://laravel.com/docs/13.x/middleware\">middleware</a> مكانه <code>app/Http/Middleware/VerifyCarrierSignature.php</code>:</p><pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Http\\Middleware;\n\nuse Closure;\nuse Illuminate\\Http\\Request;\nuse Symfony\\Component\\HttpFoundation\\Response;\n\nclass VerifyCarrierSignature\n{\n    public function handle(Request $request, Closure $next): Response\n    {\n        $secret = (string) config('services.carrier.webhook_secret');\n        $timestamp = (string) $request-&gt;header('X-Timestamp');\n        $signature = (string) $request-&gt;header('X-Signature');\n\n        abort_if($secret === '', 500);\n        abort_unless(\n            ctype_digit($timestamp)\n                &amp;&amp; abs(now()-&gt;getTimestamp() - (int) $timestamp) &lt;= 300,\n            401\n        );\n\n        $expected = hash_hmac('sha256', $timestamp.'.'.$request-&gt;getContent(), $secret);\n\n        abort_unless(hash_equals($expected, $signature), 401);\n\n        return $next($request);\n    }\n}</code></pre><p>الدالة <a href=\"https://www.php.net/manual/en/function.hash-equals.php\">hash_equals</a> تقارن دون تسريب التوقيت، وقيمتك أولاً وقيمة المرسِل ثانياً. وشرط المفتاح الفارغ يجعل الفشل نحو الإغلاق. لكل مزوّد حقيقي أسماء headers وصيغة توقيع خاصة به، فالتزم بها حرفياً. <strong>التحقق:</strong> ستثبت ذلك في الخطوتين ٥ و٨.</p><h2 id=\"step-5-accept\">الخطوة ٥: استقبل وامنع التكرار ثم رد</h2><p>الطلب يفعل ثلاثة أشياء: validation ثم insert ثم dispatch. لا منطق أعمال هنا. ولّد <a href=\"https://laravel.com/docs/13.x/controllers\">invokable controller</a> والـ job الذي سيستدعيه:</p><pre><code class=\"language-bash\">php artisan make:controller CarrierWebhookController --invokable\nphp artisan make:job ProcessWebhookEvent</code></pre><pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Http\\Controllers;\n\nuse App\\Jobs\\ProcessWebhookEvent;\nuse Illuminate\\Http\\JsonResponse;\nuse Illuminate\\Http\\Request;\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Support\\Facades\\Validator;\n\nclass CarrierWebhookController extends Controller\n{\n    public function __invoke(Request $request): JsonResponse\n    {\n        $raw = $request-&gt;getContent();\n        $body = json_decode($raw, true);\n\n        $validator = Validator::make(is_array($body) ? $body : [], [\n            'id' =&gt; ['required', 'string', 'max:100'],\n            'type' =&gt; ['required', 'in:shipment.updated'],\n            'occurred_at' =&gt; ['required', 'date'],\n            'data.reference' =&gt; ['required', 'string', 'max:100'],\n            'data.status' =&gt; ['required', 'string', 'max:30'],\n        ]);\n\n        abort_if($validator-&gt;fails(), 422);\n\n        $inserted = DB::table('webhook_events')-&gt;insertOrIgnore([\n            'source' =&gt; 'carrier',\n            'event_id' =&gt; $body['id'],\n            'payload' =&gt; $raw,\n            'created_at' =&gt; now(),\n            'updated_at' =&gt; now(),\n        ]);\n\n        if ($inserted === 0) {\n            return response()-&gt;json(['received' =&gt; true, 'duplicate' =&gt; true]);\n        }\n\n        $id = DB::table('webhook_events')\n            -&gt;where('source', 'carrier')\n            -&gt;where('event_id', $body['id'])\n            -&gt;value('id');\n\n        ProcessWebhookEvent::dispatch((int) $id);\n\n        return response()-&gt;json(['received' =&gt; true], 202);\n    }\n}</code></pre><p>الحدث المكرر يأخذ 200، لأن الخطأ لن يفعل سوى دفع المرسِل إلى إعادة المحاولة. وانتبه: <a href=\"https://laravel.com/docs/13.x/queries\">insertOrIgnore</a> قد يبتلع أخطاء أخرى في قاعدة البيانات، ولهذا يسبقه الـ validation. سجّل المسار في <code>routes/api.php</code>:</p><pre><code class=\"language-php\">use App\\Http\\Controllers\\CarrierWebhookController;\nuse App\\Http\\Middleware\\VerifyCarrierSignature;\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::post('/webhooks/carrier', CarrierWebhookController::class)\n    -&gt;middleware(VerifyCarrierSignature::class);</code></pre><p><strong>التحقق:</strong> الأمر <code>php artisan route:list --path=api</code> يعرض <code>api/webhooks/carrier</code>.</p><h2 id=\"step-6-process\">الخطوة ٦: عالج داخل job يحتمل التنفيذ مرتين</h2><p>افترض أنه سيُنفَّذ مرتين، وقد شرحت السبب في <a href=\"/ar/blog/laravel-queues-that-dont-lie/\">قواعدي لكتابة Laravel jobs</a>. الـ job يقفل صف الحدث، ويفحص حالته، ويطبّق التغيير في transaction واحدة، ويتجاهل التحديث الأقدم من المخزّن.</p><pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Jobs;\n\nuse Illuminate\\Contracts\\Queue\\ShouldQueue;\nuse Illuminate\\Foundation\\Queue\\Queueable;\nuse Illuminate\\Queue\\Attributes\\Backoff;\nuse Illuminate\\Queue\\Attributes\\Tries;\nuse Illuminate\\Support\\Carbon;\nuse Illuminate\\Support\\Facades\\DB;\nuse Throwable;\n\n#[Tries(5)]\n#[Backoff([10, 60, 300])]\nclass ProcessWebhookEvent implements ShouldQueue\n{\n    use Queueable;\n\n    public function __construct(public int $webhookEventId) {}\n\n    public function handle(): void\n    {\n        DB::transaction(function () {\n            $event = DB::table('webhook_events')\n                -&gt;where('id', $this-&gt;webhookEventId)\n                -&gt;lockForUpdate()\n                -&gt;first();\n\n            if (! $event || $event-&gt;status !== 'pending') {\n                return;\n            }\n\n            $body = json_decode($event-&gt;payload, true, flags: JSON_THROW_ON_ERROR);\n            $occurredAt = Carbon::parse($body['occurred_at'])-&gt;utc();\n\n            $shipment = DB::table('shipments')\n                -&gt;where('reference', $body['data']['reference'])\n                -&gt;lockForUpdate()\n                -&gt;first();\n\n            if (! $shipment || $occurredAt-&gt;greaterThan(Carbon::parse($shipment-&gt;status_changed_at))) {\n                DB::table('shipments')-&gt;updateOrInsert(\n                    ['reference' =&gt; $body['data']['reference']],\n                    [\n                        'status' =&gt; $body['data']['status'],\n                        'status_changed_at' =&gt; $occurredAt,\n                        'updated_at' =&gt; now(),\n                    ]\n                );\n            }\n\n            DB::table('webhook_events')\n                -&gt;where('id', $event-&gt;id)\n                -&gt;update(['status' =&gt; 'processed', 'updated_at' =&gt; now()]);\n        });\n    }\n\n    public function failed(?Throwable $exception): void\n    {\n        DB::table('webhook_events')\n            -&gt;where('id', $this-&gt;webhookEventId)\n            -&gt;where('status', 'pending')\n            -&gt;update(['status' =&gt; 'failed', 'updated_at' =&gt; now()]);\n    }\n}</code></pre><p>إعدادات إعادة المحاولة موثقة في <a href=\"https://laravel.com/docs/13.x/queues\">صفحة queues</a>. شغّل التطبيق والـ worker في نافذتين:</p><pre><code class=\"language-bash\">php artisan serve\nphp artisan queue:work</code></pre><p>وفي نافذة ثالثة أرسل حدثاً موقّعاً مرتين:</p><pre><code class=\"language-bash\">BODY='{\"id\":\"evt_1001\",\"type\":\"shipment.updated\",\"occurred_at\":\"2026-12-14T09:00:00Z\",\"data\":{\"reference\":\"SHP-1001\",\"status\":\"delivered\"}}'\nTS=$(date +%s)\nSIG=$(printf '%s.%s' \"$TS\" \"$BODY\" | openssl dgst -sha256 -hmac 'local-webhook-secret' | awk '{print $NF}')\n\nfor i in 1 2; do\n  curl -i http://127.0.0.1:8000/api/webhooks/carrier \\\n    -H \"Content-Type: application/json\" \\\n    -H \"X-Timestamp: $TS\" \\\n    -H \"X-Signature: $SIG\" \\\n    --data-raw \"$BODY\"\ndone</code></pre><p><strong>التحقق:</strong> تحصل على 202 ثم 200، وينفّذ الـ worker مهمة واحدة.</p><h2 id=\"step-7-recover\">الخطوة ٧: استرجع الأحداث العالقة</h2><p>هناك فجوة بين الـ insert والـ dispatch. إن توقفت العملية هناك أو تعطلت الـ queue، بقي الصف بلا job، وعُدّت إعادة إرسال المزوّد تكراراً. لا أطلق مستقبِلاً دون سد هذه الفجوة. أضف التالي إلى <code>routes/console.php</code> مع إبقاء سطور <code>use</code> في أعلى الملف:</p><pre><code class=\"language-php\">use App\\Jobs\\ProcessWebhookEvent;\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Support\\Facades\\Schedule;\n\nSchedule::call(function () {\n    DB::table('webhook_events')\n        -&gt;where('status', 'pending')\n        -&gt;where('created_at', '&lt;', now()-&gt;subMinutes(10))\n        -&gt;orderBy('id')\n        -&gt;limit(100)\n        -&gt;pluck('id')\n        -&gt;each(fn ($id) =&gt; ProcessWebhookEvent::dispatch((int) $id));\n})-&gt;everyFiveMinutes();</code></pre><p>إرسال الـ job مرتين آمن لأن الخطوة ٦ تفحص الحالة. <strong>التحقق:</strong> الأمر <code>php artisan schedule:list</code> يعرض المهمة، و<code>php artisan schedule:work</code> يشغّلها محلياً (<a href=\"https://laravel.com/docs/13.x/scheduling\">توثيق scheduling</a>).</p><h2 id=\"step-8-test\">الخطوة ٨: اختبر الوعود المكتوبة في ADR</h2><p>كل اختبار يقابل جملة في القرار. تأكد أن <code>tests/Pest.php</code> يربط <code>Tests\\TestCase</code> بمجلد <code>Feature</code>، ثم أنشئ الملف:</p><pre><code class=\"language-bash\">php artisan make:test CarrierWebhookTest</code></pre><pre><code class=\"language-php\">&lt;?php\n\nuse App\\Jobs\\ProcessWebhookEvent;\nuse Illuminate\\Foundation\\Testing\\RefreshDatabase;\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Support\\Facades\\Queue;\n\npest()-&gt;use(RefreshDatabase::class);\n\nbeforeEach(function () {\n    config(['services.carrier.webhook_secret' =&gt; 'test-secret']);\n    Queue::fake();\n});\n\nfunction carrierPayload(): array\n{\n    return [\n        'id' =&gt; 'evt_1001',\n        'type' =&gt; 'shipment.updated',\n        'occurred_at' =&gt; '2026-12-14T09:00:00Z',\n        'data' =&gt; ['reference' =&gt; 'SHP-1001', 'status' =&gt; 'delivered'],\n    ];\n}\n\nfunction signedHeaders(array $payload, string $secret = 'test-secret'): array\n{\n    $timestamp = (string) now()-&gt;getTimestamp();\n\n    return [\n        'X-Timestamp' =&gt; $timestamp,\n        'X-Signature' =&gt; hash_hmac('sha256', $timestamp.'.'.json_encode($payload), $secret),\n    ];\n}\n\ntest('the same event is stored and queued once', function () {\n    $payload = carrierPayload();\n    $headers = signedHeaders($payload);\n\n    $this-&gt;postJson('/api/webhooks/carrier', $payload, $headers)-&gt;assertStatus(202);\n    $this-&gt;postJson('/api/webhooks/carrier', $payload, $headers)-&gt;assertStatus(200);\n\n    $this-&gt;assertDatabaseCount('webhook_events', 1);\n    Queue::assertPushedTimes(ProcessWebhookEvent::class, 1);\n});\n\ntest('a wrong signature is rejected', function () {\n    $payload = carrierPayload();\n\n    $this-&gt;postJson('/api/webhooks/carrier', $payload, signedHeaders($payload, 'wrong'))\n        -&gt;assertStatus(401);\n\n    $this-&gt;assertDatabaseCount('webhook_events', 0);\n    Queue::assertNothingPushed();\n});\n\ntest('running the job twice applies the event once', function () {\n    $payload = carrierPayload();\n    $this-&gt;postJson('/api/webhooks/carrier', $payload, signedHeaders($payload));\n    $id = (int) DB::table('webhook_events')-&gt;value('id');\n\n    (new ProcessWebhookEvent($id))-&gt;handle();\n    (new ProcessWebhookEvent($id))-&gt;handle();\n\n    $this-&gt;assertDatabaseCount('shipments', 1);\n    $this-&gt;assertDatabaseHas('shipments', ['reference' =&gt; 'SHP-1001', 'status' =&gt; 'delivered']);\n});</code></pre><pre><code class=\"language-bash\">php artisan test</code></pre><p><strong>التحقق:</strong> تنجح الاختبارات الثلاثة الجديدة. وهي تستخدم <a href=\"https://laravel.com/docs/13.x/http-tests\">HTTP tests</a> و<a href=\"https://laravel.com/docs/13.x/database-testing\">فحوص قاعدة البيانات</a> و<a href=\"https://laravel.com/docs/13.x/queues\">queue fake</a>.</p><h2 id=\"common-mistakes\">أخطاء شائعة</h2><ul><li><strong>كل التواقيع تفشل.</strong> حسبت التوقيع على مصفوفة أعيد ترميزها، أو أن المرسِل يوقّع على صيغة مختلفة. قارن البايتات نفسها والصيغة الموثقة.</li><li><strong>المقارنة بـ <code>==</code>.</strong> استخدم <code>hash_equals</code>.</li><li><strong>افحص ثم أدخِل.</strong> تتسرب المحاولات المتزامنة. دع الفهرس الفريد يقرر.</li><li><strong>تنفيذ العمل داخل الطلب.</strong> استدعاء ERP بطيء يصبح timeout عند المرسِل، ثم إعادة محاولة، ثم حملاً أكبر.</li><li><strong>الـ worker يشغّل كوداً قديماً.</strong> الـ workers عمليات طويلة العمر. نفّذ <code>php artisan queue:restart</code> عند النشر.</li><li><strong>لا أحد يقرأ الأحداث الفاشلة.</strong> اضبط تنبيهاً على <code>status = 'failed'</code> وحدد من يعيد تشغيلها.</li><li><strong>الاعتماد على SQLite لسلوك الأقفال.</strong> اختبر التزامن على قاعدة البيانات المستخدمة في الإنتاج.</li></ul><h2 id=\"next-steps\">الخطوات التالية</h2><p>ضع ملف ADR في نفس الـ pull request مع الكود، ثم أضف مصدراً ثانياً وراقب أي الافتراضات ينكسر. وإن كان التطبيق يخدم عدة عملاء، فقرر كيف يصل نطاق الـ tenant إلى الـ job، وهو ما أتناوله في <a href=\"/ar/blog/multi-tenant-laravel/\">Laravel متعدد المستأجرين</a>. ولتطبيق هذا التفكير على تكاملاتك، اطلع على <a href=\"/ar/services/\">الخدمات</a> أو <a href=\"/ar/contact/\">تواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "من هو محمد نجار مهندس حلول؟",
+        "a": "مهندس حلول وقائد هندسي في دبي، يعمل على أنظمة SaaS وERP وCRM وتكاملات المؤسسات في دول الخليج، ومنها تصميم حلول UnifyApps. قاد سابقاً فريقاً هندسياً من 11 شخصاً."
+      },
+      {
+        "q": "لماذا لا يتطابق توقيع الـ webhook عندي في Laravel؟",
+        "a": "غالباً لأن HMAC حُسب على body فُك ترميزه ثم أعيد. استخدم $request->getContent() والتزم بصيغة التوقيع وأسماء الـ headers والترميز التي يحددها المزوّد."
+      },
+      {
+        "q": "كيف أمنع معالجة الـ webhook مرتين؟",
+        "a": "ضع unique index على المصدر ومعرّف الحدث ليُتجاهل الإدخال المكرر، ثم اجعل الـ job يفحص حالة الحدث مع قفل الصف، لأن المهمة في الـ queue قد تُنفَّذ أكثر من مرة."
+      },
+      {
+        "q": "هل أرجع خطأ للـ webhook المكرر؟",
+        "a": "لا. أرجع حالة نجاح. الحدث مخزّن مسبقاً، والخطأ يدفع أغلب المرسِلين إلى إعادة المحاولة."
+      },
+      {
+        "q": "هل أحتاج إلى package لاستقبال webhooks في Laravel؟",
+        "a": "ليس في هذه الحالة. يكفي middleware وunique index وqueued job ومهمة مجدولة للاسترجاع. قد تفيد الحزمة عند التعامل مع مزوّدين كثيرين."
+      }
+    ]
+  }
+}
