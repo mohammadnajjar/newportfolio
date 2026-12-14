@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { Browser, Buildings, DeviceMobile, TreeStructure } from '@phosphor-icons/react/dist/ssr'
 import { Link } from '@/lib/i18n/navigation'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
@@ -50,12 +51,10 @@ export default async function HomePage({ params }: Props) {
   const architectItems = tA.raw('items') as Array<{ title: string; desc: string }>
 
   const serviceMeta = [
-    { num: '01', icon: 'S', featured: true },
-    { num: '02', icon: 'E', featured: false },
-    { num: '03', icon: 'M', featured: false },
-    { num: '04', icon: 'P', featured: false },
-    { num: '05', icon: 'C', featured: false },
-    { num: '06', icon: 'R', featured: false },
+    { num: '01', Icon: TreeStructure, featured: true },
+    { num: '02', Icon: Buildings, featured: false },
+    { num: '03', Icon: Browser, featured: false },
+    { num: '04', Icon: DeviceMobile, featured: false },
   ]
 
   return (
@@ -237,7 +236,7 @@ export default async function HomePage({ params }: Props) {
             {services.map((s, i) => (
               <div key={i} className={`service-block${serviceMeta[i].featured ? ' featured' : ''}`}>
                 <div className="service-num">{serviceMeta[i].num}</div>
-                <div className="service-icon">{serviceMeta[i].icon}</div>
+                <div className="service-icon">{(() => { const Icon = serviceMeta[i].Icon; return <Icon size={26} aria-hidden /> })()}</div>
                 <h3>{s.title}</h3>
                 <p>{s.desc}</p>
                 <div className="service-price">

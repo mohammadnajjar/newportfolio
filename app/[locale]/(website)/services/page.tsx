@@ -6,6 +6,10 @@ import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import TechStack from '@/modules/services/TechStack'
+import { Browser, Buildings, CalendarCheck, DeviceMobile, FileText, RocketLaunch, TreeStructure, WhatsappLogo } from '@phosphor-icons/react/dist/ssr'
+
+const SERVICE_ICONS = { 'system-design': TreeStructure, 'business-systems': Buildings, websites: Browser, 'mobile-apps': DeviceMobile } as const
+const STEP_ICONS = [CalendarCheck, FileText, RocketLaunch]
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -24,6 +28,8 @@ interface ServiceItem {
   title: string
   desc: string
   features: string[]
+  for?: string
+  duration?: string
   priceLabel: string
   price: string
 }
@@ -45,18 +51,19 @@ export default async function ServicesPage({ params }: PageProps) {
   const compareRowLabels = t.raw('compare.rows') as string[]
 
   // Same comparison matrix as before
+  // Columns: system design, business systems, websites, mobile apps.
   const compareValues: boolean[][] = [
     [true, true, true, true],
     [true, true, true, true],
+    [false, true, true, true],
+    [true, true, true, true],
+    [false, true, true, true],
+    [false, true, true, true],
+    [true, true, true, true],
+    [true, true, true, true],
+    [false, true, true, true],
     [true, true, false, false],
-    [true, true, true, true],
-    [true, true, true, false],
-    [true, true, true, false],
-    [true, true, true, true],
-    [true, true, true, false],
-    [true, true, true, false],
-    [false, false, false, true],
-    [false, false, false, true],
+    [true, true, false, false],
     [true, true, true, true],
   ]
 
@@ -98,31 +105,56 @@ export default async function ServicesPage({ params }: PageProps) {
         </div>
       </header>
 
+      <section className="start-section">
+        <div className="container">
+          <h2 className="start-title">{t('howToStart.title')}</h2>
+          <ol className="start-steps">
+            {(t.raw('howToStart.steps') as { t: string; p: string }[]).map((step, i) => {
+              const Icon = STEP_ICONS[i] ?? RocketLaunch
+              return (
+                <li key={step.t} className="start-step">
+                  <span className="start-num">{i + 1}</span>
+                  <Icon size={28} aria-hidden />
+                  <h3>{step.t}</h3>
+                  <p>{step.p}</p>
+                </li>
+              )
+            })}
+          </ol>
+          <div className="start-actions">
+            <a href={appConfig.contact.cal} target="_blank" rel="noopener noreferrer" className="btn-big">
+              {t('howToStart.cta')} <span className="arrow">↗</span>
+            </a>
+            <a href={appConfig.contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className="start-wa">
+              <WhatsappLogo size={18} aria-hidden /> {t('howToStart.whatsapp')}
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section>
         <div className="container">
-          <div className="services-grid">
+          <div className="services-grid services-grid-4">
             {services.map((s, i) => {
-              const featured = i === 0
+              const Icon = SERVICE_ICONS[s.slug as keyof typeof SERVICE_ICONS] ?? TreeStructure
               return (
-                <div key={s.slug} className={`service-block${featured ? ' featured' : ''}`}>
+                <div key={s.slug} className={`service-block${i === 0 ? ' featured' : ''}`} id={s.slug}>
                   <div className="service-num">{s.num}</div>
-                  <div className="service-icon">{s.icon}</div>
+                  <div className="service-icon"><Icon size={26} aria-hidden /></div>
                   <h3>{s.title}</h3>
+                  {s.for && <p className="service-for"><strong>{t('forLabel')}:</strong> {s.for}</p>}
                   <p>{s.desc}</p>
                   <ul className="service-list">
                     {s.features.map(f => <li key={f}>{f}</li>)}
                   </ul>
-                  <div className="service-price">
-                    {s.priceLabel} <strong>{s.price}</strong>
+                  <div className="service-facts">
+                    {s.duration && <span><strong>{t('durationLabel')}:</strong> {s.duration}</span>}
+                    <span className="service-price">{s.priceLabel} <strong>{s.price}</strong></span>
                   </div>
                   <div className="service-actions">
-                    <Link
-                      href={`/contact?service=${s.slug}` as never}
-                      className="service-cta"
-                      aria-label={`${t('getQuote')}: ${s.title}`}
-                    >
+                    <a href={appConfig.contact.cal} target="_blank" rel="noopener noreferrer" className="service-cta" aria-label={`${t('getQuote')}: ${s.title}`}>
                       {t('getQuote')} <span className="arrow">→</span>
-                    </Link>
+                    </a>
                     <a
                       href={`https://wa.me/971501026045?text=${encodeURIComponent(t('whatsappMessage', { title: s.title }))}`}
                       target="_blank"
@@ -137,6 +169,7 @@ export default async function ServicesPage({ params }: PageProps) {
               )
             })}
           </div>
+          <p className="services-not-sure">{t('howToStart.notSure')}</p>
         </div>
       </section>
 

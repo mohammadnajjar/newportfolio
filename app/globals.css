@@ -4876,3 +4876,73 @@ html[dir="rtl"] .post-toc a { padding: 7px 14px 7px 0; }
 @media (max-width: 560px) {
   .footer-cols { grid-template-columns: 1fr; }
 }
+
+/* Services (2026-12-14): "How to start" in three steps, then four packages. */
+.start-section { padding-top: 24px; padding-bottom: 24px; }
+.start-title {
+  font: 900 clamp(30px, 3.6vw, 48px)/1 var(--font-display);
+  letter-spacing: -0.03em;
+  margin-bottom: 28px;
+}
+.start-steps {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  counter-reset: none;
+}
+.start-step {
+  position: relative;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  padding: 24px;
+  background: var(--paper);
+}
+.start-step svg { color: var(--accent); margin-bottom: 14px; }
+.start-num {
+  position: absolute;
+  top: 18px;
+  inset-inline-end: 20px;
+  font: 900 44px/1 var(--font-display);
+  color: var(--paper-dark);
+}
+.start-step h3 { font: 800 20px/1.2 var(--font-display); margin-bottom: 8px; }
+.start-step p { font-size: 15.5px; line-height: 1.55; color: var(--ink-soft); }
+.start-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.start-wa {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 700 15px/1 var(--font-display);
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.start-wa:hover { color: var(--accent); }
+
+.services-grid.services-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.service-icon svg { display: block; }
+.service-for { font-size: 15px; color: var(--ink-soft); }
+.service-for strong { color: var(--ink); }
+.service-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 20px;
+  font-size: 14.5px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid currentColor;
+}
+.service-facts .service-price { margin: 0; padding: 0; border: 0; }
+.services-not-sure {
+  margin-top: 28px;
+  font: 600 17px/1.5 var(--font-display);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .start-steps { grid-template-columns: 1fr; }
+  .services-grid.services-grid-4 { grid-template-columns: 1fr; }
+}

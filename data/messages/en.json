@@ -87,43 +87,31 @@
       "eyebrow": "What I do",
       "title1": "Flagship services,",
       "title2": "one engineer",
-      "desc": "Fixed pricing. No retainers unless you want one. Senior code, every time.",
+      "desc": "Four ways to work with me: system design, business systems, websites and mobile apps. Fixed price, agreed before we start.",
       "items": [
         {
-          "title": "SaaS MVP in 6 weeks",
-          "desc": "Auth, billing, admin panel, your one core feature. Live and taking payments in six weeks or I keep working free until it is.",
+          "title": "System design & architecture",
+          "desc": "I study how your business works, then design the system on paper before anyone writes code: what to build, how the parts connect, and what it will cost.",
+          "priceLabel": "Starting at",
+          "price": "$1,200"
+        },
+        {
+          "title": "Business systems & integration",
+          "desc": "Custom systems that run daily operations, connected to the tools you already use, so data moves on its own and stays correct.",
           "priceLabel": "Starting at",
           "price": "$4,500"
         },
         {
-          "title": "Enterprise Web Platform",
-          "desc": "Multi-role dashboards, complex business rules, integration with legacy apps, IoT tracking, real-time monitoring. Built for scale from day one.",
+          "title": "Websites & online stores",
+          "desc": "Company websites and online stores in Arabic and English, built to load fast, rank on Google and turn visitors into enquiries.",
           "priceLabel": "Starting at",
-          "price": "$8,000"
+          "price": "$1,500"
         },
         {
-          "title": "Cross-platform Mobile App",
-          "desc": "Flutter-based. One codebase, iOS + Android. Push notifications, payment integration, App Store + Play Store deployment included.",
+          "title": "Mobile apps",
+          "desc": "One app for iPhone and Android, built with Flutter, with the backend and admin panel it needs, published to both stores.",
           "priceLabel": "Starting at",
           "price": "$3,500"
-        },
-        {
-          "title": "Performance Optimization",
-          "desc": "Your app is slow? I find the bottlenecks. Database queries, caching strategy, frontend bundle size, server configuration. Guaranteed 50%+ improvement.",
-          "priceLabel": "Starting at",
-          "price": "$800"
-        },
-        {
-          "title": "Fractional CTO",
-          "desc": "Need CTO-level thinking without full-time cost? 10 - 20 hours/week: architecture decisions, code reviews, hiring, roadmap planning, team mentoring.",
-          "priceLabel": "From",
-          "price": "$2,000 / mo"
-        },
-        {
-          "title": "Technical Audit",
-          "desc": "48-hour deep dive into your codebase, infrastructure, and architecture. You get a written report with prioritized recommendations and clear next steps.",
-          "priceLabel": "Fixed price",
-          "price": "$1,200"
         }
       ]
     },
@@ -270,300 +258,98 @@
     "metaDesc": "SaaS MVP, Enterprise platforms, mobile apps, performance audits, and fractional CTO. Fixed pricing, real accountability.",
     "ticker": "SERVICES · FIXED PRICING | NO RETAINERS UNLESS YOU WANT ONE | DUBAI · GMT+4 | 6+ YEARS · 120+ PROJECTS",
     "header": {
-      "eyebrow": "What I offer",
-      "title1": "Services built on",
-      "title2": "real experience",
-      "desc": "No generic offerings. Every service below reflects work I've already delivered multiple times, refined until it became repeatable and reliable. Fixed pricing, clear deliverables, real accountability."
+      "eyebrow": "Services",
+      "title1": "Systems, websites",
+      "title2": "and apps.",
+      "desc": "Four ways to work with me. Pick the one closest to what you need, or book a free 30-minute call and I will tell you which one fits."
     },
     "items": [
       {
-        "num": "01 / FLAGSHIP",
-        "slug": "saas-mvp",
+        "num": "01",
+        "slug": "system-design",
         "icon": "S",
-        "title": "SaaS MVP in 6 weeks",
-        "desc": "From idea to production launch. My signature offer, the fastest way to validate a SaaS idea with real paying users.",
+        "title": "System design & architecture",
+        "for": "Companies planning a new system, or fixing one that no longer copes.",
+        "desc": "I study how your business works, then design the system on paper before anyone writes code: what to build, how the parts connect, and what it will cost.",
         "features": [
-          "Laravel + React architecture",
-          "Authentication, billing & admin dashboard",
-          "Full RTL support if your market needs it",
-          "Deployed on your infrastructure, day 42"
+          "Workshops with your business and IT teams",
+          "Target architecture, data model and integration design",
+          "Technical proposal, estimate and roadmap",
+          "Review of an existing system with a written report"
         ],
+        "duration": "1 to 3 weeks",
+        "priceLabel": "Starting at",
+        "price": "$1,200"
+      },
+      {
+        "num": "02",
+        "slug": "business-systems",
+        "icon": "B",
+        "title": "Business systems & integration",
+        "for": "Teams that need an ERP, CRM, SaaS platform or internal system built, or their systems connected.",
+        "desc": "Custom systems that run daily operations, connected to the tools you already use, so data moves on its own and stays correct.",
+        "features": [
+          "ERP, CRM, SaaS and internal dashboards",
+          "Integration with ERP, CRM, payment gateways and e-invoicing",
+          "Multi-company and multi-branch, Arabic and English",
+          "AI assistants inside your workflows, with approvals"
+        ],
+        "duration": "6 to 16 weeks",
         "priceLabel": "Starting at",
         "price": "$4,500"
       },
       {
-        "num": "02",
-        "slug": "enterprise-web",
-        "icon": "E",
-        "title": "Enterprise Web Application",
-        "desc": "Complex, multi-role platforms with custom workflows. Think UCOFY, 5 integrated apps, IoT tracking, real-time monitoring. Built for scale from day one.",
-        "features": [
-          "Multi-role access control from the start",
-          "Reporting, audit log & data export",
-          "Real-time features & WebSocket integration",
-          "Performance-tested at expected load"
-        ],
-        "priceLabel": "Starting at",
-        "price": "$8,000"
-      },
-      {
         "num": "03",
-        "slug": "mobile-app",
-        "icon": "M",
-        "title": "Cross-platform Mobile App",
-        "desc": "Flutter-based. One codebase, iOS + Android. Push notifications, payments, offline support, App Store and Play Store deployment included.",
+        "slug": "websites",
+        "icon": "W",
+        "title": "Websites & online stores",
+        "for": "Businesses that need a fast, professional website or a store that sells.",
+        "desc": "Company websites and online stores in Arabic and English, built to load fast, rank on Google and turn visitors into enquiries.",
         "features": [
-          "Native iOS & Android from one codebase",
-          "Offline-first with local sync",
-          "Payment + push notification integration",
-          "Store submissions handled end-to-end"
+          "Company website or e-commerce store",
+          "Arabic and English, right-to-left done properly",
+          "Payments, delivery and an easy admin panel",
+          "Search-engine ready from day one"
         ],
+        "duration": "2 to 6 weeks",
         "priceLabel": "Starting at",
-        "price": "$3,500"
+        "price": "$1,500"
       },
       {
         "num": "04",
-        "slug": "performance",
-        "icon": "P",
-        "title": "Performance Optimization",
-        "desc": "Your app is slow? I find the bottlenecks. Database queries, caching strategy, frontend bundle, server config. Guaranteed 50%+ improvement or refund.",
+        "slug": "mobile-apps",
+        "icon": "M",
+        "title": "Mobile apps",
+        "for": "Businesses that want their own app on the App Store and Google Play.",
+        "desc": "One app for iPhone and Android, built with Flutter, with the backend and admin panel it needs, published to both stores.",
         "features": [
-          "Full profiling & root-cause analysis",
-          "DB indexing, query plans & N+1 hunt",
-          "Caching & CDN layer design",
-          "Frontend bundle & Core Web Vitals fix"
+          "iPhone and Android from one codebase",
+          "Payments, notifications and offline use",
+          "Backend API and admin panel included",
+          "Publishing to both stores and support after launch"
         ],
-        "priceLabel": "Starting at",
-        "price": "$800"
-      },
-      {
-        "num": "05",
-        "slug": "fractional-cto",
-        "icon": "C",
-        "title": "Fractional CTO",
-        "desc": "Need CTO-level thinking without the full-time cost? 10 - 20 hours a week: architecture decisions, code reviews, hiring, roadmap, team mentoring.",
-        "features": [
-          "Architecture & tech stack decisions",
-          "Hiring pipeline & technical interviews",
-          "Weekly code review & mentoring",
-          "Board-facing tech reporting"
-        ],
-        "priceLabel": "From",
-        "price": "$2,000 / mo"
-      },
-      {
-        "num": "06",
-        "slug": "audit",
-        "icon": "R",
-        "title": "Technical Audit",
-        "desc": "A 48-hour deep dive into your codebase, infrastructure and architecture. You get a written report with prioritized recommendations and clear next steps.",
-        "features": [
-          "Code quality & security review",
-          "Infrastructure & DevOps assessment",
-          "Scalability & bottleneck analysis",
-          "Prioritized, budgeted action plan"
-        ],
-        "priceLabel": "Fixed price",
-        "price": "$1,200"
-      },
-      {
-        "num": "07",
-        "slug": "website",
-        "icon": "W",
-        "title": "Custom Website Development",
-        "desc": "I've built 100+ corporate, real estate, and brand websites solo. Pixel-perfect, fast, SEO-friendly, multilingual when needed. End-to-end including hosting setup.",
-        "features": [
-          "Custom design or pre-built theme",
-          "Bilingual Arabic / English support",
-          "CMS so you can edit content",
-          "Hosting + domain + SSL handover"
-        ],
-        "priceLabel": "Starting at",
-        "price": "$1,500"
-      },
-      {
-        "num": "08",
-        "slug": "api-backend",
-        "icon": "A",
-        "title": "API & Backend Engineering",
-        "desc": "Backend-only engagements. I architect and build the API; your team handles the frontend. Battle-tested on 12+ production mobile apps and dozens of web platforms.",
-        "features": [
-          "REST or GraphQL API design",
-          "Authentication, roles & permissions",
-          "Background jobs & queues",
-          "OpenAPI documentation included"
-        ],
-        "priceLabel": "Starting at",
-        "price": "$2,500"
-      },
-      {
-        "num": "09",
-        "slug": "iot",
-        "icon": "I",
-        "title": "IoT & Real-time Systems",
-        "desc": "MQTT pipelines, real-time tracking, sensor data ingestion. The UCOFY platform ingests 58k IoT events/day. I've done this in production, not as a demo.",
-        "features": [
-          "MQTT broker + ingestion pipeline",
-          "Real-time WebSocket dashboards",
-          "Time-series storage & queries",
-          "Edge device firmware coordination"
-        ],
-        "priceLabel": "Starting at",
-        "price": "$6,000"
-      },
-      {
-        "num": "10",
-        "slug": "ecommerce",
-        "icon": "X",
-        "title": "E-commerce Platform",
-        "desc": "Multi-vendor or single-store. Cart, checkout, payments, inventory, delivery tracking, vendor dashboards. Built for Lootah Shop, Dirim Mall, and others in production.",
-        "features": [
-          "Multi-vendor or single-store mode",
-          "Payment gateway integration (Stripe / local)",
-          "Inventory & order management",
-          "Customer + admin + vendor portals"
-        ],
-        "priceLabel": "Starting at",
-        "price": "$5,000"
-      },
-      {
-        "num": "11",
-        "slug": "admin-dashboard",
-        "icon": "D",
-        "title": "Admin Dashboard & Internal Tools",
-        "desc": "Custom dashboards that replace Excel sheets and chaos. HR, ops, finance, reporting, built for the team that actually uses them, not for the boardroom slide.",
-        "features": [
-          "Role-based access & permissions",
-          "Real-time data views & exports",
-          "Approval workflows & audit log",
-          "Built around the actual workflow"
-        ],
-        "priceLabel": "Starting at",
-        "price": "$2,500"
-      },
-      {
-        "num": "12",
-        "slug": "devops",
-        "icon": "O",
-        "title": "DevOps & Deployment Setup",
-        "desc": "Docker, CI/CD, zero-downtime deploys, monitoring. If your project ships in a hurry but no one set up the infrastructure properly, I clean it up.",
-        "features": [
-          "Dockerized stack & docker-compose",
-          "GitHub Actions CI/CD pipeline",
-          "Zero-downtime deployment",
-          "Monitoring + alerts + backups"
-        ],
-        "priceLabel": "Starting at",
-        "price": "$1,000"
-      },
-      {
-        "num": "13",
-        "slug": "wordpress",
-        "icon": "WP",
-        "title": "WordPress Development",
-        "desc": "Custom WordPress sites: corporate, blog, portfolio, multilingual. Custom theme from scratch or Elementor / ACF stack, your choice. Speed-optimized and SEO-ready.",
-        "features": [
-          "Custom theme or page builder",
-          "WooCommerce store setup",
-          "Multilingual (WPML / Polylang)",
-          "Speed + SEO + security hardening"
-        ],
-        "priceLabel": "Starting at",
-        "price": "$900"
-      },
-      {
-        "num": "14",
-        "slug": "shopify",
-        "icon": "SH",
-        "title": "Shopify Store Build",
-        "desc": "Shopify stores from scratch or migrating an existing catalog. Custom theme, app integrations, checkout customization, and full launch, including DNS and email.",
-        "features": [
-          "Custom Shopify theme (Liquid)",
-          "Product import & catalog setup",
-          "Apps + payment + shipping config",
-          "Launch checklist + 14-day support"
-        ],
-        "priceLabel": "Starting at",
-        "price": "$1,500"
-      },
-      {
-        "num": "15",
-        "slug": "crm",
-        "icon": "CR",
-        "title": "CRM System Development",
-        "desc": "Custom CRMs that fit how your team actually works. I've built lead-generation CRMs and contract-management CRMs in production, not generic Salesforce wrappers.",
-        "features": [
-          "Lead capture, scoring & assignment",
-          "Pipeline stages & follow-up automation",
-          "Contract / document management",
-          "Reports + role-based dashboards"
-        ],
+        "duration": "6 to 12 weeks",
         "priceLabel": "Starting at",
         "price": "$3,500"
-      },
-      {
-        "num": "16",
-        "slug": "landing-pages",
-        "icon": "L",
-        "title": "High-Conversion Landing Pages",
-        "desc": "Built 40+ landing pages optimized for Google Ads, improved quality score, lower CPC, higher lead capture. Fast, clean, A/B-ready, conversion-focused copy.",
-        "features": [
-          "Optimized for Google Ads quality score",
-          "Sub-2s load on 4G mobile",
-          "A/B-ready variants & analytics wired",
-          "Lead form + CRM integration"
-        ],
-        "priceLabel": "Starting at",
-        "price": "$600"
-      },
-      {
-        "num": "17",
-        "slug": "mentoring",
-        "icon": "T",
-        "title": "Engineering Team Mentoring",
-        "desc": "Lead an 11-person team in production. Train juniors. Coach ICPC contestants. If your team needs hands-on technical mentorship, code review, pair programming, growth, I've done it.",
-        "features": [
-          "Weekly 1-on-1s with each engineer",
-          "Code review + architecture coaching",
-          "Junior-to-mid skill roadmap",
-          "Hiring & technical-interview support"
-        ],
-        "priceLabel": "From",
-        "price": "$1,200 / mo"
-      },
-      {
-        "num": "18",
-        "slug": "seo",
-        "icon": "SE",
-        "title": "SEO & Multilingual Optimization",
-        "desc": "Get found in Arabic and English. Technical SEO, multilingual hreflang, schema, Core Web Vitals, on-page rewrite. Practical SEO, not a 60-page report nobody reads.",
-        "features": [
-          "Technical SEO audit + fixes",
-          "Multilingual setup (AR / EN hreflang)",
-          "Schema.org + sitemap + indexing",
-          "Core Web Vitals to green"
-        ],
-        "priceLabel": "Starting at",
-        "price": "$800"
       }
     ],
-    "getQuote": "Get a quote",
+    "getQuote": "Book a free call",
     "askWhatsapp": "Ask on WhatsApp",
     "whatsappMessage": "Hi Mohammad, I'm interested in your \"{title}\" service. Can we talk?",
     "compare": {
       "eyebrow": "What's included",
       "title1": "Baked into every",
       "title2": "engagement.",
-      "desc": "Not a menu of optional add-ons. Whatever you hire me for, these are the defaults, no upsells, no surprise invoices. The ✓ /, pattern just shows where each item naturally applies.",
+      "desc": "Not a menu of optional add-ons. Whatever you hire me for, these are the defaults, with no upsells and no surprise invoices. A ✓ shows where each item applies.",
       "headerWhat": "What you get",
-      "headerBuild": "Build",
-      "headerBuildSub": "MVP · Web · E-comm",
-      "headerMobile": "Mobile",
-      "headerMobileSub": "Flutter app",
-      "headerOptimize": "Optimize",
-      "headerOptimizeSub": "Audit · Perf · SEO",
-      "headerAdvisory": "Advisory",
-      "headerAdvisorySub": "CTO · Mentoring",
+      "headerBuild": "System design",
+      "headerBuildSub": "Plan · Audit",
+      "headerMobile": "Business systems",
+      "headerMobileSub": "ERP · CRM · SaaS",
+      "headerOptimize": "Websites",
+      "headerOptimizeSub": "Site · Store",
+      "headerAdvisory": "Mobile apps",
+      "headerAdvisorySub": "iOS · Android",
       "rows": [
         "Free NDA, signed before any code is shown",
         "Fixed price agreed up front (or monthly retainer for advisory)",
@@ -650,7 +436,29 @@
       "ctaPrimary": "Book a discovery call",
       "ctaSecondary": "Or WhatsApp directly →",
       "note": "✓ Free 30-min call  ·  ✓ Free NDA on request  ·  ✓ Reply under 4h"
-    }
+    },
+    "howToStart": {
+      "title": "How to start",
+      "steps": [
+        {
+          "t": "Free 30-minute call",
+          "p": "You tell me what you need. I ask the questions that matter and tell you honestly if I am the right fit."
+        },
+        {
+          "t": "Proposal within 48 hours",
+          "p": "A written plan with scope, timeline and a fixed price. No surprises later."
+        },
+        {
+          "t": "We start",
+          "p": "Work begins with a demo every week, so you always see real progress."
+        }
+      ],
+      "cta": "Book a free 30-minute call",
+      "whatsapp": "Or message me on WhatsApp",
+      "notSure": "Not sure which package fits? Book the call and we will decide together."
+    },
+    "durationLabel": "Timeline",
+    "forLabel": "For"
   },
   "processPage": {
     "metaTitle": "Software Development Process, Step by Step",
@@ -661,14 +469,14 @@
       "title1": "Simple,",
       "title2": "transparent",
       "title3": "process.",
-      "desc": "No surprises, no vague promises. Six clearly-defined stages from the first call to post-launch support. You see real progress every week, and you're always in control, of the scope, the schedule, and the code."
+      "desc": "Six clear steps from the first call to support after launch. You see working software every week, and you stay in control of the scope, the schedule and the code."
     },
     "stages": [
       {
         "n": "01",
-        "t": "Discovery Call",
-        "sub": "Free · No obligation",
-        "p": "A 30-minute conversation to understand your goals, constraints, and what \"done\" actually looks like. I ask the tough questions upfront so we avoid expensive surprises later.",
+        "t": "Free discovery call",
+        "sub": "30 minutes · No obligation",
+        "p": "We talk about your goals, your users and what \"done\" looks like. I ask the hard questions early so there are no expensive surprises later.",
         "li": [
           "What problem does this solve, and for whom?",
           "What's your budget, and is it realistic for the scope?",
@@ -678,9 +486,9 @@
       },
       {
         "n": "02",
-        "t": "Proposal & Plan",
-        "sub": "Written, itemized, specific",
-        "p": "Within 48 hours of our call, you get a document, stack recommendation, timeline, itemized budget, and concrete deliverables. No vague promises, everything specific and measurable.",
+        "t": "Proposal within 48 hours",
+        "sub": "Written · Fixed price",
+        "p": "You get a written plan: scope, timeline, a fixed price and what you receive at each milestone. Nothing vague.",
         "li": [
           "Architecture decisions (and why)",
           "Milestone-by-milestone timeline",
@@ -690,9 +498,9 @@
       },
       {
         "n": "03",
-        "t": "Design & Architecture",
-        "sub": "Paper before code",
-        "p": "Wireframes, database schema, API contracts, UI mockups, everything documented before a single line of production code is written. You approve every step.",
+        "t": "System design",
+        "sub": "Plan before code",
+        "p": "Architecture, data model, integrations and screen designs, agreed with you before building starts. You approve every step.",
         "li": [
           "Figma mockups for every screen",
           "Database schema & relationships",
@@ -702,9 +510,9 @@
       },
       {
         "n": "04",
-        "t": "Weekly Sprints",
-        "sub": "Build · Demo · Adjust",
-        "p": "A live demo every Friday. You see real progress, give real feedback, and we adjust before small changes become expensive. Your staging environment is always reachable.",
+        "t": "Build with weekly demos",
+        "sub": "Build · Show · Adjust",
+        "p": "A live demo every week on a test link you can open anytime. We adjust early, while changes are still cheap.",
         "li": [
           "Friday demo call, 30 - 45 min",
           "Always-on staging environment",
@@ -714,9 +522,9 @@
       },
       {
         "n": "05",
-        "t": "Testing & Launch",
-        "sub": "QA · Perf · Security",
-        "p": "Full QA pass, performance testing, security review, and deployment on your infrastructure, your servers or your cloud, not mine. Complete handover with written documentation.",
+        "t": "Testing & launch",
+        "sub": "Quality · Speed · Security",
+        "p": "Full testing, a security review and launch on your own servers or cloud, with written handover so your team can run it.",
         "li": [
           "Load & performance testing",
           "Security review (OWASP Top 10)",
@@ -726,9 +534,9 @@
       },
       {
         "n": "06",
-        "t": "Post-Launch Support",
-        "sub": "30 days free · Retainer optional",
-        "p": "30 days of free bug fixes, you shouldn't pay to fix my mistakes. Optional monthly retainer afterwards for ongoing features, security patches, and improvements.",
+        "t": "Support after launch",
+        "sub": "30 days free · Monthly plan optional",
+        "p": "30 days of free fixes after launch. After that, an optional monthly plan for new features, updates and monitoring.",
         "li": [
           "30 days of bug fixes, free",
           "Optional retainer from $800 / mo",
@@ -825,8 +633,8 @@
       "title1": "Ready when",
       "title2": "you",
       "title3": "are.",
-      "desc": "Start with the discovery call. 30 minutes, no pitch, just a conversation about what you're trying to build and whether I'm the right fit.",
-      "cta": "Book the call"
+      "desc": "Start with the free 30-minute call. No sales pitch, just a conversation about what you want to build and whether I am the right person for it.",
+      "cta": "Book the free call"
     }
   },
   "faqPage": {
