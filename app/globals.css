@@ -4447,3 +4447,93 @@ html[dir="rtl"] .zq-tool textarea[dir="ltr"] { text-align: right; }
   .blog-card:hover .blog-thumb.has-image img,
   .blog-featured:hover .blog-featured-visual.has-image img { transform: scale(1.04); }
 }
+
+/* ===================================================================
+   Motion layer (2026-12-14). Every rule here is motivated:
+   - load-in: the hero assembles in reading order, once;
+   - scroll reveal: content rises into place as it enters, so the long
+     pages read as a sequence instead of a wall;
+   - feedback: buttons and cards answer hover and press.
+   Uses the individual `translate` / `scale` properties so it composes
+   with the existing hover `transform`s. Off under reduced motion; where
+   scroll-driven animations are unsupported, content simply shows.
+   =================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes mn-rise {
+    from { opacity: 0; translate: 0 28px; }
+    to   { opacity: 1; translate: 0 0; }
+  }
+  @keyframes mn-card-in {
+    from { opacity: 0; translate: 0 40px; scale: 0.94; }
+    to   { opacity: 1; translate: 0 0; scale: 1; }
+  }
+  @keyframes mn-float {
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 -8px; }
+  }
+  @keyframes mn-stamp {
+    0%   { opacity: 0; scale: 1.6; }
+    60%  { opacity: 1; scale: 0.94; }
+    100% { opacity: 1; scale: 1; }
+  }
+
+  /* Hero: identity, caption, headline, copy, actions, stack, then the cards. */
+  .hero-identity,
+  .hero-mono-caption,
+  .hero h1,
+  .hero p,
+  .hero-cta-group,
+  .hero-stack-strip { animation: mn-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .hero-mono-caption { animation-delay: 0.08s; }
+  .hero h1           { animation-delay: 0.16s; }
+  .hero p            { animation-delay: 0.3s; }
+  .hero-cta-group    { animation-delay: 0.4s; }
+  .hero-stack-strip  { animation-delay: 0.5s; }
+  .hero h1 .highlight { animation: mn-stamp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.75s both; }
+
+  /* Hero cards land one after another, then drift slowly (the only looping motion on the page). */
+  .hero-card { animation: mn-card-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both, mn-float 7s ease-in-out 1.6s infinite; }
+  .hero-card-1    { animation-delay: 0.45s, 1.6s; }
+  .hero-card-2    { animation-delay: 0.6s, 2.4s; }
+  .hero-card-code { animation-delay: 0.75s, 3.2s; }
+
+  /* Scroll reveal, driven by the scroll position itself (no JavaScript). */
+  @supports (animation-timeline: view()) {
+    .section-eyebrow,
+    .section-title,
+    .section-desc,
+    .section-intro,
+    .work-item,
+    .stat-item,
+    .service-block,
+    .process-row,
+    .quote-big,
+    .mega-cta-content,
+    .blog-card,
+    .blog-featured,
+    .blog-cover,
+    .exp-item,
+    .exp-info-card,
+    .tech-item,
+    .faq-item,
+    .zq-tool-card,
+    .author-card {
+      animation: mn-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .blog-card,
+    .service-block,
+    .work-item,
+    .exp-info-card,
+    .zq-tool-card {
+      animation-name: mn-card-in;
+    }
+  }
+
+  /* Feedback: a physical press on buttons. */
+  .btn-big,
+  .btn-ghost { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, background-color 0.25s ease, color 0.25s ease; }
+  .btn-big:active,
+  .btn-ghost:active { scale: 0.97; }
+}
