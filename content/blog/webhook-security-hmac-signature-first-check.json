@@ -1,0 +1,172 @@
+{
+  "slug": "webhook-security-hmac-signature-first-check",
+  "status": "published",
+  "date": "2026-12-14",
+  "readMinutes": 6,
+  "tone": "tone-ink",
+  "filterTags": [
+    "architecture",
+    "laravel",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "webhook security hmac",
+    "ar": "تأمين webhook باستخدام HMAC"
+  },
+  "sources": [
+    {
+      "title": "RFC 2104: HMAC, Keyed-Hashing for Message Authentication",
+      "url": "https://www.rfc-editor.org/rfc/rfc2104"
+    },
+    {
+      "title": "Stripe docs: Receive Stripe events in your webhook endpoint",
+      "url": "https://docs.stripe.com/webhooks"
+    },
+    {
+      "title": "GitHub docs: Validating webhook deliveries",
+      "url": "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries"
+    },
+    {
+      "title": "Standard Webhooks specification",
+      "url": "https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md"
+    },
+    {
+      "title": "PHP manual: hash_equals",
+      "url": "https://www.php.net/manual/en/function.hash-equals.php"
+    }
+  ],
+  "basedOn": [
+    "Published post on this site: Laravel enterprise integration queues and idempotent webhooks",
+    "Published post on this site: payment gateway integration in the Gulf",
+    "Official docs and specifications listed in sources"
+  ],
+  "en": {
+    "title": "Webhook security HMAC: the signature is only the first check",
+    "excerpt": "HMAC tells you who sent a webhook and that nobody changed it. It says nothing about whether you have seen it before. Here is what I check, in order.",
+    "metaDescription": "Webhook security HMAC: verify the raw body, compare in constant time, reject old timestamps, and deduplicate events before any business logic runs.",
+    "category": "Integration",
+    "thumbLabel": "Webhook HMAC",
+    "tags": [
+      "webhooks",
+      "HMAC",
+      "Laravel",
+      "integration",
+      "security"
+    ],
+    "lead": "Webhook security HMAC in short: compute HMAC-SHA256 over the raw request body with a per-endpoint secret, compare in constant time, reject stale timestamps, then deduplicate by event ID. The signature proves origin and integrity. It does not prove the event is new, in order, or processed once.",
+    "toc": [
+      {
+        "id": "what-it-proves",
+        "label": "What HMAC proves, and what it doesn't"
+      },
+      {
+        "id": "raw-body",
+        "label": "Sign the bytes you received"
+      },
+      {
+        "id": "compare",
+        "label": "Compare safely and fail closed"
+      },
+      {
+        "id": "replay",
+        "label": "A valid signature can still be old"
+      },
+      {
+        "id": "secrets",
+        "label": "Secrets and rotation"
+      },
+      {
+        "id": "after-verify",
+        "label": "After the signature passes"
+      },
+      {
+        "id": "test-rejections",
+        "label": "Test the rejections"
+      }
+    ],
+    "body": "<p>A webhook endpoint is a public URL that changes your data when someone posts to it. It can mark an order as paid, open access to an account or move a shipment to delivered. If the only protection is that nobody knows the URL, you have no protection.</p><h2 id=\"what-it-proves\">What HMAC proves, and what it doesn't</h2><p>HMAC combines a hash function with a secret that both sides hold. <a href=\"https://www.rfc-editor.org/rfc/rfc2104\">RFC 2104</a> defines it as a way to check the authenticity and integrity of a message. The provider computes a signature over what it sends, you compute the same thing over what you received, and the two must match.</p><p>That is a narrow promise, and I like it to stay narrow in the design. It does not hide the payload (TLS does that). It does not tell you which of the two key holders produced the message, because you hold the same key as the sender. And it does not stop a genuine message from arriving again.</p><table><thead><tr><th>Threat</th><th>What stops it</th></tr></thead><tbody><tr><td>Forged event</td><td>HMAC with a secret only you and the provider know</td></tr><tr><td>Body changed on the way</td><td>HMAC over the raw bytes</td></tr><tr><td>Old genuine request sent again</td><td>Signed timestamp with a tolerance window</td></tr><tr><td>Provider retry processed twice</td><td>Unique index on the event ID</td></tr><tr><td>Events out of order</td><td>Conditional state transitions</td></tr><tr><td>Payload read by a third party</td><td>HTTPS</td></tr></tbody></table><p>Only the first two rows are HMAC's job. A team that ships the signature check and calls the endpoint secure has covered a third of the table.</p><h2 id=\"raw-body\">Sign the bytes you received</h2><p>The most common way to break verification is to parse the JSON first and sign the re-encoded result. Key order, spacing, escaped slashes and Arabic characters written as <code>\\u</code> sequences can all differ after a round trip. The data is the same, the bytes are not, and the hash only sees bytes.</p><p><a href=\"https://docs.stripe.com/webhooks\">Stripe's webhook documentation</a> says it plainly: verification needs the raw request body, and any manipulation by your framework makes it fail. In Laravel I read <code>$request-&gt;getContent()</code> and nothing else until the signature passes. In any other stack, find where the body parser runs and keep it away from the webhook route.</p><p>Every provider also has its own idea of what gets signed. <a href=\"https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries\">GitHub</a> signs the body and sends it in <code>X-Hub-Signature-256</code> with a <code>sha256=</code> prefix. Stripe signs the timestamp, a dot, then the body. The <a href=\"https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md\">Standard Webhooks specification</a> signs the message ID, the timestamp and the body together. So <a href=\"/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">I keep one small verifier class per provider</a> and do not try to write a universal one full of flags.</p><h2 id=\"compare\">Compare safely and fail closed</h2><p>This is the shape of a verifier for a timestamp-and-body scheme. It is illustrative: take the header parsing and the exact signed string from your provider's docs, or use their official library when there is one.</p><pre><code class=\"language-php\">final class TimestampedSignature\n{\n    public function __construct(\n        private array $secrets,\n        private int $tolerance = 300,\n    ) {}\n\n    public function isValid(string $rawBody, string $timestamp, array $signatures): bool\n    {\n        if (! ctype_digit($timestamp) || abs(time() - (int) $timestamp) &gt; $this-&gt;tolerance) {\n            return false;\n        }\n\n        foreach (array_filter($this-&gt;secrets) as $secret) {\n            $expected = hash_hmac('sha256', $timestamp.'.'.$rawBody, $secret);\n\n            foreach ($signatures as $signature) {\n                if (hash_equals($expected, $signature)) {\n                    return true;\n                }\n            }\n        }\n\n        return false;\n    }\n}</code></pre><p>Two lines matter more than they look. <a href=\"https://www.php.net/manual/en/function.hash-equals.php\"><code>hash_equals</code></a> compares without leaking, through timing, where the strings start to differ. The known value goes first and the caller's value second. GitHub's guidance is equally direct: never use a plain <code>==</code>.</p><p>The other line is <code>array_filter</code>. A missing environment variable can leave you with an empty secret, and an HMAC keyed with an empty string is one anybody can compute. I want that deployment to reject every request and make noise, not to accept forged ones quietly. When verification fails, return a 400 or 401, log the provider and the reason, and never log the secret or the signature you expected.</p><h2 id=\"replay\">A valid signature can still be old</h2><p>Someone who captures one signed request can send it again unchanged, and the HMAC will still match. A timestamp inside the signed string closes most of that gap, because changing the timestamp breaks the signature. Stripe's libraries use a <a href=\"https://docs.stripe.com/webhooks\">default tolerance of five minutes</a>, and its docs warn against setting it to zero, which disables the check. Keep your server clock synchronised, or you will reject real traffic.</p><p>Schemes that sign only the body have no freshness check. There your replay defence is deduplication, with a catch: if the delivery ID arrives in a header that the signature does not cover, a replaying attacker can change it. Deduplicate on something inside the signed body, such as the object ID together with its new state.</p><h2 id=\"secrets\">Secrets and rotation</h2><p>Generate a long random secret. RFC 2104 strongly discourages keys shorter than the hash output, which means at least 32 bytes for SHA-256. Use a different secret for each endpoint and each environment. In a multi-tenant system I would go one step further and give each tenant its own secret, so one leak stays one tenant's problem. A tenant identifier in the URL only selects the key. Trust nothing about it until the signature passes.</p><p>Plan rotation before you need it. Stripe lets the old secret stay active for <a href=\"https://docs.stripe.com/webhooks\">up to seven days</a> and sends one signature per active secret. The Standard Webhooks spec sends a list of signatures for the same reason: rotation without downtime. That is why the verifier above takes an array. If a secret has leaked, expire it immediately and accept the failed deliveries.</p><h2 id=\"after-verify\">After the signature passes</h2><p>My handler does four things: verify, store the raw payload, dispatch a job, return 200. No invoice creation, no ERP call, no email inside the request. A slow handler times out, the provider retries, and now you have created your own duplicates.</p><p>Duplicates happen anyway. Stripe <a href=\"https://docs.stripe.com/webhooks\">retries for up to three days</a> in live mode, with a fresh signature and timestamp each time, and does not guarantee event order. A retry therefore passes every security check, as it should. Most integration bugs I have fixed were not wrong logic. They were messages processed twice or never processed. A unique index on the provider and event ID is the guarantee I rely on, and a cache lock is only a courtesy. Keep those IDs well beyond the replay tolerance.</p><p>The job then moves state conditionally: an order goes from pending to paid once, and a late event cannot drag it backwards. For money, this matters most, which is why <a href=\"/blog/payments-in-the-gulf/\">I treat the server-to-server webhook as the payment event to trust</a>, not the browser redirect. The worker side has its own failure modes, covered in <a href=\"/blog/laravel-queues-that-dont-lie/\">five rules for queue jobs that survive</a>.</p><h2 id=\"test-rejections\">Test the rejections</h2><p>A happy-path test proves very little here. A verifier that returns <code>true</code> for everything passes it. I want a test for a changed body, a wrong secret, an empty secret, a missing header, an expired timestamp, the old secret during rotation, and the same event delivered twice.</p><p>For body-only HMAC, GitHub publishes a useful test vector: the secret <code>It's a Secret to Everybody</code> with the payload <code>Hello, World!</code> must produce <code>sha256=757107ea0eb2509fc211221cce984b8a37570b6d7586c22c46f4379c8b043e17</code>. A known answer from outside your codebase catches a test that only agrees with itself.</p><p>One design note if you are the sender: the Standard Webhooks spec prefers asymmetric signatures, where the receiver holds no key that can sign. When you consume someone else's webhooks, you use what they offer.</p><p>If you have an integration that moves money or stock and you want a second pair of eyes on it, see <a href=\"/services/\">my services</a> or <a href=\"/contact/\">send me the flow</a>.</p>",
+    "faq": [
+      {
+        "q": "Is HMAC enough to secure a webhook?",
+        "a": "No. HMAC proves the sender holds the shared secret and the body was not changed. You still need HTTPS, a signed timestamp or another replay defence, deduplication by event ID, and state transitions that tolerate events arriving out of order."
+      },
+      {
+        "q": "Why does my webhook signature verification keep failing?",
+        "a": "Check that you sign the raw request body and not re-encoded JSON, that you use the secret for this exact endpoint and environment, that the signed string matches the provider's format, and that your server clock is accurate."
+      },
+      {
+        "q": "Should I use IP allowlisting instead of signatures?",
+        "a": "Not instead. Stripe recommends using both. An allowlist limits who can reach the endpoint, while the signature shows that this specific body came from someone holding the secret."
+      },
+      {
+        "q": "Which status code should a webhook return?",
+        "a": "Return 2xx quickly once the event is verified and stored, and process it in a queue. Return 400 or 401 when the signature fails. A duplicate you have already stored should also get 2xx so the provider stops retrying."
+      }
+    ]
+  },
+  "ar": {
+    "title": "تأمين webhook باستخدام HMAC: التوقيع هو الفحص الأول فقط",
+    "excerpt": "يخبرك HMAC بمن أرسل الـ webhook وأن محتواه لم يتغير، لكنه لا يخبرك إن كنت قد استقبلته من قبل. هذه هي الفحوص التي أجريها بالترتيب.",
+    "metaDescription": "تأمين webhook باستخدام HMAC: تحقق من النص الخام، قارن في زمن ثابت، ارفض الطوابع القديمة، وامنع تكرار الأحداث قبل تنفيذ منطق العمل.",
+    "category": "التكامل",
+    "thumbLabel": "HMAC للـ Webhook",
+    "tags": [
+      "webhooks",
+      "HMAC",
+      "Laravel",
+      "التكامل",
+      "الأمان"
+    ],
+    "lead": "تأمين webhook باستخدام HMAC باختصار: احسب HMAC-SHA256 على نص الطلب الخام بمفتاح سري خاص بكل endpoint، وقارن في زمن ثابت، وارفض الطوابع الزمنية القديمة، ثم امنع التكرار بمعرّف الحدث. التوقيع يثبت المصدر وسلامة المحتوى، ولا يثبت أن الحدث جديد أو مرتب أو عولج مرة واحدة.",
+    "toc": [
+      {
+        "id": "what-it-proves",
+        "label": "ما الذي يثبته HMAC وما الذي لا يثبته"
+      },
+      {
+        "id": "raw-body",
+        "label": "وقّع البايتات كما وصلت"
+      },
+      {
+        "id": "compare",
+        "label": "قارن بأمان وارفض عند الشك"
+      },
+      {
+        "id": "replay",
+        "label": "قد يكون التوقيع صحيحاً والطلب قديماً"
+      },
+      {
+        "id": "secrets",
+        "label": "المفاتيح السرية وتدويرها"
+      },
+      {
+        "id": "after-verify",
+        "label": "ماذا بعد نجاح التوقيع"
+      },
+      {
+        "id": "test-rejections",
+        "label": "اختبر حالات الرفض"
+      }
+    ],
+    "body": "<p>نقطة استقبال الـ webhook عنوان عام يغيّر بياناتك كلما أرسل إليه أحد طلباً. قد يعلّم طلب شراء على أنه مدفوع، أو يفتح صلاحية لحساب، أو ينقل شحنة إلى حالة التسليم. إذا كانت حمايتك الوحيدة أن العنوان غير معروف، فأنت بلا حماية.</p><h2 id=\"what-it-proves\">ما الذي يثبته HMAC وما الذي لا يثبته</h2><p>يجمع HMAC بين دالة hash ومفتاح سري يملكه الطرفان. ويعرّفه <a href=\"https://www.rfc-editor.org/rfc/rfc2104\">RFC 2104</a> بأنه وسيلة للتحقق من أصالة الرسالة وسلامتها. يحسب المزوّد توقيعاً على ما يرسله، وتحسب أنت التوقيع نفسه على ما استلمته، ويجب أن يتطابقا.</p><p>هذا وعد محدود، وأفضّل أن يبقى محدوداً في التصميم. فهو لا يخفي المحتوى، فتلك مهمة TLS. ولا يحدد أي الطرفين أنشأ الرسالة، لأنك تملك المفتاح نفسه الذي يملكه المرسل. ولا يمنع رسالة أصلية من الوصول مرة أخرى.</p><table><thead><tr><th>الخطر</th><th>ما الذي يمنعه</th></tr></thead><tbody><tr><td>حدث مزوّر</td><td>HMAC بمفتاح لا يعرفه إلا أنت والمزوّد</td></tr><tr><td>تعديل المحتوى في الطريق</td><td>HMAC على البايتات الخام</td></tr><tr><td>إعادة إرسال طلب أصلي قديم</td><td>طابع زمني موقّع ضمن نافذة سماح</td></tr><tr><td>معالجة إعادة المحاولة مرتين</td><td>unique index على معرّف الحدث</td></tr><tr><td>وصول الأحداث بغير ترتيبها</td><td>انتقالات حالة مشروطة</td></tr><tr><td>اطلاع طرف ثالث على المحتوى</td><td>HTTPS</td></tr></tbody></table><p>الصفان الأولان فقط من عمل HMAC. الفريق الذي يضيف فحص التوقيع ثم يعتبر الـ endpoint آمناً غطّى ثلث الجدول لا أكثر.</p><h2 id=\"raw-body\">وقّع البايتات كما وصلت</h2><p>أشهر طريقة لإفشال التحقق أن تحلّل JSON أولاً ثم توقّع النص بعد إعادة ترميزه. ترتيب المفاتيح والمسافات والشرطات المائلة والحروف العربية المكتوبة بصيغة <code>\\u</code> قد تختلف كلها بعد هذه الرحلة. البيانات هي نفسها، لكن البايتات ليست كذلك، ودالة الـ hash لا ترى إلا البايتات.</p><p><a href=\"https://docs.stripe.com/webhooks\">توثيق Stripe</a> صريح في ذلك: التحقق يحتاج إلى نص الطلب الخام، وأي تعديل يجريه إطار العمل عليه يُفشل العملية. في Laravel أقرأ <code>$request-&gt;getContent()</code> ولا ألمس شيئاً آخر قبل نجاح التوقيع. وفي أي بيئة أخرى، اعرف أين يعمل الـ body parser وأبعده عن مسار الـ webhook.</p><p>ثم إن لكل مزوّد تعريفه لما يُوقَّع. <a href=\"https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries\">GitHub</a> يوقّع نص الطلب ويرسل النتيجة في <code>X-Hub-Signature-256</code> مسبوقة بـ <code>sha256=</code>. وStripe يوقّع الطابع الزمني ثم نقطة ثم النص. أما <a href=\"https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md\">مواصفة Standard Webhooks</a> فتوقّع معرّف الرسالة والطابع الزمني والنص معاً. لذلك <a href=\"/ar/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">أكتب verifier صغيراً لكل مزوّد</a> ولا أحاول بناء صنف واحد يصلح للجميع ويمتلئ بالخيارات.</p><h2 id=\"compare\">قارن بأمان وارفض عند الشك</h2><p>هذا شكل verifier لنمط الطابع الزمني مع النص. هو مثال توضيحي: خذ طريقة قراءة الـ header وصيغة النص الموقّع من توثيق مزوّدك، أو استخدم مكتبته الرسمية إن وجدت.</p><pre><code class=\"language-php\">final class TimestampedSignature\n{\n    public function __construct(\n        private array $secrets,\n        private int $tolerance = 300,\n    ) {}\n\n    public function isValid(string $rawBody, string $timestamp, array $signatures): bool\n    {\n        if (! ctype_digit($timestamp) || abs(time() - (int) $timestamp) &gt; $this-&gt;tolerance) {\n            return false;\n        }\n\n        foreach (array_filter($this-&gt;secrets) as $secret) {\n            $expected = hash_hmac('sha256', $timestamp.'.'.$rawBody, $secret);\n\n            foreach ($signatures as $signature) {\n                if (hash_equals($expected, $signature)) {\n                    return true;\n                }\n            }\n        }\n\n        return false;\n    }\n}</code></pre><p>هنا سطران أهم مما يبدوان. دالة <a href=\"https://www.php.net/manual/en/function.hash-equals.php\"><code>hash_equals</code></a> تقارن دون أن يكشف زمن التنفيذ موضع أول اختلاف. القيمة المعروفة تأتي أولاً وقيمة المستخدم ثانياً. وتوجيه GitHub واضح بالقدر نفسه: لا تستخدم <code>==</code> العادية أبداً.</p><p>السطر الآخر هو <code>array_filter</code>. قد يترك لك متغير بيئة ناقص مفتاحاً فارغاً، وأي شخص يستطيع حساب HMAC بمفتاح فارغ. أريد لمثل هذا النشر أن يرفض كل الطلبات ويطلق تنبيهاً، لا أن يقبل الطلبات المزوّرة بصمت. وعند فشل التحقق أعد 400 أو 401، وسجّل اسم المزوّد وسبب الرفض، ولا تسجّل المفتاح ولا التوقيع المتوقع.</p><h2 id=\"replay\">قد يكون التوقيع صحيحاً والطلب قديماً</h2><p>من يلتقط طلباً موقّعاً يستطيع إرساله مرة أخرى كما هو، وسيتطابق HMAC. وجود طابع زمني داخل النص الموقّع يسد معظم هذه الثغرة، لأن تغيير الطابع يكسر التوقيع. مكتبات Stripe تستخدم <a href=\"https://docs.stripe.com/webhooks\">نافذة سماح افتراضية مدتها خمس دقائق</a>، ويحذّر توثيقها من ضبطها على صفر لأن ذلك يلغي الفحص. واضبط ساعة الخادم بالمزامنة، وإلا رفضت طلبات حقيقية.</p><p>الأنماط التي توقّع النص وحده لا تفحص حداثة الطلب. دفاعك فيها ضد إعادة الإرسال هو منع التكرار، مع تنبيه مهم: إذا وصل معرّف التسليم في header لا يغطيه التوقيع، فيستطيع المهاجم تغييره عند إعادة الإرسال. اعتمد في منع التكرار على قيمة داخل النص الموقّع، مثل معرّف الكائن مع حالته الجديدة.</p><h2 id=\"secrets\">المفاتيح السرية وتدويرها</h2><p>ولّد مفتاحاً عشوائياً طويلاً. يحذّر RFC 2104 بشدة من مفاتيح أقصر من ناتج الـ hash، أي 32 بايت على الأقل مع SHA-256. واستخدم مفتاحاً مختلفاً لكل endpoint ولكل بيئة. وفي نظام multi-tenant أذهب خطوة أبعد وأعطي كل مستأجر مفتاحه، ليبقى أي تسريب مشكلة مستأجر واحد. معرّف المستأجر في العنوان يختار المفتاح فقط، ولا تثق بشيء منه قبل نجاح التوقيع.</p><p>خطط لتدوير المفتاح قبل أن تحتاج إليه. تسمح Stripe ببقاء المفتاح القديم فعالاً <a href=\"https://docs.stripe.com/webhooks\">حتى سبعة أيام</a> وترسل توقيعاً لكل مفتاح فعال. ومواصفة Standard Webhooks ترسل قائمة تواقيع للغرض نفسه: التدوير دون انقطاع. لهذا يستقبل الـ verifier أعلاه مصفوفة مفاتيح. أما إذا تسرّب المفتاح فأنهِ صلاحيته فوراً وتقبّل فشل بعض عمليات التسليم.</p><h2 id=\"after-verify\">ماذا بعد نجاح التوقيع</h2><p>يفعل الـ handler عندي أربعة أشياء: يتحقق، ويخزّن المحتوى الخام، ويرسل job إلى الـ queue، ويعيد 200. لا إنشاء فواتير ولا استدعاء ERP ولا إرسال بريد داخل الطلب. الـ handler البطيء تنتهي مهلته، فيعيد المزوّد المحاولة، وتكون قد صنعت التكرار بنفسك.</p><p>والتكرار يحدث على أي حال. تعيد Stripe المحاولة <a href=\"https://docs.stripe.com/webhooks\">لمدة تصل إلى ثلاثة أيام</a> في البيئة الحية، بتوقيع وطابع زمني جديدين كل مرة، ولا تضمن ترتيب الأحداث. لذلك تجتاز إعادة المحاولة كل فحوص الأمان، وهذا هو المطلوب. معظم أخطاء التكامل التي أصلحتها لم تكن منطقاً خاطئاً، بل رسائل عولجت مرتين أو لم تعالج قط. الضمان الذي أعتمد عليه هو unique index على المزوّد ومعرّف الحدث، أما قفل الـ cache فمجرد إجراء مساعد. واحتفظ بهذه المعرّفات مدة أطول بكثير من نافذة السماح.</p><p>بعدها ينقل الـ job الحالة بشرط: ينتقل الطلب من قيد الانتظار إلى مدفوع مرة واحدة، ولا يستطيع حدث متأخر إرجاعه. وتظهر أهمية ذلك أكثر ما تظهر في المدفوعات، ولهذا <a href=\"/ar/blog/payments-in-the-gulf/\">أعتمد على الـ webhook بين الخادمين حدثاً موثوقاً للدفع</a>، لا على إعادة توجيه المتصفح. ولجانب الـ worker أعطاله الخاصة، وقد كتبت عنها في <a href=\"/ar/blog/laravel-queues-that-dont-lie/\">قواعد الـ jobs التي تصمد في الإنتاج</a>.</p><h2 id=\"test-rejections\">اختبر حالات الرفض</h2><p>اختبار المسار السليم لا يثبت الكثير هنا، فالـ verifier الذي يعيد <code>true</code> دائماً يجتازه. أريد اختباراً لنص معدّل، ومفتاح خاطئ، ومفتاح فارغ، وheader مفقود، وطابع زمني منتهٍ، والمفتاح القديم أثناء التدوير، والحدث نفسه حين يصل مرتين.</p><p>وللأنماط التي توقّع النص وحده، ينشر GitHub قيمة اختبار مفيدة: المفتاح <code>It's a Secret to Everybody</code> مع المحتوى <code>Hello, World!</code> يجب أن ينتجا <code>sha256=757107ea0eb2509fc211221cce984b8a37570b6d7586c22c46f4379c8b043e17</code>. إجابة معروفة من خارج مشروعك تكشف الاختبار الذي لا يتفق إلا مع نفسه.</p><p>وملاحظة لمن يكون في موقع المرسل: تفضّل مواصفة Standard Webhooks التواقيع غير المتماثلة (asymmetric)، حيث لا يملك المستقبِل مفتاحاً يستطيع التوقيع به. أما حين تستهلك webhooks غيرك، فتستخدم ما يقدمه لك.</p><p>إذا كان لديك تكامل يحرّك أموالاً أو مخزوناً وتريد من يراجعه معك، اطّلع على <a href=\"/ar/services/\">خدماتي</a> أو <a href=\"/ar/contact/\">أرسل لي مسار التكامل</a>.</p>",
+    "faq": [
+      {
+        "q": "هل يكفي HMAC لتأمين الـ webhook؟",
+        "a": "لا. يثبت HMAC أن المرسل يملك المفتاح المشترك وأن المحتوى لم يتغير. وتبقى بحاجة إلى HTTPS، وطابع زمني موقّع أو دفاع آخر ضد إعادة الإرسال، ومنع التكرار بمعرّف الحدث، وانتقالات حالة تتحمل وصول الأحداث بغير ترتيبها."
+      },
+      {
+        "q": "لماذا يفشل التحقق من توقيع الـ webhook عندي باستمرار؟",
+        "a": "تأكد أنك توقّع نص الطلب الخام لا JSON بعد إعادة ترميزه، وأنك تستخدم مفتاح هذا الـ endpoint وهذه البيئة تحديداً، وأن صيغة النص الموقّع تطابق صيغة المزوّد، وأن ساعة الخادم دقيقة."
+      },
+      {
+        "q": "هل يغني حصر عناوين IP عن التوقيع؟",
+        "a": "لا يغني عنه. توصي Stripe باستخدام الاثنين معاً. القائمة المسموحة تحدد من يصل إلى الـ endpoint، أما التوقيع فيبيّن أن هذا المحتوى تحديداً جاء ممن يملك المفتاح."
+      },
+      {
+        "q": "ما رمز الحالة الذي يجب أن يعيده الـ webhook؟",
+        "a": "أعد 2xx بسرعة بعد التحقق من الحدث وتخزينه، وعالجه في queue. وأعد 400 أو 401 عند فشل التوقيع. والحدث المكرر الذي خزّنته من قبل يستحق 2xx أيضاً حتى يتوقف المزوّد عن المحاولة."
+      }
+    ]
+  }
+}
