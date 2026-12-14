@@ -186,5 +186,6 @@
         "a": "شغّل claude mcp add --transport stdio <name> -- node /absolute/path/build/index.js، ثم تحقق منه بـ claude mcp list أو بالأمر /mcp داخل Claude Code."
       }
     ]
-  }
+  },
+  "image": "/blog/mcp-server-tutorial-typescript.webp"
 }

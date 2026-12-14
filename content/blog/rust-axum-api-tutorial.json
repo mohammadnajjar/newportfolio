@@ -182,5 +182,6 @@
         "a": "استدعِ router.oneshot(request) من tower::ServiceExt بعد تفعيل خاصية util، ثم اقرأ الجسم بـ http_body_util::BodyExt::collect. لا تحتاج خادماً ولا منفذاً."
       }
     ]
-  }
+  },
+  "image": "/blog/rust-axum-api-tutorial.webp"
 }

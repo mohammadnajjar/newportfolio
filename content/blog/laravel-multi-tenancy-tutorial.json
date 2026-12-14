@@ -187,5 +187,6 @@
         "a": "الـ job يحفظ رقم المستأجر عند إنشائه، وjob middleware يعيد ضبط المستأجر قبل تشغيل handle() على الـ worker."
       }
     ]
-  }
+  },
+  "image": "/blog/laravel-multi-tenancy-tutorial.webp"
 }

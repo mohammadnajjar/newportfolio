@@ -70,7 +70,7 @@
       },
       {
         "q": "Why Go for the consumer and Laravel for the workers?",
-        "a": "Go is great at high-throughput, low-latency I/O — perfect for the MQTT bridge. Laravel is great for business logic, validation, queues, and the admin UI. Each tool where it shines, talking through Redis."
+        "a": "Go is great at high-throughput, low-latency I/O, perfect for the MQTT bridge. Laravel is great for business logic, validation, queues, and the admin UI. Each tool where it shines, talking through Redis."
       },
       {
         "q": "Can this scale to 10× the current load?",
@@ -78,7 +78,7 @@
       },
       {
         "q": "What does the dead-letter UI look like?",
-        "a": "A simple admin page: list of failed events, parsed payload, error stack trace, device that produced it, and a Replay button. We use it about twice a week — usually after we've shipped a fix to a parser bug."
+        "a": "A simple admin page: list of failed events, parsed payload, error stack trace, device that produced it, and a Replay button. We use it about twice a week, usually after we've shipped a fix to a parser bug."
       }
     ]
   },
@@ -148,5 +148,6 @@
         "a": "صفحة إدارة بسيطة فيها قائمة بالأحداث الفاشلة، والـ payload بعد التحليل، وstack trace للخطأ، والجهاز الذي أنتجها، وزر Replay. نستخدمها نحو مرتين في الأسبوع، وغالباً بعد نشر إصلاح لخلل في الـ parser."
       }
     ]
-  }
+  },
+  "image": "/blog/ucofy-iot-ingest.webp"
 }

@@ -24,6 +24,8 @@ export interface BlogPostMeta {
   tags: string[]
   featured?: boolean
   published?: boolean
+  /** Cover image under /public (1600x900), when the post has one. */
+  image?: string
 }
 
 export interface BlogPostFull extends BlogPostMeta {
@@ -53,6 +55,7 @@ function toFull(locale: string): BlogPostFull[] {
     filterTags: p.filterTags,
     tags: p.tags,
     featured: p.featured,
+    image: p.image,
     published: p.published,
     lead: p.lead,
     toc: p.toc,
@@ -80,6 +83,7 @@ export function getBlogPosts(locale: string): BlogPostMeta[] {
     filterTags: p.filterTags,
     tags: p.tags,
     featured: p.featured,
+    image: p.image,
     published: p.published,
   }))
 }

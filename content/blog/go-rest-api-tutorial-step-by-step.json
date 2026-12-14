@@ -191,5 +191,6 @@
         "a": "استخدم httptest.NewRequest وhttptest.NewRecorder، واستدعِ ServeHTTP على الـ router، ثم تحقق من rec.Code وrec.Body. لا تحتاج خادماً يعمل."
       }
     ]
-  }
+  },
+  "image": "/blog/go-rest-api-tutorial-step-by-step.webp"
 }

@@ -40,6 +40,7 @@ export const AI_PHRASES = [
   'in conclusion', 'nestled', 'testament to', 'look no further', 'unlock the', 'seamless', 'navigate the complex',
   'elevate', 'revolutionize', 'cutting-edge', 'robust solution',
 ]
+const MIN_FAQ = 3
 const WEIGHT = { P0: 30, P1: 10, P2: 3 }
 const LOCALES = ['en', 'ar']
 const REQUIRED = ['title', 'excerpt', 'metaDescription', 'category', 'thumbLabel', 'lead', 'body']
@@ -111,7 +112,7 @@ export function checkPost(post, { blocked = [], deadLinks = [] } = {}) {
     }
     if (!/<h2\b/i.test(l.body || '')) add('P1', `no_headings_${loc}`, `${loc} body has no <h2> sections.`)
     if (!/href="\/(?!\/)/.test(l.body || '')) add('P1', `no_internal_links_${loc}`, `${loc} body has no internal link to another page of the site.`)
-    if (!(l.faq || []).length) add('P2', `no_faq_${loc}`, `${loc} has no FAQ (FAQ answers are what AI assistants quote).`)
+    if ((l.faq || []).length < MIN_FAQ) add('P0', `no_faq_${loc}`, `${loc} has ${(l.faq || []).length} FAQ item(s); every post needs at least ${MIN_FAQ} (FAQ answers are what AI assistants quote).`)
     if ((l.toc || []).some(t => !new RegExp(`id="${t.id}"`).test(l.body || ''))) {
       add('P1', `toc_${loc}`, `${loc} table of contents points to a heading id that does not exist in the body.`)
     }
@@ -126,6 +127,12 @@ export function checkPost(post, { blocked = [], deadLinks = [] } = {}) {
 
   const text = all.join('\n').toLowerCase()
   const markers = MARKERS.filter(m => text.includes(m.toLowerCase()))
+  // Every post has a cover image (public/blog/<slug>.webp, 1600x900); a path that points nowhere blocks.
+  if (!post.image) add('P1', 'no_image', 'No cover image: add "image": "/blog/<slug>.webp" (1600x900 WebP in public/blog).')
+  else if (!String(post.image).startsWith('/blog/') || !fs.existsSync(path.join(process.cwd(), 'public', post.image))) add('P0', 'image_missing', `Cover image ${post.image} is not a file in public/blog.`)
+  // Mohammad: no em dash or en dash anywhere in a post (it reads as machine-written). Use a comma, colon or hyphen.
+  const dashes = all.join(' ').match(/[–—]/g) || []
+  if (dashes.length) add('P0', 'em_dash', `${dashes.length} em/en dash(es) in the text; use a comma, a colon or a hyphen instead.`)
   if (markers.length) add('P0', 'markers', `Leftover placeholder: ${markers.join(', ')}.`)
   const names = blocked.filter(n => text.includes(n.toLowerCase()))
   if (names.length) add('P0', 'client_name', `Blocked client name in the text (${names.length} found). Describe the work without naming the client.`)

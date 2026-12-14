@@ -162,5 +162,6 @@
         "a": "حين يستخدمه كل الـ tenants، أو يحتاج مفتاحًا خارجيًا أو قيدًا، أو يدخل في joins وتقارير أساسية، أو يتغير كثيرًا داخل مستند كبير."
       }
     ]
-  }
+  },
+  "image": "/blog/postgresql-jsonb-laravel-multi-tenant-custom-fields.webp"
 }

@@ -37,6 +37,8 @@ export interface ContentPostFile {
   tone?: BlogPostFull['tone']
   filterTags: string[]
   featured?: boolean
+  /** Cover image under /public, e.g. /blog/<slug>.webp (1600x900). */
+  image?: string
   targetKeyword: { en: string; ar: string }
   sources: { title: string; url: string }[]
   /** Internal note on what real work the post is based on. Never rendered. */
@@ -95,6 +97,7 @@ export function getContentPosts(locale: string): ContentPost[] {
       filterTags: file.filterTags,
       tags: l.tags,
       featured: !!file.featured,
+      image: file.image,
       published: true,
       lead: l.lead,
       toc: l.toc,

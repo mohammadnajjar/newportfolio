@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: PageProps) {
     description: post.metaDescription || post.excerpt,
     type: 'article',
     publishedTime: post.isoDate || publishedDate(slug),
+    ...(post.image ? { image: { url: post.image, width: 1600, height: 900, alt: post.title } } : {}),
   })
 }
 
@@ -57,7 +58,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     inLanguage: locale,
     url: postUrl,
     mainEntityOfPage: postUrl,
-    image: `${appConfig.site.url}/og-card.png`,
+    image: `${appConfig.site.url}${post.image || '/og-card.png'}`,
     ...(published ? { datePublished: published, dateModified: modified } : {}),
     ...(post.sources?.length ? { citation: post.sources.map(s => s.url) } : {}),
     author: personRef(),
@@ -103,6 +104,11 @@ export default async function BlogPostPage({ params }: PageProps) {
               <h1>{bidi(post.title)}</h1>
 
               <p className="lead">{bidi(post.lead)}</p>
+              {post.image && (
+                <figure className="blog-cover">
+                  <img src={post.image} alt={post.title} width={1600} height={900} fetchPriority="high" decoding="async" />
+                </figure>
+              )}
               {/* Older posts may still carry the English body on the Arabic page (issue #26); mark its language for browsers and search engines. */}
               <div
                 lang={post.bodyLang && post.bodyLang !== locale ? post.bodyLang : undefined}
@@ -147,9 +153,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           <h2 className="section-title" style={{ marginBottom: '32px' }}>
             {t('faqTitle1')} <span className="serif">{t('faqTitle2')}</span>
           </h2>
-          <div style={{ maxWidth: '880px' }}>
-            <FAQAccordion items={faqItems} />
-          </div>
+          <FAQAccordion items={faqItems} />
         </div>
       </section>
 

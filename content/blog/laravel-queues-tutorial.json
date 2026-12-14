@@ -215,5 +215,6 @@
         "a": "الـ workers يحتفظون بالتطبيق في الذاكرة. شغّل php artisan queue:restart (أو horizon:terminate) مع كل deploy ليبدأ Supervisor عمليات جديدة."
       }
     ]
-  }
+  },
+  "image": "/blog/laravel-queues-tutorial.webp"
 }

@@ -211,5 +211,6 @@
         "a": "شغّلها مع --parallel، وأبقِ RefreshDatabase على قاعدة بيانات في الذاكرة، واعمل fake لطلبات HTTP الخارجية باستخدام Http::fake()."
       }
     ]
-  }
+  },
+  "image": "/blog/pest-testing-laravel-tutorial.webp"
 }

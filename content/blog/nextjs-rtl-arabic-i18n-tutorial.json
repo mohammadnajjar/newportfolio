@@ -208,5 +208,6 @@
         "a": "نعم، مع middleware.ts بدلاً من proxy.ts، وrequestLocale بدلاً من next/root-params في ملف request، واستدعاء setRequestLocale في كل layout وصفحة تريدها ثابتة."
       }
     ]
-  }
+  },
+  "image": "/blog/nextjs-rtl-arabic-i18n-tutorial.webp"
 }

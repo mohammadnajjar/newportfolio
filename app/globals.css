@@ -4412,3 +4412,38 @@ html[dir="rtl"] .zq-tool textarea[dir="ltr"] { text-align: right; }
 @media (min-width: 961px) {
   .er-result { max-height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: thin; }
 }
+
+/* Blog cover images (content/blog/*.json "image"): article hero and list thumbnails. */
+.blog-cover {
+  margin: 8px 0 40px;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--paper-dark);
+}
+.blog-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.blog-thumb.has-image,
+.blog-featured .blog-featured-visual.has-image {
+  padding: 0;
+  overflow: hidden;
+  background: var(--paper-dark);
+}
+.blog-thumb.has-image img,
+.blog-featured .blog-featured-visual.has-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blog-thumb.has-image img,
+  .blog-featured .blog-featured-visual.has-image img { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .blog-card:hover .blog-thumb.has-image img,
+  .blog-featured:hover .blog-featured-visual.has-image img { transform: scale(1.04); }
+}

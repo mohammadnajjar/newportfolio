@@ -54,7 +54,9 @@ export default function BlogList({ featured, posts }: Props) {
         <div className="container">
           {featuredVisible && (
             <Link href={postHref(featured)} className="blog-featured">
-              <div className="blog-featured-visual">{featured.thumbLabel}</div>
+              <div className={`blog-featured-visual${featured.image ? ' has-image' : ''}`}>
+                {featured.image ? <img src={featured.image} alt="" width={1600} height={900} loading="lazy" decoding="async" /> : featured.thumbLabel}
+              </div>
               <div className="blog-featured-body">
                 <div className="blog-meta">
                   <span className="cat">{featured.category}</span>
@@ -73,7 +75,9 @@ export default function BlogList({ featured, posts }: Props) {
           <div className="blog-grid">
             {visible.map(p => (
               <Link key={p.slug} href={postHref(p)} className="blog-card">
-                <div className={`blog-thumb${p.tone ? ` ${p.tone}` : ''}`}>{p.thumbLabel}</div>
+                <div className={`blog-thumb${p.image ? ' has-image' : p.tone ? ` ${p.tone}` : ''}`}>
+                  {p.image ? <img src={p.image} alt="" width={1600} height={900} loading="lazy" decoding="async" /> : p.thumbLabel}
+                </div>
                 <div className="blog-body">
                   <div className="blog-meta">
                     <span className="cat">{p.category}</span>
@@ -83,7 +87,7 @@ export default function BlogList({ featured, posts }: Props) {
                   <h3>{p.title}</h3>
                   <p>{p.excerpt}</p>
                   <div className="blog-read">
-                    {t('readShort')} — {p.readTime.replace(' read', '')} <span>→</span>
+                    {t('readShort')} · {p.readTime.replace(' read', '')} <span>→</span>
                   </div>
                 </div>
               </Link>

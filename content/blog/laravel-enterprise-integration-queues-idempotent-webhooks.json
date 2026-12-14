@@ -151,5 +151,6 @@
         "a": "queue لكل جهة، وعتبات انتظار لكل queue، وhorizon:snapshot كل خمس دقائق، وtags بالمراجع التجارية، وتنبيه على الأحداث العالقة في حالة received."
       }
     ]
-  }
+  },
+  "image": "/blog/laravel-enterprise-integration-queues-idempotent-webhooks.webp"
 }

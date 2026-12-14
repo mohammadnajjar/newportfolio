@@ -32,6 +32,8 @@ interface PageMetaInput {
   description?: string
   type?: 'website' | 'article'
   publishedTime?: string
+  /** Page-specific share image (path under /public, 16:9 or wider); defaults to the site card. */
+  image?: { url: string; width: number; height: number; alt: string }
   /** Set when the title already contains the author name (skips the template). */
   absoluteTitle?: boolean
 }
@@ -44,12 +46,13 @@ export function buildMetadata({
   type = 'website',
   publishedTime,
   absoluteTitle = false,
+  image,
 }: PageMetaInput): Metadata {
   const url = localePath(locale, path)
   const ogTitle = title
     ? absoluteTitle
       ? title
-      : `${title} — ${appConfig.author.name}`
+      : `${title} | ${appConfig.author.name}`
     : appConfig.site.title
 
   return {
@@ -68,7 +71,7 @@ export function buildMetadata({
       ...(description ? { description } : {}),
       locale: locale === 'ar' ? 'ar_AE' : 'en_US',
       alternateLocale: locale === 'ar' ? ['en_US'] : ['ar_AE'],
-      images: [OG_IMAGE],
+      images: [image ?? OG_IMAGE],
       ...(type === 'article' && publishedTime
         ? { publishedTime, authors: [appConfig.site.url] }
         : {}),
@@ -77,7 +80,7 @@ export function buildMetadata({
       card: 'summary_large_image',
       title: ogTitle,
       ...(description ? { description } : {}),
-      images: [OG_IMAGE.url],
+      images: [(image ?? OG_IMAGE).url],
     },
   }
 }

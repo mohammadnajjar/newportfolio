@@ -158,5 +158,6 @@
         "a": "بين الوكيل والأنظمة الخارجية. تكتب الأداة نيّة في transaction قاعدة البيانات نفسها مع التغيير التجاري، ثم يرسلها worker مع إعادة المحاولة ومفتاح idempotency نفسه."
       }
     ]
-  }
+  },
+  "image": "/blog/ai-agents-business-gcc-where-authority-stops.webp"
 }

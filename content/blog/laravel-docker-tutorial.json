@@ -220,5 +220,6 @@
         "a": "مع حاوية واحدة وحركة قليلة نعم، بشرط أن يكون ملف قاعدة البيانات على volume. مع حاويات منفصلة للتطبيق والـ worker والـ scheduler تكتب في نفس الوقت، MySQL أو PostgreSQL خيار أكثر أماناً."
       }
     ]
-  }
+  },
+  "image": "/blog/laravel-docker-tutorial.webp"
 }
