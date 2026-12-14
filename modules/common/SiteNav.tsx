@@ -3,7 +3,6 @@
 import { useState, useTransition } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Link, usePathname, useRouter } from '@/lib/i18n/navigation'
-import ThemeToggle from './ThemeToggle'
 
 const navIds = ['work', 'services', 'process', 'experience', 'blog', 'faq'] as const
 
@@ -55,7 +54,6 @@ export default function SiteNav({ active }: { active?: string }) {
             ع
           </button>
         </div>
-        <ThemeToggle labels={{ toDark: t('themeDark'), toLight: t('themeLight') }} />
         <Link href="/contact" className="nav-cta">{t('hireMe')}</Link>
         <button
           className="nav-toggle"

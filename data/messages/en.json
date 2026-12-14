@@ -16,9 +16,7 @@
     "toggle": "Toggle navigation",
     "language": "Language",
     "english": "English",
-    "arabic": "العربية",
-    "themeDark": "Switch to dark mode",
-    "themeLight": "Switch to light mode"
+    "arabic": "العربية"
   },
   "footer": {
     "glossary": "Glossary",
