@@ -56,6 +56,21 @@
     { "keyword": "laravel vs node.js", "lang": "en", "cluster": "comparisons", "page": "/blog/laravel-vs-nodejs-business-systems-api/" },
     { "keyword": "flutter أم react native", "lang": "ar", "cluster": "comparisons", "page": "/ar/blog/flutter-vs-react-native-2026/" },
     { "keyword": "فلاتر ام رياكت نيتف", "lang": "ar", "cluster": "comparisons", "page": "/ar/blog/flutter-vs-react-native-2026/" },
-    { "keyword": "flutter vs react native", "lang": "en", "cluster": "comparisons", "page": "/blog/flutter-vs-react-native-2026/" }
+    { "keyword": "flutter vs react native", "lang": "en", "cluster": "comparisons", "page": "/blog/flutter-vs-react-native-2026/" },
+    { "keyword": "webhook security hmac", "lang": "en", "cluster": "integration", "page": null },
+    { "keyword": "شرح تأمين webhook بتوقيع HMAC", "lang": "ar", "cluster": "tutorials", "page": null },
+    { "keyword": "erp integration best practices", "lang": "en", "cluster": "integration", "page": null },
+    { "keyword": "تكامل أنظمة ERP مع المتجر الإلكتروني", "lang": "ar", "cluster": "integration", "page": null },
+    { "keyword": "whatsapp business api crm integration", "lang": "en", "cluster": "integration", "page": null },
+    { "keyword": "ربط واتساب للأعمال مع CRM", "lang": "ar", "cluster": "integration", "page": null },
+    { "keyword": "event-driven architecture laravel", "lang": "en", "cluster": "architecture", "page": null },
+    { "keyword": "integration platform vs custom code", "lang": "en", "cluster": "architecture", "page": null },
+    { "keyword": "rag for business documents", "lang": "en", "cluster": "ai", "page": null },
+    { "keyword": "شرح RAG للمستندات بالعربي", "lang": "ar", "cluster": "tutorials", "page": null },
+    { "keyword": "ai agent guardrails approvals", "lang": "en", "cluster": "ai", "page": null },
+    { "keyword": "laravel horizon tutorial", "lang": "en", "cluster": "tutorials", "page": null },
+    { "keyword": "laravel api rate limiting", "lang": "en", "cluster": "laravel", "page": null },
+    { "keyword": "how to write a technical proposal rfp", "lang": "en", "cluster": "architecture", "page": null },
+    { "keyword": "كيف تكتب عرضاً فنياً لمشروع برمجي", "lang": "ar", "cluster": "architecture", "page": null }
   ]
 }
