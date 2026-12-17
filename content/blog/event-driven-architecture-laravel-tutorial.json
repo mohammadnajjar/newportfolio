@@ -1,0 +1,196 @@
+{
+  "slug": "event-driven-architecture-laravel-tutorial",
+  "status": "published",
+  "date": "2026-12-17",
+  "readMinutes": 6,
+  "tone": "tone-ink",
+  "filterTags": [
+    "tutorials",
+    "architecture",
+    "laravel",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "event-driven architecture laravel",
+    "ar": "شرح event-driven architecture في Laravel"
+  },
+  "sources": [
+    {
+      "title": "Laravel 13 Events documentation",
+      "url": "https://laravel.com/docs/events"
+    },
+    {
+      "title": "Laravel 13 Queues documentation",
+      "url": "https://laravel.com/docs/queues"
+    },
+    {
+      "title": "Laravel release notes and support policy",
+      "url": "https://laravel.com/docs/releases"
+    }
+  ],
+  "basedOn": [
+    "Hands-on work: Laravel order and integration flows where one business fact (order placed) fans out to ERP, inventory and notification side effects through queued listeners; patterns from private client projects, generic labels only"
+  ],
+  "en": {
+    "title": "Event-driven architecture in Laravel: a step by step tutorial with queued listeners",
+    "excerpt": "Build an order flow where one event fans out to ERP, inventory and email listeners, with retries, after-commit dispatch and tests. Written against Laravel 13.",
+    "metaDescription": "Event-driven architecture Laravel tutorial: events, queued listeners, after-commit dispatch, retries and tests, step by step on Laravel 13.",
+    "category": "Tutorial",
+    "thumbLabel": "Laravel events",
+    "tags": [
+      "Laravel",
+      "Events",
+      "Queues",
+      "Architecture",
+      "Tutorial"
+    ],
+    "lead": "Event-driven architecture in Laravel means your code announces a fact, like OrderPlaced, and independent queued listeners react to it. You build it with an event class, listeners implementing ShouldQueue, dispatch after the database commit, and retries per listener. This tutorial builds that flow on Laravel 13.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "What you will build"
+      },
+      {
+        "id": "prerequisites",
+        "label": "Prerequisites"
+      },
+      {
+        "id": "step-1-event",
+        "label": "Step 1: Define the event"
+      },
+      {
+        "id": "step-2-listeners",
+        "label": "Step 2: Write the listeners"
+      },
+      {
+        "id": "step-3-resilience",
+        "label": "Step 3: Add retries, backoff and uniqueness"
+      },
+      {
+        "id": "step-4-dispatch",
+        "label": "Step 4: Dispatch inside the transaction"
+      },
+      {
+        "id": "step-5-run",
+        "label": "Step 5: Run the worker and verify"
+      },
+      {
+        "id": "step-6-test",
+        "label": "Step 6: Test the flow"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      },
+      {
+        "id": "next-steps",
+        "label": "Next steps"
+      }
+    ],
+    "body": "<p>Most Laravel controllers I review do five things after saving an order: reserve stock, call the ERP, send an email, update a report, ping Slack. One failure in the middle and the customer sees a 500 for an order that was already saved. The fix is not more try/catch. It is to save the order, announce what happened, and let each side effect fail on its own.</p><h2 id=\"what-you-build\">What you will build</h2><p>An order flow where a <code>PlaceOrder</code> action saves an order inside a transaction and dispatches one <code>OrderPlaced</code> event. Three listeners react: one reserves inventory, one pushes the order to an ERP over HTTP, one sends a confirmation. The ERP listener has retries, backoff and a failure handler. The event only fires after the commit. You finish with tests.</p><p>It is written against Laravel 13 and PHP 8.3, following the official <a href=\"https://laravel.com/docs/events\">Events</a> and <a href=\"https://laravel.com/docs/queues\">Queues</a> documentation.</p><h2 id=\"prerequisites\">Prerequisites</h2><ul><li>PHP 8.3 or newer and Laravel 13 (<a href=\"https://laravel.com/docs/releases\">Laravel 13 requires PHP 8.3 minimum</a>)</li><li>A queue connection other than <code>sync</code>: <code>database</code> or <code>redis</code> (I use Redis; the database driver works the same)</li><li>A cache driver that supports atomic locks (Redis, database), needed for unique listeners</li><li>An <code>Order</code> model with <code>status</code> and a nullable <code>erp_reference</code> column</li><li>Basic knowledge of Eloquent and the queue worker. If queues are new, read <a href=\"/blog/laravel-queues-tutorial/\">the Laravel queues tutorial</a> first.</li></ul><h2 id=\"step-1-event\">Step 1: Define the event</h2><p>An event is a plain object holding the facts. Generate it:</p><pre><code class=\"language-bash\">php artisan make:event OrderPlaced</code></pre><p>Then make it dispatch only after the database commit, as the <a href=\"https://laravel.com/docs/events\">Events documentation</a> describes for <code>ShouldDispatchAfterCommit</code>:</p><pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Events;\n\nuse App\\Models\\Order;\nuse Illuminate\\Contracts\\Events\\ShouldDispatchAfterCommit;\nuse Illuminate\\Foundation\\Events\\Dispatchable;\nuse Illuminate\\Queue\\SerializesModels;\n\nclass OrderPlaced implements ShouldDispatchAfterCommit\n{\n    use Dispatchable, SerializesModels;\n\n    public function __construct(\n        public Order $order,\n    ) {}\n}</code></pre><p>Why: if a listener is queued while the transaction is still open, a fast worker can pick it up before the order exists. With this interface the event is discarded if the transaction rolls back, and dispatched immediately if there is no transaction. <code>SerializesModels</code> stores the model id, not the whole row, so the listener loads fresh data.</p><p>Check: <code>php artisan tinker</code>, then <code>class_implements(App\\Events\\OrderPlaced::class)</code> lists the interface.</p><h2 id=\"step-2-listeners\">Step 2: Write the listeners</h2><p>Generate three queued listeners bound to the event:</p><pre><code class=\"language-bash\">php artisan make:listener ReserveInventory --event=OrderPlaced --queued\nphp artisan make:listener PushOrderToErp --event=OrderPlaced --queued\nphp artisan make:listener SendOrderConfirmation --event=OrderPlaced --queued</code></pre><p>Laravel <a href=\"https://laravel.com/docs/events\">discovers listeners automatically</a>: any method starting with <code>handle</code> or <code>__invoke</code> in <code>app/Listeners</code> is registered for the event type-hinted in its signature. No manual mapping. Here is the ERP listener, the one that matters most:</p><pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Listeners;\n\nuse App\\Events\\OrderPlaced;\nuse Illuminate\\Contracts\\Queue\\ShouldQueue;\nuse Illuminate\\Queue\\InteractsWithQueue;\nuse Illuminate\\Support\\Facades\\Http;\n\nclass PushOrderToErp implements ShouldQueue\n{\n    use InteractsWithQueue;\n\n    public function handle(OrderPlaced $event): void\n    {\n        $order = $event-&gt;order;\n\n        if ($order-&gt;erp_reference !== null) {\n            return; // already pushed, a retry or a duplicate\n        }\n\n        $response = Http::withToken(config('services.erp.token'))\n            -&gt;withHeaders(['Idempotency-Key' =&gt; 'order-'.$order-&gt;id])\n            -&gt;timeout(10)\n            -&gt;post('https://erp.example.com/api/orders', [\n                'number' =&gt; $order-&gt;id,\n                'total' =&gt; $order-&gt;total,\n            ])\n            -&gt;throw();\n\n        $order-&gt;update(['erp_reference' =&gt; $response-&gt;json('reference')]);\n    }\n}</code></pre><p>Why the guard and the header: queues deliver at least once, never exactly once. The listener must be safe to run twice. <code>-&gt;throw()</code> turns a 4xx or 5xx into an exception so the queue retries instead of marking success.</p><p>Fill the other two the same way: <code>ReserveInventory</code> updates stock rows, <code>SendOrderConfirmation</code> sends a mail. Each is its own job with its own failure.</p><p>Check:</p><pre><code class=\"language-bash\">php artisan event:list</code></pre><p>You should see <code>App\\Events\\OrderPlaced</code> with all three listeners marked as queued.</p><h2 id=\"step-3-resilience\">Step 3: Add retries, backoff and uniqueness</h2><p>The ERP is the slow, flaky one. Give its listener a retry policy using the attributes and methods from the <a href=\"https://laravel.com/docs/events\">queued listener documentation</a>:</p><pre><code class=\"language-php\">use App\\Events\\OrderPlaced;\nuse Illuminate\\Contracts\\Queue\\ShouldBeUnique;\nuse Illuminate\\Contracts\\Queue\\ShouldQueue;\nuse Illuminate\\Queue\\Attributes\\Queue;\nuse Illuminate\\Queue\\Attributes\\Tries;\nuse Illuminate\\Queue\\InteractsWithQueue;\nuse Illuminate\\Support\\Facades\\Log;\nuse Throwable;\n\n#[Queue('erp')]\n#[Tries(5)]\nclass PushOrderToErp implements ShouldQueue, ShouldBeUnique\n{\n    use InteractsWithQueue;\n\n    public $uniqueFor = 600;\n\n    public function uniqueId(OrderPlaced $event): string\n    {\n        return 'erp-order-'.$event-&gt;order-&gt;id;\n    }\n\n    /** @return list&lt;int&gt; */\n    public function backoff(OrderPlaced $event): array\n    {\n        return [10, 60, 300, 900];\n    }\n\n    public function handle(OrderPlaced $event): void\n    {\n        // same body as Step 2\n    }\n\n    public function failed(OrderPlaced $event, Throwable $exception): void\n    {\n        Log::error('ERP push failed for order '.$event-&gt;order-&gt;id, [\n            'error' =&gt; $exception-&gt;getMessage(),\n        ]);\n    }\n}</code></pre><p>What each piece does:</p><ul><li><code>#[Queue('erp')]</code> puts these jobs on their own queue, so a slow ERP never blocks confirmation emails.</li><li><code>#[Tries(5)]</code> and the <code>backoff</code> array retry after 10 seconds, then 60, 300 and 900. The documentation shows the array form for exponential-style delays.</li><li><code>ShouldBeUnique</code> with <code>uniqueId</code> stops the same order being queued twice while one is still waiting. It needs a lock-capable cache driver.</li><li><code>failed</code> runs after the last attempt. Use it to alert someone or flag the order, not to retry.</li></ul><p>Be honest about uniqueness: it prevents duplicate queueing, it does not make the handler idempotent. The <code>erp_reference</code> guard and the idempotency header from Step 2 do that. You need both. I wrote more about this in <a href=\"/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">idempotent webhooks that survive SAP and payments</a>.</p><p>Check: dispatch the event with the ERP URL pointing to a closed port. The job should reappear in the queue with a delay and end in <code>failed_jobs</code> after five attempts.</p><h2 id=\"step-4-dispatch\">Step 4: Dispatch inside the transaction</h2><p>Put the use case in one action class. It saves, then announces:</p><pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Actions;\n\nuse App\\Events\\OrderPlaced;\nuse App\\Models\\Order;\nuse Illuminate\\Support\\Facades\\DB;\n\nclass PlaceOrder\n{\n    public function handle(array $data): Order\n    {\n        return DB::transaction(function () use ($data) {\n            $order = Order::create($data + ['status' =&gt; 'placed']);\n\n            OrderPlaced::dispatch($order);\n\n            return $order;\n        });\n    }\n}</code></pre><p>Why dispatch inside the closure: the code reads naturally, and because the event implements <code>ShouldDispatchAfterCommit</code>, nothing fires until the commit succeeds. If <code>Order::create</code> throws, no listener ever runs.</p><p>Check: call the action in tinker. The row exists, and the queue now holds three jobs.</p><h2 id=\"step-5-run\">Step 5: Run the worker and verify</h2><p>Start a worker that serves the ERP queue first, as the <a href=\"https://laravel.com/docs/queues\">queue worker documentation</a> describes for priorities:</p><pre><code class=\"language-bash\">php artisan queue:work --queue=erp,default</code></pre><p>Place an order. Watch the three listeners run as three separate jobs. Stop the ERP, place another order, and notice the confirmation email still goes out while the ERP job retries. That is the whole point: a failure is local to one listener.</p><p>In production, run workers under Supervisor and call <code>php artisan queue:restart</code> on every deploy, otherwise old code keeps running. The listeners cache from <code>php artisan optimize</code> should also be part of the deploy.</p><h2 id=\"step-6-test\">Step 6: Test the flow</h2><p>Two kinds of tests. First, the action dispatches the event. <code>Event::fake()</code> stops listeners from running, as the <a href=\"https://laravel.com/docs/events\">testing section</a> explains:</p><pre><code class=\"language-php\">use App\\Actions\\PlaceOrder;\nuse App\\Events\\OrderPlaced;\nuse App\\Listeners\\PushOrderToErp;\nuse Illuminate\\Support\\Facades\\Event;\n\ntest('placing an order dispatches OrderPlaced', function () {\n    Event::fake();\n\n    $order = app(PlaceOrder::class)-&gt;handle(['total' =&gt; 150]);\n\n    Event::assertDispatched(OrderPlaced::class, fn ($e) =&gt; $e-&gt;order-&gt;is($order));\n    Event::assertListening(OrderPlaced::class, PushOrderToErp::class);\n});</code></pre><p>Second, test the listener directly by calling <code>handle</code> with a faked HTTP response:</p><pre><code class=\"language-php\">use App\\Events\\OrderPlaced;\nuse App\\Listeners\\PushOrderToErp;\nuse App\\Models\\Order;\nuse Illuminate\\Support\\Facades\\Http;\n\ntest('the ERP listener stores the reference and is safe to repeat', function () {\n    Http::fake(['erp.example.com/*' =&gt; Http::response(['reference' =&gt; 'ERP-1'], 200)]);\n\n    $order = Order::factory()-&gt;create(['erp_reference' =&gt; null]);\n    $listener = new PushOrderToErp();\n\n    $listener-&gt;handle(new OrderPlaced($order));\n    $listener-&gt;handle(new OrderPlaced($order-&gt;fresh()));\n\n    expect($order-&gt;fresh()-&gt;erp_reference)-&gt;toBe('ERP-1');\n    Http::assertSentCount(1);\n});</code></pre><p>The second call proves the guard works: one HTTP request, not two. If you are new to Pest, see <a href=\"/blog/pest-testing-laravel-tutorial/\">the Pest tutorial</a>.</p><h2 id=\"common-mistakes\">Common mistakes</h2><ul><li><strong>Queue worker runs but listeners never fire.</strong> The queue connection is still <code>sync</code>, or the listener does not implement <code>ShouldQueue</code>. Check <code>QUEUE_CONNECTION</code> and <code>event:list</code>.</li><li><strong>Listener throws ModelNotFoundException.</strong> The event was dispatched before the commit. Add <code>ShouldDispatchAfterCommit</code> to the event, or <code>ShouldQueueAfterCommit</code> to the listener.</li><li><strong>Listeners registered twice.</strong> You kept an old manual <code>Event::listen</code> mapping and discovery also finds the class. Pick one. <code>event:list</code> shows duplicates.</li><li><strong>Stale listener list in production.</strong> You ran <code>event:cache</code> once and added a listener later. Run <code>php artisan optimize</code> on every deploy.</li><li><strong>Unique listener never runs again.</strong> The lock was held after a crash. Set <code>$uniqueFor</code> so the lock expires.</li><li><strong>Everything in one listener.</strong> If ERP, stock and email share a listener, one failure retries all three. Split them.</li><li><strong>Treating events as a message bus.</strong> Laravel events are in-process and the queue is your durability. If another service must consume the fact, publish a message to a broker from a listener.</li></ul><h2 id=\"next-steps\">Next steps</h2><p>Add a <code>DebounceFor</code> listener for noisy updates such as search indexing, and move listeners per domain with <code>withEvents(discover: ...)</code>. If you are designing an integration layer between Laravel and an ERP, see my <a href=\"/services/\">services</a> or <a href=\"/contact/\">contact me</a>.</p>",
+    "faq": [
+      {
+        "q": "Is event-driven architecture in Laravel the same as microservices?",
+        "a": "No. Laravel events run inside one application. With queued listeners you get asynchronous, independently retried side effects without splitting into services. It is the first step I take before considering a message broker."
+      },
+      {
+        "q": "Should every listener implement ShouldQueue?",
+        "a": "No. Keep a listener synchronous when it is fast, local and must succeed with the request, such as writing an audit row. Queue anything that calls another system, sends mail or can fail on its own."
+      },
+      {
+        "q": "What is the difference between ShouldDispatchAfterCommit and ShouldQueueAfterCommit?",
+        "a": "ShouldDispatchAfterCommit goes on the event and holds the whole event until the transaction commits, discarding it on rollback. ShouldQueueAfterCommit goes on a single listener and delays only its queueing. I prefer the event-level one."
+      },
+      {
+        "q": "Do queued listeners guarantee exactly-once processing?",
+        "a": "No. Queues deliver at least once. ShouldBeUnique reduces duplicate queueing, but the handler must still be idempotent, for example with a stored reference and an idempotency key sent to the external system."
+      },
+      {
+        "q": "Which Laravel version does this work on?",
+        "a": "It is written for Laravel 13 and PHP 8.3. Events, ShouldQueue, ShouldDispatchAfterCommit and Event::fake exist in earlier versions too, but the Tries and Queue attributes shown here are the Laravel 13 documentation style; older versions use public properties."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح event-driven architecture في Laravel خطوة بخطوة مع Queued Listeners",
+    "excerpt": "نبني تدفق طلبات يتفرع فيه حدث واحد إلى ERP والمخزون والبريد، مع إعادة المحاولة والإطلاق بعد الـ commit والاختبارات. مكتوب على Laravel 13.",
+    "metaDescription": "شرح event-driven architecture في Laravel: الأحداث، queued listeners، الإطلاق بعد commit، إعادة المحاولة والاختبار خطوة بخطوة على Laravel 13.",
+    "category": "شرح",
+    "thumbLabel": "أحداث Laravel",
+    "tags": [
+      "Laravel",
+      "Events",
+      "Queues",
+      "Architecture",
+      "شرح"
+    ],
+    "lead": "الـ event-driven architecture في Laravel تعني أن الكود يعلن حقيقة، مثل OrderPlaced، وتستجيب لها queued listeners مستقلة. تحتاج إلى Event وListeners تنفذ ShouldQueue، وإطلاق الحدث بعد commit، وإعادة محاولة لكل listener. نبني هذا التدفق هنا على Laravel 13.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "ماذا سنبني"
+      },
+      {
+        "id": "prerequisites",
+        "label": "المتطلبات"
+      },
+      {
+        "id": "step-1-event",
+        "label": "الخطوة ١: تعريف الحدث"
+      },
+      {
+        "id": "step-2-listeners",
+        "label": "الخطوة ٢: كتابة الـ Listeners"
+      },
+      {
+        "id": "step-3-resilience",
+        "label": "الخطوة ٣: إعادة المحاولة والـ backoff والتفرد"
+      },
+      {
+        "id": "step-4-dispatch",
+        "label": "الخطوة ٤: إطلاق الحدث داخل الـ transaction"
+      },
+      {
+        "id": "step-5-run",
+        "label": "الخطوة ٥: تشغيل الـ worker والتحقق"
+      },
+      {
+        "id": "step-6-test",
+        "label": "الخطوة ٦: اختبار التدفق"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      },
+      {
+        "id": "next-steps",
+        "label": "الخطوات التالية"
+      }
+    ],
+    "body": "<p>في أغلب الـ controllers التي أراجعها في Laravel، بعد حفظ الطلب يحدث خمسة أشياء: حجز المخزون، استدعاء ERP، إرسال بريد، تحديث تقرير، وتنبيه على Slack. إذا فشلت خطوة في المنتصف يرى العميل خطأ 500 مع أن الطلب حُفظ فعلاً. الحل ليس مزيداً من try/catch. الحل أن تحفظ الطلب، ثم تعلن ما حدث، وتترك كل أثر جانبي يفشل بمعزل عن غيره.</p><h2 id=\"what-you-build\">ماذا سنبني</h2><p>تدفق طلبات فيه action باسم <code>PlaceOrder</code> يحفظ الطلب داخل transaction ويطلق حدثاً واحداً هو <code>OrderPlaced</code>. ثلاثة listeners تستجيب: الأول يحجز المخزون، والثاني يرسل الطلب إلى ERP عبر HTTP، والثالث يرسل رسالة تأكيد. لـ listener الخاص بـ ERP إعادة محاولة وbackoff ودالة للفشل. الحدث لا يُطلق إلا بعد الـ commit. وننتهي باختبارات.</p><p>الشرح مكتوب على Laravel 13 وPHP 8.3 ومبني على توثيق <a href=\"https://laravel.com/docs/events\">Events</a> و<a href=\"https://laravel.com/docs/queues\">Queues</a> الرسمي.</p><h2 id=\"prerequisites\">المتطلبات</h2><ul><li>PHP 8.3 أو أحدث وLaravel 13 (<a href=\"https://laravel.com/docs/releases\">يتطلب Laravel 13 الحد الأدنى PHP 8.3</a>)</li><li>اتصال queue غير <code>sync</code>: إما <code>database</code> أو <code>redis</code> (أستخدم Redis، ويعمل driver قاعدة البيانات بالطريقة نفسها)</li><li>cache driver يدعم الأقفال الذرية (Redis أو database)، وهو لازم للـ unique listeners</li><li>نموذج <code>Order</code> فيه الحقل <code>status</code> وحقل <code>erp_reference</code> يقبل null</li><li>معرفة أساسية بـ Eloquent وبالـ queue worker. إذا كانت الـ queues جديدة عليك فاقرأ أولاً <a href=\"/ar/blog/laravel-queues-tutorial/\">شرح Laravel queues</a>.</li></ul><h2 id=\"step-1-event\">الخطوة ١: تعريف الحدث</h2><p>الحدث كائن بسيط يحمل الوقائع. ولّده بالأمر:</p><pre><code class=\"language-bash\">php artisan make:event OrderPlaced</code></pre><p>ثم اجعله يُطلق بعد الـ commit فقط، كما يصف <a href=\"https://laravel.com/docs/events\">توثيق Events</a> الواجهة <code>ShouldDispatchAfterCommit</code>:</p><pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Events;\n\nuse App\\Models\\Order;\nuse Illuminate\\Contracts\\Events\\ShouldDispatchAfterCommit;\nuse Illuminate\\Foundation\\Events\\Dispatchable;\nuse Illuminate\\Queue\\SerializesModels;\n\nclass OrderPlaced implements ShouldDispatchAfterCommit\n{\n    use Dispatchable, SerializesModels;\n\n    public function __construct(\n        public Order $order,\n    ) {}\n}</code></pre><p>السبب: لو دخل listener الـ queue والـ transaction ما زالت مفتوحة، قد يلتقطه worker سريع قبل أن يوجد الطلب في القاعدة. مع هذه الواجهة يُهمل الحدث إذا تراجعت الـ transaction، ويُطلق فوراً إذا لم تكن هناك transaction. و<code>SerializesModels</code> يخزن معرّف النموذج لا الصف كاملاً، فيحمّل الـ listener بيانات حديثة.</p><p>للتحقق: افتح <code>php artisan tinker</code> ونفّذ <code>class_implements(App\\Events\\OrderPlaced::class)</code> وسترى الواجهة في القائمة.</p><h2 id=\"step-2-listeners\">الخطوة ٢: كتابة الـ Listeners</h2><p>ولّد ثلاثة listeners مرتبطة بالحدث وتعمل عبر الـ queue:</p><pre><code class=\"language-bash\">php artisan make:listener ReserveInventory --event=OrderPlaced --queued\nphp artisan make:listener PushOrderToErp --event=OrderPlaced --queued\nphp artisan make:listener SendOrderConfirmation --event=OrderPlaced --queued</code></pre><p>يكتشف Laravel <a href=\"https://laravel.com/docs/events\">الـ listeners تلقائياً</a>: أي method يبدأ بـ <code>handle</code> أو <code>__invoke</code> داخل <code>app/Listeners</code> يُسجَّل للحدث المكتوب نوعه في التوقيع. لا حاجة لربط يدوي. وهذا listener الـ ERP، وهو الأهم:</p><pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Listeners;\n\nuse App\\Events\\OrderPlaced;\nuse Illuminate\\Contracts\\Queue\\ShouldQueue;\nuse Illuminate\\Queue\\InteractsWithQueue;\nuse Illuminate\\Support\\Facades\\Http;\n\nclass PushOrderToErp implements ShouldQueue\n{\n    use InteractsWithQueue;\n\n    public function handle(OrderPlaced $event): void\n    {\n        $order = $event-&gt;order;\n\n        if ($order-&gt;erp_reference !== null) {\n            return; // already pushed, a retry or a duplicate\n        }\n\n        $response = Http::withToken(config('services.erp.token'))\n            -&gt;withHeaders(['Idempotency-Key' =&gt; 'order-'.$order-&gt;id])\n            -&gt;timeout(10)\n            -&gt;post('https://erp.example.com/api/orders', [\n                'number' =&gt; $order-&gt;id,\n                'total' =&gt; $order-&gt;total,\n            ])\n            -&gt;throw();\n\n        $order-&gt;update(['erp_reference' =&gt; $response-&gt;json('reference')]);\n    }\n}</code></pre><p>لماذا الشرط والـ header؟ لأن الـ queues تسلّم المهمة مرة واحدة على الأقل، وليس مرة واحدة بالضبط. يجب أن يكون الـ listener آمناً إذا نُفّذ مرتين. و<code>throw()-&gt;</code> تحوّل استجابة 4xx أو 5xx إلى exception فتعيد الـ queue المحاولة بدل أن تعدّها نجاحاً.</p><p>أكمل الاثنين الآخرين بالطريقة نفسها: <code>ReserveInventory</code> يحدّث صفوف المخزون، و<code>SendOrderConfirmation</code> يرسل البريد. كل واحد job مستقل وفشله مستقل.</p><p>للتحقق:</p><pre><code class=\"language-bash\">php artisan event:list</code></pre><p>يجب أن ترى <code>App\\Events\\OrderPlaced</code> وتحته الـ listeners الثلاثة معلّمة كـ queued.</p><h2 id=\"step-3-resilience\">الخطوة ٣: إعادة المحاولة والـ backoff والتفرد</h2><p>الـ ERP هو الأبطأ والأقل استقراراً. أعطِ listener الخاص به سياسة إعادة محاولة باستخدام الـ attributes والـ methods الموجودة في <a href=\"https://laravel.com/docs/events\">توثيق queued listeners</a>:</p><pre><code class=\"language-php\">use App\\Events\\OrderPlaced;\nuse Illuminate\\Contracts\\Queue\\ShouldBeUnique;\nuse Illuminate\\Contracts\\Queue\\ShouldQueue;\nuse Illuminate\\Queue\\Attributes\\Queue;\nuse Illuminate\\Queue\\Attributes\\Tries;\nuse Illuminate\\Queue\\InteractsWithQueue;\nuse Illuminate\\Support\\Facades\\Log;\nuse Throwable;\n\n#[Queue('erp')]\n#[Tries(5)]\nclass PushOrderToErp implements ShouldQueue, ShouldBeUnique\n{\n    use InteractsWithQueue;\n\n    public $uniqueFor = 600;\n\n    public function uniqueId(OrderPlaced $event): string\n    {\n        return 'erp-order-'.$event-&gt;order-&gt;id;\n    }\n\n    /** @return list&lt;int&gt; */\n    public function backoff(OrderPlaced $event): array\n    {\n        return [10, 60, 300, 900];\n    }\n\n    public function handle(OrderPlaced $event): void\n    {\n        // same body as Step 2\n    }\n\n    public function failed(OrderPlaced $event, Throwable $exception): void\n    {\n        Log::error('ERP push failed for order '.$event-&gt;order-&gt;id, [\n            'error' =&gt; $exception-&gt;getMessage(),\n        ]);\n    }\n}</code></pre><p>وظيفة كل جزء:</p><ul><li><code>#[Queue('erp')]</code> يضع هذه المهام في queue خاصة بها، فلا يعطّل ERP بطيء رسائل التأكيد.</li><li><code>#[Tries(5)]</code> ومصفوفة <code>backoff</code> تعيدان المحاولة بعد 10 ثوانٍ ثم 60 ثم 300 ثم 900. التوثيق يعرض شكل المصفوفة لتأخيرات متصاعدة.</li><li><code>ShouldBeUnique</code> مع <code>uniqueId</code> يمنع إدخال الطلب نفسه مرتين في الـ queue وهو ما زال ينتظر. يحتاج cache driver يدعم الأقفال.</li><li><code>failed</code> تعمل بعد آخر محاولة. استخدمها للتنبيه أو لتعليم الطلب، لا لإعادة المحاولة.</li></ul><p>بصراحة: التفرد يمنع التكرار في الـ queue فقط، ولا يجعل الـ handler idempotent. هذا ما يفعله شرط <code>erp_reference</code> والـ header من الخطوة ٢. تحتاج الاثنين معاً. كتبت أكثر عن هذا في <a href=\"/ar/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">idempotent webhooks التي تصمد أمام SAP والمدفوعات</a>.</p><p>للتحقق: أطلق الحدث بعد أن توجّه عنوان ERP إلى منفذ مغلق. يجب أن يعود الـ job إلى الـ queue بتأخير، وأن ينتهي في <code>failed_jobs</code> بعد خمس محاولات.</p><h2 id=\"step-4-dispatch\">الخطوة ٤: إطلاق الحدث داخل الـ transaction</h2><p>ضع حالة الاستخدام في action واحد. يحفظ أولاً ثم يعلن:</p><pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Actions;\n\nuse App\\Events\\OrderPlaced;\nuse App\\Models\\Order;\nuse Illuminate\\Support\\Facades\\DB;\n\nclass PlaceOrder\n{\n    public function handle(array $data): Order\n    {\n        return DB::transaction(function () use ($data) {\n            $order = Order::create($data + ['status' =&gt; 'placed']);\n\n            OrderPlaced::dispatch($order);\n\n            return $order;\n        });\n    }\n}</code></pre><p>لماذا الإطلاق داخل الـ closure؟ لأن الكود يُقرأ بشكل طبيعي، ولأن الحدث ينفذ <code>ShouldDispatchAfterCommit</code> فلا يُطلق شيء قبل نجاح الـ commit. إذا رمى <code>Order::create</code> استثناءً فلن يعمل أي listener.</p><p>للتحقق: استدعِ الـ action في tinker. الصف موجود، وفي الـ queue ثلاث مهام.</p><h2 id=\"step-5-run\">الخطوة ٥: تشغيل الـ worker والتحقق</h2><p>شغّل worker يخدم queue الـ ERP أولاً، كما يشرح <a href=\"https://laravel.com/docs/queues\">توثيق الـ queue worker</a> في موضوع الأولويات:</p><pre><code class=\"language-bash\">php artisan queue:work --queue=erp,default</code></pre><p>أنشئ طلباً. سترى الـ listeners الثلاثة تعمل كثلاث مهام منفصلة. أوقف ERP وأنشئ طلباً آخر، وستلاحظ أن رسالة التأكيد تُرسل بينما تعيد مهمة ERP المحاولة. هذا هو الهدف كله: الفشل محلي في listener واحد.</p><p>في الإنتاج شغّل الـ workers تحت Supervisor ونفّذ <code>php artisan queue:restart</code> مع كل نشر، وإلا يستمر الكود القديم في العمل. وأضف <code>php artisan optimize</code> إلى خطوات النشر ليُحدَّث cache الـ listeners.</p><h2 id=\"step-6-test\">الخطوة ٦: اختبار التدفق</h2><p>نوعان من الاختبارات. الأول: الـ action يطلق الحدث. <code>Event::fake()</code> يمنع تنفيذ الـ listeners كما يوضح <a href=\"https://laravel.com/docs/events\">قسم الاختبار</a>:</p><pre><code class=\"language-php\">use App\\Actions\\PlaceOrder;\nuse App\\Events\\OrderPlaced;\nuse App\\Listeners\\PushOrderToErp;\nuse Illuminate\\Support\\Facades\\Event;\n\ntest('placing an order dispatches OrderPlaced', function () {\n    Event::fake();\n\n    $order = app(PlaceOrder::class)-&gt;handle(['total' =&gt; 150]);\n\n    Event::assertDispatched(OrderPlaced::class, fn ($e) =&gt; $e-&gt;order-&gt;is($order));\n    Event::assertListening(OrderPlaced::class, PushOrderToErp::class);\n});</code></pre><p>الثاني: اختبر الـ listener مباشرة باستدعاء <code>handle</code> مع استجابة HTTP مزيفة:</p><pre><code class=\"language-php\">use App\\Events\\OrderPlaced;\nuse App\\Listeners\\PushOrderToErp;\nuse App\\Models\\Order;\nuse Illuminate\\Support\\Facades\\Http;\n\ntest('the ERP listener stores the reference and is safe to repeat', function () {\n    Http::fake(['erp.example.com/*' =&gt; Http::response(['reference' =&gt; 'ERP-1'], 200)]);\n\n    $order = Order::factory()-&gt;create(['erp_reference' =&gt; null]);\n    $listener = new PushOrderToErp();\n\n    $listener-&gt;handle(new OrderPlaced($order));\n    $listener-&gt;handle(new OrderPlaced($order-&gt;fresh()));\n\n    expect($order-&gt;fresh()-&gt;erp_reference)-&gt;toBe('ERP-1');\n    Http::assertSentCount(1);\n});</code></pre><p>الاستدعاء الثاني يثبت أن الشرط يعمل: طلب HTTP واحد لا اثنان. وإذا كان Pest جديداً عليك فراجع <a href=\"/ar/blog/pest-testing-laravel-tutorial/\">شرح Pest</a>.</p><h2 id=\"common-mistakes\">أخطاء شائعة</h2><ul><li><strong>الـ worker يعمل لكن الـ listeners لا تُنفَّذ.</strong> اتصال الـ queue ما زال <code>sync</code>، أو الـ listener لا ينفذ <code>ShouldQueue</code>. راجع <code>QUEUE_CONNECTION</code> و<code>event:list</code>.</li><li><strong>الـ listener يرمي ModelNotFoundException.</strong> أُطلق الحدث قبل الـ commit. أضف <code>ShouldDispatchAfterCommit</code> إلى الحدث، أو <code>ShouldQueueAfterCommit</code> إلى الـ listener.</li><li><strong>الـ listeners مسجلة مرتين.</strong> أبقيت ربطاً يدوياً قديماً بـ <code>Event::listen</code> وهو مكتشف تلقائياً أيضاً. اختر طريقة واحدة. <code>event:list</code> يُظهر التكرار.</li><li><strong>قائمة listeners قديمة في الإنتاج.</strong> نفّذت <code>event:cache</code> مرة ثم أضفت listener لاحقاً. نفّذ <code>php artisan optimize</code> مع كل نشر.</li><li><strong>الـ unique listener لا يعمل مرة أخرى.</strong> بقي القفل بعد انهيار. اضبط <code>$uniqueFor</code> لينتهي القفل.</li><li><strong>كل شيء في listener واحد.</strong> إذا اشترك ERP والمخزون والبريد في listener واحد فإن فشل واحد يعيد الثلاثة. افصلها.</li><li><strong>اعتبار الأحداث message bus.</strong> أحداث Laravel تعمل داخل التطبيق، والـ queue هي ما يمنح الاستمرارية. إذا احتاجت خدمة أخرى إلى الحقيقة نفسها فانشر رسالة إلى broker من داخل listener.</li></ul><h2 id=\"next-steps\">الخطوات التالية</h2><p>أضف listener بـ <code>DebounceFor</code> للتحديثات الكثيرة مثل فهرسة البحث، ووزّع الـ listeners حسب المجال بـ <code>withEvents(discover: ...)</code>. وإذا كنت تصمم طبقة تكامل بين Laravel وERP فاطلع على <a href=\"/ar/services/\">خدماتي</a> أو <a href=\"/ar/contact/\">تواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "هل event-driven architecture في Laravel هي نفسها microservices؟",
+        "a": "لا. أحداث Laravel تعمل داخل تطبيق واحد. مع queued listeners تحصل على آثار جانبية غير متزامنة تُعاد محاولتها باستقلال، دون تقسيم النظام إلى خدمات. هذه خطوتي الأولى قبل التفكير في message broker."
+      },
+      {
+        "q": "هل يجب أن ينفذ كل listener الواجهة ShouldQueue؟",
+        "a": "لا. أبقِ الـ listener متزامناً إذا كان سريعاً ومحلياً ويجب أن ينجح مع الطلب، مثل كتابة سجل تدقيق. وضع في الـ queue كل ما يستدعي نظاماً آخر أو يرسل بريداً أو قد يفشل وحده."
+      },
+      {
+        "q": "ما الفرق بين ShouldDispatchAfterCommit وShouldQueueAfterCommit؟",
+        "a": "الأولى توضع على الحدث وتؤخر الحدث كله حتى يتم الـ commit وتهمله عند التراجع. الثانية توضع على listener واحد وتؤخر إدخاله في الـ queue فقط. أفضّل الأولى على مستوى الحدث."
+      },
+      {
+        "q": "هل تضمن queued listeners التنفيذ مرة واحدة بالضبط؟",
+        "a": "لا. الـ queues تسلّم مرة واحدة على الأقل. ShouldBeUnique يقلل التكرار في الـ queue، لكن يجب أن يكون الـ handler نفسه idempotent، مثلاً بمرجع محفوظ ومفتاح idempotency يُرسل إلى النظام الخارجي."
+      },
+      {
+        "q": "على أي إصدار من Laravel يعمل هذا الشرح؟",
+        "a": "كُتب لـ Laravel 13 وPHP 8.3. الأحداث وShouldQueue وShouldDispatchAfterCommit وEvent::fake موجودة في إصدارات أقدم أيضاً، لكن attributes مثل Tries وQueue هي أسلوب توثيق Laravel 13، وتستخدم الإصدارات الأقدم خصائص public."
+      }
+    ]
+  },
+  "image": "/blog/event-driven-architecture-laravel-tutorial.webp"
+}
