@@ -1,0 +1,189 @@
+{
+  "slug": "integration-platform-vs-custom-code-tutorial",
+  "status": "published",
+  "date": "2026-12-18",
+  "readMinutes": 7,
+  "tone": "tone-blue",
+  "filterTags": [
+    "tutorials",
+    "architecture",
+    "laravel",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "integration platform vs custom code",
+    "ar": "شرح منصة تكامل أم كود مخصص"
+  },
+  "sources": [
+    {
+      "title": "Laravel 12.x Queues (retries, backoff, unique jobs, WithoutOverlapping)",
+      "url": "https://laravel.com/docs/12.x/queues"
+    },
+    {
+      "title": "Laravel 12.x HTTP Client (timeout, retry, error handling)",
+      "url": "https://laravel.com/docs/12.x/http-client"
+    },
+    {
+      "title": "Laravel 12.x Eloquent (firstOrCreate, wasRecentlyCreated, upsert)",
+      "url": "https://laravel.com/docs/12.x/eloquent"
+    }
+  ],
+  "basedOn": [
+    "private client projects: enterprise integrations built both on UnifyApps and as Laravel services",
+    "Laravel 12 queue, HTTP client and Eloquent docs"
+  ],
+  "en": {
+    "title": "Integration platform vs custom code: a step by step tutorial to decide and build the part that stays code",
+    "excerpt": "Score each flow on six questions, then build the code-side flow in Laravel with idempotency, a queue and bounded retries. A tutorial from the integrations I run on both sides.",
+    "metaDescription": "Integration platform vs custom code: score each flow in six questions, then build the code-side flow in Laravel 12 with idempotency and retries.",
+    "category": "Tutorial",
+    "thumbLabel": "Platform vs code",
+    "tags": [
+      "Integration platform",
+      "Custom code",
+      "Laravel 12",
+      "Idempotency",
+      "Architecture"
+    ],
+    "lead": "Use an integration platform when a flow is mostly connectors, changes often and a business team owns it. Use custom code when latency, domain rules or audit logic are the product. Score each flow on six questions, then build only the code-side flows with idempotency, a queue and bounded retries, as shown below.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "What you will build"
+      },
+      {
+        "id": "prerequisites",
+        "label": "Prerequisites"
+      },
+      {
+        "id": "step-1-score",
+        "label": "Step 1: Score every flow"
+      },
+      {
+        "id": "step-2-table",
+        "label": "Step 2: Create the idempotency table"
+      },
+      {
+        "id": "step-3-webhook",
+        "label": "Step 3: Accept the webhook once"
+      },
+      {
+        "id": "step-4-job",
+        "label": "Step 4: Process in a queued job with bounded retries"
+      },
+      {
+        "id": "step-5-test",
+        "label": "Step 5: Prove it, then count the cost"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      },
+      {
+        "id": "next-steps",
+        "label": "Next steps"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">What you will build</h2><p>The question \"platform or code\" is usually argued as taste. I treat it as arithmetic. You will build two things: a small scorecard that decides, per flow, whether it belongs on an integration platform or in code, and the code-side baseline for a flow that fails the platform test: a webhook endpoint that accepts each event once, hands it to a queue, and calls a downstream API with bounded retries.</p><p>The code is written against Laravel 12 and PHP 8.4. The last step has a point: once you see how much you wrote for one flow, you know what a platform must give you for the other twenty.</p><h2 id=\"prerequisites\">Prerequisites</h2><ul><li>PHP 8.4 and Composer, a Laravel 12 application with a MySQL or PostgreSQL database.</li><li>A cache driver that supports atomic locks (Redis, database or file) and a queue connection (the <code>database</code> driver is fine for this tutorial). The queue docs list the drivers that support locks.</li><li>A list of the flows you are deciding on: source system, target system, who changes the rules, how fast it must be.</li><li>Basic Laravel: migrations, models, controllers, jobs.</li></ul><h2 id=\"step-1-score\">Step 1: Score every flow</h2><p>Do this before writing integration code. Write one row per flow and answer six questions: how many systems it touches, whether prebuilt connectors exist for all of them, how often the rules change, whether a business team (not engineering) owns the change, the latency budget, and whether it carries custom domain rules (tax logic, signing, pricing, anything an auditor reads).</p><p>Here is the scoring as a plain PHP script. The weights are mine, from flows I have built on UnifyApps and in Laravel. Change them to match your team, but write them down so the argument is about numbers and not volume.</p><pre><code class=\"language-php\">&lt;?php\n// score.php\n$flows = [\n    'erp-orders-to-crm' =&gt; [\n        'systems' =&gt; 3, 'prebuilt_connectors' =&gt; true,\n        'changes_per_quarter' =&gt; 6, 'business_owned' =&gt; true,\n        'p95_ms_budget' =&gt; 5000, 'custom_domain_rules' =&gt; false,\n    ],\n    'invoice-signing' =&gt; [\n        'systems' =&gt; 2, 'prebuilt_connectors' =&gt; false,\n        'changes_per_quarter' =&gt; 1, 'business_owned' =&gt; false,\n        'p95_ms_budget' =&gt; 800, 'custom_domain_rules' =&gt; true,\n    ],\n];\n\nfunction score(array $f): array\n{\n    $platform = 0;\n    $code = 0;\n\n    if ($f['prebuilt_connectors']) { $platform += 3; } else { $code += 2; }\n    if ($f['systems'] &gt;= 3) { $platform += 2; }\n    if ($f['changes_per_quarter'] &gt;= 4) { $platform += 1; }\n    if ($f['business_owned']) { $platform += 2; }\n    if ($f['p95_ms_budget'] &lt; 1000) { $code += 3; }\n    if ($f['custom_domain_rules']) { $code += 3; }\n\n    return [$platform, $code];\n}\n\nforeach ($flows as $name =&gt; $f) {\n    [$p, $c] = score($f);\n    $verdict = $p &gt; $c ? 'platform' : ($c &gt; $p ? 'code' : 'decide by hand');\n    printf(\"%-20s platform=%d code=%d =&gt; %s\\n\", $name, $p, $c, $verdict);\n}</code></pre><pre><code class=\"language-bash\">php score.php</code></pre><p>You should see <code>platform=8 code=0</code> for the ERP-to-CRM flow and <code>platform=0 code=8</code> for signing. A tie means a person decides, and that is fine.</p><p>Why these weights? Connectors are the part of an integration that rots slowest on a platform and fastest in your code: authentication refreshes, pagination, vendor API changes. Rule changes owned by the business are the second signal: if an analyst should be able to edit a mapping without a deploy, code is the wrong home. Tight latency and domain rules pull the other way, because that is where you need the debugger, the unit tests and the version control history. I wrote more about the platform side in the <a href=\"/blog/unifyapps-sap-s4hana-integration-guide/\">UnifyApps SAP integration guide</a>.</p><h2 id=\"step-2-table\">Step 2: Create the idempotency table</h2><p>Every flow that stays in code needs one rule from day one: the same event processed twice must change nothing. That starts with a table and a unique index, not with an <code>if</code> in a controller.</p><pre><code class=\"language-bash\">php artisan make:model InboundEvent -m</code></pre><pre><code class=\"language-php\">// database/migrations/xxxx_create_inbound_events_table.php\nSchema::create('inbound_events', function (Blueprint $table) {\n    $table-&gt;id();\n    $table-&gt;string('source');\n    $table-&gt;string('external_id');\n    $table-&gt;json('payload');\n    $table-&gt;string('status')-&gt;default('received');\n    $table-&gt;timestamps();\n\n    $table-&gt;unique(['source', 'external_id']);\n});</code></pre><pre><code class=\"language-php\">// app/Models/InboundEvent.php\nclass InboundEvent extends Model\n{\n    protected $fillable = ['source', 'external_id', 'payload', 'status'];\n\n    protected function casts(): array\n    {\n        return ['payload' =&gt; 'array'];\n    }\n}</code></pre><pre><code class=\"language-bash\">php artisan migrate</code></pre><p>The unique index is the real guard. The Eloquent <a href=\"https://laravel.com/docs/12.x/eloquent\">upsert docs</a> note that MySQL and MariaDB always use the table's primary and unique indexes to detect existing rows, which is the same principle: the database decides, not your PHP. Check: <code>php artisan tinker</code>, insert the same <code>source</code> and <code>external_id</code> twice with <code>InboundEvent::create(...)</code>, and the second call must throw.</p><h2 id=\"step-3-webhook\">Step 3: Accept the webhook once</h2><p>The endpoint does three things and nothing else: read the event id, store the event once, dispatch a job only when the row is new. It returns 202 fast, because the sender should never wait for your CRM.</p><pre><code class=\"language-php\">// app/Http/Controllers/ErpWebhookController.php\nclass ErpWebhookController extends Controller\n{\n    public function __invoke(Request $request): JsonResponse\n    {\n        $externalId = $request-&gt;header('X-Event-Id');\n        abort_if(! $externalId, 422, 'Missing event id');\n\n        $event = InboundEvent::firstOrCreate(\n            ['source' =&gt; 'erp', 'external_id' =&gt; $externalId],\n            ['payload' =&gt; $request-&gt;all()],\n        );\n\n        if ($event-&gt;wasRecentlyCreated) {\n            SyncOrderToCrm::dispatch($event-&gt;id);\n        }\n\n        return response()-&gt;json(['status' =&gt; 'accepted'], 202);\n    }\n}</code></pre><pre><code class=\"language-php\">// in your API routes file\nRoute::post('/webhooks/erp', ErpWebhookController::class);</code></pre><p><code>firstOrCreate</code> and <code>wasRecentlyCreated</code> are in the <a href=\"https://laravel.com/docs/12.x/eloquent\">Eloquent docs</a>. Two requests arriving at the same instant can both miss the lookup, and then the unique index rejects one of them. Let that exception happen and return an error to the sender: its retry will find the row. Verify the signature before any of this; I covered that in <a href=\"/blog/webhook-security-hmac-signature-first-check/\">the HMAC post</a>.</p><h2 id=\"step-4-job\">Step 4: Process in a queued job with bounded retries</h2><p>The job does the slow, failure-prone work. Two retry layers exist here and you must size both: the HTTP client retry inside one attempt, and the queue retry between attempts.</p><pre><code class=\"language-bash\">php artisan make:job SyncOrderToCrm</code></pre><pre><code class=\"language-php\">// app/Jobs/SyncOrderToCrm.php\nuse Illuminate\\Foundation\\Queue\\Queueable;\nuse Illuminate\\Contracts\\Queue\\ShouldQueue;\nuse Illuminate\\Queue\\Middleware\\WithoutOverlapping;\nuse Illuminate\\Support\\Facades\\Http;\n\nclass SyncOrderToCrm implements ShouldQueue\n{\n    use Queueable;\n\n    public $tries = 5;\n\n    public function __construct(public int $eventId) {}\n\n    public function backoff(): int\n    {\n        return 30;\n    }\n\n    public function middleware(): array\n    {\n        return [(new WithoutOverlapping((string) $this-&gt;eventId))-&gt;expireAfter(180)];\n    }\n\n    public function handle(): void\n    {\n        $event = InboundEvent::findOrFail($this-&gt;eventId);\n\n        if ($event-&gt;status === 'done') {\n            return;\n        }\n\n        Http::withToken(config('services.crm.token'))\n            -&gt;withHeaders(['Idempotency-Key' =&gt; $event-&gt;external_id])\n            -&gt;acceptJson()\n            -&gt;timeout(10)\n            -&gt;retry(3, 200)\n            -&gt;post(config('services.crm.url') . '/orders', $event-&gt;payload);\n\n        $event-&gt;update(['status' =&gt; 'done']);\n    }\n}</code></pre><p>What each piece does, with the docs: <code>$tries</code>, <code>backoff()</code> and <code>WithoutOverlapping</code> with <code>expireAfter</code> are in the <a href=\"https://laravel.com/docs/12.x/queues\">queues documentation</a>. <code>timeout</code> and <code>retry</code> are in the <a href=\"https://laravel.com/docs/12.x/http-client\">HTTP client documentation</a>, which also says that when every attempt fails a <code>RequestException</code> is thrown. That exception is what hands control back to the queue for the next attempt.</p><p>Note the arithmetic: 3 HTTP attempts times 5 job attempts is up to 15 calls to the CRM for one event. If the CRM rate-limits you, that number matters. The <code>Idempotency-Key</code> header only helps if the target honours it; if it does not, your <code>status</code> check is your only protection, so keep it. For the longer version of these patterns, see <a href=\"/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">idempotent webhooks that survive SAP and payments</a>.</p><p>Run the worker with <code>php artisan queue:work</code> and keep it in a terminal for the next step.</p><h2 id=\"step-5-test\">Step 5: Prove it, then count the cost</h2><p>Send the same event three times:</p><pre><code class=\"language-bash\">for i in 1 2 3; do\n  curl -s -X POST http://localhost:8000/webhooks/erp \\\n    -H 'Content-Type: application/json' \\\n    -H 'X-Event-Id: evt-1001' \\\n    -d '{\"order_id\":\"SO-1001\",\"total\":250}'\n  echo\ndone</code></pre><p>All three return <code>accepted</code>, but the <code>inbound_events</code> table has one row and the worker logs one job. Point <code>services.crm.url</code> at a dead address and watch the job retry every 30 seconds and finally land in <code>failed_jobs</code>. That is the behaviour you must be able to demonstrate for any flow, whichever tool it runs on.</p><p>Now the part the tutorial was built for. For this single flow you wrote a table, a model, a controller, a job, two retry policies, a lock and a test. That is the baseline. When I evaluate a platform for the other flows, I ask whether it gives me this baseline without my writing it: event deduplication, retries with visible state, a replay button, credentials management, and an audit trail a non-developer can read. If yes, the connector-heavy flows go there and I stop paying this cost twenty times. If no, the platform is a diagram tool and I keep the code.</p><h2 id=\"common-mistakes\">Common mistakes</h2><ul><li><strong>Scoring on features, not ownership.</strong> A platform with every connector still fails if only engineers can edit it. Fix: make \"who changes the rules\" the first column.</li><li><strong>Deduplicating in PHP only.</strong> A check-then-insert races under load. Fix: the unique index from step 2 is the guard; the code just reads its result.</li><li><strong>Multiplying retries by accident.</strong> HTTP retries inside job retries hide a storm. Fix: write both numbers down and keep the product below what the target can take.</li><li><strong>Dispatching before the commit.</strong> A job that runs before the row is visible fails with a not-found error. Fix: store first, dispatch after, as in step 3, and use a queue connection that is not the same transaction.</li><li><strong>Using <code>ShouldBeUnique</code> as the idempotency layer.</strong> It needs a cache driver with locks and releases its lock when the job completes or fails all attempts, so a later duplicate is accepted again. Fix: it limits concurrency, the table guarantees once.</li><li><strong>Mixing both for the same flow.</strong> Half the logic in a platform and half in a service means two places to debug. Fix: pick one home per flow and let the other call it through a single API.</li></ul><h2 id=\"next-steps\">Next steps</h2><p>Run the scorecard on your real flows this week. Add the retry numbers to your runbook. If you want a second opinion on a platform decision for an ERP or e-invoicing integration, see my <a href=\"/services/\">services</a> or <a href=\"/contact/\">contact me</a>.</p>",
+    "faq": [
+      {
+        "q": "When is an integration platform better than custom code?",
+        "a": "When the flow is mostly connectors between three or more systems, the rules change often, and a business team should be able to edit them without a deploy. In those cases the platform's connectors, retries and run history save more than they cost."
+      },
+      {
+        "q": "When should I choose custom code over an integration platform?",
+        "a": "When the flow has tight latency, custom domain rules such as tax or signing logic, or an audit trail that must live in your own version control and tests. Those are the flows where you need a debugger and unit tests."
+      },
+      {
+        "q": "Can I use both on the same project?",
+        "a": "Yes, and I usually do. Put connector-heavy orchestration on the platform and keep domain logic in a service the platform calls through one API. Avoid splitting a single flow across both."
+      },
+      {
+        "q": "Why not just use ShouldBeUnique for idempotency in Laravel?",
+        "a": "It needs a cache driver that supports atomic locks and releases the lock when the job finishes or exhausts retries, so a later duplicate is accepted again. A unique index on the source and external id guarantees once."
+      },
+      {
+        "q": "Does this tutorial work on older Laravel versions?",
+        "a": "It was written for Laravel 12 and PHP 8.4. The Queueable trait namespace and the casts method follow Laravel 11 and 12 conventions, so older versions need small changes."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح منصة تكامل أم كود مخصص خطوة بخطوة: كيف تقرر وتبني الجزء الذي يبقى كوداً",
+    "excerpt": "قيّم كل تدفق بست أسئلة، ثم ابنِ التدفق الذي يبقى كوداً في Laravel مع idempotency وqueue وإعادة محاولة محدودة. شرح من تكاملات أنفذها على الجانبين.",
+    "metaDescription": "شرح منصة تكامل أم كود مخصص: قيّم كل تدفق بست أسئلة ثم ابنِ الجزء الذي يبقى كوداً في Laravel 12 مع idempotency وإعادة محاولة.",
+    "category": "شرح",
+    "thumbLabel": "منصة أم كود",
+    "tags": [
+      "منصة تكامل",
+      "كود مخصص",
+      "Laravel 12",
+      "Idempotency",
+      "هندسة الأنظمة"
+    ],
+    "lead": "اختر منصة تكامل عندما يكون التدفق في معظمه connectors، وقواعده تتغير كثيراً، وفريق الأعمال هو من يملكه. واختر الكود المخصص عندما تكون السرعة أو قواعد النطاق أو منطق التدقيق هي جوهر العمل. قيّم كل تدفق بست أسئلة، ثم ابنِ بالكود فقط ما يحتاجه مع idempotency وqueue وإعادة محاولة محدودة.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "ماذا سنبني"
+      },
+      {
+        "id": "prerequisites",
+        "label": "المتطلبات"
+      },
+      {
+        "id": "step-1-score",
+        "label": "الخطوة ١: قيّم كل تدفق"
+      },
+      {
+        "id": "step-2-table",
+        "label": "الخطوة ٢: أنشئ جدول منع التكرار"
+      },
+      {
+        "id": "step-3-webhook",
+        "label": "الخطوة ٣: استقبل الـ webhook مرة واحدة"
+      },
+      {
+        "id": "step-4-job",
+        "label": "الخطوة ٤: عالج الحدث في job مع إعادة محاولة محدودة"
+      },
+      {
+        "id": "step-5-test",
+        "label": "الخطوة ٥: اختبر ثم احسب الكلفة"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      },
+      {
+        "id": "next-steps",
+        "label": "الخطوات التالية"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">ماذا سنبني</h2><p>يُناقَش سؤال «منصة أم كود» عادةً كأنه ذوق شخصي. أنا أتعامل معه كحساب. سنبني شيئين: بطاقة تقييم صغيرة تحدد لكل تدفق هل مكانه منصة تكامل (integration platform) أم الكود، ثم الأساس البرمجي لتدفق لم ينجح في اختبار المنصة: endpoint يستقبل webhook ويقبل كل حدث مرة واحدة، ويمرره إلى queue، ثم يستدعي API في النظام الهدف مع إعادة محاولة محدودة.</p><p>الكود مكتوب لـ Laravel 12 وPHP 8.4. وللخطوة الأخيرة هدف واضح: عندما ترى حجم ما كتبته لتدفق واحد، تعرف ما يجب أن تقدمه لك المنصة في التدفقات العشرين الأخرى.</p><h2 id=\"prerequisites\">المتطلبات</h2><ul><li>PHP 8.4 وComposer، وتطبيق Laravel 12 مع قاعدة بيانات MySQL أو PostgreSQL.</li><li>cache driver يدعم الـ atomic locks (Redis أو database أو file) واتصال queue (يكفي driver اسمه <code>database</code> لهذا الشرح). توثيق الـ queues يسرد الـ drivers التي تدعم الـ locks.</li><li>قائمة بالتدفقات التي تريد حسم مكانها: النظام المصدر، النظام الهدف، من يغيّر القواعد، وما الزمن المسموح.</li><li>معرفة أساسية بـ Laravel: migrations وmodels وcontrollers وjobs.</li></ul><h2 id=\"step-1-score\">الخطوة ١: قيّم كل تدفق</h2><p>افعل هذا قبل كتابة أي كود تكامل. اكتب صفاً لكل تدفق وأجب عن ست أسئلة: كم نظاماً يلمس، وهل توجد connectors جاهزة لكلها، وكم مرة تتغير القواعد، وهل يملك التغيير فريق أعمال وليس الهندسة، وما الزمن المسموح، وهل فيه قواعد نطاق مخصصة (منطق ضريبي، توقيع، تسعير، أي شيء يقرؤه مدقق).</p><p>هذا التقييم كسكربت PHP بسيط. الأوزان من عندي، من تدفقات بنيتها على UnifyApps وبـ Laravel. عدّلها لتناسب فريقك، لكن اكتبها حتى يكون النقاش حول أرقام لا حول من يرفع صوته أكثر.</p><pre><code class=\"language-php\">&lt;?php\n// score.php\n$flows = [\n    'erp-orders-to-crm' =&gt; [\n        'systems' =&gt; 3, 'prebuilt_connectors' =&gt; true,\n        'changes_per_quarter' =&gt; 6, 'business_owned' =&gt; true,\n        'p95_ms_budget' =&gt; 5000, 'custom_domain_rules' =&gt; false,\n    ],\n    'invoice-signing' =&gt; [\n        'systems' =&gt; 2, 'prebuilt_connectors' =&gt; false,\n        'changes_per_quarter' =&gt; 1, 'business_owned' =&gt; false,\n        'p95_ms_budget' =&gt; 800, 'custom_domain_rules' =&gt; true,\n    ],\n];\n\nfunction score(array $f): array\n{\n    $platform = 0;\n    $code = 0;\n\n    if ($f['prebuilt_connectors']) { $platform += 3; } else { $code += 2; }\n    if ($f['systems'] &gt;= 3) { $platform += 2; }\n    if ($f['changes_per_quarter'] &gt;= 4) { $platform += 1; }\n    if ($f['business_owned']) { $platform += 2; }\n    if ($f['p95_ms_budget'] &lt; 1000) { $code += 3; }\n    if ($f['custom_domain_rules']) { $code += 3; }\n\n    return [$platform, $code];\n}\n\nforeach ($flows as $name =&gt; $f) {\n    [$p, $c] = score($f);\n    $verdict = $p &gt; $c ? 'platform' : ($c &gt; $p ? 'code' : 'decide by hand');\n    printf(\"%-20s platform=%d code=%d =&gt; %s\\n\", $name, $p, $c, $verdict);\n}</code></pre><pre><code class=\"language-bash\">php score.php</code></pre><p>ستظهر النتيجة <code>platform=8 code=0</code> لتدفق ERP إلى CRM، و<code>platform=0 code=8</code> لتدفق التوقيع. التعادل يعني أن شخصاً يقرر، ولا بأس بذلك.</p><p>لماذا هذه الأوزان؟ لأن الـ connectors هي أبطأ أجزاء التكامل تقادماً على المنصة وأسرعها تقادماً في كودك: تجديد المصادقة، الـ pagination، تغيّر واجهات الموردين. والإشارة الثانية هي ملكية التغيير: إذا كان على المحلل أن يعدّل mapping دون deploy فالكود مكان خاطئ. أما الزمن الضيق وقواعد النطاق فيسحبان في الاتجاه المعاكس، لأنك هناك تحتاج المصحح (debugger) والاختبارات وتاريخ الإصدارات. كتبت عن جانب المنصة أكثر في <a href=\"/ar/blog/unifyapps-sap-s4hana-integration-guide/\">دليل ربط UnifyApps مع SAP</a>.</p><h2 id=\"step-2-table\">الخطوة ٢: أنشئ جدول منع التكرار</h2><p>كل تدفق يبقى كوداً يحتاج قاعدة واحدة من اليوم الأول: معالجة الحدث نفسه مرتين يجب ألا تغيّر شيئاً. وهذا يبدأ بجدول وفهرس فريد (unique index)، لا بشرط <code>if</code> داخل controller.</p><pre><code class=\"language-bash\">php artisan make:model InboundEvent -m</code></pre><pre><code class=\"language-php\">// database/migrations/xxxx_create_inbound_events_table.php\nSchema::create('inbound_events', function (Blueprint $table) {\n    $table-&gt;id();\n    $table-&gt;string('source');\n    $table-&gt;string('external_id');\n    $table-&gt;json('payload');\n    $table-&gt;string('status')-&gt;default('received');\n    $table-&gt;timestamps();\n\n    $table-&gt;unique(['source', 'external_id']);\n});</code></pre><pre><code class=\"language-php\">// app/Models/InboundEvent.php\nclass InboundEvent extends Model\n{\n    protected $fillable = ['source', 'external_id', 'payload', 'status'];\n\n    protected function casts(): array\n    {\n        return ['payload' =&gt; 'array'];\n    }\n}</code></pre><pre><code class=\"language-bash\">php artisan migrate</code></pre><p>الفهرس الفريد هو الحارس الحقيقي. توثيق <a href=\"https://laravel.com/docs/12.x/eloquent\">upsert في Eloquent</a> يذكر أن MySQL وMariaDB تعتمدان دائماً على الفهارس الأساسية والفريدة لاكتشاف الصفوف الموجودة، وهذا المبدأ نفسه: قاعدة البيانات هي التي تقرر وليس PHP. للتحقق: افتح <code>php artisan tinker</code> وأدخل الـ <code>source</code> والـ <code>external_id</code> نفسيهما مرتين بـ <code>InboundEvent::create(...)</code>، والمحاولة الثانية يجب أن تفشل.</p><h2 id=\"step-3-webhook\">الخطوة ٣: استقبل الـ webhook مرة واحدة</h2><p>الـ endpoint يفعل ثلاثة أشياء فقط: يقرأ معرّف الحدث، ويخزن الحدث مرة واحدة، ويرسل job فقط عندما يكون الصف جديداً. ويرد بـ 202 بسرعة، لأن المرسل لا يجب أن ينتظر الـ CRM.</p><pre><code class=\"language-php\">// app/Http/Controllers/ErpWebhookController.php\nclass ErpWebhookController extends Controller\n{\n    public function __invoke(Request $request): JsonResponse\n    {\n        $externalId = $request-&gt;header('X-Event-Id');\n        abort_if(! $externalId, 422, 'Missing event id');\n\n        $event = InboundEvent::firstOrCreate(\n            ['source' =&gt; 'erp', 'external_id' =&gt; $externalId],\n            ['payload' =&gt; $request-&gt;all()],\n        );\n\n        if ($event-&gt;wasRecentlyCreated) {\n            SyncOrderToCrm::dispatch($event-&gt;id);\n        }\n\n        return response()-&gt;json(['status' =&gt; 'accepted'], 202);\n    }\n}</code></pre><pre><code class=\"language-php\">// in your API routes file\nRoute::post('/webhooks/erp', ErpWebhookController::class);</code></pre><p>الدالتان <code>firstOrCreate</code> و<code>wasRecentlyCreated</code> موثقتان في <a href=\"https://laravel.com/docs/12.x/eloquent\">توثيق Eloquent</a>. طلبان يصلان في اللحظة نفسها قد يفوّتان البحث معاً، فيرفض الفهرس الفريد أحدهما. اترك الاستثناء يحدث وأعد خطأ للمرسل: محاولته التالية ستجد الصف. تحقق من التوقيع قبل كل هذا؛ شرحته في <a href=\"/ar/blog/webhook-security-hmac-signature-first-check/\">مقال HMAC</a>.</p><h2 id=\"step-4-job\">الخطوة ٤: عالج الحدث في job مع إعادة محاولة محدودة</h2><p>الـ job يقوم بالعمل البطيء الذي قد يفشل. هناك طبقتا إعادة محاولة ويجب ضبط الاثنتين: إعادة محاولة HTTP client داخل المحاولة الواحدة، وإعادة محاولة الـ queue بين المحاولات.</p><pre><code class=\"language-bash\">php artisan make:job SyncOrderToCrm</code></pre><pre><code class=\"language-php\">// app/Jobs/SyncOrderToCrm.php\nuse Illuminate\\Foundation\\Queue\\Queueable;\nuse Illuminate\\Contracts\\Queue\\ShouldQueue;\nuse Illuminate\\Queue\\Middleware\\WithoutOverlapping;\nuse Illuminate\\Support\\Facades\\Http;\n\nclass SyncOrderToCrm implements ShouldQueue\n{\n    use Queueable;\n\n    public $tries = 5;\n\n    public function __construct(public int $eventId) {}\n\n    public function backoff(): int\n    {\n        return 30;\n    }\n\n    public function middleware(): array\n    {\n        return [(new WithoutOverlapping((string) $this-&gt;eventId))-&gt;expireAfter(180)];\n    }\n\n    public function handle(): void\n    {\n        $event = InboundEvent::findOrFail($this-&gt;eventId);\n\n        if ($event-&gt;status === 'done') {\n            return;\n        }\n\n        Http::withToken(config('services.crm.token'))\n            -&gt;withHeaders(['Idempotency-Key' =&gt; $event-&gt;external_id])\n            -&gt;acceptJson()\n            -&gt;timeout(10)\n            -&gt;retry(3, 200)\n            -&gt;post(config('services.crm.url') . '/orders', $event-&gt;payload);\n\n        $event-&gt;update(['status' =&gt; 'done']);\n    }\n}</code></pre><p>ماذا تفعل كل قطعة، مع التوثيق: <code>$tries</code> و<code>backoff()</code> و<code>WithoutOverlapping</code> مع <code>expireAfter</code> موجودة في <a href=\"https://laravel.com/docs/12.x/queues\">توثيق الـ queues</a>. أما <code>timeout</code> و<code>retry</code> ففي <a href=\"https://laravel.com/docs/12.x/http-client\">توثيق HTTP client</a>، وفيه أنه إذا فشلت كل المحاولات يُرمى <code>RequestException</code>. هذا الاستثناء هو ما يعيد التحكم إلى الـ queue للمحاولة التالية.</p><p>انتبه للحساب: 3 محاولات HTTP × 5 محاولات job تعني حتى 15 استدعاءً للـ CRM لحدث واحد. إذا كان الـ CRM يطبق rate limit فهذا الرقم مهم. والـ header المسمى <code>Idempotency-Key</code> لا ينفع إلا إذا احترمه النظام الهدف؛ وإن لم يفعل، فشرط <code>status</code> هو حمايتك الوحيدة فاحتفظ به. للتوسع في هذه الأنماط اقرأ <a href=\"/ar/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">idempotent webhooks التي تصمد مع SAP والمدفوعات</a>.</p><p>شغّل الـ worker بالأمر <code>php artisan queue:work</code> واتركه في terminal للخطوة التالية.</p><h2 id=\"step-5-test\">الخطوة ٥: اختبر ثم احسب الكلفة</h2><p>أرسل الحدث نفسه ثلاث مرات:</p><pre><code class=\"language-bash\">for i in 1 2 3; do\n  curl -s -X POST http://localhost:8000/webhooks/erp \\\n    -H 'Content-Type: application/json' \\\n    -H 'X-Event-Id: evt-1001' \\\n    -d '{\"order_id\":\"SO-1001\",\"total\":250}'\n  echo\ndone</code></pre><p>الطلبات الثلاثة ترد <code>accepted</code>، لكن جدول <code>inbound_events</code> فيه صف واحد والـ worker يسجل job واحداً. وجّه <code>services.crm.url</code> إلى عنوان غير موجود وراقب الـ job يعيد المحاولة كل 30 ثانية ثم يستقر في <code>failed_jobs</code>. هذا السلوك يجب أن تكون قادراً على إثباته لأي تدفق، أياً كانت الأداة التي يعمل عليها.</p><p>والآن الغاية من الشرح. لتدفق واحد كتبت جدولاً وmodel وcontroller وjob وسياستي إعادة محاولة وlock واختباراً. هذا هو الخط الأساسي. وعندما أقيّم منصة للتدفقات الأخرى أسأل: هل تعطيني هذا الأساس دون أن أكتبه؟ منع تكرار الأحداث، وإعادة محاولة بحالة ظاهرة، وزر إعادة تشغيل (replay)، وإدارة بيانات الاعتماد، وسجل تدقيق يقرؤه من ليس مبرمجاً. إن كان الجواب نعم، تذهب التدفقات الكثيرة الـ connectors إلى المنصة وأتوقف عن دفع هذه الكلفة عشرين مرة. وإن كان لا، فالمنصة مجرد أداة رسم، وأبقي الكود.</p><h2 id=\"common-mistakes\">أخطاء شائعة</h2><ul><li><strong>التقييم بالميزات لا بالملكية.</strong> منصة فيها كل الـ connectors تفشل إن كان المهندسون وحدهم قادرين على تعديلها. الحل: اجعل «من يغيّر القواعد» العمود الأول.</li><li><strong>منع التكرار في PHP فقط.</strong> فحص ثم إدخال يتسابق تحت الضغط. الحل: الفهرس الفريد في الخطوة ٢ هو الحارس والكود يقرأ نتيجته.</li><li><strong>مضاعفة إعادة المحاولة بالخطأ.</strong> إعادة محاولة HTTP داخل إعادة محاولة الـ job تخفي عاصفة طلبات. الحل: اكتب الرقمين واجعل حاصل ضربهما أقل مما يتحمله النظام الهدف.</li><li><strong>إرسال الـ job قبل أن يصبح الصف مرئياً.</strong> الـ job الذي يعمل قبل ظهور الصف يفشل بخطأ not found. الحل: خزّن أولاً ثم أرسل كما في الخطوة ٣.</li><li><strong>اعتبار <code>ShouldBeUnique</code> طبقة idempotency.</strong> يحتاج cache driver يدعم الـ locks ويحرر القفل عند اكتمال الـ job أو استنفاد المحاولات، فيُقبل التكرار اللاحق من جديد. الحل: هو يحدّ التزامن، والجدول هو الذي يضمن «مرة واحدة».</li><li><strong>تقسيم التدفق الواحد بين الاثنين.</strong> نصف المنطق في المنصة ونصفه في خدمة يعني مكانين للتصحيح. الحل: اختر مكاناً واحداً لكل تدفق ودع الآخر يستدعيه عبر API واحد.</li></ul><h2 id=\"next-steps\">الخطوات التالية</h2><p>طبّق بطاقة التقييم على تدفقاتك الفعلية هذا الأسبوع، وأضف أرقام إعادة المحاولة إلى الـ runbook. وإن أردت رأياً ثانياً في قرار منصة لتكامل ERP أو الفوترة الإلكترونية، فراجع <a href=\"/ar/services/\">الخدمات</a> أو <a href=\"/ar/contact/\">تواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "متى تكون منصة التكامل أفضل من الكود المخصص؟",
+        "a": "عندما يكون التدفق في معظمه connectors بين ثلاثة أنظمة أو أكثر، وقواعده تتغير كثيراً، ويجب أن يعدّلها فريق الأعمال دون deploy. هنا توفّر connectors المنصة وإعادة المحاولة وسجل التشغيل أكثر مما تكلف."
+      },
+      {
+        "q": "متى أختار الكود المخصص بدل منصة التكامل؟",
+        "a": "عندما يكون في التدفق زمن ضيق، أو قواعد نطاق مخصصة مثل المنطق الضريبي أو التوقيع، أو سجل تدقيق يجب أن يعيش في version control واختباراتك. هذه التدفقات تحتاج debugger واختبارات وحدة."
+      },
+      {
+        "q": "هل يمكن استخدام الاثنين في المشروع نفسه؟",
+        "a": "نعم، وهذا ما أفعله غالباً. ضع التنسيق الكثير الـ connectors على المنصة، وأبقِ منطق النطاق في خدمة تستدعيها المنصة عبر API واحد. تجنب تقسيم تدفق واحد بين الاثنين."
+      },
+      {
+        "q": "لماذا لا أستخدم ShouldBeUnique لتحقيق idempotency في Laravel؟",
+        "a": "لأنه يحتاج cache driver يدعم الـ atomic locks، ويحرر القفل عندما ينتهي الـ job أو تُستنفد المحاولات، فيُقبل التكرار اللاحق. الفهرس الفريد على source وexternal id هو الذي يضمن المعالجة مرة واحدة."
+      },
+      {
+        "q": "هل يعمل الشرح على إصدارات Laravel الأقدم؟",
+        "a": "كُتب لـ Laravel 12 وPHP 8.4. مسار الـ Queueable trait ودالة casts يتبعان أسلوب Laravel 11 و12، لذلك تحتاج الإصدارات الأقدم تعديلات صغيرة."
+      }
+    ]
+  },
+  "image": "/blog/integration-platform-vs-custom-code-tutorial.webp"
+}
