@@ -71,6 +71,18 @@
     { "keyword": "laravel horizon tutorial", "lang": "en", "cluster": "tutorials", "page": null },
     { "keyword": "laravel api rate limiting", "lang": "en", "cluster": "laravel", "page": null },
     { "keyword": "how to write a technical proposal rfp", "lang": "en", "cluster": "architecture", "page": null },
-    { "keyword": "كيف تكتب عرضاً فنياً لمشروع برمجي", "lang": "ar", "cluster": "architecture", "page": null }
+    { "keyword": "كيف تكتب عرضاً فنياً لمشروع برمجي", "lang": "ar", "cluster": "architecture", "page": null },
+    { "keyword": "digital transformation uae", "lang": "en", "cluster": "transformation", "page": "/digital-transformation/" },
+    { "keyword": "digital transformation saudi arabia", "lang": "en", "cluster": "transformation", "page": "/digital-transformation/" },
+    { "keyword": "digital transformation consultant dubai", "lang": "en", "cluster": "transformation", "page": "/digital-transformation/" },
+    { "keyword": "التحول الرقمي للشركات", "lang": "ar", "cluster": "transformation", "page": "/ar/digital-transformation/" },
+    { "keyword": "التحول الرقمي في السعودية", "lang": "ar", "cluster": "transformation", "page": "/ar/digital-transformation/" },
+    { "keyword": "التحول الرقمي في الإمارات", "lang": "ar", "cluster": "transformation", "page": "/ar/digital-transformation/" },
+    { "keyword": "digital transformation roadmap for SMEs in the Gulf", "lang": "en", "cluster": "transformation", "page": null },
+    { "keyword": "خارطة طريق التحول الرقمي للشركات الصغيرة والمتوسطة في الخليج", "lang": "ar", "cluster": "transformation", "page": null },
+    { "keyword": "digital transformation vs buying software", "lang": "en", "cluster": "transformation", "page": null },
+    { "keyword": "التحول الرقمي أم شراء برنامج جاهز", "lang": "ar", "cluster": "transformation", "page": null },
+    { "keyword": "measuring digital transformation ROI", "lang": "en", "cluster": "transformation", "page": null },
+    { "keyword": "قياس العائد على الاستثمار في التحول الرقمي", "lang": "ar", "cluster": "transformation", "page": null }
   ]
 }

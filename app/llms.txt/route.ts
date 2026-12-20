@@ -35,6 +35,7 @@ Full profile (who he is, current role, skills, official profiles, contact): [Abo
 - [About](${absoluteUrl('en', 'about')}): who Mohammad Najjar is, in question-and-answer form
 - [Experience](${absoluteUrl('en', 'experience')}): roles, solution architecture practice, AI and agentic engineering, products in progress
 - [Services](${absoluteUrl('en', 'services')}): what can be hired and how engagements run
+- [Digital transformation in the UAE and Saudi Arabia](${absoluteUrl('en', 'digital-transformation')}): the 5-step roadmap (assess, map processes and data owners, integrate and automate, data and reporting, AI agents with approvals), e-invoicing dates and where projects fail (Arabic: ${absoluteUrl('ar', 'digital-transformation')})
 - [Process](${absoluteUrl('en', 'process')}): delivery phases from discovery to hypercare
 - [Work](${absoluteUrl('en', 'work')}): all projects
 - [FAQ](${absoluteUrl('en', 'faq')}): availability, pricing, IP, support

@@ -5144,3 +5144,72 @@ html[dir="rtl"] .post-toc a { padding: 7px 14px 7px 0; }
 @media (max-width: 380px) {
   nav.site-nav .logo { font-size: 15px; }
 }
+
+/* ============================================================
+   Digital transformation page (/digital-transformation/)
+   Built from the existing page-header, process-list, principles and FAQ blocks.
+   ============================================================ */
+.dt-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font: 500 14px/1.4 var(--font-mono); color: var(--ink-mute); margin-bottom: 28px; }
+.dt-crumbs a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+.dt-crumbs a:hover { color: var(--accent); }
+.page-header h1.dt-h1 { font-size: clamp(42px, 7.2vw, 108px); line-height: 0.95; }
+.page-header h1.dt-h1 .serif { display: inline-block; padding-bottom: 0.08em; }
+.page-header p.dt-cred {
+  margin-top: 20px;
+  padding-inline-start: 16px;
+  border-inline-start: 3px solid var(--accent);
+  font-size: 17px;
+  color: var(--ink);
+}
+.dt-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 36px; }
+
+.dt-countries { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 48px; }
+.dt-country { border-top: 2px solid var(--ink); padding-top: 24px; min-width: 0; }
+.dt-country h3 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 8px; }
+.dt-facts { margin: 0; }
+.dt-fact { display: grid; grid-template-columns: 132px 1fr; gap: 16px; padding: 18px 0; }
+.dt-fact + .dt-fact { border-top: 1px solid var(--paper-dark); }
+.dt-fact dt { font: 600 13px/1.5 var(--font-mono); color: var(--accent); padding-top: 3px; }
+.dt-fact dd { margin: 0; font-size: 16px; line-height: 1.65; color: var(--ink-soft); min-width: 0; overflow-wrap: anywhere; }
+.dt-fact dd a, .dt-faq .faq-a-inner a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.dt-fact dd a:hover, .dt-faq .faq-a-inner a:hover { color: var(--accent); }
+.dt-note { margin-top: 40px; max-width: 760px; font-size: 19px; font-weight: 600; line-height: 1.6; color: var(--ink); }
+
+.dt-data { background: var(--paper-dark); }
+.dt-data-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
+.dt-data-list { list-style: none; margin: 0; padding: 0; counter-reset: dt; display: grid; gap: 2px; background: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius-lg); overflow: hidden; }
+.dt-data-list li { background: var(--paper); padding: 24px 28px; counter-increment: dt; }
+.dt-data-list h3 { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 6px; }
+.dt-data-list h3::before { content: counter(dt, decimal-leading-zero); font: 600 12px/1 var(--font-mono); color: var(--accent); margin-inline-end: 12px; }
+.dt-data-list p { font-size: 15px; line-height: 1.65; color: var(--ink-soft); }
+
+#roadmap .section-desc { margin-bottom: 16px; }
+
+.principles-grid.dt-fail-grid { grid-template-columns: repeat(2, 1fr); }
+
+.dt-start-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 64px; align-items: start; }
+.dt-services-line { margin: 20px 0 32px; font-size: 17px; line-height: 1.6; }
+.dt-services-line a, .dt-links a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.dt-services-line a:hover, .dt-links a:hover { color: var(--accent); }
+.dt-links { border: 2px solid var(--ink); border-radius: var(--radius-lg); padding: 28px; }
+.dt-links h3 { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+.dt-links ul { list-style: none; margin: 0 0 28px; padding: 0; }
+.dt-links ul:last-child { margin-bottom: 0; }
+.dt-links li { padding: 8px 0; font-size: 16px; line-height: 1.5; }
+
+.dt-faq .faq-list { margin-top: 40px; max-width: 900px; }
+
+@media (max-width: 1024px) {
+  .dt-data-grid, .dt-start-grid { grid-template-columns: 1fr; gap: 40px; }
+}
+@media (max-width: 768px) {
+  .dt-countries { grid-template-columns: 1fr; gap: 40px; }
+  .principles-grid.dt-fail-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .dt-fact { grid-template-columns: 1fr; gap: 4px; }
+  .dt-data-list li { padding: 20px; }
+  .dt-links { padding: 22px; }
+  .dt-hero-actions .btn-big { width: 100%; justify-content: center; }
+}
+.services-not-sure a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }

@@ -248,6 +248,10 @@ export default async function HomePage({ params }: Props) {
               </div>
             ))}
           </div>
+          <p className="services-not-sure">
+            {locale === 'ar' ? 'أنظمة لا تتحدث مع بعضها وبيانات في جداول متفرقة؟' : 'Systems that do not talk to each other, and data in spreadsheets?'}{' '}
+            <Link href={'/digital-transformation' as never}>{locale === 'ar' ? 'التحول الرقمي في الإمارات والسعودية' : 'Digital transformation in the UAE and Saudi Arabia'}</Link>
+          </p>
         </div>
       </section>
 

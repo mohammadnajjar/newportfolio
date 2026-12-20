@@ -9,7 +9,7 @@ import { projectDates, staticPageDates } from '@/lib/git-dates'
 export const dynamic = 'force-static'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPaths = ['', 'about', 'work', 'services', 'process', 'experience', 'blog', 'faq', 'contact', 'tools', 'tools/zatca-qr', 'tools/e-invoicing-readiness-check', 'tools/arabic-rtl-text-fixer']
+  const staticPaths = ['', 'about', 'work', 'services', 'digital-transformation', 'process', 'experience', 'blog', 'faq', 'contact', 'tools', 'tools/zatca-qr', 'tools/e-invoicing-readiness-check', 'tools/arabic-rtl-text-fixer']
   const projectPaths = Object.keys(getProjectDetails('en')).map(slug => `projects/${slug}`)
 
   // lastModified is the last real change (post `updated` or git history of the page's files),

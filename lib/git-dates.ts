@@ -84,6 +84,7 @@ const STATIC_PAGE_DATA: Record<string, string[]> = {
   about: ['data/about/index.ts', 'config/app.config.ts'],
   work: ['lib/projects.ts', 'content/projects.json', 'modules/work/WorkFilter.tsx'],
   services: ['modules/services/TechStack.tsx'],
+  'digital-transformation': [],
   process: [],
   experience: ['data/about/index.ts', 'modules/experience/SkillsGrid.tsx'],
   blog: ['content/blog', 'modules/blog/BlogIndex.tsx', 'modules/blog/BlogList.tsx'],

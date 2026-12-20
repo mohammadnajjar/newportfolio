@@ -155,6 +155,10 @@ export default async function ServicesPage({ params }: PageProps) {
             })}
           </div>
           <p className="services-not-sure">{t('howToStart.notSure')}</p>
+          <p className="services-not-sure">
+            {locale === 'ar' ? 'تخطط لربط أنظمتك وترتيب بياناتك على مراحل؟' : 'Planning to connect your systems and fix your data in phases?'}{' '}
+            <Link href={'/digital-transformation' as never}>{locale === 'ar' ? 'التحول الرقمي في الإمارات والسعودية' : 'Digital transformation in the UAE and Saudi Arabia'}</Link>
+          </p>
         </div>
       </section>
 
