@@ -8,6 +8,7 @@ import { postKind } from '@/lib/blog-kind'
 import { FAQAccordion } from '@/modules/faq'
 import { isolateLatin, isolateLatinHtml } from '@/lib/bidi'
 import { highlightHtml } from '@/lib/highlight'
+import { enhanceTables } from '@/lib/post-tables'
 import { getBlogPostBodies, getBlogPosts } from '@/lib/blog-posts'
 import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, personRef, toIsoDate } from '@/lib/seo'
 import { appConfig } from '@/config/app.config'
@@ -85,7 +86,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   // Arabic pages: isolate Latin runs so quotes and punctuation stay in place (display only, not metadata).
   const ar = locale === 'ar' && post.bodyLang !== 'en'
   const bidi = (s: string) => (ar ? isolateLatin(s) : s)
-  const bodyHtml = await highlightHtml(ar ? isolateLatinHtml(post.body) : post.body)
+  const bodyHtml = enhanceTables(await highlightHtml(ar ? isolateLatinHtml(post.body) : post.body))
   const tocItems = ar ? post.toc.map(i => ({ ...i, label: isolateLatin(i.label) })) : post.toc
   const faqItems = ar ? post.faq.map(f => ({ ...f, q: isolateLatin(f.q), a: isolateLatin(f.a) })) : post.faq
 
@@ -137,7 +138,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                   <h2 id="sources">{locale === 'ar' ? 'المصادر' : 'Sources'}</h2>
                   <ul>
                     {post.sources.map(s => (
-                      <li key={s.url}>
+                      <li key={s.url} dir="auto">
                         <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
                       </li>
                     ))}
