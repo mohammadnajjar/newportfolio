@@ -47,8 +47,6 @@ export async function submitLead(form: HTMLFormElement, language: 'ar' | 'en'): 
       signal: AbortSignal.timeout(15000),
     })
     if (res.ok) {
-      const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag
-      gtag?.('event', 'generate_lead', { method: 'contact_form' })
       return 'sent'
     }
   } catch {

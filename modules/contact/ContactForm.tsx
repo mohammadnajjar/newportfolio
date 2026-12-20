@@ -40,7 +40,7 @@ function ContactFormInner() {
         if (result === 'sent') {
           setSubmitted(true)
           // GA4 key event: a contact-form lead was accepted by the radar.
-          ;(window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'generate_lead', { form: 'contact', page_path: window.location.pathname })
+          ;((window as unknown as { dataLayer?: unknown[] }).dataLayer ??= []).push({ event: 'generate_lead', form: 'contact', method: 'contact_form', page_path: window.location.pathname })
         }
       }}
     >
