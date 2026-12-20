@@ -8,6 +8,8 @@ import FAQAccordion from '@/modules/faq/FAQAccordion'
 import SkillsGrid from '@/modules/experience/SkillsGrid'
 import { JsonLd, buildMetadata, organizationJsonLd, personJsonLd, servicePackagesJsonLd, webPageJsonLd, websiteJsonLd, type ServicePackage } from '@/lib/seo'
 import { Icon, IconText, TechLogo } from '@/modules/icons'
+import TestimonialSlider from '@/modules/common/TestimonialSlider'
+import { linkedinRecommendations } from '@/data/testimonials'
 
 interface Props {
   params: Promise<{ locale: string }>
@@ -334,20 +336,36 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* TESTIMONIAL */}
-      <section className="testimonial-section">
+      <section className="testimonial-section" aria-label={t('testimonial.region')}>
         <div className="container">
-          <p className="quote-big">
-            {t('testimonial.quote1')}{' '}
-            <em>{t('testimonial.quoteHighlight')}</em>{' '}
-            {t('testimonial.quote2')}
-          </p>
-          <div className="quote-author">
-            <div className="quote-avatar">JI</div>
-            <div>
-              <div className="quote-name">{t('testimonial.name')}</div>
-              <div className="quote-role">{t('testimonial.role')}</div>
-            </div>
-          </div>
+          <TestimonialSlider
+            labels={{
+              region: t('testimonial.region'),
+              prev: t('testimonial.prev'),
+              next: t('testimonial.next'),
+              goTo: t.raw('testimonial.goTo') as string,
+              readMore: t('testimonial.readMore'),
+              readLess: t('testimonial.readLess'),
+            }}
+            first={
+              <p className="quote-big">
+                {t('testimonial.quote1')}{' '}
+                <em>{t('testimonial.quoteHighlight')}</em>{' '}
+                {t('testimonial.quote2')}
+              </p>
+            }
+            firstInitials="JI"
+            firstName={t('testimonial.name')}
+            firstMeta={t('testimonial.role')}
+            slides={linkedinRecommendations.map((r) => ({
+              id: r.id,
+              paragraphs: r.paragraphs,
+              lang: 'en' as const,
+              initials: r.name.split(' ').map((w) => w[0]).join(''),
+              name: r.name,
+              meta: `${t(`testimonial.${r.relation}`)} · ${new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en', { useGrouping: false }).format(r.year)}`,
+            }))}
+          />
         </div>
       </section>
 

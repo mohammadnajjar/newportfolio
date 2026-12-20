@@ -142,7 +142,17 @@
       "quoteHighlight": "top 10%",
       "quote2": "of our peer group. Thoughtful, thorough, and a true professional throughout every interaction.",
       "name": "Join Imagine Program",
-      "role": "OFFICIAL RECOMMENDATION · 2023"
+      "role": "OFFICIAL RECOMMENDATION · 2023",
+      "region": "Recommendations",
+      "prev": "Previous recommendation",
+      "next": "Next recommendation",
+      "goTo": "Go to recommendation {n}",
+      "readMore": "Read more",
+      "readLess": "Show less",
+      "classmate": "Classmate",
+      "colleague": "Colleague at another company",
+      "teammate": "Teammate",
+      "client": "Client"
     },
     "process": {
       "eyebrow": "How we work",
@@ -371,7 +381,8 @@
         "Roadmap, hiring & technical-interview guidance",
         "Direct WhatsApp / Slack channel during the engagement"
       ],
-      "note": "✓  Want something not listed? Ask. Most \"extras\" on other agencies' invoices are already on this page.",
+      "note": "✓  Want something not listed? Ask. Most \"extras\" on other agencies' invoices are already on this page."
+,
       "yes": "Included",
       "no": "Not included"
     },
