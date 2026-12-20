@@ -6,10 +6,21 @@ import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import TechStack from '@/modules/services/TechStack'
-import { Browser, Buildings, CalendarCheck, DeviceMobile, FileText, RocketLaunch, TreeStructure, WhatsappLogo } from '@phosphor-icons/react/dist/ssr'
+import { AddressBook, Browser, BuildingApartment, Buildings, CalendarCheck, CurrencyCircleDollar, DeviceMobile, FileText, FirstAidKit, GraduationCap, Recycle, RocketLaunch, Storefront, TreeStructure, Truck, WhatsappLogo } from '@phosphor-icons/react/dist/ssr'
 
 const SERVICE_ICONS = { 'system-design': TreeStructure, 'business-systems': Buildings, websites: Browser, 'mobile-apps': DeviceMobile } as const
 const STEP_ICONS = [CalendarCheck, FileText, RocketLaunch]
+// Sector cards: the messages store a stable key, the icon comes from Phosphor (never emoji).
+const INDUSTRY_ICONS = {
+  recycle: Recycle,
+  storefront: Storefront,
+  truck: Truck,
+  'first-aid': FirstAidKit,
+  building: BuildingApartment,
+  payments: CurrencyCircleDollar,
+  'address-book': AddressBook,
+  graduation: GraduationCap,
+} as const
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -211,7 +222,12 @@ export default async function ServicesPage({ params }: PageProps) {
           <div className="industry-grid">
             {industries.map(ind => (
               <div key={ind.title} className="industry-card">
-                <div className="industry-icon">{ind.icon}</div>
+                <div className="industry-icon">
+                  {(() => {
+                    const Icon = INDUSTRY_ICONS[ind.icon as keyof typeof INDUSTRY_ICONS] ?? Buildings
+                    return <Icon size={28} weight="duotone" aria-hidden />
+                  })()}
+                </div>
                 <h3>{ind.title}</h3>
                 <p>{ind.desc}</p>
                 <div className="industry-proof">{ind.proof}</div>

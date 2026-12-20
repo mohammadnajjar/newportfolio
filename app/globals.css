@@ -3212,9 +3212,7 @@ footer { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
 }
 
 .contact-sla .icon {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 32px;
+  display: flex;
   color: var(--ink);
   flex-shrink: 0;
 }
@@ -3434,6 +3432,10 @@ footer { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
 }
 
 .industry-card:hover .industry-icon { background: var(--accent); }
+
+/* Phosphor duotone: the soft layer carries the one orange detail on the ink tile */
+.industry-icon svg [opacity] { fill: var(--accent); opacity: 0.55; transition: fill 0.25s, opacity 0.25s; }
+.industry-card:hover .industry-icon svg [opacity] { fill: var(--paper); opacity: 0.3; }
 
 .industry-card h3 {
   font-family: var(--font-display);

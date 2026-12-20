@@ -7,6 +7,7 @@ import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import FAQAccordion from '@/modules/faq/FAQAccordion'
 import ContactForm from '@/modules/contact/ContactForm'
+import { Timer } from '@phosphor-icons/react/dist/ssr'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -98,7 +99,7 @@ export default async function ContactPage({ params }: PageProps) {
             </div>
 
             <div className="contact-sla">
-              <div className="icon">⏱</div>
+              <div className="icon"><Timer size={32} aria-hidden /></div>
               <div className="txt">
                 <strong>{t('sla.headline')}</strong>
                 {t('sla.desc')}

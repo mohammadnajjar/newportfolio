@@ -380,49 +380,49 @@
       "desc": "Six years, 120+ projects, 14 industries that recur. Below are the domains where I've already navigated the regulations, the gateways, the bilingual edge cases and the operator workflows. If you're in one of these, I won't need a quarter to ramp up.",
       "items": [
         {
-          "icon": "♻️",
+          "icon": "recycle",
           "title": "Sustainability & IoT",
           "desc": "UCOFY, waste-tracking platform with MQTT sensor ingestion, weighbridge integration and regulatory reporting. 58k events a day, zero dropped.",
           "proof": "UCOFY · 5 integrated apps"
         },
         {
-          "icon": "🛍️",
+          "icon": "storefront",
           "title": "Retail & E-commerce",
           "desc": "Lootah Shop, Dirim Mall, ez-estore. Multi-vendor marketplaces, single-store builds, inventory + delivery tracking, vendor portals.",
           "proof": "3 stores · Stripe + local PSPs"
         },
         {
-          "icon": "🚚",
+          "icon": "truck",
           "title": "Logistics & Field Ops",
           "desc": "Route Pilot for last-mile dispatch, UCOFY driver coordination. Offline-first Flutter, conflict-resolved sync, live tracking dashboards.",
           "proof": "Route Pilot · UCOFY drivers"
         },
         {
-          "icon": "🏥",
+          "icon": "first-aid",
           "title": "Health & Medical",
           "desc": "Patient portals, appointment booking, doctor-side dashboards. Bilingual Arabic/English with HIPAA-style access controls.",
           "proof": "Multiple clinics · UAE + KSA"
         },
         {
-          "icon": "🏗️",
+          "icon": "building",
           "title": "Real Estate & Construction",
           "desc": "Property listings, lead-capture CRMs, contract & document management. 60+ corporate sites for developers and brokerages.",
           "proof": "100+ sites · custom CRM stack"
         },
         {
-          "icon": "💸",
+          "icon": "payments",
           "title": "FinTech & Payments",
           "desc": "Stripe + local gateway integrations, Saudi payments (HyperPay, Tap, Tabby), refund flows, audit trails, built into SaaS and e-commerce.",
           "proof": "Production billing · 3 PSPs"
         },
         {
-          "icon": "📞",
+          "icon": "address-book",
           "title": "CRM & Internal Tools",
           "desc": "Lead-gen CRMs, contract-management dashboards, role-based admin panels. Replaces Excel chaos with workflow-shaped software.",
           "proof": "CRM builds · 4 industries"
         },
         {
-          "icon": "🎓",
+          "icon": "graduation",
           "title": "Education & Training",
           "desc": "Mentored 11-engineer teams in production, coached ICPC contestants, built training platforms. The work behind the engineers, not just the code.",
           "proof": "11-person team lead · ICPC coach"
