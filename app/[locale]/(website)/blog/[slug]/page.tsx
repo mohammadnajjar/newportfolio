@@ -7,6 +7,7 @@ import PostMeta from '@/modules/blog/PostMeta'
 import { postKind } from '@/lib/blog-kind'
 import { FAQAccordion } from '@/modules/faq'
 import { isolateLatin, isolateLatinHtml } from '@/lib/bidi'
+import { highlightHtml } from '@/lib/highlight'
 import { getBlogPostBodies, getBlogPosts } from '@/lib/blog-posts'
 import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, personRef, toIsoDate } from '@/lib/seo'
 import { appConfig } from '@/config/app.config'
@@ -49,7 +50,12 @@ export default async function BlogPostPage({ params }: PageProps) {
   const tHub = await getTranslations('blogPage.hub')
   const kind = postKind(post)
 
-  const related = getBlogPosts(locale).filter(p => p.slug !== slug).slice(0, 2)
+  // Related: posts sharing the most topics with this one, newest first among equals.
+  const shared = (tags: string[]) => tags.filter(tag => tag !== 'tutorials' && post.filterTags.includes(tag)).length
+  const related = getBlogPosts(locale)
+    .filter(p => p.slug !== slug)
+    .sort((a, b) => shared(b.filterTags) - shared(a.filterTags) || (b.isoDate ?? '').localeCompare(a.isoDate ?? ''))
+    .slice(0, 2)
 
   const published = post.isoDate || publishedDate(slug)
   const modified = post.isoUpdated || published
@@ -78,6 +84,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   // Arabic pages: isolate Latin runs so quotes and punctuation stay in place (display only, not metadata).
   const ar = locale === 'ar' && post.bodyLang !== 'en'
   const bidi = (s: string) => (ar ? isolateLatin(s) : s)
+  const bodyHtml = await highlightHtml(ar ? isolateLatinHtml(post.body) : post.body)
   const tocItems = ar ? post.toc.map(i => ({ ...i, label: isolateLatin(i.label) })) : post.toc
   const faqItems = ar ? post.faq.map(f => ({ ...f, q: isolateLatin(f.q), a: isolateLatin(f.a) })) : post.faq
 
@@ -120,7 +127,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               <div
                 lang={post.bodyLang && post.bodyLang !== locale ? post.bodyLang : undefined}
                 dir={post.bodyLang === 'en' && locale === 'ar' ? 'ltr' : undefined}
-                dangerouslySetInnerHTML={{ __html: ar ? isolateLatinHtml(post.body) : post.body }}
+                dangerouslySetInnerHTML={{ __html: bodyHtml }}
               />
 
               {post.sources && post.sources.length > 0 && (
@@ -186,7 +193,9 @@ export default async function BlogPostPage({ params }: PageProps) {
             <div className="blog-grid">
               {related.map(p => (
                 <Link key={p.slug} href={(p.published ? `/blog/${p.slug}` : '#') as never} className="blog-card">
-                  <div className={`blog-thumb${p.tone ? ` ${p.tone}` : ''}`}>{p.thumbLabel}</div>
+                  <div className={`blog-thumb${p.image ? ' has-image' : p.tone ? ` ${p.tone}` : ''}`}>
+                    {p.image ? <img src={p.image} alt="" width={1600} height={900} loading="lazy" decoding="async" /> : p.thumbLabel}
+                  </div>
                   <div className="blog-body">
                     <div className="blog-meta">
                       <span className="cat">{p.category}</span>
