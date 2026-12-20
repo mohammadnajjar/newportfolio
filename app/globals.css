@@ -5215,3 +5215,4 @@ html[dir="rtl"] .post-toc a { padding: 7px 14px 7px 0; }
   .dt-hero-actions .btn-big { width: 100%; justify-content: center; }
 }
 .services-not-sure a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.dt-data .section-title { font-size: clamp(34px, 3.8vw, 56px); word-break: normal; overflow-wrap: normal; }
