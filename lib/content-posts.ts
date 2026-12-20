@@ -65,6 +65,9 @@ function displayDate(iso: string): string {
   return `${String(d).padStart(2, '0')} ${MONTHS[m - 1]} ${y}`
 }
 
+const AR_DATE = new Intl.DateTimeFormat('ar-AE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const arabicDate = (iso: string) => AR_DATE.format(new Date(iso + 'T00:00:00Z'))
+
 let cache: ContentPostFile[] | null = null
 
 /** Published post files, featured first, then newest first (the live listing order). */
@@ -90,7 +93,8 @@ export function getContentPosts(locale: string): ContentPost[] {
       excerpt: l.excerpt,
       metaDescription: l.metaDescription,
       category: l.category,
-      date: displayDate(file.date),
+      // Arabic pages show an Arabic date ("٢٠ ديسمبر ٢٠٢٦"); the English display date stays parseable by toIsoDate.
+      date: isAr ? arabicDate(file.date) : displayDate(file.date),
       readTime: isAr ? `${file.readMinutes} دقيقة قراءة` : `${file.readMinutes} min read`,
       tone: file.tone ?? '',
       thumbLabel: l.thumbLabel,
