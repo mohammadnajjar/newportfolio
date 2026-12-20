@@ -84,7 +84,7 @@
   display: inline-flex;
   color: var(--ink);
   --ni-accent-color: var(--accent);
-  --ni-accent-opacity: 0.35;
+  --ni-accent-opacity: 0;
   transition: transform 0.22s var(--ease);
 }
 
