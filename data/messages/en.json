@@ -19,6 +19,14 @@
     "arabic": "العربية"
   },
   "footer": {
+    "alignedLabel": "Work aligned with",
+    "alignedDisclaimer": "Independent practice, not affiliated with any government entity. Names and logos belong to their owners.",
+    "alignedVision": "Saudi Vision 2030",
+    "alignedUaeDigital": "UAE National Digital Government Strategy",
+    "alignedUaeAi": "UAE Artificial Intelligence Strategy 2031",
+    "alignedDubai": "Digital Dubai",
+    "alignedAbuDhabi": "TAMM Abu Dhabi Government",
+
     "glossary": "Glossary",
     "about": "About",
     "navigation": "Navigation",

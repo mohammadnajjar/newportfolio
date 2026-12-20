@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { Link } from '@/lib/i18n/navigation'
 import { Icon } from '@/modules/icons'
+import AlignedWith from '@/modules/common/AlignedWith'
 
 type HeadlineKey = 'talk' | 'contact' | ''
 
@@ -78,6 +79,8 @@ export default async function SiteFooter({ headline = '' }: { headline?: Headlin
             <a href="https://github.com/mohammadnajjar" target="_blank" rel="noopener noreferrer"><Icon name="github" size={18} /> {t('github')}</a>
           </div>
         </div>
+
+        <AlignedWith />
 
         <div className="footer-bottom">
           <span>© 2026 Mohammad Najjar. {t('rights')}.</span>
