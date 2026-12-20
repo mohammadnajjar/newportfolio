@@ -49,7 +49,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         </NextIntlClientProvider>
         <Script src={`https://www.googletagmanager.com/gtag/js?id=${appConfig.analytics.gaId}`} strategy="afterInteractive" />
         <Script id="ga4" strategy="afterInteractive">
-          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${appConfig.analytics.gaId}');`}
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${appConfig.analytics.gaId}');document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a||!window.gtag)return;var h=a.getAttribute('href')||'',ev=null;if(h.indexOf('cal.com')>-1)ev='book_call';else if(h.indexOf('wa.me')>-1||h.indexOf('whatsapp')>-1)ev='whatsapp_click';else if(h.indexOf('mailto:')===0)ev='email_click';else if(h.indexOf('tel:')===0)ev='phone_click';if(ev)gtag('event',ev,{link_url:h.split('?')[0],page_path:location.pathname});},true);`}
         </Script>
       </body>
     </html>

@@ -37,7 +37,11 @@ function ContactFormInner() {
         setSending(true)
         const result = await submitLead(e.currentTarget, LANG)
         setSending(false)
-        if (result === 'sent') setSubmitted(true)
+        if (result === 'sent') {
+          setSubmitted(true)
+          // GA4 key event: a contact-form lead was accepted by the radar.
+          ;(window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'generate_lead', { form: 'contact', page_path: window.location.pathname })
+        }
       }}
     >
       <input type="text" name={HONEYPOT} tabIndex={-1} autoComplete="off" aria-hidden="true"
