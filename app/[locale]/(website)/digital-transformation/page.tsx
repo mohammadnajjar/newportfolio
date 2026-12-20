@@ -7,6 +7,8 @@ import { appConfig } from '@/config/app.config'
 import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, personRef, webPageJsonLd } from '@/lib/seo'
 import { staticPageDates } from '@/lib/git-dates'
 import { Icon } from '@/modules/icons'
+import { DtFigure } from './dt-media'
+import './dt-media.css'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -489,6 +491,7 @@ export default async function DigitalTransformationPage({ params }: PageProps) {
             </a>
             <a href="#roadmap" className="btn-ghost">{c.ctaSecondary}</a>
           </div>
+          <DtFigure pic="dubaiNight" ar={ar} className="dtm-hero" sizes="(max-width: 1200px) 100vw, 1136px" priority />
         </div>
       </header>
 
@@ -501,10 +504,11 @@ export default async function DigitalTransformationPage({ params }: PageProps) {
           <p className="section-desc">{c.whyDesc}</p>
           <div className="dt-countries">
             {[
-              { title: c.uaeTitle, facts: c.uae },
-              { title: c.ksaTitle, facts: c.ksa },
+              { title: c.uaeTitle, facts: c.uae, pic: 'dubaiSunset' as const },
+              { title: c.ksaTitle, facts: c.ksa, pic: 'riyadhNight' as const },
             ].map(col => (
               <div key={col.title} className="dt-country">
+                <DtFigure pic={col.pic} ar={ar} sizes="(max-width: 768px) 100vw, 560px" />
                 <h3>{col.title}</h3>
                 <dl className="dt-facts">
                   {col.facts.map(f => (
@@ -529,6 +533,7 @@ export default async function DigitalTransformationPage({ params }: PageProps) {
               {c.dataTitleA} <span className="serif">{c.dataTitleB}</span>
             </h2>
             <p className="section-desc">{t(c.dataP)}</p>
+            <DtFigure pic="cables" ar={ar} sizes="(max-width: 1024px) 100vw, 480px" />
           </div>
           <ol className="dt-data-list">
             {c.dataItems.map(item => (
@@ -548,6 +553,10 @@ export default async function DigitalTransformationPage({ params }: PageProps) {
             {c.roadmapTitleA} <span className="serif">{c.roadmapTitleB}</span>
           </h2>
           <p className="section-desc">{c.roadmapDesc}</p>
+          <div className="dtm-strip">
+            <DtFigure pic="hands" ar={ar} sizes="(max-width: 768px) 100vw, 560px" />
+            <DtFigure pic="racks" ar={ar} sizes="(max-width: 768px) 100vw, 560px" />
+          </div>
           <div className="process-list">
             {c.steps.map((s, i) => (
               <div key={s.title} className="process-row">

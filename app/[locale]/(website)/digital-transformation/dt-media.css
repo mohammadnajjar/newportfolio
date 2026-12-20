@@ -1,0 +1,57 @@
+/* Photos on /digital-transformation/. Same language as the page cards: 2px ink outline, hard offset shadow. */
+.dtm { margin: 0; min-width: 0; }
+.dtm-frame {
+  overflow: hidden;
+  background: var(--paper-dark);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.dtm-frame img { display: block; width: 100%; height: auto; }
+.dtm-credit {
+  margin-top: 16px;
+  font: 500 12px/1.6 var(--font-mono);
+  color: var(--ink-mute);
+  overflow-wrap: anywhere;
+}
+.dtm-credit a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+.dtm-credit a:hover { color: var(--accent); }
+
+/* Wide banner closing the page header */
+.dtm-hero { margin-top: 64px; }
+.dtm-hero .dtm-frame { box-shadow: 10px 10px 0 var(--accent); }
+
+/* Country photos sit above the dated facts */
+.dt-country .dtm { margin-bottom: 28px; }
+.dt-country .dtm-frame { box-shadow: 4px 4px 0 var(--ink); }
+.dt-country .dtm-frame img { aspect-ratio: 16 / 9; object-fit: cover; }
+
+/* Data section: photo under the intro text */
+.dt-data .dtm { margin-top: 40px; }
+
+/* Roadmap: two photos, the second one stepped down */
+.dtm-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin: 48px 0 8px; align-items: start; }
+.dtm-strip .dtm:nth-child(2) { margin-top: 48px; }
+
+@media (max-width: 768px) {
+  .dtm-hero { margin-top: 40px; }
+  .dtm-frame, .dt-country .dtm-frame { box-shadow: 4px 4px 0 var(--ink); border-radius: var(--radius-md); }
+  .dtm-hero .dtm-frame { box-shadow: 5px 5px 0 var(--accent); }
+  .dt-data .dtm { margin-top: 28px; }
+  .dtm-strip { grid-template-columns: 1fr; gap: 28px; margin-top: 32px; }
+  .dtm-strip .dtm:nth-child(2) { margin-top: 0; }
+}
+
+/* Motion: transform only (never hides the photo). The banner settles in once; the rest rise into place on scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes dtm-settle { from { scale: 1.08; } to { scale: 1; } }
+  @keyframes dtm-rise { from { translate: 0 36px; scale: 0.97; } to { translate: 0 0; scale: 1; } }
+  .dtm-hero .dtm-frame img { animation: dtm-settle 1.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @supports (animation-timeline: view()) {
+    .dtm:not(.dtm-hero) .dtm-frame {
+      animation: dtm-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
