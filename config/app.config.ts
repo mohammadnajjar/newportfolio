@@ -22,6 +22,8 @@ export const appConfig = {
   analytics: {
     // Google Analytics 4 measurement id (public by design; it is in every page's HTML).
     gaId: 'G-J313BFYDM8',
+    // Microsoft Clarity project id (public, like gaId). Empty = Clarity is not loaded.
+    clarityId: '',
   },
   contact: {
     email: 'mohammadnajjamgl@gmail.com',

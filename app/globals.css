@@ -5075,3 +5075,9 @@ html[dir="rtl"] .post-toc a { padding: 7px 14px 7px 0; }
   .bi-latest, .bi-all { padding-bottom: 56px; }
   .bi-all { padding-top: 56px; }
 }
+
+/* Pictures taken from a post's sources (open licence), credit under each (radar SourceImages). */
+.src-figure, .blog-article figure.src-figure { margin: 32px 0; display: block; aspect-ratio: auto; background: none; border: 0; border-radius: 0; font-family: inherit; letter-spacing: normal; }
+.src-figure img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1.5px solid currentColor; }
+.src-figure figcaption, .blog-article figure.src-figure figcaption { font-size: 13px; line-height: 1.5; opacity: 0.75; margin-top: 10px; text-align: start; }
+.src-figure figcaption a { text-decoration: underline; }
