@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { staticPageDates } from '@/lib/git-dates'
 import { JsonLd, PERSON_ID, absoluteUrl, buildMetadata, personRef } from '@/lib/seo'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
@@ -33,6 +34,7 @@ export default async function BlogPage({ params }: PageProps) {
           name: t('metaTitle'),
           inLanguage: locale,
           author: personRef(),
+          ...staticPageDates('blog'),
           blogPost: posts.map(p => ({
             '@type': 'BlogPosting',
             headline: p.title,

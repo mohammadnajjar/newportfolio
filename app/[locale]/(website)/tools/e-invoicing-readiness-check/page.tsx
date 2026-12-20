@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server'
-import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata } from '@/lib/seo'
+import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, webPageJsonLd } from '@/lib/seo'
 import { Link } from '@/lib/i18n/navigation'
 import { isolateLatin, isolateLatinHtml } from '@/lib/bidi'
 import SiteTicker from '@/modules/common/SiteTicker'
@@ -67,7 +67,7 @@ export default async function EinvoiceReadinessPage({ params }: PageProps) {
 
   return (
     <>
-      <JsonLd data={[appLd, faqLd, crumbs]} />
+      <JsonLd data={[appLd, faqLd, crumbs, webPageJsonLd(locale, 'tools/e-invoicing-readiness-check', c.metaTitle, c.metaDesc)]} />
       <SiteTicker items={bidi(c.ticker)} />
       <SiteNav />
 

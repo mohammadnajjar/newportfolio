@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server'
-import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata } from '@/lib/seo'
+import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, webPageJsonLd } from '@/lib/seo'
 import { Link } from '@/lib/i18n/navigation'
 import { isolateLatin, isolateLatinHtml } from '@/lib/bidi'
 import SiteTicker from '@/modules/common/SiteTicker'
@@ -71,7 +71,7 @@ export default async function RtlTextFixerPage({ params }: PageProps) {
 
   return (
     <>
-      <JsonLd data={[appLd, faqLd, crumbs]} />
+      <JsonLd data={[appLd, faqLd, crumbs, webPageJsonLd(locale, 'tools/arabic-rtl-text-fixer', c.metaTitle, c.metaDesc)]} />
       <SiteTicker items={bidi(c.ticker)} />
       <SiteNav />
 

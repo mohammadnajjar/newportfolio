@@ -4,6 +4,7 @@ import { Link } from '@/lib/i18n/navigation'
 import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
 import { isolateLatin } from '@/lib/bidi'
 import { getAboutCopy, type AboutLink } from '@/data/about'
+import { staticPageDates } from '@/lib/git-dates'
 import { JsonLd, absoluteUrl, breadcrumbJsonLd, buildMetadata, personJsonLd } from '@/lib/seo'
 
 interface PageProps {
@@ -41,6 +42,7 @@ export default async function AboutPage({ params }: PageProps) {
     inLanguage: locale,
     isPartOf: { '@id': `${appConfig.site.url}/#website` },
     mainEntity: person,
+    ...staticPageDates('about'),
   }
 
   const faqLd = {

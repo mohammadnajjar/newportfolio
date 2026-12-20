@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { staticPageDates } from '@/lib/git-dates'
 import { JsonLd, PERSON_ID, absoluteUrl, buildMetadata } from '@/lib/seo'
 import { Link } from '@/lib/i18n/navigation'
 import SiteTicker from '@/modules/common/SiteTicker'
@@ -33,6 +34,7 @@ export default async function ContactPage({ params }: PageProps) {
           inLanguage: locale,
           about: { '@id': PERSON_ID },
           mainEntity: { '@id': PERSON_ID },
+          ...staticPageDates('contact'),
         }}
       />
       <SiteTicker items={t('ticker')} />

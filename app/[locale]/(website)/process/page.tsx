@@ -1,5 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { buildMetadata } from '@/lib/seo'
+import { JsonLd, PERSON_ID, absoluteUrl, buildMetadata, personRef } from '@/lib/seo'
+import { appConfig } from '@/config/app.config'
+import { staticPageDates } from '@/lib/git-dates'
 import { Link } from '@/lib/i18n/navigation'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
@@ -12,7 +14,8 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'processPage' })
-  return buildMetadata({ locale, path: 'process', title: t('metaTitle'), description: t('metaDesc') })
+  const dates = staticPageDates('process')
+  return buildMetadata({ locale, path: 'process', title: t('metaTitle'), description: t('metaDesc'), type: 'article', publishedTime: dates.datePublished, modifiedTime: dates.dateModified })
 }
 
 const toolLogos: Record<string, React.ReactElement> = {
@@ -97,8 +100,26 @@ export default async function ProcessPage({ params }: PageProps) {
   const principles = t.raw('principles.items') as Array<[string, string, string]>
   const tools = t.raw('tools.items') as Array<{ lbl: string; name: string; desc: string }>
 
+  // The process page is a long-form write-up of how a project runs: an Article with git-history dates.
+  const pageUrl = absoluteUrl(locale, 'process')
+  const articleLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': `${pageUrl}#article`,
+    headline: t('metaTitle'),
+    description: t('metaDesc'),
+    inLanguage: locale,
+    url: pageUrl,
+    mainEntityOfPage: pageUrl,
+    image: `${appConfig.site.url}/og-card.png`,
+    ...staticPageDates('process'),
+    author: personRef(),
+    publisher: { '@id': PERSON_ID },
+  }
+
   return (
     <>
+      <JsonLd data={articleLd} />
       <SiteTicker items={t('ticker')} />
       <SiteNav active="process" />
 

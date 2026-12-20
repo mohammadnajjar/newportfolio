@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { buildMetadata } from '@/lib/seo'
+import { JsonLd, buildMetadata, webPageJsonLd } from '@/lib/seo'
 import { Link } from '@/lib/i18n/navigation'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
@@ -74,6 +74,7 @@ export default async function WorkPage({ params }: PageProps) {
 
   return (
     <>
+      <JsonLd data={webPageJsonLd(locale, 'work', t('metaTitle'), t('metaDesc'), 'CollectionPage')} />
       <SiteTicker items={t('ticker')} />
       <SiteNav active="work" />
 

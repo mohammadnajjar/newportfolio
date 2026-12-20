@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { appConfig } from '@/config/app.config'
 import { routing } from '@/lib/i18n/routing'
+import { staticPageDates } from '@/lib/git-dates'
 
 const OG_IMAGE = { url: '/og-card.png', width: 1200, height: 630, alt: appConfig.site.name }
 
@@ -113,14 +114,71 @@ export function personJsonLd() {
     image: `${appConfig.site.url}/avatar.png`,
     email: `mailto:${appConfig.contact.email}`,
     address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' },
-    sameAs: [
-      'https://github.com/mohammadnajjar',
-      appConfig.contact.linkedin,
-      'https://web-development.ae/',
-      'https://dev.to/mohammad_najjar_5ad5cbc78',
-      'https://t.me/MGLNaJ',
-      'https://www.facebook.com/mglnaj',
-    ],
+    sameAs: SAME_AS,
+  }
+}
+
+/** The real public profiles behind the site, shared by Person and Organization. */
+const SAME_AS = [
+  'https://github.com/mohammadnajjar',
+  appConfig.contact.linkedin,
+  'https://web-development.ae/',
+  'https://dev.to/mohammad_najjar_5ad5cbc78',
+  'https://t.me/MGLNaJ',
+  'https://www.facebook.com/mglnaj',
+]
+
+export const ORGANIZATION_ID = `${appConfig.site.url}/#organization`
+/** 512x512 PNG of the MN brand mark (rendered from app/icon.svg). */
+export const LOGO_URL = `${appConfig.site.url}/logo.png`
+
+/** The consulting practice behind the site: Mohammad Najjar's own business, founded and run by him. */
+export function organizationJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': ['Organization', 'ProfessionalService'],
+    '@id': ORGANIZATION_ID,
+    name: appConfig.site.name,
+    alternateName: 'محمد نجار',
+    description: appConfig.site.description,
+    url: `${appConfig.site.url}/`,
+    logo: { '@type': 'ImageObject', '@id': `${appConfig.site.url}/#logo`, url: LOGO_URL, contentUrl: LOGO_URL, width: 512, height: 512, caption: appConfig.site.name },
+    image: `${appConfig.site.url}/og-card.png`,
+    email: appConfig.contact.email,
+    telephone: appConfig.contact.whatsapp,
+    address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' },
+    areaServed: [{ '@type': 'City', name: 'Dubai' }, { '@type': 'Country', name: 'United Arab Emirates' }],
+    founder: { '@id': `${appConfig.site.url}/#person` },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      email: appConfig.contact.email,
+      telephone: appConfig.contact.whatsapp,
+      url: `${appConfig.site.url}/contact/`,
+      areaServed: 'AE',
+      availableLanguage: ['en', 'ar'],
+    },
+    sameAs: SAME_AS,
+  }
+}
+
+/**
+ * WebPage node with honest dates (git history of the files that render the page) for pages
+ * that have no other page-level node. `type` may be a WebPage subtype such as CollectionPage.
+ */
+export function webPageJsonLd(locale: string, path: string, name: string, description?: string, type = 'WebPage') {
+  const url = absoluteUrl(locale, path)
+  return {
+    '@context': 'https://schema.org',
+    '@type': type,
+    '@id': `${url}#webpage`,
+    url,
+    name,
+    ...(description ? { description } : {}),
+    inLanguage: locale,
+    isPartOf: { '@id': `${appConfig.site.url}/#website` },
+    about: { '@id': `${appConfig.site.url}/#person` },
+    ...staticPageDates(path),
   }
 }
 
@@ -175,4 +233,49 @@ export function JsonLd({ data: input }: { data: object | object[] }) {
       dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
     />
   )
+}
+
+export interface ServicePackage {
+  slug: string
+  title: string
+  desc: string
+  /** Display price, e.g. '$1,200' (shown on the page as "Starting at $1,200"). */
+  price: string
+}
+
+/**
+ * The fixed-price service packages as Service + Product nodes, each with the "starting at" price
+ * shown on the page as its Offer. No ratings, reviews or other fields the page does not state.
+ */
+export function servicePackagesJsonLd(locale: string, packages: ServicePackage[]) {
+  const servicesUrl = absoluteUrl(locale, 'services')
+  return packages.map(pkg => {
+    const amount = Number(pkg.price.replace(/[^0-9.]/g, ''))
+    const priced = pkg.price.trim().startsWith('$') && amount > 0
+    return {
+      '@context': 'https://schema.org',
+      '@type': ['Service', 'Product'],
+      '@id': `${servicesUrl}#package-${pkg.slug}`,
+      name: pkg.title,
+      description: pkg.desc,
+      image: `${appConfig.site.url}/og-card.png`,
+      url: servicesUrl,
+      brand: { '@id': ORGANIZATION_ID },
+      provider: { '@id': ORGANIZATION_ID },
+      areaServed: { '@type': 'Country', name: 'United Arab Emirates' },
+      ...(priced
+        ? {
+            offers: {
+              '@type': 'Offer',
+              price: amount,
+              priceCurrency: 'USD',
+              priceSpecification: { '@type': 'PriceSpecification', minPrice: amount, priceCurrency: 'USD' },
+              availability: 'https://schema.org/InStock',
+              url: servicesUrl,
+              seller: { '@id': ORGANIZATION_ID },
+            },
+          }
+        : {}),
+    }
+  })
 }

@@ -11,7 +11,9 @@
   "relatedPosts": [
     "laravel-enterprise-integration-queues-idempotent-webhooks",
     "ai-agents-business-gcc-where-authority-stops",
-    "payments-in-the-gulf"
+    "payments-in-the-gulf",
+    "ucofy-iot-ingest",
+    "whatsapp-business-api-crm-integration-tutorial"
   ],
   "sources": [
     {

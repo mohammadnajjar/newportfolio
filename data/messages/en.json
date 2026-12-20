@@ -1378,7 +1378,8 @@
     "galleryTitle2": "inside",
     "nextEyebrow": "Ready for the next one?",
     "nextLabel": "Next case study",
-    "metaCaseStudy": "Case Study"
+    "metaCaseStudy": "Case Study",
+    "related": "Related case studies"
   },
   "notFound": {
     "title": "Page not found",

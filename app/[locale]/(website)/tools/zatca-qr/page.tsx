@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server'
-import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata } from '@/lib/seo'
+import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, webPageJsonLd } from '@/lib/seo'
 import { Link } from '@/lib/i18n/navigation'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
@@ -62,7 +62,7 @@ export default async function ZatcaQrPage({ params }: PageProps) {
 
   return (
     <>
-      <JsonLd data={[appLd, faqLd, crumbs]} />
+      <JsonLd data={[appLd, faqLd, crumbs, webPageJsonLd(locale, 'tools/zatca-qr', c.metaTitle, c.metaDesc)]} />
       <SiteTicker items={c.ticker} />
       <SiteNav />
 

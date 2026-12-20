@@ -3,7 +3,7 @@ import { Link } from '@/lib/i18n/navigation'
 import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
 import { isolateLatin } from '@/lib/bidi'
 import { GLOSSARY_CATEGORIES, GLOSSARY_CATEGORY_LABELS, getGlossaryTerms } from '@/lib/glossary'
-import { JsonLd, absoluteUrl, breadcrumbJsonLd, buildMetadata } from '@/lib/seo'
+import { JsonLd, absoluteUrl, breadcrumbJsonLd, buildMetadata, webPageJsonLd } from '@/lib/seo'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -79,7 +79,7 @@ export default async function GlossaryIndexPage({ params }: PageProps) {
 
   return (
     <>
-      <JsonLd data={[termSetLd, breadcrumbLd]} />
+      <JsonLd data={[termSetLd, breadcrumbLd, webPageJsonLd(locale, 'glossary', c.metaTitle, c.metaDesc, 'CollectionPage')]} />
       <SiteTicker items={c.ticker} />
       <SiteNav />
 

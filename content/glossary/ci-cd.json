@@ -10,7 +10,8 @@
   "relatedPosts": [
     "flutter-release-pipeline",
     "pest-testing-laravel-tutorial",
-    "zero-downtime-migrations"
+    "zero-downtime-migrations",
+    "laravel-docker-tutorial"
   ],
   "sources": [
     {

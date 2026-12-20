@@ -948,3 +948,61 @@ const META_DESCRIPTIONS: Record<'en' | 'ar', Record<string, string>> = {
 export function getProjectMetaDescription(locale: string, slug: string, summary: string): string {
   return META_DESCRIPTIONS[locale === 'ar' ? 'ar' : 'en'][slug] ?? summary
 }
+
+/** Lower-case tag without version numbers: 'Laravel 11' -> 'laravel'. */
+const tagKey = (tag: string) => tag.toLowerCase().replace(/\s*\d+(\.\d+)*$/, '').trim()
+
+let relatedCache: Record<string, string[]> | null = null
+
+/**
+ * Related case studies (slugs), the same in every locale: the most similar projects by shared
+ * work-type filters and stack tags. Among equals the one with fewer incoming links so far wins,
+ * so every case study is linked from other case studies, not only from the Work page.
+ */
+export function getRelatedProjectSlugs(slug: string, count = 3): string[] {
+  if (!relatedCache) {
+    const details = getProjectDetails('en')
+    const slugs = Object.keys(details).sort()
+    const inbound: Record<string, number> = Object.fromEntries(slugs.map(s => [s, 0]))
+    const score = (a: ProjectDetail, b: ProjectDetail) => {
+      const filters = a.filterTags.filter(f => b.filterTags.includes(f)).length
+      const tagsB = new Set([...b.tags, ...b.techStack].map(tagKey))
+      const tags = new Set([...a.tags, ...a.techStack].map(tagKey).filter(t => tagsB.has(t))).size
+      return filters * 2 + tags
+    }
+    relatedCache = {}
+    for (const s of slugs) {
+      const self = details[s]
+      const picks = slugs
+        .filter(o => o !== s && o !== self.next.slug)
+        .map(o => ({ o, sc: score(self, details[o]) }))
+        .sort((x, y) => y.sc - x.sc || inbound[x.o] - inbound[y.o] || x.o.localeCompare(y.o))
+        .slice(0, count)
+        .map(x => x.o)
+      for (const p of picks) inbound[p]++
+      relatedCache[s] = picks
+    }
+    // Every case study needs at least 2 links from other case studies (related lists or "next").
+    for (const s of slugs) inbound[details[s].next.slug]++
+    // A case study whose Work card links to the live site (or has no card) gets one more.
+    const minFor = (t: string) => (details[t].external ? 3 : 2)
+    for (const target of slugs) {
+      while (inbound[target] < minFor(target)) {
+        // Most similar source that does not link here yet, swapping out its pick with the most spare links.
+        const swap = slugs
+          .filter(src => src !== target && details[src].next.slug !== target && !relatedCache![src].includes(target))
+          .map(src => {
+            const drop = relatedCache![src].filter(p => inbound[p] > minFor(p)).sort((a, b) => inbound[b] - inbound[a])[0]
+            return { src, drop, sc: score(details[src], details[target]) }
+          })
+          .filter(x => x.drop)
+          .sort((x, y) => y.sc - x.sc || x.src.localeCompare(y.src))[0]
+        if (!swap) break
+        relatedCache[swap.src] = relatedCache[swap.src].map(p => (p === swap.drop ? target : p))
+        inbound[swap.drop]--
+        inbound[target]++
+      }
+    }
+  }
+  return relatedCache[slug] ?? []
+}

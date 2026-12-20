@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { JsonLd, PERSON_ID, absoluteUrl, buildMetadata } from '@/lib/seo'
+import { JsonLd, buildMetadata, organizationJsonLd, servicePackagesJsonLd, webPageJsonLd } from '@/lib/seo'
 import { appConfig } from '@/config/app.config'
 import { Link } from '@/lib/i18n/navigation'
 import SiteTicker from '@/modules/common/SiteTicker'
@@ -70,44 +70,11 @@ export default async function ServicesPage({ params }: PageProps) {
   return (
     <>
       <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'ProfessionalService',
-          '@id': `${appConfig.site.url}/#service`,
-          name: `${appConfig.author.name} · ${appConfig.author.role}`,
-          url: absoluteUrl(locale, 'services'),
-          image: `${appConfig.site.url}/og-card.png`,
-          email: appConfig.contact.email,
-          address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' },
-          areaServed: [{ '@type': 'City', name: 'Dubai' }, { '@type': 'Country', name: 'United Arab Emirates' }],
-          founder: { '@id': PERSON_ID },
-          hasOfferCatalog: {
-            '@type': 'OfferCatalog',
-            name: t('metaTitle'),
-            itemListElement: services.map(svc => {
-              // Only the "starting at" figure shown on the page: a minimum price, never an invented fixed one.
-              const amount = Number(svc.price.replace(/[^0-9.]/g, ''))
-              const priced = svc.price.trim().startsWith('$') && amount > 0
-              return {
-                '@type': 'Offer',
-                ...(priced
-                  ? {
-                      price: amount,
-                      priceCurrency: 'USD',
-                      priceSpecification: { '@type': 'PriceSpecification', minPrice: amount, priceCurrency: 'USD' },
-                    }
-                  : {}),
-                url: absoluteUrl(locale, 'services'),
-                itemOffered: {
-                  '@type': 'Service',
-                  name: svc.title,
-                  description: svc.desc,
-                  provider: { '@id': PERSON_ID },
-                },
-              }
-            }),
-          },
-        }}
+        data={[
+          organizationJsonLd(),
+          webPageJsonLd(locale, 'services', t('metaTitle'), t('metaDesc')),
+          ...servicePackagesJsonLd(locale, services),
+        ]}
       />
       <SiteTicker items={t('ticker')} />
       <SiteNav active="services" />

@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: PageProps) {
     description: term.metaDescription,
     absoluteTitle: absolute,
     type: 'article',
-    publishedTime: term.updated,
+    publishedTime: term.published ?? term.updated,
     modifiedTime: term.updated,
   })
 }
@@ -101,7 +101,7 @@ export default async function GlossaryTermPage({ params }: PageProps) {
     url: termUrl,
     mainEntityOfPage: termUrl,
     image: `${appConfig.site.url}/og-card.png`,
-    datePublished: term.updated,
+    datePublished: term.published ?? term.updated,
     dateModified: term.updated,
     author: personRef(),
     publisher: { '@id': PERSON_ID },

@@ -9,7 +9,9 @@
   ],
   "relatedPosts": [
     "laravel-queues-that-dont-lie",
-    "laravel-enterprise-integration-queues-idempotent-webhooks"
+    "laravel-enterprise-integration-queues-idempotent-webhooks",
+    "laravel-docker-tutorial",
+    "ucofy-iot-ingest"
   ],
   "sources": [
     {

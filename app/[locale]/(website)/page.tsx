@@ -7,7 +7,7 @@ import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import FAQAccordion from '@/modules/faq/FAQAccordion'
 import SkillsGrid from '@/modules/experience/SkillsGrid'
-import { JsonLd, buildMetadata, personJsonLd, websiteJsonLd } from '@/lib/seo'
+import { JsonLd, buildMetadata, organizationJsonLd, personJsonLd, servicePackagesJsonLd, webPageJsonLd, websiteJsonLd, type ServicePackage } from '@/lib/seo'
 
 interface Props {
   params: Promise<{ locale: string }>
@@ -49,6 +49,8 @@ export default async function HomePage({ params }: Props) {
   const processItems = t.raw('process.items') as Array<{ t: string; d: string; time: string }>
   const faqItems = t.raw('faq.items') as Array<{ q: string; a: string }>
   const tA = await getTranslations('homeArchitect')
+  // The service cards show the same four fixed-price packages as /services/ (same @id per package).
+  const packages = (await getTranslations('servicesPage')).raw('items') as ServicePackage[]
   const architectItems = tA.raw('items') as Array<{ title: string; desc: string }>
 
   const serviceMeta = [
@@ -60,7 +62,7 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <>
-      <JsonLd data={[personJsonLd(), websiteJsonLd()]} />
+      <JsonLd data={[personJsonLd(), organizationJsonLd(), websiteJsonLd(), webPageJsonLd(locale, '', t('metaTitle'), t('metaDesc')), ...servicePackagesJsonLd(locale, packages)]} />
       <SiteTicker items={t('ticker')} />
       <SiteNav />
 

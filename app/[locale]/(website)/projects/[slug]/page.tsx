@@ -2,9 +2,10 @@ import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Link } from '@/lib/i18n/navigation'
 import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
-import { getProjectDetails, getProjectMetaDescription } from '@/lib/projects'
+import { getProjectDetails, getProjectMetaDescription, getRelatedProjectSlugs } from '@/lib/projects'
 import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, personRef } from '@/lib/seo'
 import { appConfig } from '@/config/app.config'
+import { projectDates } from '@/lib/git-dates'
 
 // Same inline styles as the live export: screenshots fill their aspect-ratio box
 const fillImage = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' } as const
@@ -23,11 +24,15 @@ export async function generateMetadata({ params }: PageProps) {
   const p = getProjectDetails(locale)[slug]
   if (!p) return {}
   const t = await getTranslations({ locale, namespace: 'project' })
+  const dates = projectDates(slug)
   return buildMetadata({
     locale,
     path: `projects/${slug}`,
     title: `${p.title} | ${t('metaCaseStudy')}`,
     description: getProjectMetaDescription(locale, slug, p.summary),
+    type: 'article',
+    publishedTime: dates.datePublished,
+    modifiedTime: dates.dateModified,
   })
 }
 
@@ -39,9 +44,11 @@ export default async function ProjectPage({ params }: PageProps) {
   const t = await getTranslations('project')
 
   const nextHref = `/projects/${p.next.slug}`
+  const all = getProjectDetails(locale)
+  const related = getRelatedProjectSlugs(slug).map(s => all[s]).filter((r): r is NonNullable<typeof r> => !!r)
   const tNav = await getTranslations('nav')
   const pageUrl = absoluteUrl(locale, `projects/${slug}`)
-  // Case studies carry a year range, not a publish date, so the article has no datePublished rather than a made-up one.
+  const dates = projectDates(slug)
   const articleLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -54,6 +61,8 @@ export default async function ProjectPage({ params }: PageProps) {
     image: `${appConfig.site.url}${p.cover || p.image || '/og-card.png'}`,
     articleSection: t('metaCaseStudy'),
     ...(p.techStack.length ? { keywords: p.techStack.join(', ') } : {}),
+    ...(dates.datePublished ? { datePublished: dates.datePublished } : {}),
+    ...(dates.dateModified ? { dateModified: dates.dateModified } : {}),
     author: personRef(),
     publisher: { '@id': PERSON_ID },
   }
@@ -163,6 +172,20 @@ export default async function ProjectPage({ params }: PageProps) {
                   </div>
                 </div>
               ))}
+
+              <h4 style={{ marginTop: '32px' }} id="related-case-studies">{t('related')}</h4>
+              <nav aria-labelledby="related-case-studies">
+                <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                  {related.map(r => (
+                    <li key={r.slug} className="project-detail-item">
+                      <div className="val">
+                        <Link href={`/projects/${r.slug}` as never}>{r.title}</Link>
+                        <small>{r.category}</small>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             </aside>
           </div>
         </div>

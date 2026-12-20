@@ -11,6 +11,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { appConfig } from '@/config/app.config'
 import { readContentPostFiles } from './content-posts'
+import { earliestDate, firstAdded, lastChanged, latestDate } from './git-dates'
 
 export type GlossaryCategory = 'ai' | 'einvoicing' | 'integration' | 'architecture'
 
@@ -30,6 +31,8 @@ export interface GlossaryFile {
   category: GlossaryCategory
   /** ISO date of the last meaningful edit. */
   updated: string
+  /** ISO date the term was first published (set by the loader from git history). */
+  published?: string
   relatedTerms: string[]
   relatedPosts: string[]
   sources: { title: string; url: string }[]
@@ -100,6 +103,12 @@ export function readGlossaryFiles(): GlossaryFile[] {
     .filter(f => f.endsWith('.json'))
     .map(f => JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, f), 'utf8')) as GlossaryFile)
   validate(files)
+  // `updated` moves forward to the last git commit that changed the term file; `published` is the commit that added it.
+  for (const f of files) {
+    const file = `content/glossary/${f.slug}.json`
+    f.updated = latestDate(f.updated, lastChanged(file)) ?? f.updated
+    f.published = earliestDate(firstAdded(file), f.updated)
+  }
   return (cache = files)
 }
 

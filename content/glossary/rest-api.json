@@ -10,7 +10,8 @@
   "relatedPosts": [
     "go-rest-api-tutorial-step-by-step",
     "go-vs-laravel-api-architect-decision-guide",
-    "api-versioning-for-mobile"
+    "api-versioning-for-mobile",
+    "rust-axum-api-tutorial"
   ],
   "sources": [
     {

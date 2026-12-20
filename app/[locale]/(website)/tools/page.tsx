@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server'
-import { JsonLd, absoluteUrl, breadcrumbJsonLd, buildMetadata } from '@/lib/seo'
+import { JsonLd, absoluteUrl, breadcrumbJsonLd, buildMetadata, webPageJsonLd } from '@/lib/seo'
 import { Link } from '@/lib/i18n/navigation'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
@@ -36,7 +36,7 @@ export default async function ToolsPage({ params }: PageProps) {
 
   return (
     <>
-      <JsonLd data={[listLd, breadcrumbJsonLd(locale, [[c.crumbHome, ''], [c.crumbTools, 'tools']])]} />
+      <JsonLd data={[listLd, breadcrumbJsonLd(locale, [[c.crumbHome, ''], [c.crumbTools, 'tools']]), webPageJsonLd(locale, 'tools', c.metaTitle, c.metaDesc, 'CollectionPage')]} />
       <SiteNav />
 
       <header className="page-header">

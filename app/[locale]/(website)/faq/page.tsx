@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { JsonLd, buildMetadata } from '@/lib/seo'
+import { staticPageDates } from '@/lib/git-dates'
+import { JsonLd, absoluteUrl, buildMetadata } from '@/lib/seo'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
@@ -32,7 +33,9 @@ export default async function FAQPage({ params }: PageProps) {
   const faqLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    url: absoluteUrl(locale, 'faq'),
     inLanguage: locale,
+    ...staticPageDates('faq'),
     mainEntity: groups.flatMap(g =>
       g.items.map(item => ({
         '@type': 'Question',
