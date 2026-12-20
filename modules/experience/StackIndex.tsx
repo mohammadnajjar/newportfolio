@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ComponentType } from 'react'
+import { useRef, useState, type ComponentType, type KeyboardEvent } from 'react'
 import { TechLogo, type IconBaseProps } from '@/modules/icons'
 import styles from './StackIndex.module.css'
 
@@ -10,11 +10,13 @@ export type StackMark = { slug: string; color: string } | { url: string } | { Ic
 export type StackItem = { name: string; cats: string[]; icon?: StackMark }
 
 type Props = {
-  /** Category ids in display order, with their labels. An item sits in the band of its first category. */
+  /** Layers in display order. A technology appears under every layer it belongs to. */
   groups: { id: string; label: string; Glyph?: ComponentType<IconBaseProps> }[]
-  allLabel: string
+  /** Accessible name of the tab list. */
   filterLabel: string
   items: StackItem[]
+  /** Kept for API compatibility; the compact layout has no "all" tab. */
+  allLabel?: string
 }
 
 function Mark({ mark }: { mark?: StackMark }) {
@@ -25,60 +27,80 @@ function Mark({ mark }: { mark?: StackMark }) {
 }
 
 /**
- * The stack as a typeset index: one band per category (name, count, then the technologies in columns),
- * monochrome marks from the site icon family. The filter never reflows the page: it highlights the
- * matching technologies and dims the rest, so the reader keeps their place.
+ * The stack as one compact specimen: a single row of layer tabs and one panel of technologies.
+ * All panels share one grid cell, so the box keeps the height of the fullest layer and never grows or
+ * jumps when the reader switches. Every name stays in the HTML (inactive panels are only hidden).
  */
-export default function StackIndex({ groups, allLabel, filterLabel, items }: Props) {
-  const [active, setActive] = useState('all')
-  const count = (id: string) => (id === 'all' ? items.length : items.filter(i => i.cats.includes(id)).length)
-  const bands = groups
-    .map(g => ({ ...g, items: items.filter(i => i.cats[0] === g.id) }))
-    .filter(b => b.items.length > 0)
-  const on = (i: StackItem) => active === 'all' || i.cats.includes(active)
+export default function StackIndex({ groups, filterLabel, items }: Props) {
+  // Open on the fullest layer so the fixed-height box starts full.
+  const fullest = groups.reduce((best, g) => {
+    const n = items.filter(i => i.cats.includes(g.id)).length
+    return n > best.n ? { id: g.id, n } : best
+  }, { id: groups[0]?.id ?? '', n: -1 }).id
+  const [active, setActive] = useState(fullest)
+  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+
+  function onKey(e: KeyboardEvent<HTMLDivElement>) {
+    const i = groups.findIndex(g => g.id === active)
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl'
+    let next = -1
+    if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) next = (i + 1) % groups.length
+    if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) next = (i - 1 + groups.length) % groups.length
+    if (e.key === 'Home') next = 0
+    if (e.key === 'End') next = groups.length - 1
+    if (next < 0) return
+    e.preventDefault()
+    setActive(groups[next].id)
+    tabs.current[next]?.focus()
+  }
 
   return (
-    <div className={styles.root} data-filtering={active === 'all' ? undefined : 'true'}>
-      <div className={styles.filters} role="group" aria-label={filterLabel}>
-        {[{ id: 'all', label: allLabel }, ...groups].map(g => (
-          <button
-            key={g.id}
-            type="button"
-            className={styles.filter}
-            aria-pressed={active === g.id}
-            onClick={() => setActive(g.id)}
-          >
-            {g.label}
-            <span className={styles.filterCount}>{count(g.id)}</span>
-          </button>
-        ))}
+    <div className={styles.root}>
+      <div className={styles.tabs} role="tablist" aria-label={filterLabel} onKeyDown={onKey}>
+        {groups.map((g, i) => {
+          const on = g.id === active
+          return (
+            <button
+              key={g.id}
+              ref={el => { tabs.current[i] = el }}
+              type="button"
+              role="tab"
+              id={`stack-tab-${g.id}`}
+              aria-selected={on}
+              aria-controls={`stack-panel-${g.id}`}
+              tabIndex={on ? 0 : -1}
+              className={styles.tab}
+              onClick={() => setActive(g.id)}
+            >
+              {g.Glyph && <g.Glyph size={18} />}
+              <span>{g.label}</span>
+            </button>
+          )
+        })}
       </div>
 
-      <div className={styles.bands}>
-        {bands.map((band, bi) => {
-          const lit = band.items.some(on)
+      <div className={styles.stage}>
+        {groups.map(g => {
+          const on = g.id === active
           return (
-            <div key={band.id} className={styles.band} data-dim={lit ? undefined : 'true'} style={{ '--band': bi } as React.CSSProperties}>
-              <div className={styles.head}>
-                {band.Glyph && (
-                  <span className={styles.glyph}>
-                    <band.Glyph size={44} duotone />
+            <ul
+              key={g.id}
+              id={`stack-panel-${g.id}`}
+              role="tabpanel"
+              aria-labelledby={`stack-tab-${g.id}`}
+              className={styles.panel}
+              data-active={on ? 'true' : undefined}
+              aria-hidden={on ? undefined : true}
+            >
+              {items.filter(item => item.cats.includes(g.id)).map((item, n) => (
+                <li key={item.name} className={styles.item} style={{ '--n': n } as React.CSSProperties}>
+                  <span className={styles.mark}>
+                    <Mark mark={item.icon} />
                   </span>
-                )}
-                <h3 className={styles.name}>{band.label}</h3>
-                <span className={styles.count}>{String(band.items.length).padStart(2, '0')}</span>
-              </div>
-              <ul className={styles.items}>
-                {band.items.map(item => (
-                  <li key={item.name} className={styles.item} data-dim={on(item) ? undefined : 'true'}>
-                    <span className={styles.mark}>
-                      <Mark mark={item.icon} />
-                    </span>
-                    <span className={styles.label} dir="auto">{item.name}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                  <span className={styles.label} dir="auto">{item.name}</span>
+                </li>
+              ))}
+            </ul>
           )
         })}
       </div>
