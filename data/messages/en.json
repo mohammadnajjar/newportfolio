@@ -1330,6 +1330,13 @@
         "saas": "Building and launching SaaS products.",
         "architecture": "Architecture decisions for systems that have to last."
       }
+    },
+    "index": {
+      "latest": "Latest articles",
+      "all": "All articles",
+      "new": "New",
+      "filterBy": "Filter by topic",
+      "more": "Show more ({count} left)"
     }
   },
   "filters": {

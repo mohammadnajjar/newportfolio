@@ -26,6 +26,8 @@ export interface BlogPostMeta {
   published?: boolean
   /** Cover image under /public (1600x900), when the post has one. */
   image?: string
+  /** ISO publish date (YYYY-MM-DD), for sorting newest first. */
+  isoDate?: string
 }
 
 export interface BlogPostFull extends BlogPostMeta {
@@ -84,6 +86,7 @@ export function getBlogPosts(locale: string): BlogPostMeta[] {
     tags: p.tags,
     featured: p.featured,
     image: p.image,
+    isoDate: p.isoDate,
     published: p.published,
   }))
 }

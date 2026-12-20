@@ -1,10 +1,9 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { JsonLd, absoluteUrl, buildMetadata, personRef } from '@/lib/seo'
-import { appConfig } from '@/config/app.config'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
-import BlogHub from '@/modules/blog/BlogHub'
+import BlogIndex from '@/modules/blog/BlogIndex'
 import { getBlogPosts } from '@/lib/blog-posts'
 
 interface PageProps {
@@ -23,7 +22,6 @@ export default async function BlogPage({ params }: PageProps) {
   const t = await getTranslations('blogPage')
 
   const posts = getBlogPosts(locale)
-  const mailHref = `mailto:${appConfig.contact.email}?subject=${encodeURIComponent(t('newsletter.mailSubject'))}`
 
   return (
     <>
@@ -49,7 +47,7 @@ export default async function BlogPage({ params }: PageProps) {
         </div>
       </header>
 
-      <BlogHub posts={posts} mailHref={mailHref} />
+      <BlogIndex posts={posts} />
 
       <SiteFooter headline="talk" />
     </>
