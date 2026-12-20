@@ -5254,3 +5254,10 @@ html[dir='rtl'] .exp-bullets li::before { left: auto; right: 0; }
 .hss-logo { width: 22px; height: 22px; color: var(--ink); }
 .tool-card-logo .ni-logo { color: var(--ink); }
 .compare-table td .ni { width: 1.1em; height: 1.1em; vertical-align: -0.2em; }
+/* Home: the architect summary and the services block share the paper background,
+   so the two stacked 120px section paddings read as a ~290px empty band. Tighten the seam. */
+#architect { padding-bottom: 0; }
+#architect + #services { padding-top: 80px; }
+@media (max-width: 768px) {
+  #architect + #services { padding-top: 48px; }
+}
