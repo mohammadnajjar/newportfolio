@@ -6,6 +6,7 @@ import { getProjectDetails, getProjectMetaDescription, getRelatedProjectSlugs } 
 import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, personRef } from '@/lib/seo'
 import { appConfig } from '@/config/app.config'
 import { projectDates } from '@/lib/git-dates'
+import { Icon, IconText } from '@/modules/icons'
 
 // Same inline styles as the live export: screenshots fill their aspect-ratio box
 const fillImage = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' } as const
@@ -84,7 +85,7 @@ export default async function ProjectPage({ params }: PageProps) {
 
       <header className="project-hero">
         <div className="container">
-          <Link href={'/work' as never} className="project-back">{t('back')}</Link>
+          <Link href={'/work' as never} className="project-back"><IconText text={t('back')} /></Link>
 
           <div className="project-meta-row">
             <span>{p.category}</span>
@@ -103,10 +104,10 @@ export default async function ProjectPage({ params }: PageProps) {
           <div className="project-hero-actions">
             {p.liveUrl && (
               <a href={p.liveUrl} className="btn-big" target="_blank" rel="noopener noreferrer">
-                {t('viewLive')} <span className="arrow">↗</span>
+                {t('viewLive')} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
               </a>
             )}
-            <a href="#methods" className="btn-ghost">{t('readStory')}</a>
+            <a href="#methods" className="btn-ghost"><IconText text={t('readStory')} /></a>
           </div>
         </div>
 
@@ -264,7 +265,7 @@ export default async function ProjectPage({ params }: PageProps) {
                 {t('nextLabel')}
               </span>
             </h3>
-            <span className="arrow-big">→</span>
+            <span className="arrow-big"><Icon name="arrow-right" mirror={false} /></span>
           </Link>
         </div>
       </section>

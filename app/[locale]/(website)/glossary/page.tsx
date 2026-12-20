@@ -4,6 +4,7 @@ import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
 import { isolateLatin } from '@/lib/bidi'
 import { GLOSSARY_CATEGORIES, GLOSSARY_CATEGORY_LABELS, getGlossaryTerms } from '@/lib/glossary'
 import { JsonLd, absoluteUrl, breadcrumbJsonLd, buildMetadata, webPageJsonLd } from '@/lib/seo'
+import { Icon } from '@/modules/icons'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -112,7 +113,7 @@ export default async function GlossaryIndexPage({ params }: PageProps) {
                           href={`/glossary/${t.slug}` as never}
                           style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--ink)', textDecoration: 'none' }}
                         >
-                          {bidi(t.term)} <span aria-hidden="true" style={{ color: 'var(--accent)' }}>{l === 'ar' ? '←' : '→'}</span>
+                          {bidi(t.term)} <Icon name="arrow-right" style={{ color: 'var(--accent)' }} />
                         </Link>
                         <p style={{ marginTop: '8px', fontSize: '16px', lineHeight: 1.6, color: 'var(--ink-soft)', maxWidth: '720px' }}>
                           {bidi(t.shortDefinition)}

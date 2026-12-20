@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Icon } from '@/modules/icons'
 
 export const metadata: Metadata = {
   title: { absolute: 'Page not found | Mohammad Najjar' },
@@ -39,7 +40,7 @@ export default function NotFound() {
               fontWeight: 700,
             }}
           >
-            ← Back home
+            <Icon name="arrow-left" /> Back home
           </Link>
         </div>
       </body>

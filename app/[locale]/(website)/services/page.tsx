@@ -6,21 +6,21 @@ import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import TechStack from '@/modules/services/TechStack'
-import { AddressBook, Browser, BuildingApartment, Buildings, CalendarCheck, CurrencyCircleDollar, DeviceMobile, FileText, FirstAidKit, GraduationCap, Recycle, RocketLaunch, Storefront, TreeStructure, Truck, WhatsappLogo } from '@phosphor-icons/react/dist/ssr'
+import { Icon, IconText, type IconName } from '@/modules/icons'
 
-const SERVICE_ICONS = { 'system-design': TreeStructure, 'business-systems': Buildings, websites: Browser, 'mobile-apps': DeviceMobile } as const
-const STEP_ICONS = [CalendarCheck, FileText, RocketLaunch]
-// Sector cards: the messages store a stable key, the icon comes from Phosphor (never emoji).
-const INDUSTRY_ICONS = {
-  recycle: Recycle,
-  storefront: Storefront,
-  truck: Truck,
-  'first-aid': FirstAidKit,
-  building: BuildingApartment,
-  payments: CurrencyCircleDollar,
-  'address-book': AddressBook,
-  graduation: GraduationCap,
-} as const
+const SERVICE_ICONS: Record<string, IconName> = { 'system-design': 'tree-structure', 'business-systems': 'buildings', websites: 'browser', 'mobile-apps': 'device-mobile' }
+const STEP_ICONS: IconName[] = ['calendar-check', 'document', 'rocket']
+// Sector cards: the messages store a stable key, the icon comes from the site icon set (never emoji).
+const INDUSTRY_ICONS: Record<string, IconName> = {
+  recycle: 'recycle',
+  storefront: 'storefront',
+  truck: 'truck',
+  'first-aid': 'first-aid',
+  building: 'building',
+  payments: 'currency',
+  'address-book': 'address-book',
+  graduation: 'graduation-cap',
+}
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -106,11 +106,10 @@ export default async function ServicesPage({ params }: PageProps) {
           <h2 className="start-title">{t('howToStart.title')}</h2>
           <ol className="start-steps">
             {(t.raw('howToStart.steps') as { t: string; p: string }[]).map((step, i) => {
-              const Icon = STEP_ICONS[i] ?? RocketLaunch
               return (
                 <li key={step.t} className="start-step">
                   <span className="start-num">{i + 1}</span>
-                  <Icon size={28} aria-hidden />
+                  <Icon name={STEP_ICONS[i] ?? 'rocket'} size={28} />
                   <h3>{step.t}</h3>
                   <p>{step.p}</p>
                 </li>
@@ -119,10 +118,10 @@ export default async function ServicesPage({ params }: PageProps) {
           </ol>
           <div className="start-actions">
             <a href={appConfig.contact.cal} target="_blank" rel="noopener noreferrer" className="btn-big">
-              {t('howToStart.cta')} <span className="arrow">↗</span>
+              {t('howToStart.cta')} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
             </a>
             <a href={appConfig.contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className="start-wa">
-              <WhatsappLogo size={18} aria-hidden /> {t('howToStart.whatsapp')}
+              <Icon name="whatsapp" size={18} /> {t('howToStart.whatsapp')}
             </a>
           </div>
         </div>
@@ -132,11 +131,10 @@ export default async function ServicesPage({ params }: PageProps) {
         <div className="container">
           <div className="services-grid services-grid-4">
             {services.map((s, i) => {
-              const Icon = SERVICE_ICONS[s.slug as keyof typeof SERVICE_ICONS] ?? TreeStructure
               return (
                 <div key={s.slug} className={`service-block${i === 0 ? ' featured' : ''}`} id={s.slug}>
                   <div className="service-num">{s.num}</div>
-                  <div className="service-icon"><Icon size={26} aria-hidden /></div>
+                  <div className="service-icon"><Icon name={SERVICE_ICONS[s.slug] ?? 'tree-structure'} size={26} /></div>
                   <h3>{s.title}</h3>
                   {s.for && <p className="service-for"><strong>{t('forLabel')}:</strong> {s.for}</p>}
                   <p>{s.desc}</p>
@@ -149,7 +147,7 @@ export default async function ServicesPage({ params }: PageProps) {
                   </div>
                   <div className="service-actions">
                     <a href={appConfig.contact.cal} target="_blank" rel="noopener noreferrer" className="service-cta" aria-label={`${t('getQuote')}: ${s.title}`}>
-                      {t('getQuote')} <span className="arrow">→</span>
+                      {t('getQuote')} <span className="arrow"><Icon name="arrow-right" mirror={false} /></span>
                     </a>
                     <a
                       href={`https://wa.me/971501026045?text=${encodeURIComponent(t('whatsappMessage', { title: s.title }))}`}
@@ -178,7 +176,7 @@ export default async function ServicesPage({ params }: PageProps) {
           <div className="section-intro">
             <div className="section-eyebrow">{t('compare.eyebrow')}</div>
             <h2 className="section-title">{t('compare.title1')} <span className="serif">{t('compare.title2')}</span></h2>
-            <p className="section-desc">{t('compare.desc')}</p>
+            <p className="section-desc"><IconText text={t('compare.desc')} /></p>
           </div>
 
           <div className="compare-wrap">
@@ -197,7 +195,7 @@ export default async function ServicesPage({ params }: PageProps) {
                   <tr key={i}>
                     <td>{label}</td>
                     {compareValues[i].map((v, j) => (
-                      <td key={j} className={v ? 'yes' : 'no'}>{v ? '✓' : '-'}</td>
+                      <td key={j} className={v ? 'yes' : 'no'}>{v ? <Icon name="check" title={t('compare.yes')} /> : <Icon name="minus" title={t('compare.no')} />}</td>
                     ))}
                   </tr>
                 ))}
@@ -205,7 +203,7 @@ export default async function ServicesPage({ params }: PageProps) {
             </table>
           </div>
 
-          <p className="compare-note">{t('compare.note')}</p>
+          <p className="compare-note"><IconText text={t('compare.note')} /></p>
         </div>
       </section>
 
@@ -223,10 +221,8 @@ export default async function ServicesPage({ params }: PageProps) {
             {industries.map(ind => (
               <div key={ind.title} className="industry-card">
                 <div className="industry-icon">
-                  {(() => {
-                    const Icon = INDUSTRY_ICONS[ind.icon as keyof typeof INDUSTRY_ICONS] ?? Buildings
-                    return <Icon size={28} weight="duotone" aria-hidden />
-                  })()}
+                  <Icon name={INDUSTRY_ICONS[ind.icon] ?? 'buildings'} size={28} duotone />
+
                 </div>
                 <h3>{ind.title}</h3>
                 <p>{ind.desc}</p>
@@ -256,7 +252,7 @@ export default async function ServicesPage({ params }: PageProps) {
           <p>{t('megaCta.desc')}</p>
           <div className="mega-cta-actions">
             <Link href="/contact" className="btn-big">
-              {t('megaCta.ctaPrimary')} <span className="arrow">↗</span>
+              {t('megaCta.ctaPrimary')} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
             </Link>
             <a
               href="https://wa.me/971501026045?text=Hi%20Mohammad%2C%20I%27d%20like%20to%20discuss%20a%20project."
@@ -264,11 +260,11 @@ export default async function ServicesPage({ params }: PageProps) {
               rel="noopener noreferrer"
               className="btn-ghost btn-ghost-light"
             >
-              {t('megaCta.ctaSecondary')}
+              <IconText text={t('megaCta.ctaSecondary')} />
             </a>
           </div>
           <div className="mega-cta-note">
-            {t('megaCta.note')}
+            <IconText text={t('megaCta.note')} />
           </div>
         </div>
       </section>

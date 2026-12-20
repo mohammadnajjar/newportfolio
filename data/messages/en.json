@@ -371,7 +371,9 @@
         "Roadmap, hiring & technical-interview guidance",
         "Direct WhatsApp / Slack channel during the engagement"
       ],
-      "note": "✓  Want something not listed? Ask. Most \"extras\" on other agencies' invoices are already on this page."
+      "note": "✓  Want something not listed? Ask. Most \"extras\" on other agencies' invoices are already on this page.",
+      "yes": "Included",
+      "no": "Not included"
     },
     "industries": {
       "eyebrow": "Domains I've shipped in",
@@ -837,7 +839,7 @@
     "form": {
       "title": "Start a project",
       "subtitle": "Takes less than 2 minutes. Every field helps me reply with something useful.",
-      "preFilled": "✓ Pre-filled for {service}, change anything below.",
+      "preFilled": "Pre-filled for {service}, change anything below.",
       "labelName": "Your name",
       "placeholderName": "e.g. Sara Al-Hashimi",
       "labelEmail": "Email",
@@ -1355,6 +1357,7 @@
     "skillsData": "Data",
     "skillsTools": "Tools",
     "skillsPractices": "Practices",
+    "filterLabel": "Filter the stack by category",
     "stackAll": "All",
     "stackArch": "Architecture",
     "stackBackend": "Backend Development",

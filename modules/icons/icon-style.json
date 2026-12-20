@@ -1,0 +1,82 @@
+{
+  "name": "najjar-line",
+  "grid": 24,
+  "live": 20,
+  "paint": "stroke",
+  "stroke": {
+    "width": 1.75,
+    "linecap": "round",
+    "linejoin": "round"
+  },
+  "radius": {
+    "outer": 2.5,
+    "inner": 1.5
+  },
+  "prefix": "ni",
+  "tones": {
+    "line": {
+      "fallback": "currentColor",
+      "fallbackOpacity": 1
+    },
+    "accent": {
+      "fallback": "currentColor",
+      "fallbackOpacity": 0
+    }
+  },
+  "palette": {
+    "light": {
+      "default": {
+        "line": "#0A0A0A",
+        "accent": "#FF5B14"
+      }
+    },
+    "dark": {
+      "default": {
+        "line": "#F2F0EA",
+        "accent": "#FF6A1F"
+      }
+    }
+  },
+  "sizes": [
+    16,
+    20,
+    24,
+    48
+  ],
+  "darkMode": "class",
+  "darkSelector": [
+    ".dark"
+  ],
+  "primaryCheck": true,
+  "context": {
+    "font": "Inter, sans-serif",
+    "radius": 12,
+    "brand": "#FF5B14",
+    "onBrand": "#0A0A0A",
+    "surface": "#F5F1EA",
+    "sidebar": "#EFE9DE",
+    "text": "#0A0A0A",
+    "border": "#0A0A0A",
+    "surfaceDark": "#0B0B0C",
+    "sidebarDark": "#141416",
+    "textDark": "#F2F0EA",
+    "borderDark": "#2A2A2E"
+  },
+  "rationale": [
+    {
+      "decision": "stroke 1.75, round caps and joins",
+      "because": "Phosphor regular (1.5 at 24) was the current icon weight; 1.75 holds better on the cream paper and on near-black, and matches the 2px ink borders of mohammadnajjar.com at UI sizes",
+      "source": "both sites, @phosphor-icons/react regular"
+    },
+    {
+      "decision": "corner radius 2.5 outer, 1.5 inner",
+      "because": "components use 10 to 14 px radii; about 0.2 of the 24 grid",
+      "source": "app/globals.css .nav-toggle 12px, .faq-toggle-box 10px"
+    },
+    {
+      "decision": "currentColor only, optional accent fill layer",
+      "because": "one icon file serves the light editorial site and the dark site; tiles turn the accent fill on with CSS",
+      "source": "services sector tiles used weight=duotone"
+    }
+  ]
+}

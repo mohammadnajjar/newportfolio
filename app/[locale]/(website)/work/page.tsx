@@ -5,6 +5,7 @@ import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import { getAppsAndSaaS, getWebsites, websiteChips, type ProjectListing } from '@/lib/projects'
+import { Icon } from '@/modules/icons'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -56,7 +57,7 @@ function PortfolioCard({ p, viewLabel, visitLabel }: { p: ProjectListing; viewLa
           {p.tags.map(t => <span key={t}>{t}</span>)}
         </div>
         <div className="portfolio-link">
-          {isExternal ? visitLabel : viewLabel} <span>{isExternal ? '↗' : '→'}</span>
+          {isExternal ? visitLabel : viewLabel} <Icon name={isExternal ? 'arrow-up-right' : 'arrow-right'} />
         </div>
       </div>
     </Link>
@@ -131,7 +132,7 @@ export default async function WorkPage({ params }: PageProps) {
                   />
                   <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', padding: '9px 11px', fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 500, direction: 'ltr', unicodeBidi: 'isolate' }}>
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.label}</span>
-                    <span style={{ fontSize: '10px', opacity: 0.6, flex: '0 0 auto' }}>↗</span>
+                    <Icon name="arrow-up-right" size={10} style={{ opacity: 0.6, flex: '0 0 auto' }} />
                   </span>
                 </a>
               ))}
@@ -139,7 +140,7 @@ export default async function WorkPage({ params }: PageProps) {
             <div className="websites-list" style={{ marginTop: '22px' }}>
               {siteChips.map(c => (
                 <a key={c.url} href={c.url} target="_blank" rel="noopener" className="website-chip">
-                  {c.label} <span>↗</span>
+                  {c.label} <Icon name="arrow-up-right" />
                 </a>
               ))}
             </div>

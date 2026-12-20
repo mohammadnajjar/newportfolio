@@ -1,6 +1,5 @@
 import { appConfig } from '@/config/app.config'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { Browser, Buildings, DeviceMobile, TreeStructure } from '@phosphor-icons/react/dist/ssr'
 import { Link } from '@/lib/i18n/navigation'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
@@ -8,6 +7,7 @@ import SiteFooter from '@/modules/common/SiteFooter'
 import FAQAccordion from '@/modules/faq/FAQAccordion'
 import SkillsGrid from '@/modules/experience/SkillsGrid'
 import { JsonLd, buildMetadata, organizationJsonLd, personJsonLd, servicePackagesJsonLd, webPageJsonLd, websiteJsonLd, type ServicePackage } from '@/lib/seo'
+import { Icon, IconText, TechLogo } from '@/modules/icons'
 
 interface Props {
   params: Promise<{ locale: string }>
@@ -54,10 +54,10 @@ export default async function HomePage({ params }: Props) {
   const architectItems = tA.raw('items') as Array<{ title: string; desc: string }>
 
   const serviceMeta = [
-    { num: '01', Icon: TreeStructure, featured: true },
-    { num: '02', Icon: Buildings, featured: false },
-    { num: '03', Icon: Browser, featured: false },
-    { num: '04', Icon: DeviceMobile, featured: false },
+    { num: '01', icon: 'tree-structure' as const, featured: true },
+    { num: '02', icon: 'buildings' as const, featured: false },
+    { num: '03', icon: 'browser' as const, featured: false },
+    { num: '04', icon: 'device-mobile' as const, featured: false },
   ]
 
   return (
@@ -101,10 +101,10 @@ export default async function HomePage({ params }: Props) {
               <p>{t('hero.description')}</p>
               <div className="hero-cta-group">
                 <a href={appConfig.contact.cal} target="_blank" rel="noopener noreferrer" className="btn-big">
-                  {t('hero.ctaPrimary')} <span className="arrow">↗</span>
+                  {t('hero.ctaPrimary')} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
                 </a>
                 <Link href="/work" className="btn-ghost">
-                  {t('hero.ctaSecondary')}
+                  <IconText text={t('hero.ctaSecondary')} />
                 </Link>
               </div>
 
@@ -120,17 +120,7 @@ export default async function HomePage({ params }: Props) {
                   { slug: 'redis',       color: 'DC382D', name: 'Redis' },
                   { slug: 'typescript',  color: '3178C6', name: 'TypeScript' },
                 ].map(tech => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={tech.slug}
-                    src={`/icons/${tech.slug}-${tech.color}.svg`}
-                    alt={tech.name}
-                    title={tech.name}
-                    width={22}
-                    height={22}
-                    loading="lazy"
-                    className="hss-logo"
-                  />
+                  <TechLogo key={tech.slug} src={`/icons/${tech.slug}-${tech.color}.svg`} label={tech.name} size={null} className="hss-logo" />
                 ))}
               </div>
             </div>
@@ -218,7 +208,7 @@ export default async function HomePage({ params }: Props) {
 
           <div style={{ marginTop: '32px' }}>
             <Link href="/experience#architect" className="btn-ghost">
-              {tA('cta')} <span className="arrow">↗</span>
+              {tA('cta')} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
             </Link>
           </div>
         </div>
@@ -239,7 +229,7 @@ export default async function HomePage({ params }: Props) {
             {services.map((s, i) => (
               <div key={i} className={`service-block${serviceMeta[i].featured ? ' featured' : ''}`}>
                 <div className="service-num">{serviceMeta[i].num}</div>
-                <div className="service-icon">{(() => { const Icon = serviceMeta[i].Icon; return <Icon size={26} aria-hidden /> })()}</div>
+                <div className="service-icon"><Icon name={serviceMeta[i].icon} size={26} /></div>
                 <h3>{s.title}</h3>
                 <p>{s.desc}</p>
                 <div className="service-price">
@@ -322,7 +312,7 @@ export default async function HomePage({ params }: Props) {
 
             <Link href="/work" className="work-item size-sm">
               <div className="work-tag">{t('work.seeAllTag')}</div>
-              <h3 className="work-title">{t('work.seeAllTitle')}</h3>
+              <h3 className="work-title"><IconText text={t('work.seeAllTitle')} /></h3>
               <p className="work-desc">{t('work.seeAllDesc')}</p>
             </Link>
           </div>
@@ -397,7 +387,7 @@ export default async function HomePage({ params }: Props) {
           </h2>
           <p>{t('megaCta.desc')}</p>
           <Link href="/contact" className="btn-big">
-            {t('megaCta.cta')} <span className="arrow">↗</span>
+            {t('megaCta.cta')} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
           </Link>
         </div>
       </section>

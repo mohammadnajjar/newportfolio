@@ -4,6 +4,7 @@ import { Link } from '@/lib/i18n/navigation'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import { TOOLS, toolsIndexCopy } from '@/data/tools'
+import { Icon } from '@/modules/icons'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -57,7 +58,7 @@ export default async function ToolsPage({ params }: PageProps) {
                 <h2>{tool[l].name}</h2>
                 <p>{tool[l].desc}</p>
                 <span className="zq-tool-open">
-                  {c.open} <span className="arrow">→</span>
+                  {c.open} <span className="arrow"><Icon name="arrow-right" mirror={false} /></span>
                 </span>
               </Link>
             ))}

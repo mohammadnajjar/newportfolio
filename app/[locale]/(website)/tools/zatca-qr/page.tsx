@@ -7,6 +7,7 @@ import SiteFooter from '@/modules/common/SiteFooter'
 import FAQAccordion from '@/modules/faq/FAQAccordion'
 import ZatcaQrTool from '@/modules/tools/ZatcaQrTool'
 import { zatcaCopy } from '@/data/tools/zatca-qr'
+import { Icon } from '@/modules/icons'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -132,7 +133,7 @@ export default async function ZatcaQrPage({ params }: PageProps) {
             <h3>{c.readTitle}</h3>
             {c.reads.map(r => (
               <Link key={r.href} href={r.href as never}>
-                {r.label} <span className="arrow">→</span>
+                {r.label} <span className="arrow"><Icon name="arrow-right" mirror={false} /></span>
               </Link>
             ))}
           </aside>
@@ -152,7 +153,7 @@ export default async function ZatcaQrPage({ params }: PageProps) {
           <p>{c.ctaDesc}</p>
           <div className="mega-cta-actions">
             <Link href="/services" className="btn-big">
-              {c.ctaBtn} <span className="arrow">↗</span>
+              {c.ctaBtn} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
             </Link>
           </div>
         </div>

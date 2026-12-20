@@ -6,6 +6,7 @@ import { isolateLatin, isolateLatinHtml } from '@/lib/bidi'
 import { appConfig } from '@/config/app.config'
 import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, personRef, webPageJsonLd } from '@/lib/seo'
 import { staticPageDates } from '@/lib/git-dates'
+import { Icon } from '@/modules/icons'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -484,7 +485,7 @@ export default async function DigitalTransformationPage({ params }: PageProps) {
           <p className="dt-cred">{t(c.cred)}</p>
           <div className="dt-hero-actions">
             <a href={appConfig.contact.cal} target="_blank" rel="noopener noreferrer" className="btn-big">
-              {c.ctaPrimary} <span className="arrow">↗</span>
+              {c.ctaPrimary} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
             </a>
             <a href="#roadmap" className="btn-ghost">{c.ctaSecondary}</a>
           </div>
@@ -595,7 +596,7 @@ export default async function DigitalTransformationPage({ params }: PageProps) {
               {c.servicesLead} <Link href="/services">{c.servicesLink}</Link>.
             </p>
             <a href={appConfig.contact.cal} target="_blank" rel="noopener noreferrer" className="btn-big">
-              {c.ctaPrimary} <span className="arrow">↗</span>
+              {c.ctaPrimary} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
             </a>
           </div>
           <div className="dt-links">
@@ -631,7 +632,7 @@ export default async function DigitalTransformationPage({ params }: PageProps) {
           <p>{c.finalP}</p>
           <div className="mega-cta-actions">
             <a href={appConfig.contact.cal} target="_blank" rel="noopener noreferrer" className="btn-big">
-              {c.ctaPrimary} <span className="arrow">↗</span>
+              {c.ctaPrimary} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
             </a>
           </div>
         </div>

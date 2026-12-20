@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { getTranslations } from 'next-intl/server'
-import { ArrowUp, CalendarBlank, EnvelopeSimple, GithubLogo, LinkedinLogo, WhatsappLogo } from '@phosphor-icons/react/dist/ssr'
 import { Link } from '@/lib/i18n/navigation'
+import { Icon } from '@/modules/icons'
 
 type HeadlineKey = 'talk' | 'contact' | ''
 
@@ -34,7 +34,6 @@ function Headline({ headline, t }: { headline: HeadlineKey; t: (k: string) => st
 export default async function SiteFooter({ headline = '' }: { headline?: HeadlineKey }) {
   const t = await getTranslations('footer')
   const tNav = await getTranslations('nav')
-  const icon = { size: 18, 'aria-hidden': true } as const
 
   return (
     <footer>
@@ -46,7 +45,7 @@ export default async function SiteFooter({ headline = '' }: { headline?: Headlin
           <div className="footer-cta-side">
             <p>{t('replyNote')}</p>
             <a href="mailto:mohammadnajjamgl@gmail.com?subject=Project%20Inquiry" className="btn-big on-dark">
-              {t('sendMessage')} <span className="arrow">↗</span>
+              {t('sendMessage')} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
             </a>
           </div>
         </div>
@@ -72,18 +71,18 @@ export default async function SiteFooter({ headline = '' }: { headline?: Headlin
 
           <div className="footer-col">
             <h4>{t('connect')}</h4>
-            <a href="mailto:mohammadnajjamgl@gmail.com"><EnvelopeSimple {...icon} /> {t('email')}</a>
-            <a href="https://wa.me/971501026045" target="_blank" rel="noopener noreferrer"><WhatsappLogo {...icon} /> {t('whatsapp')}</a>
-            <a href="https://cal.com/mohammadnajjar/30min" target="_blank" rel="noopener noreferrer"><CalendarBlank {...icon} /> {t('bookCall')}</a>
-            <a href="https://linkedin.com/in/mglnaj" target="_blank" rel="noopener noreferrer"><LinkedinLogo {...icon} /> {t('linkedin')}</a>
-            <a href="https://github.com/mohammadnajjar" target="_blank" rel="noopener noreferrer"><GithubLogo {...icon} /> {t('github')}</a>
+            <a href="mailto:mohammadnajjamgl@gmail.com"><Icon name="mail" size={18} /> {t('email')}</a>
+            <a href="https://wa.me/971501026045" target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={18} /> {t('whatsapp')}</a>
+            <a href="https://cal.com/mohammadnajjar/30min" target="_blank" rel="noopener noreferrer"><Icon name="calendar" size={18} /> {t('bookCall')}</a>
+            <a href="https://linkedin.com/in/mglnaj" target="_blank" rel="noopener noreferrer"><Icon name="linkedin" size={18} /> {t('linkedin')}</a>
+            <a href="https://github.com/mohammadnajjar" target="_blank" rel="noopener noreferrer"><Icon name="github" size={18} /> {t('github')}</a>
           </div>
         </div>
 
         <div className="footer-bottom">
           <span>© 2026 Mohammad Najjar. {t('rights')}.</span>
           <span>{t('location')}</span>
-          <a href="#" className="footer-top-link"><ArrowUp size={14} aria-hidden /> {t('backToTop')}</a>
+          <a href="#" className="footer-top-link"><Icon name="arrow-up" size={14} /> {t('backToTop')}</a>
         </div>
       </div>
     </footer>

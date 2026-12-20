@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { HONEYPOT, submitLead } from '@/lib/leads'
+import { ArrowUpRightIcon, CheckIcon, IconText } from '@/modules/icons'
 
 function ContactFormInner() {
   const t = useTranslations('contactPage.form')
@@ -62,7 +63,7 @@ function ContactFormInner() {
             color: 'var(--ink)',
           }}
         >
-          {t.rich('preFilled', {
+          <CheckIcon /> {t.rich('preFilled', {
             service: () => <strong>{preSelectedService}</strong>,
           })}
         </div>
@@ -130,11 +131,11 @@ function ContactFormInner() {
       </div>
 
       <button type="submit" disabled={sending} aria-busy={sending}>
-        {submitted ? t('submitted') : t('submit')} <span className="arrow">↗</span>
+        <IconText text={submitted ? t('submitted') : t('submit')} /> <span className="arrow"><ArrowUpRightIcon mirror={false} /></span>
       </button>
 
       <div className="form-footnote">
-        {t('footnote')}
+        <IconText text={t('footnote')} />
       </div>
     </form>
   )

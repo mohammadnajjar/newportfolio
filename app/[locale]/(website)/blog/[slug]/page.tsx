@@ -12,6 +12,7 @@ import { enhanceTables } from '@/lib/post-tables'
 import { getBlogPostBodies, getBlogPosts } from '@/lib/blog-posts'
 import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, personRef, toIsoDate } from '@/lib/seo'
 import { appConfig } from '@/config/app.config'
+import { Icon, IconText } from '@/modules/icons'
 
 interface PageProps {
   params: Promise<{ slug: string; locale: string }>
@@ -99,7 +100,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       <header className="post-head">
         <div className="container post-head-grid">
           <div className="post-head-main">
-            <Link href={'/blog' as never} className="project-back">{t('back')}</Link>
+            <Link href={'/blog' as never} className="project-back"><IconText text={t('back')} /></Link>
             <h1>{bidi(post.title)}</h1>
             <p className="lead">{bidi(post.lead)}</p>
           </div>
@@ -181,7 +182,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           </h2>
           <p>{t('ctaDesc')}</p>
           <Link href="/contact" className="btn-big on-dark">
-            {t('ctaBtn')} <span className="arrow">↗</span>
+            {t('ctaBtn')} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
           </Link>
         </div>
       </section>
@@ -208,7 +209,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                     <h3>{p.title}</h3>
                     <p>{p.excerpt}</p>
                     <div className="blog-read">
-                      Read · {p.readTime.replace(' read', '')} <span>→</span>
+                      Read · {p.readTime.replace(' read', '')} <Icon name="arrow-right" />
                     </div>
                   </div>
                 </Link>

@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Article, ArrowDown, Scales, Wrench } from '@phosphor-icons/react'
 import { Link } from '@/lib/i18n/navigation'
 import type { BlogPostMeta } from '@/lib/blog-posts'
 import { postKind, type PostKind } from '@/lib/blog-kind'
+import { ArrowDownIcon, ArticleIcon, IconText, ScalesIcon, WrenchIcon } from '@/modules/icons'
 
 /**
  * Blog listing: the newest post large and the next four beside it (so what is new is obvious), then every post
@@ -17,10 +17,9 @@ const PAGE = 9
 const NEW_DAYS = 7
 
 function KindIcon({ kind }: { kind: PostKind }) {
-  const props = { size: 15, 'aria-hidden': true as const }
-  if (kind === 'tutorial') return <Wrench {...props} />
-  if (kind === 'comparison') return <Scales {...props} />
-  return <Article {...props} />
+  if (kind === 'tutorial') return <WrenchIcon size={15} />
+  if (kind === 'comparison') return <ScalesIcon size={15} />
+  return <ArticleIcon size={15} />
 }
 
 function isNew(iso?: string): boolean {
@@ -67,7 +66,7 @@ export default function BlogIndex({ posts }: { posts: BlogPostMeta[] }) {
                 </div>
                 <h3>{lead.title}</h3>
                 <p>{lead.excerpt}</p>
-                <span className="bi-read">{t('readPost')}</span>
+                <span className="bi-read"><IconText text={t('readPost')} /></span>
               </div>
             </Link>
 
@@ -130,7 +129,7 @@ export default function BlogIndex({ posts }: { posts: BlogPostMeta[] }) {
           {list.length > shown && (
             <div className="bi-more-wrap">
               <button type="button" className="bi-more" onClick={() => setShown(s => s + PAGE)}>
-                {t('index.more', { count: list.length - shown })} <ArrowDown size={16} aria-hidden />
+                {t('index.more', { count: list.length - shown })} <ArrowDownIcon size={16} />
               </button>
             </div>
           )}

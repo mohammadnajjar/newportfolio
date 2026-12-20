@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/lib/i18n/navigation'
 import type { BlogPostMeta } from '@/lib/blog-posts'
+import { ArrowRightIcon, IconText } from '@/modules/icons'
 
 interface Props {
   featured: BlogPostMeta
@@ -67,7 +68,7 @@ export default function BlogList({ featured, posts }: Props) {
                 </div>
                 <h2>{featured.title}</h2>
                 <p>{featured.excerpt}</p>
-                <span className="blog-featured-link">{t('readPost')}</span>
+                <span className="blog-featured-link"><IconText text={t('readPost')} /></span>
               </div>
             </Link>
           )}
@@ -87,7 +88,7 @@ export default function BlogList({ featured, posts }: Props) {
                   <h3>{p.title}</h3>
                   <p>{p.excerpt}</p>
                   <div className="blog-read">
-                    {t('readShort')} · {p.readTime.replace(' read', '')} <span>→</span>
+                    {t('readShort')} · {p.readTime.replace(' read', '')} <ArrowRightIcon />
                   </div>
                 </div>
               </Link>

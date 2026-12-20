@@ -11,6 +11,7 @@ import {
   type ReadinessQuestion,
   type ReadinessUi,
 } from '@/data/tools/e-invoicing-readiness-check'
+import { ArrowRightIcon } from '@/modules/icons'
 
 const COUNTRIES: Country[] = ['ksa', 'uae', 'both']
 const ANSWERS: Answer[] = ['yes', 'no', 'unsure']
@@ -104,7 +105,7 @@ export default function EinvoiceReadinessCheck({ ui }: { ui: ReadinessUi }) {
                     <li key={q.id}>
                       <p>{bidi(q.step)}</p>
                       <Link href={q.link.href as never}>
-                        {bidi(q.link.label)} <span className="arrow">→</span>
+                        {bidi(q.link.label)} <span className="arrow"><ArrowRightIcon mirror={false} /></span>
                       </Link>
                     </li>
                   ))}
@@ -117,7 +118,7 @@ export default function EinvoiceReadinessCheck({ ui }: { ui: ReadinessUi }) {
           <p className="er-contact">
             {ui.contactText}{' '}
             <Link href="/contact">
-              {ui.contactLink} <span className="arrow">→</span>
+              {ui.contactLink} <span className="arrow"><ArrowRightIcon mirror={false} /></span>
             </Link>
           </p>
           <p className="er-disclaimer">{ui.disclaimer}</p>

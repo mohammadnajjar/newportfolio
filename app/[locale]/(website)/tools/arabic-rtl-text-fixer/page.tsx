@@ -8,6 +8,7 @@ import SiteFooter from '@/modules/common/SiteFooter'
 import FAQAccordion from '@/modules/faq/FAQAccordion'
 import RtlTextFixer from '@/modules/tools/RtlTextFixer'
 import { RTL_EXAMPLE, rtlFixerCopy } from '@/data/tools/arabic-rtl-text-fixer'
+import { Icon } from '@/modules/icons'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -128,7 +129,7 @@ export default async function RtlTextFixerPage({ params }: PageProps) {
             <h3>{c.readTitle}</h3>
             {c.reads.map(r => (
               <Link key={r.href} href={r.href as never}>
-                {bidi(r.label)} <span className="arrow">→</span>
+                {bidi(r.label)} <span className="arrow"><Icon name="arrow-right" mirror={false} /></span>
               </Link>
             ))}
           </aside>
@@ -148,7 +149,7 @@ export default async function RtlTextFixerPage({ params }: PageProps) {
           <p>{c.ctaDesc}</p>
           <div className="mega-cta-actions">
             <Link href="/services" className="btn-big">
-              {c.ctaBtn} <span className="arrow">↗</span>
+              {c.ctaBtn} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
             </Link>
           </div>
         </div>

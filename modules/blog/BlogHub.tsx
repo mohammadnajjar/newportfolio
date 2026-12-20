@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { ArrowUpRight, Article, Envelope, Scales, Wrench } from '@phosphor-icons/react'
 import { Link } from '@/lib/i18n/navigation'
 import type { BlogPostMeta } from '@/lib/blog-posts'
 import { postKind, type PostKind as Kind } from '@/lib/blog-kind'
+import { ArrowUpRightIcon, ArticleIcon, IconText, MailIcon, ScalesIcon, WrenchIcon } from '@/modules/icons'
 
 /**
  * The blog as a resource hub: a sticky side panel (group by topic or by type, jump links, subscribe card)
@@ -19,10 +19,9 @@ const TOPIC_ORDER = ['ai', 'integration', 'laravel', 'flutter', 'performance', '
 const CARDS_PER_GROUP = 3
 
 function KindIcon({ kind }: { kind: Kind }) {
-  const props = { size: 16, weight: 'regular' as const, 'aria-hidden': true }
-  if (kind === 'tutorial') return <Wrench {...props} />
-  if (kind === 'comparison') return <Scales {...props} />
-  return <Article {...props} />
+  if (kind === 'tutorial') return <WrenchIcon size={16} />
+  if (kind === 'comparison') return <ScalesIcon size={16} />
+  return <ArticleIcon size={16} />
 }
 
 export default function BlogHub({ posts, mailHref }: { posts: BlogPostMeta[]; mailHref: string }) {
@@ -65,9 +64,9 @@ export default function BlogHub({ posts, mailHref }: { posts: BlogPostMeta[]; ma
             {groups.map(g => <a key={g.id} href={`#hub-${g.id}`}>{g.title}</a>)}
           </nav>
           <div className="hub-subscribe">
-            <div className="hub-subscribe-head"><Envelope size={18} aria-hidden /> {t('newsletter.eyebrow')}</div>
+            <div className="hub-subscribe-head"><MailIcon size={18} /> {t('newsletter.eyebrow')}</div>
             <p>{t('newsletter.desc')}</p>
-            <a href={mailHref} className="hub-subscribe-btn">{t('newsletter.subscribe')} <ArrowUpRight size={14} aria-hidden /></a>
+            <a href={mailHref} className="hub-subscribe-btn">{t('newsletter.subscribe')} <ArrowUpRightIcon size={14} /></a>
           </div>
         </aside>
 
@@ -84,7 +83,7 @@ export default function BlogHub({ posts, mailHref }: { posts: BlogPostMeta[]; ma
                     <p>{g.desc}</p>
                     {rest.length > CARDS_PER_GROUP && (
                       <button type="button" className="hub-more" onClick={() => setOpen(expanded ? null : g.id)} aria-expanded={expanded}>
-                        {expanded ? t('hub.showLess') : t('hub.seeAll', { count: g.posts.length })} <ArrowUpRight size={14} aria-hidden />
+                        {expanded ? t('hub.showLess') : t('hub.seeAll', { count: g.posts.length })} <ArrowUpRightIcon size={14} />
                       </button>
                     )}
                   </div>
@@ -98,7 +97,7 @@ export default function BlogHub({ posts, mailHref }: { posts: BlogPostMeta[]; ma
                     <div className="hub-kind"><KindIcon kind={postKind(lead)} /> {t(`hub.types.${postKind(lead)}One`)}</div>
                     <h3>{lead.title}</h3>
                     <p>{lead.excerpt}</p>
-                    <span className="hub-read">{t('readPost')}</span>
+                    <span className="hub-read"><IconText text={t('readPost')} /></span>
                   </div>
                 </Link>
 

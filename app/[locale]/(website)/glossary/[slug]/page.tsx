@@ -7,6 +7,7 @@ import { getBlogPostBodies } from '@/lib/blog-posts'
 import { GLOSSARY_CATEGORY_LABELS, getGlossaryTerm, getGlossaryTerms, glossaryTitle, readGlossaryFiles } from '@/lib/glossary'
 import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, personRef } from '@/lib/seo'
 import { appConfig } from '@/config/app.config'
+import { IconText } from '@/modules/icons'
 
 interface PageProps {
   params: Promise<{ slug: string; locale: string }>
@@ -127,7 +128,7 @@ export default async function GlossaryTermPage({ params }: PageProps) {
       <section style={{ paddingTop: '40px' }}>
         <div className="container">
           <article className="blog-article">
-            <Link href={'/glossary' as never} className="project-back" style={{ marginTop: '24px', display: 'inline-block' }}>{c.back}</Link>
+            <Link href={'/glossary' as never} className="project-back" style={{ marginTop: '24px', display: 'inline-block' }}><IconText text={c.back} /></Link>
 
             <div className="blog-meta">
               <span className="cat">{GLOSSARY_CATEGORY_LABELS[term.category][l]}</span>

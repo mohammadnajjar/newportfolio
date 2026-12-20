@@ -8,6 +8,7 @@ import SiteFooter from '@/modules/common/SiteFooter'
 import FAQAccordion from '@/modules/faq/FAQAccordion'
 import EinvoiceReadinessCheck from '@/modules/tools/EinvoiceReadinessCheck'
 import { readinessCopy } from '@/data/tools/e-invoicing-readiness-check'
+import { Icon } from '@/modules/icons'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -103,7 +104,7 @@ export default async function EinvoiceReadinessPage({ params }: PageProps) {
             <h3>{c.readTitle}</h3>
             {c.reads.map(r => (
               <Link key={r.href} href={r.href as never}>
-                {bidi(r.label)} <span className="arrow">→</span>
+                {bidi(r.label)} <span className="arrow"><Icon name="arrow-right" mirror={false} /></span>
               </Link>
             ))}
           </aside>
@@ -123,7 +124,7 @@ export default async function EinvoiceReadinessPage({ params }: PageProps) {
           <p>{bidi(c.ctaDesc)}</p>
           <div className="mega-cta-actions">
             <Link href="/contact" className="btn-big">
-              {c.ctaBtn} <span className="arrow">↗</span>
+              {c.ctaBtn} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
             </Link>
           </div>
         </div>

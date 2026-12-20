@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { PlusIcon } from '@/modules/icons'
 
 interface FAQItem {
   q: string
@@ -31,7 +32,7 @@ export default function FAQAccordion({ items }: { items: FAQItem[] }) {
             aria-expanded={openIdx === i}
           >
             {item.q}
-            <div className="faq-toggle-box">+</div>
+            <div className="faq-toggle-box"><PlusIcon size={20} /></div>
           </div>
           <div className="faq-a">
             <div

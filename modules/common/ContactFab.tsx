@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { CalendarBlank, ChatCircleDots, EnvelopeSimple, WhatsappLogo, X } from '@phosphor-icons/react'
 import { usePathname } from '@/lib/i18n/navigation'
 import { appConfig } from '@/config/app.config'
 import styles from './ContactFab.module.css'
+import { CalendarIcon, ChatIcon, Icon, MailIcon, WhatsappIcon, XIcon } from '@/modules/icons'
 
 /**
  * Floating contact button: one tap opens WhatsApp, email and the free call booking.
@@ -50,9 +50,9 @@ export default function ContactFab() {
   if (pathname.replace(/\/$/, '') === '/contact') return null
 
   const items = [
-    { href: appConfig.contact.whatsappUrl, label: t('whatsapp'), Icon: WhatsappLogo, external: true },
-    { href: `mailto:${appConfig.contact.email}`, label: t('email'), Icon: EnvelopeSimple, external: false },
-    { href: appConfig.contact.cal, label: t('book'), Icon: CalendarBlank, external: true },
+    { href: appConfig.contact.whatsappUrl, label: t('whatsapp'), Icon: WhatsappIcon, external: true },
+    { href: `mailto:${appConfig.contact.email}`, label: t('email'), Icon: MailIcon, external: false },
+    { href: appConfig.contact.cal, label: t('book'), Icon: CalendarIcon, external: true },
   ]
 
   return (
@@ -68,7 +68,7 @@ export default function ContactFab() {
               onClick={() => setOpen(false)}
               {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >
-              <Icon size={22} weight="bold" aria-hidden />
+              <Icon size={22} />
               <span>{label}</span>
             </a>
           </li>
@@ -83,8 +83,8 @@ export default function ContactFab() {
         aria-controls={menuId}
         onClick={() => setOpen(o => !o)}
       >
-        <ChatCircleDots className={styles.iconChat} size={26} weight="bold" aria-hidden />
-        <X className={styles.iconClose} size={24} weight="bold" aria-hidden />
+        <ChatIcon className={styles.iconChat} size={26} />
+        <XIcon className={styles.iconClose} size={24} />
       </button>
     </div>
   )

@@ -5,6 +5,7 @@ import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import FAQAccordion from '@/modules/faq/FAQAccordion'
+import { Icon } from '@/modules/icons'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -87,7 +88,7 @@ export default async function FAQPage({ params }: PageProps) {
           <h2>{t('help.title1')}<br />{t('help.title2')} <span className="serif">{t('help.title3')}</span></h2>
           <p>{t('help.desc')}</p>
           <div className="help-cta-group">
-            <a href="mailto:mohammadnajjamgl@gmail.com?subject=Quick%20Question" className="btn-big on-dark">{t('help.emailMe')} <span className="arrow">↗</span></a>
+            <a href="mailto:mohammadnajjamgl@gmail.com?subject=Quick%20Question" className="btn-big on-dark">{t('help.emailMe')} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span></a>
             <a href="https://wa.me/971501026045" className="btn-big secondary" target="_blank" rel="noopener noreferrer">{t('help.whatsapp')}</a>
           </div>
         </div>
