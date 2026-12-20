@@ -39,9 +39,9 @@
     "The sample orders sheet and prompts are written fresh for this tutorial"
   ],
   "en": {
-    "title": "Claude widgets tutorial: build a phone widget step by step",
+    "title": "Claude widgets guide: how to create and use phone widgets",
     "excerpt": "Build a Home Screen widget with Claude that shows late orders from one sheet. Prompts, permissions, limits, and the rules I would set for a Gulf team.",
-    "metaDescription": "Claude widgets tutorial: build a phone widget for late orders step by step, with prompts, permissions, limits and rules for Gulf teams.",
+    "metaDescription": "How to create Claude widgets on iPhone and Android step by step: a ready prompt, data access, testing against the source and team rules, with an example.",
     "category": "Tutorial",
     "thumbLabel": "Claude widgets",
     "tags": [
@@ -119,9 +119,9 @@
     ]
   },
   "ar": {
-    "title": "شرح Claude widgets خطوة بخطوة: ويدجت على شاشة هاتفك للطلبات المتأخرة",
+    "title": "شرح Claude widgets: كيف تنشئ ويدجت على هاتفك وتستخدمه خطوة بخطوة",
     "excerpt": "ابنِ مع Claude ويدجت للشاشة الرئيسية يعرض الطلبات المتأخرة من ملف واحد، مع الأوامر والصلاحيات والقيود وقواعد الاستخدام لفرق الخليج.",
-    "metaDescription": "شرح Claude widgets خطوة بخطوة: ويدجت للطلبات المتأخرة مع الأوامر الجاهزة والصلاحيات والقيود وقواعد الفريق.",
+    "metaDescription": "شرح Claude widgets على iPhone وAndroid خطوة بخطوة: أمر جاهز، صلاحيات الوصول للبيانات، اختبار النتيجة مقابل المصدر، وقواعد للفريق، مع مثال حقيقي.",
     "category": "شرح",
     "thumbLabel": "Claude widgets",
     "tags": [
