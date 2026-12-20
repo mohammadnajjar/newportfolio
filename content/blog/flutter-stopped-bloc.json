@@ -76,6 +76,7 @@
   },
   "ar": {
     "title": "Flutter Bloc أم Riverpod: لماذا توقفت عن استخدام Bloc وما الذي حلّ محلها",
+    "seoTitle": "Flutter Bloc أم Riverpod: لماذا توقفت عن استخدام Bloc",
     "excerpt": "كانت Bloc خياراً ممتازاً حتى لم تعد كذلك. في آخر ثلاثة تطبيقات إنتاجية تقلّص كود إدارة الحالة ٦٠٪ بعد الانتقال إلى Riverpod مع طبقة domain رفيعة.",
     "metaDescription": "Flutter Bloc أم Riverpod؟ تجربة ثلاثة تطبيقات إنتاجية: تقلّص كود إدارة الحالة ٦٠٪ بعد الانتقال إلى Riverpod مع طبقة Controller رفيعة.",
     "category": "Flutter",

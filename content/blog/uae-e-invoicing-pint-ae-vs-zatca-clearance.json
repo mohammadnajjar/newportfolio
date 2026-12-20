@@ -37,6 +37,7 @@
   ],
   "en": {
     "title": "UAE e-invoicing PINT AE vs ZATCA clearance: what changes for an ERP team",
+    "seoTitle": "UAE e-invoicing PINT AE vs ZATCA clearance for ERP teams",
     "excerpt": "Saudi sends the invoice to the regulator first. The UAE sends it through two accredited providers and reports a data extract. Here is what that changes in your ERP.",
     "metaDescription": "UAE e-invoicing PINT AE compared with ZATCA clearance: the 5-corner model, ASPs, data, signing, transport, the MoF timeline and what to prepare.",
     "category": "Integration",
@@ -101,6 +102,7 @@
   },
   "ar": {
     "title": "الفوترة الإلكترونية في الإمارات وPINT AE مقابل ZATCA: ما الذي يتغير على فريق الـ ERP",
+    "seoTitle": "الفوترة الإلكترونية في الإمارات: PINT AE مقابل ZATCA",
     "excerpt": "في السعودية تذهب الفاتورة إلى الجهة الضريبية أولاً. في الإمارات تمر عبر مزودَي خدمة معتمدَين، وترسل الجهة الضريبية نسخة بيانات فقط. هذا ما يغيّره في نظامك.",
     "metaDescription": "الفوترة الإلكترونية في الإمارات وPINT AE مقارنة بـ ZATCA: نموذج الزوايا الخمس، مزودو الخدمة المعتمدون، البيانات، الجدول الزمني، وما تُجهّزه الآن.",
     "category": "التكامل",

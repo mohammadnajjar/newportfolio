@@ -43,6 +43,7 @@
   ],
   "en": {
     "title": "AI agent guardrails approvals: approve the action, not the chat",
+    "seoTitle": "AI agent guardrails approvals: approve the action",
     "excerpt": "A guardrail filters. An approval decides. The pattern I'd use so that the thing a person approves is exactly the thing that runs.",
     "metaDescription": "AI agent guardrails approvals: what to automate, what a person must approve, and how to make the approved action the one that actually runs.",
     "category": "AI agents",
@@ -107,6 +108,7 @@
   },
   "ar": {
     "title": "ضوابط وكيل الذكاء الاصطناعي والموافقات: وافِق على الإجراء لا على المحادثة",
+    "seoTitle": "ضوابط وكيل الذكاء الاصطناعي والموافقات: وافق على الإجراء",
     "excerpt": "الضابط الآلي يصفّي، والموافقة تقرر. النمط الذي أعتمده ليكون ما وافق عليه الإنسان هو نفسه ما يُنفَّذ.",
     "metaDescription": "ضوابط وكيل الذكاء الاصطناعي والموافقات: ما يُؤتمت، وما يحتاج موافقة بشرية، وكيف تضمن أن الإجراء الموافَق عليه هو ما يُنفَّذ.",
     "category": "وكلاء الذكاء الاصطناعي",

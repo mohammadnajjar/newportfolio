@@ -35,6 +35,7 @@
   ],
   "en": {
     "title": "MCP server for business workflows: what I built and what never reaches the model",
+    "seoTitle": "MCP server for business workflows: what I built",
     "excerpt": "I run a private MCP server, Claude Code skills and tool-less structured runs every day. Here is how the three fit together, and which data I refuse to send to a model.",
     "metaDescription": "An MCP server for business workflows, from daily use: private tools, Claude Code skills, tool-less structured runs, and what never goes to the model.",
     "category": "AI Agents",
@@ -98,6 +99,7 @@
   },
   "ar": {
     "title": "خادم MCP لسير عمل الشركات: ما بنيته وما لا يصل أبدًا إلى النموذج",
+    "seoTitle": "خادم MCP لسير عمل الشركات: ما بنيته فعلاً",
     "excerpt": "أشغّل كل يوم خادم MCP خاصًا ومهارات Claude Code وتشغيلات خفيفة بلا أدوات. أشرح كيف تتكامل الثلاثة، وما البيانات التي لا أرسلها إلى أي نموذج.",
     "metaDescription": "خادم MCP لسير عمل الشركات من تجربة يومية: أدوات خاصة، مهارات Claude Code، تشغيلات بلا أدوات، وما الذي لا يُرسل إلى النموذج.",
     "category": "وكلاء الذكاء الاصطناعي",

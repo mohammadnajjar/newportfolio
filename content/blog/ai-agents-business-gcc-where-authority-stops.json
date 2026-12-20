@@ -33,6 +33,7 @@
   ],
   "en": {
     "title": "AI agents for business in the GCC: the model for language, the code for money",
+    "seoTitle": "AI agents for business in the GCC: where authority stops",
     "excerpt": "Where an AI agent's authority should stop in a business system. Totals, prices, refunds, stock and permissions belong to deterministic code, and the model drafts, classifies and talks.",
     "metaDescription": "AI agents for business GCC: keep money, stock and permissions in deterministic code. Tool contracts, idempotency keys, outbox, approvals and audit logs.",
     "category": "AI agents",
@@ -97,6 +98,7 @@
   },
   "ar": {
     "title": "وكلاء الذكاء الاصطناعي للشركات في الخليج: النموذج للغة والكود للمال",
+    "seoTitle": "وكلاء الذكاء الاصطناعي للشركات في الخليج: أين تقف الصلاحية",
     "excerpt": "أين يجب أن تتوقف صلاحيات وكيل الذكاء الاصطناعي داخل نظام الأعمال. الإجماليات والأسعار والاسترداد والمخزون والصلاحيات يحسبها كود حتمي، والنموذج يكتب المسودات ويصنّف ويتحدث.",
     "metaDescription": "وكلاء الذكاء الاصطناعي للشركات: اترك المال والمخزون والصلاحيات لكود حتمي. عقود الأدوات ومفاتيح idempotency وoutbox والموافقة البشرية وسجل التدقيق.",
     "category": "وكلاء الذكاء الاصطناعي",

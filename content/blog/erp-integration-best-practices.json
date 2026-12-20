@@ -35,6 +35,7 @@
   ],
   "en": {
     "title": "ERP integration best practices: the five rules I won't compromise on",
+    "seoTitle": "ERP integration best practices: five rules I keep",
     "excerpt": "Most ERP integrations fail on duplicates, silent errors and unclear ownership, not on the API call. These are the rules I apply to every ERP project.",
     "metaDescription": "ERP integration best practices from real SAP and e-invoicing projects: idempotency, queues, a mapping layer, dead letters and who owns the data.",
     "category": "Integration",

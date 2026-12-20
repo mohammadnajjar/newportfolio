@@ -27,10 +27,11 @@ export async function generateMetadata({ params }: PageProps) {
   return buildMetadata({
     locale,
     path: `blog/${slug}`,
-    title: post.title,
+    title: post.seoTitle || post.title,
     description: post.metaDescription || post.excerpt,
     type: 'article',
     publishedTime: post.isoDate || publishedDate(slug),
+    modifiedTime: post.isoUpdated || post.isoDate || publishedDate(slug),
     ...(post.image ? { image: { url: post.image, width: 1600, height: 900, alt: post.title } } : {}),
   })
 }
@@ -107,6 +108,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             kind={kind}
             kindLabel={tHub(`types.${kind}One`)}
             date={post.date}
+            isoDate={published}
             readTime={post.readTime}
           />
         </div>
@@ -200,7 +202,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                     <div className="blog-meta">
                       <span className="cat">{p.category}</span>
                       <span className="dot"></span>
-                      <span>{p.date}</span>
+                      {p.isoDate ? <time dateTime={p.isoDate}>{p.date}</time> : <span>{p.date}</span>}
                     </div>
                     <h3>{p.title}</h3>
                     <p>{p.excerpt}</p>

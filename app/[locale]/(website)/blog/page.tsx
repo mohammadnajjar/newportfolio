@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { JsonLd, absoluteUrl, buildMetadata, personRef } from '@/lib/seo'
+import { JsonLd, PERSON_ID, absoluteUrl, buildMetadata, personRef } from '@/lib/seo'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
@@ -33,7 +33,13 @@ export default async function BlogPage({ params }: PageProps) {
           name: t('metaTitle'),
           inLanguage: locale,
           author: personRef(),
-          blogPost: posts.map(p => ({ '@type': 'BlogPosting', headline: p.title, url: absoluteUrl(locale, `blog/${p.slug}`) })),
+          blogPost: posts.map(p => ({
+            '@type': 'BlogPosting',
+            headline: p.title,
+            url: absoluteUrl(locale, `blog/${p.slug}`),
+            ...(p.isoDate ? { datePublished: p.isoDate } : {}),
+            author: { '@id': PERSON_ID },
+          })),
         }}
       />
       <SiteTicker items={t('ticker')} />

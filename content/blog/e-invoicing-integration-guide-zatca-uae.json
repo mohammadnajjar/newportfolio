@@ -33,6 +33,7 @@
   ],
   "en": {
     "title": "E-invoicing integration guide: connecting your ERP to ZATCA and UAE PINT AE",
+    "seoTitle": "E-invoicing integration guide: ERP to ZATCA and PINT AE",
     "excerpt": "Saudi Arabia wants the invoice cleared by the regulator, the UAE wants it delivered through an accredited provider. One integration layer can serve both if you design it around a canonical invoice.",
     "metaDescription": "E-invoicing integration guide for Saudi ZATCA and UAE PINT AE: integration layer design, data to clean first, testing, and build or buy choices.",
     "category": "E-invoicing",
@@ -101,6 +102,7 @@
   },
   "ar": {
     "title": "ربط الفوترة الإلكترونية: دليل ربط أنظمة الشركات مع زاتكا في السعودية وPINT AE في الإمارات",
+    "seoTitle": "ربط الفوترة الإلكترونية مع زاتكا وPINT AE: دليل عملي",
     "excerpt": "السعودية تريد الفاتورة معتمدة من زاتكا، والإمارات تريدها مسلّمة عبر مزود خدمة معتمد. طبقة ربط واحدة تخدم البلدين إذا بنيتها حول نموذج فاتورة موحّد.",
     "metaDescription": "ربط الفوترة الإلكترونية مع زاتكا في السعودية وPINT AE في الإمارات: تصميم طبقة الربط، البيانات التي تنظفها أولاً، الاختبار، وقرار البناء أو الشراء.",
     "category": "الفوترة الإلكترونية",

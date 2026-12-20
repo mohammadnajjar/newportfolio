@@ -33,6 +33,7 @@
   ],
   "en": {
     "title": "Rust for business applications: where it earns its cost in 2026",
+    "seoTitle": "Rust for business applications: where it pays off in 2026",
     "excerpt": "An architect's evaluation guide: which components of a business system justify Rust, which don't, and what the team cost looks like in the Gulf.",
     "metaDescription": "Rust for business applications in 2026: where memory safety, signing services, parsers and WebAssembly justify it, and where PHP, .NET or Node win.",
     "category": "Architecture",

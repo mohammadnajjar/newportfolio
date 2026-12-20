@@ -18,6 +18,7 @@
   ],
   "en": {
     "title": "API versioning for mobile apps: design an API your app can outlive",
+    "seoTitle": "API versioning for mobile apps: an API your app outlives",
     "excerpt": "Web clients update when you deploy. Mobile clients update when the user feels like it, sometimes never. That one difference should change how you design every endpoint, and usually doesn't.",
     "metaDescription": "API versioning for mobile apps: web clients update when you deploy, mobile clients when the user feels like it, sometimes never. Design for that.",
     "category": "Architecture",
@@ -81,6 +82,7 @@
   },
   "ar": {
     "title": "إدارة إصدارات الواجهة البرمجية لتطبيقات الجوال: API يعيش أطول من تطبيقك",
+    "seoTitle": "إدارة إصدارات الواجهة البرمجية لتطبيقات الجوال",
     "excerpt": "عملاء الويب يتحدّثون حين تنشر. عملاء الجوال يتحدّثون حين يرغبون، وأحياناً لا يتحدّثون أبداً. هذا الفرق وحده ينبغي أن يغيّر طريقة تصميمك لكل نقطة نهاية، وعادةً لا يفعل.",
     "metaDescription": "إدارة إصدارات الواجهة البرمجية لتطبيقات الجوال: عملاء الويب يتحدّثون حين تنشر، وعملاء الجوال حين يرغبون، وأحياناً لا يتحدّثون أبداً.",
     "category": "المعمارية",

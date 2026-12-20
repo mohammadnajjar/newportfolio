@@ -37,6 +37,7 @@
   ],
   "en": {
     "title": "Dockerize a Laravel app tutorial: PHP-FPM 8.4, Nginx, MySQL, Redis and queues",
+    "seoTitle": "Dockerize a Laravel app tutorial: PHP-FPM, Nginx, Redis",
     "excerpt": "A production-minded Docker setup for Laravel 13: multi-stage Dockerfile on php-fpm 8.4, Nginx, Compose with MySQL and Redis, queue worker, scheduler and one-shot migrations.",
     "metaDescription": "Dockerize a Laravel app step by step: php-fpm 8.4 Dockerfile, Nginx, Docker Compose with MySQL and Redis, queue worker, migrations on deploy.",
     "category": "Tutorial",
@@ -130,6 +131,7 @@
   },
   "ar": {
     "title": "شرح Docker لتطبيق Laravel خطوة بخطوة: PHP-FPM 8.4 وNginx وMySQL وRedis والـ Queues",
+    "seoTitle": "شرح Docker لتطبيق Laravel خطوة بخطوة مع Nginx وRedis",
     "excerpt": "إعداد Docker لتطبيق Laravel 13 جاهز للإنتاج: Dockerfile متعدد المراحل على php-fpm 8.4، وNginx، وCompose مع MySQL وRedis، وqueue worker وscheduler وmigrations.",
     "metaDescription": "شرح Docker لتطبيق Laravel: Dockerfile على php-fpm 8.4، وNginx، وDocker Compose مع MySQL وRedis، وqueue worker، وmigrations مع كل deploy.",
     "category": "شرح",

@@ -44,7 +44,6 @@ export default function BlogIndex({ posts }: { posts: BlogPostMeta[] }) {
     .map(f => ({ ...f, count: f.id === 'all' ? sorted.length : sorted.filter(p => p.filterTags.includes(f.id)).length }))
     .filter(f => f.count > 0)
   const list = topic === 'all' ? sorted : sorted.filter(p => p.filterTags.includes(topic))
-  const visible = list.slice(0, shown)
 
   const kindLabel = (p: BlogPostMeta) => t(`hub.types.${postKind(p)}One`)
 
@@ -110,8 +109,9 @@ export default function BlogIndex({ posts }: { posts: BlogPostMeta[] }) {
           </div>
 
           <div className="bi-grid">
-            {visible.map(p => (
-              <Link key={p.slug} href={`/blog/${p.slug}`} className="bi-card">
+            {/* Every post is in the server HTML so crawlers reach it; cards past "show more" are only hidden. */}
+            {list.map((p, i) => (
+              <Link key={p.slug} href={`/blog/${p.slug}`} className="bi-card" hidden={i >= shown}>
                 <div className="bi-card-media">
                   {p.image && <img src={p.image} alt="" width={1600} height={900} loading="lazy" decoding="async" />}
                 </div>

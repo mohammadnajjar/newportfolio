@@ -13,6 +13,8 @@ import type { BlogPostFull, TOCEntry } from './blog-posts'
 
 export interface ContentPostLocale {
   title: string
+  /** Optional <title> for search results, at most 60 characters with the keyword first; the h1 stays `title`. */
+  seoTitle?: string
   excerpt: string
   metaDescription: string
   category: string
@@ -90,6 +92,7 @@ export function getContentPosts(locale: string): ContentPost[] {
     return {
       slug: file.slug,
       title: l.title,
+      seoTitle: l.seoTitle,
       excerpt: l.excerpt,
       metaDescription: l.metaDescription,
       category: l.category,

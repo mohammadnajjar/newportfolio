@@ -16,6 +16,7 @@
   ],
   "en": {
     "title": "Flutter offline-first sync: the strategy that holds up in the field",
+    "seoTitle": "Flutter offline-first sync: a strategy that holds up",
     "excerpt": "Drivers go underground. Delivery riders lose signal for 40 minutes. The naive \"cache and retry\" approach corrupts data. Here's the conflict resolution model I trust.",
     "metaDescription": "Drivers go underground. Delivery riders lose signal for 40 minutes. The naive \"cache and retry\" approach corrupts data.",
     "category": "Flutter",
@@ -78,6 +79,7 @@
   },
   "ar": {
     "title": "مزامنة Flutter دون اتصال: الاستراتيجية التي تصمد فعلاً في الميدان",
+    "seoTitle": "مزامنة Flutter دون اتصال: استراتيجية تصمد في الميدان",
     "excerpt": "السائقون يدخلون تحت الأرض، ومندوبو التوصيل يفقدون الإشارة ٤٠ دقيقة. أسلوب «خزّن وأعد المحاولة» الساذج يفسد البيانات. هذا نموذج حل التعارضات الذي أثق به.",
     "metaDescription": "مزامنة Flutter دون اتصال بنموذج أحداث وSQLite وحل واضح للتعارضات، مبنية على تجربة ميدانية مع تطبيقات توصيل وخدمات لوجستية.",
     "category": "Flutter",

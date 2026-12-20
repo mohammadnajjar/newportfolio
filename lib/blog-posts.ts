@@ -35,6 +35,8 @@ export interface BlogPostFull extends BlogPostMeta {
   toc: TOCEntry[]
   body: string // HTML body
   faq: { q: string; a: string }[]
+  /** Search-result title when `title` is over 60 characters. */
+  seoTitle?: string
   /** Search snippet, at most 155 characters. */
   metaDescription?: string
   /** ISO publish date and last refresh date. */
@@ -63,6 +65,7 @@ function toFull(locale: string): BlogPostFull[] {
     toc: p.toc,
     body: p.body,
     faq: p.faq,
+    seoTitle: p.seoTitle,
     metaDescription: p.metaDescription,
     isoDate: p.isoDate,
     isoUpdated: p.isoUpdated,

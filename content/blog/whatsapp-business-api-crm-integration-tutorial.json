@@ -78,6 +78,7 @@
   ],
   "en": {
     "title": "WhatsApp Business API CRM integration: step by step in Laravel",
+    "seoTitle": "WhatsApp Business API CRM integration in Laravel",
     "excerpt": "Signed webhooks, a queue, BSUID-first contact matching, CRM notes and the 24-hour window: a WhatsApp to HubSpot bridge you can follow end to end.",
     "metaDescription": "WhatsApp Business API CRM integration step by step in Laravel 13: signed webhooks, queues, BSUID matching, HubSpot notes, 24-hour replies.",
     "category": "Tutorial",

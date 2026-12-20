@@ -34,6 +34,7 @@
   ],
   "en": {
     "title": "Laravel queues tutorial: jobs, retries and duplicate prevention step by step",
+    "seoTitle": "Laravel queues tutorial: jobs, retries and no duplicates",
     "excerpt": "Build a payment webhook on Laravel 12 queues: dispatch a job, retry with backoff, handle failed jobs, block duplicates with a unique key and ShouldBeUnique, then run it with Supervisor or Horizon.",
     "metaDescription": "Laravel queues tutorial: create and dispatch jobs, retries and backoff, failed jobs, idempotency with a unique constraint, ShouldBeUnique, Horizon.",
     "category": "Tutorial",
@@ -126,6 +127,7 @@
   },
   "ar": {
     "title": "شرح Laravel Queues خطوة بخطوة: Jobs وإعادة المحاولة ومنع التكرار",
+    "seoTitle": "شرح Laravel Queues خطوة بخطوة: Jobs ومنع التكرار",
     "excerpt": "بناء webhook دفع على Laravel 12 Queues: إرسال job، وإعادة المحاولة مع backoff، والـ failed jobs، ومنع التكرار بمفتاح unique و ShouldBeUnique، ثم التشغيل مع Supervisor أو Horizon.",
     "metaDescription": "شرح Laravel Queues: إنشاء الـ jobs وإرسالها، إعادة المحاولة والـ backoff، الـ failed jobs، منع التكرار بـ unique constraint و ShouldBeUnique، و Horizon.",
     "category": "شرح",

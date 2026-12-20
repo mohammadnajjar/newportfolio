@@ -111,6 +111,7 @@
   ],
   "en": {
     "title": "OpenAI Skydive alternative tutorial: three open source agents on Windows",
+    "seoTitle": "OpenAI Skydive alternative: three open source agents",
     "excerpt": "DeskDive, freefall and opensky compared for Gulf business users and developers, then installed on Windows step by step with the limits I would set first.",
     "metaDescription": "OpenAI Skydive alternative: compare DeskDive, freefall and opensky, then set one up on Windows with local models and safe limits.",
     "category": "Tutorial",
@@ -191,8 +192,9 @@
   },
   "ar": {
     "title": "شرح بديل OpenAI Skydive: ثلاثة وكلاء مفتوحة المصدر على Windows",
+    "seoTitle": "شرح بديل OpenAI Skydive: ثلاثة وكلاء مفتوحة المصدر",
     "excerpt": "مقارنة بين DeskDive وfreefall وopensky لمستخدم الأعمال والمطوّر في الخليج، ثم التثبيت على Windows خطوة بخطوة مع القيود التي أضعها أولاً.",
-    "metaDescription": "شرح بديل OpenAI Skydive: قارن بين DeskDive وfreefall وopensky وثبّتها على Windows مع نماذج محلية وقيود آمنة.",
+    "metaDescription": "شرح بديل OpenAI Skydive خطوة بخطوة: قارن بين DeskDive وfreefall وopensky وثبّتها على Windows مع نماذج محلية وقيود أمان واضحة.",
     "category": "شرح",
     "thumbLabel": "بدائل Skydive",
     "tags": [

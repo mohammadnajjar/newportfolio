@@ -18,6 +18,7 @@
   ],
   "en": {
     "title": "Laravel queues in production: five rules for jobs that survive",
+    "seoTitle": "Laravel queues in production: five rules for jobs",
     "excerpt": "Everything slow eventually gets pushed to a queue, and that is exactly where the bugs go to hide. Idempotency, poison messages, dead letters, and the one metric that tells you the truth.",
     "metaDescription": "Laravel queues in production: idempotency, poison messages, dead letters, and the one metric that tells you the truth about your jobs.",
     "category": "Architecture",

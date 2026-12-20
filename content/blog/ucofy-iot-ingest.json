@@ -17,8 +17,9 @@
   ],
   "en": {
     "title": "IoT event ingestion with Laravel queues: 58k events/day, none dropped",
+    "seoTitle": "IoT event ingestion with Laravel queues: 58k events a day",
     "excerpt": "MQTT into a queue worker cluster, idempotent writes, and a dead-letter strategy that actually gets read. The boring architecture that made regulatory audit possible.",
-    "metaDescription": "MQTT into a queue worker cluster, idempotent writes, and a dead-letter strategy that actually gets read.",
+    "metaDescription": "IoT event ingestion with Laravel queues: MQTT into a queue worker cluster, idempotent writes, and a dead-letter strategy that actually gets read.",
     "category": "Architecture",
     "thumbLabel": "IoT",
     "tags": [
@@ -84,6 +85,7 @@
   },
   "ar": {
     "title": "استقبال أحداث IoT عبر طوابير Laravel: ٥٨ ألف حدث يومياً دون إسقاط واحد",
+    "seoTitle": "استقبال أحداث IoT عبر طوابير Laravel: ٥٨ ألف حدث يومياً",
     "excerpt": "MQTT إلى cluster من queue workers، وكتابات idempotent، وdead-letter queue يقرأها أحد فعلاً. المعمارية المملة التي جعلت التدقيق التنظيمي ممكناً.",
     "metaDescription": "استقبال أحداث IoT عبر طوابير Laravel: MQTT وكتابات idempotent وdead-letter queue يُراجَع فعلاً، بمعمارية بسيطة لا تُسقط حدثاً واحداً.",
     "category": "المعمارية",

@@ -3,7 +3,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Link } from '@/lib/i18n/navigation'
 import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
 import { getProjectDetails, getProjectMetaDescription } from '@/lib/projects'
-import { JsonLd, breadcrumbJsonLd, buildMetadata } from '@/lib/seo'
+import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, personRef } from '@/lib/seo'
+import { appConfig } from '@/config/app.config'
 
 // Same inline styles as the live export: screenshots fill their aspect-ratio box
 const fillImage = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' } as const
@@ -39,15 +40,35 @@ export default async function ProjectPage({ params }: PageProps) {
 
   const nextHref = `/projects/${p.next.slug}`
   const tNav = await getTranslations('nav')
+  const pageUrl = absoluteUrl(locale, `projects/${slug}`)
+  // Case studies carry a year range, not a publish date, so the article has no datePublished rather than a made-up one.
+  const articleLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': `${pageUrl}#article`,
+    headline: p.title,
+    description: getProjectMetaDescription(locale, slug, p.summary),
+    inLanguage: locale,
+    url: pageUrl,
+    mainEntityOfPage: pageUrl,
+    image: `${appConfig.site.url}${p.cover || p.image || '/og-card.png'}`,
+    articleSection: t('metaCaseStudy'),
+    ...(p.techStack.length ? { keywords: p.techStack.join(', ') } : {}),
+    author: personRef(),
+    publisher: { '@id': PERSON_ID },
+  }
 
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd(locale, [
-          [locale === 'ar' ? 'الرئيسية' : 'Home', ''],
-          [tNav('work'), 'work'],
-          [p.title, `projects/${slug}`],
-        ])}
+        data={[
+          articleLd,
+          breadcrumbJsonLd(locale, [
+            [locale === 'ar' ? 'الرئيسية' : 'Home', ''],
+            [tNav('work'), 'work'],
+            [p.title, `projects/${slug}`],
+          ]),
+        ]}
       />
       <SiteTicker items={p.tickerItems} />
       <SiteNav active="work" />

@@ -17,6 +17,7 @@
   ],
   "en": {
     "title": "Arabic RTL web app development: bilingual apps that don't suffer",
+    "seoTitle": "Arabic RTL web app development: patterns for bilingual apps",
     "excerpt": "A proper RTL implementation isn't a flip: it's a design decision baked in from day one. The five patterns I use on every Arabic project.",
     "metaDescription": "A proper RTL implementation isn't a flip: it's a design decision baked in from day one. The five patterns I use on every Arabic project.",
     "category": "Architecture",

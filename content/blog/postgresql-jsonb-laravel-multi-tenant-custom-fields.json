@@ -37,6 +37,7 @@
   ],
   "en": {
     "title": "PostgreSQL JSONB Laravel multi-tenant: custom fields without schema changes",
+    "seoTitle": "PostgreSQL JSONB Laravel multi-tenant custom fields",
     "excerpt": "How I let every tenant define its own fields on one shared schema: a definitions table, JSONB storage, GIN and expression indexes, and the point where a real column wins.",
     "metaDescription": "PostgreSQL JSONB Laravel multi-tenant: per-tenant custom fields, GIN and expression indexes, validation, reporting, and when a real column is better.",
     "category": "Laravel",
@@ -101,6 +102,7 @@
   },
   "ar": {
     "title": "PostgreSQL JSONB مع لارافيل في نظام multi-tenant: حقول مخصصة بلا تغيير في الـ schema",
+    "seoTitle": "PostgreSQL JSONB مع لارافيل: حقول مخصصة بلا تغيير الـ schema",
     "excerpt": "كيف أترك لكل مستأجر (tenant) تعريف حقوله على schema مشتركة: جدول تعريفات، تخزين JSONB، فهارس GIN وفهارس التعبير، والنقطة التي يصبح فيها العمود الحقيقي أفضل.",
     "metaDescription": "PostgreSQL JSONB مع لارافيل في نظام multi-tenant: حقول مخصصة لكل tenant، فهارس GIN، التحقق، التقارير، ومتى يكون العمود الحقيقي أفضل.",
     "category": "Laravel",

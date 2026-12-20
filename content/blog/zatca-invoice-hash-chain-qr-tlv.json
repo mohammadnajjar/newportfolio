@@ -34,6 +34,7 @@
   ],
   "en": {
     "title": "The ZATCA invoice hash chain: why concurrent signing forks it",
+    "seoTitle": "ZATCA invoice hash chain: why concurrent signing forks it",
     "excerpt": "How the previous-invoice hash links invoices per device, why two workers signing at once break the chain, and what the QR code actually carries.",
     "metaDescription": "The ZATCA invoice hash chain explained: PIH per device, why concurrent signing forks it, locking, queue lanes, recovery and QR TLV fields.",
     "category": "E-invoicing",

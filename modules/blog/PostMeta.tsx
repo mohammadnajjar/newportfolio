@@ -10,17 +10,19 @@ interface Props {
   kind: PostKind
   kindLabel: string
   date: string
+  /** ISO date of `date`, for a machine-readable <time>. */
+  isoDate?: string
   readTime: string
 }
 
 /** The article's side facts (category, type, date, reading time) and a copy-link button. */
-export default function PostMeta({ labels, category, kind, kindLabel, date, readTime }: Props) {
+export default function PostMeta({ labels, category, kind, kindLabel, date, isoDate, readTime }: Props) {
   const [copied, setCopied] = useState(false)
   const KindIcon = kind === 'tutorial' ? Wrench : kind === 'comparison' ? Scales : Article
   const rows = [
     { icon: Tag, label: labels.category, value: category },
     { icon: KindIcon, label: labels.type, value: kindLabel },
-    { icon: CalendarBlank, label: labels.date, value: date },
+    { icon: CalendarBlank, label: labels.date, value: isoDate ? <time dateTime={isoDate}>{date}</time> : date },
     { icon: Clock, label: labels.readingTime, value: readTime },
   ]
 

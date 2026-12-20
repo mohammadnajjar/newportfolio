@@ -52,6 +52,7 @@
   ],
   "en": {
     "title": "RAG for business documents: a step by step tutorial with pgvector",
+    "seoTitle": "RAG for business documents: step by step with pgvector",
     "excerpt": "Build a question answering pipeline over company documents that respects permissions, cites its sources and says when it does not know.",
     "metaDescription": "RAG for business documents, step by step: pgvector, hybrid search, role permissions, citations and tests in TypeScript.",
     "category": "Tutorial",
@@ -133,7 +134,7 @@
   "ar": {
     "title": "شرح RAG على مستندات الشركة خطوة بخطوة باستخدام pgvector",
     "excerpt": "ابنِ نظام أسئلة وأجوبة على مستندات الشركة يحترم الصلاحيات، ويذكر مصادره، ويعترف حين لا يجد الإجابة.",
-    "metaDescription": "شرح RAG على مستندات الشركة: pgvector وبحث هجين وصلاحيات الأدوار واستشهادات واختبارات بلغة TypeScript.",
+    "metaDescription": "شرح RAG على مستندات الشركة خطوة بخطوة: pgvector وبحث هجين وصلاحيات الأدوار واستشهادات بالمصادر واختبارات بلغة TypeScript.",
     "category": "شرح",
     "thumbLabel": "RAG للشركات",
     "tags": [

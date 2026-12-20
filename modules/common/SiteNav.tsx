@@ -37,22 +37,27 @@ export default function SiteNav({ active }: { active?: string }) {
           ))}
         </div>
         <div className="nav-lang" role="group" aria-label={t('language')}>
-          <button
-            type="button"
+          {/* Real links so every page links to its other-language twin; the click still switches in place. */}
+          <Link
+            href={pathname}
+            locale="en"
+            hrefLang="en"
             className={`nav-lang-btn${locale === 'en' ? ' active' : ''}`}
-            onClick={() => switchLocale('en')}
-            aria-pressed={locale === 'en'}
+            onClick={e => { e.preventDefault(); switchLocale('en') }}
+            aria-current={locale === 'en' ? 'true' : undefined}
           >
             EN
-          </button>
-          <button
-            type="button"
+          </Link>
+          <Link
+            href={pathname}
+            locale="ar"
+            hrefLang="ar"
             className={`nav-lang-btn${locale === 'ar' ? ' active' : ''}`}
-            onClick={() => switchLocale('ar')}
-            aria-pressed={locale === 'ar'}
+            onClick={e => { e.preventDefault(); switchLocale('ar') }}
+            aria-current={locale === 'ar' ? 'true' : undefined}
           >
             ع
-          </button>
+          </Link>
         </div>
         <Link href="/contact" className="nav-cta">{t('hireMe')}</Link>
         <button

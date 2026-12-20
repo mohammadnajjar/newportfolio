@@ -35,6 +35,7 @@
   ],
   "en": {
     "title": "Integration platform vs custom code: a step by step tutorial to decide and build the part that stays code",
+    "seoTitle": "Integration platform vs custom code: a step by step tutorial",
     "excerpt": "Score each flow on six questions, then build the code-side flow in Laravel with idempotency, a queue and bounded retries. A tutorial from the integrations I run on both sides.",
     "metaDescription": "Integration platform vs custom code: score each flow in six questions, then build the code-side flow in Laravel 12 with idempotency and retries.",
     "category": "Tutorial",
@@ -111,6 +112,7 @@
   },
   "ar": {
     "title": "شرح منصة تكامل أم كود مخصص خطوة بخطوة: كيف تقرر وتبني الجزء الذي يبقى كوداً",
+    "seoTitle": "شرح منصة تكامل أم كود مخصص خطوة بخطوة",
     "excerpt": "قيّم كل تدفق بست أسئلة، ثم ابنِ التدفق الذي يبقى كوداً في Laravel مع idempotency وqueue وإعادة محاولة محدودة. شرح من تكاملات أنفذها على الجانبين.",
     "metaDescription": "شرح منصة تكامل أم كود مخصص: قيّم كل تدفق بست أسئلة ثم ابنِ الجزء الذي يبقى كوداً في Laravel 12 مع idempotency وإعادة محاولة.",
     "category": "شرح",

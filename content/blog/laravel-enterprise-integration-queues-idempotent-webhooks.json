@@ -34,6 +34,7 @@
   ],
   "en": {
     "title": "Laravel enterprise integration queues: idempotent webhooks that survive SAP and payments",
+    "seoTitle": "Laravel enterprise integration queues: idempotent webhooks",
     "excerpt": "SAP times out, CRMs resend, payment providers retry for days. Here is the queue, outbox and webhook design I use so a duplicate never becomes a double posting.",
     "metaDescription": "Laravel enterprise integration queues for SAP, CRM and payments: idempotent webhooks, backoff, outbox, dead letters and Horizon.",
     "category": "Integration",
@@ -94,6 +95,7 @@
   },
   "ar": {
     "title": "تكامل الأنظمة مع لارافيل: queues وwebhooks لا تكرر العملية مع SAP والدفع",
+    "seoTitle": "تكامل الأنظمة مع لارافيل: queues وwebhooks بلا تكرار",
     "excerpt": "SAP يتأخر في الرد، وأنظمة CRM تعيد الإرسال، ومزودو الدفع يكررون المحاولة أياماً. هذا تصميم الـ queue والـ outbox والـ webhook الذي أستخدمه حتى لا يتحول التكرار إلى قيد مزدوج.",
     "metaDescription": "تكامل الأنظمة مع لارافيل: queues وwebhooks idempotent مع SAP وCRM والدفع، مع backoff وoutbox ومعالجة الفشل ومراقبة Horizon.",
     "category": "التكامل",

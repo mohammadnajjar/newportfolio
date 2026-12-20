@@ -17,6 +17,7 @@
   ],
   "en": {
     "title": "Payment gateway integration in the Gulf: what nobody tells you",
+    "seoTitle": "Payment gateway integration in the Gulf: what to expect",
     "excerpt": "The integration takes a week. The merchant account takes six. Here is the part of regional payments that lives outside the SDK: schemes, 3-D Secure, reconciliation, VAT, and the failure modes that only show up in production.",
     "metaDescription": "Payment gateway integration in the Gulf: the integration takes a week, the merchant account takes six. Schemes, 3-D Secure, reconciliation and VAT.",
     "category": "Architecture",
@@ -85,6 +86,7 @@
   },
   "ar": {
     "title": "ربط بوابات الدفع في الخليج: ما لا يخبرك به أحد قبل أول عملية حقيقية",
+    "seoTitle": "ربط بوابات الدفع في الخليج: ما لا يخبرك به أحد",
     "excerpt": "الربط التقني يستغرق أسبوعاً. حساب التاجر يستغرق ستة. هذا هو الجزء من المدفوعات الإقليمية الذي يعيش خارج الـ SDK: الشبكات، و3-D Secure، والتسوية، وضريبة القيمة المضافة، وأنماط الفشل التي لا تظهر إلا في الإنتاج.",
     "metaDescription": "ربط بوابات الدفع في الخليج: الربط التقني يستغرق أسبوعاً وحساب التاجر ستة. الشبكات، و3-D Secure، والتسوية، وضريبة القيمة المضافة.",
     "category": "المعمارية",

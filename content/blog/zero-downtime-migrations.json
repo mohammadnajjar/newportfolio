@@ -18,6 +18,7 @@
   ],
   "en": {
     "title": "Zero-downtime database migrations on a 40-million-row MySQL table",
+    "seoTitle": "Zero-downtime database migrations on a 40M row MySQL table",
     "excerpt": "Most teams schedule a maintenance window because one ALTER TABLE scares them. It does not have to. Expand-contract, online DDL, chunked backfills, and the deploy order that makes rollback boring.",
     "metaDescription": "Most teams schedule a maintenance window because one ALTER TABLE scares them. It does not have to. Expand-contract, online DDL, chunked backfills, and…",
     "category": "Performance",
@@ -81,6 +82,7 @@
   },
   "ar": {
     "title": "ترحيل قاعدة البيانات دون توقف: تعديل جدول MySQL فيه ٤٠ مليون صف",
+    "seoTitle": "ترحيل قاعدة البيانات دون توقف لجدول MySQL بـ٤٠ مليون صف",
     "excerpt": "معظم الفرق تحجز نافذة صيانة لأن أمر ALTER TABLE واحد يخيفها. ليس عليها ذلك. التوسيع والانكماش، وDDL المباشر، والتعبئة على دفعات، وترتيب النشر الذي يجعل التراجع مملّاً.",
     "metaDescription": "معظم الفرق تحجز نافذة صيانة لأن أمر ALTER TABLE واحد يخيفها. ليس عليها ذلك. التوسيع والانكماش، وDDL المباشر، والتعبئة على دفعات، وترتيب النشر الذي يجعل…",
     "category": "الأداء",

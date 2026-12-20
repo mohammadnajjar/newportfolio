@@ -5,7 +5,8 @@ import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
 import { isolateLatin, isolateLatinHtml } from '@/lib/bidi'
 import { getBlogPostBodies } from '@/lib/blog-posts'
 import { GLOSSARY_CATEGORY_LABELS, getGlossaryTerm, getGlossaryTerms, glossaryTitle, readGlossaryFiles } from '@/lib/glossary'
-import { JsonLd, absoluteUrl, breadcrumbJsonLd, buildMetadata, personRef } from '@/lib/seo'
+import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, personRef } from '@/lib/seo'
+import { appConfig } from '@/config/app.config'
 
 interface PageProps {
   params: Promise<{ slug: string; locale: string }>
@@ -51,6 +52,9 @@ export async function generateMetadata({ params }: PageProps) {
     title,
     description: term.metaDescription,
     absoluteTitle: absolute,
+    type: 'article',
+    publishedTime: term.updated,
+    modifiedTime: term.updated,
   })
 }
 
@@ -77,7 +81,6 @@ export default async function GlossaryTermPage({ params }: PageProps) {
     name: term.term,
     ...(term.alternateNames.length ? { alternateName: term.alternateNames } : {}),
     description: term.shortDefinition,
-    inLanguage: locale,
     url: termUrl,
     inDefinedTermSet: {
       '@type': 'DefinedTermSet',
@@ -85,13 +88,25 @@ export default async function GlossaryTermPage({ params }: PageProps) {
       name: c.glossary,
       url: absoluteUrl(locale, 'glossary'),
     },
-    subjectOf: {
-      '@type': 'WebPage',
-      url: termUrl,
-      dateModified: term.updated,
-      author: personRef(),
-      ...(term.sources.length ? { citation: term.sources.map(s => s.url) } : {}),
-    },
+    subjectOf: { '@id': `${termUrl}#article` },
+  }
+  // The definition page itself is an article about the term; the content files only carry `updated`.
+  const articleLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': `${termUrl}#article`,
+    headline: term.titleQuestion,
+    description: term.metaDescription,
+    inLanguage: locale,
+    url: termUrl,
+    mainEntityOfPage: termUrl,
+    image: `${appConfig.site.url}/og-card.png`,
+    datePublished: term.updated,
+    dateModified: term.updated,
+    author: personRef(),
+    publisher: { '@id': PERSON_ID },
+    about: { '@id': `${termUrl}#term` },
+    ...(term.sources.length ? { citation: term.sources.map(s => s.url) } : {}),
   }
   const breadcrumbLd = breadcrumbJsonLd(locale, [
     [c.home, ''],
@@ -105,7 +120,7 @@ export default async function GlossaryTermPage({ params }: PageProps) {
 
   return (
     <>
-      <JsonLd data={[termLd, breadcrumbLd]} />
+      <JsonLd data={[articleLd, termLd, breadcrumbLd]} />
       <SiteTicker items={c.ticker} />
       <SiteNav />
 

@@ -3746,6 +3746,10 @@ footer {
   transition: background 0.15s, color 0.15s;
   line-height: 1;
   min-width: 28px;
+  /* The switcher is a pair of links (crawlable EN/AR twins), drawn exactly like the old buttons. */
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
 }
 .nav-lang-btn:hover { color: var(--ink); }
 .nav-lang-btn.active {
@@ -5030,6 +5034,7 @@ html[dir="rtl"] .post-toc a { padding: 7px 14px 7px 0; }
   gap: 36px 28px;
 }
 .bi-card { display: flex; flex-direction: column; gap: 10px; color: inherit; text-decoration: none; }
+.bi-card[hidden] { display: none; }
 .bi-card-media {
   border: 2px solid var(--ink);
   border-radius: 16px;

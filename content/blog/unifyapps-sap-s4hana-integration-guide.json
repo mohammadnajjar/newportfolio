@@ -37,6 +37,7 @@
   ],
   "en": {
     "title": "UnifyApps SAP integration: connecting S/4HANA with connectors, automations and idempotent flows",
+    "seoTitle": "UnifyApps SAP integration: S/4HANA connectors and flows",
     "excerpt": "The SAP connectors are the easy part. Business keys, retries, parked errors and a daily reconciliation are what keep a UnifyApps flow from posting the same order twice.",
     "metaDescription": "UnifyApps SAP integration with S/4HANA: OData vs IDoc connectors, automation design, idempotency, error handling, monitoring, and when to write code.",
     "category": "Integration",
@@ -106,6 +107,7 @@
   },
   "ar": {
     "title": "تكامل UnifyApps مع SAP S/4HANA: الموصلات والأتمتة ومنع الترحيل المكرر",
+    "seoTitle": "تكامل UnifyApps مع SAP S/4HANA: الموصلات والأتمتة",
     "excerpt": "الموصلات هي الجزء السهل. مفاتيح العمل وإعادة المحاولة وإيقاف الأخطاء والمطابقة اليومية هي ما يمنع تدفقاً على UnifyApps من ترحيل الطلب نفسه مرتين.",
     "metaDescription": "تكامل UnifyApps مع SAP S/4HANA عملياً: موصل OData مقابل IDoc، تصميم الأتمتة، منع التكرار، معالجة الأخطاء، المراقبة، ومتى تكتب كوداً.",
     "category": "التكامل",

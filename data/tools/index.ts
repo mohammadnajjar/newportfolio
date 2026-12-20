@@ -49,7 +49,7 @@ export const TOOLS: ToolEntry[] = [
 export const toolsIndexCopy = {
   en: {
     metaTitle: 'Free Developer Tools for E-Invoicing',
-    metaDesc: 'Free browser tools from Mohammad Najjar for e-invoicing and integration work. Nothing you type leaves your device.',
+    metaDesc: 'Free browser tools from Mohammad Najjar for e-invoicing and integration work: ZATCA QR codes, a readiness check and an RTL text fixer. Data stays local.',
     title1: 'Free',
     title2: 'tools',
     desc: 'Small utilities I built for e-invoicing and integration work. They run in your browser, so the data you enter stays on your device.',
@@ -59,7 +59,7 @@ export const toolsIndexCopy = {
   },
   ar: {
     metaTitle: 'أدوات مجانية للمطورين والفوترة الإلكترونية',
-    metaDesc: 'أدوات مجانية تعمل في المتصفح لأعمال الفوترة الإلكترونية والتكامل بين الأنظمة. لا يغادر جهازك أي شيء تكتبه.',
+    metaDesc: 'أدوات مجانية تعمل في المتصفح لأعمال الفوترة الإلكترونية والتكامل: رمز QR لزاتكا، فحص الجاهزية، ومصحح النص العربي. لا يغادر جهازك أي شيء تكتبه.',
     title1: 'أدوات',
     title2: 'مجانية',
     desc: 'أدوات صغيرة بنيتها أثناء العمل على الفوترة الإلكترونية والتكامل بين الأنظمة. تعمل داخل متصفحك، فتبقى بياناتك على جهازك.',

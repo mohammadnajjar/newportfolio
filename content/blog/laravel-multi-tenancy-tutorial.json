@@ -38,6 +38,7 @@
   ],
   "en": {
     "title": "Laravel multi-tenancy tutorial: tenant_id, global scopes and middleware step by step",
+    "seoTitle": "Laravel multi-tenancy tutorial: tenant_id and global scopes",
     "excerpt": "Build single-database multi-tenancy in Laravel 12: a tenant_id column, a BelongsToTenant trait, subdomain or header middleware, tenant-aware jobs and Pest tests.",
     "metaDescription": "Laravel multi-tenancy tutorial: tenant_id column, BelongsToTenant trait with a global scope, tenant middleware, queued jobs and Pest isolation tests.",
     "category": "Tutorial",
@@ -114,6 +115,7 @@
   },
   "ar": {
     "title": "شرح Multi-tenant في Laravel خطوة بخطوة: tenant_id و Global Scope و Middleware",
+    "seoTitle": "شرح Multi-tenant في Laravel خطوة بخطوة",
     "excerpt": "بناء multi-tenancy بقاعدة بيانات واحدة في Laravel 12: عمود tenant_id وtrait اسمه BelongsToTenant وmiddleware للـ subdomain أو الـ header وjobs تعرف المستأجر واختبارات Pest.",
     "metaDescription": "شرح multi-tenant في Laravel 12: عمود tenant_id وtrait مع global scope وmiddleware لتحديد المستأجر وqueue jobs واختبارات Pest للعزل.",
     "category": "شرح",

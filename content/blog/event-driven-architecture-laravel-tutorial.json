@@ -34,6 +34,7 @@
   ],
   "en": {
     "title": "Event-driven architecture in Laravel: a step by step tutorial with queued listeners",
+    "seoTitle": "Event-driven architecture Laravel tutorial, step by step",
     "excerpt": "Build an order flow where one event fans out to ERP, inventory and email listeners, with retries, after-commit dispatch and tests. Written against Laravel 13.",
     "metaDescription": "Event-driven architecture Laravel tutorial: events, queued listeners, after-commit dispatch, retries and tests, step by step on Laravel 13.",
     "category": "Tutorial",
@@ -114,6 +115,7 @@
   },
   "ar": {
     "title": "شرح event-driven architecture في Laravel خطوة بخطوة مع Queued Listeners",
+    "seoTitle": "شرح event-driven architecture في Laravel خطوة بخطوة",
     "excerpt": "نبني تدفق طلبات يتفرع فيه حدث واحد إلى ERP والمخزون والبريد، مع إعادة المحاولة والإطلاق بعد الـ commit والاختبارات. مكتوب على Laravel 13.",
     "metaDescription": "شرح event-driven architecture في Laravel: الأحداث، queued listeners، الإطلاق بعد commit، إعادة المحاولة والاختبار خطوة بخطوة على Laravel 13.",
     "category": "شرح",

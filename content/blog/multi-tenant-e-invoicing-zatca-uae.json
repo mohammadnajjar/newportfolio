@@ -29,6 +29,7 @@
   ],
   "en": {
     "title": "Multi-tenant e-invoicing: one platform for ZATCA today and UAE Peppol next",
+    "seoTitle": "Multi-tenant e-invoicing: one platform for ZATCA and UAE",
     "excerpt": "How I structure a reusable multi-tenant e-invoicing platform: a canonical invoice, per-country adapters, a serialized hash chain and per-device keys. ZATCA phase 2 first, UAE PINT AE without a rewrite.",
     "metaDescription": "Multi-tenant e-invoicing architecture for ZATCA phase 2 and UAE Peppol PINT AE: canonical model, signing, hash chain, clearance vs reporting.",
     "category": "Architecture",
@@ -101,6 +102,7 @@
   },
   "ar": {
     "title": "الفوترة الإلكترونية متعددة المستأجرين: منصة واحدة لزاتكا اليوم وللإمارات غدًا",
+    "seoTitle": "الفوترة الإلكترونية متعددة المستأجرين لزاتكا والإمارات",
     "excerpt": "كيف أبني منصة فوترة إلكترونية قابلة لإعادة الاستخدام: فاتورة موحدة، محولات لكل دولة، سلسلة هاش متسلسلة ومفاتيح لكل جهاز. المرحلة الثانية من زاتكا أولًا، ثم Peppol PINT AE دون إعادة كتابة.",
     "metaDescription": "الفوترة الإلكترونية متعددة المستأجرين لزاتكا المرحلة الثانية وPeppol PINT AE في الإمارات: نموذج موحد، توقيع، سلسلة هاش، مقاصة وإبلاغ.",
     "category": "العمارة البرمجية",

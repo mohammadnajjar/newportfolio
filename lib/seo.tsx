@@ -4,6 +4,9 @@ import { routing } from '@/lib/i18n/routing'
 
 const OG_IMAGE = { url: '/og-card.png', width: 1200, height: 630, alt: appConfig.site.name }
 
+/** Longest <title> search results show in full. */
+export const TITLE_MAX = 60
+
 /** Locale-aware path: '' or '/ar' prefix, always with a trailing slash. */
 export function localePath(locale: string, path: string): string {
   const clean = path.replace(/^\/+|\/+$/g, '')
@@ -32,6 +35,7 @@ interface PageMetaInput {
   description?: string
   type?: 'website' | 'article'
   publishedTime?: string
+  modifiedTime?: string
   /** Page-specific share image (path under /public, 16:9 or wider); defaults to the site card. */
   image?: { url: string; width: number; height: number; alt: string }
   /** Set when the title already contains the author name (skips the template). */
@@ -45,18 +49,19 @@ export function buildMetadata({
   description,
   type = 'website',
   publishedTime,
+  modifiedTime,
   absoluteTitle = false,
   image,
 }: PageMetaInput): Metadata {
   const url = localePath(locale, path)
-  const ogTitle = title
-    ? absoluteTitle
-      ? title
-      : `${title} | ${appConfig.author.name}`
-    : appConfig.site.title
+  // Same suffix as the title template in app/[locale]/layout.tsx. A title that would pass 60 characters
+  // with it goes out without it, so search results do not cut the keyword-bearing part.
+  const suffix = locale === 'ar' ? ' | محمد نجار' : ` | ${appConfig.author.name}`
+  const absolute = absoluteTitle || (!!title && title.length + suffix.length > TITLE_MAX)
+  const ogTitle = title ? (absolute ? title : `${title}${suffix}`) : appConfig.site.title
 
   return {
-    ...(title ? { title: absoluteTitle ? { absolute: title } : title } : {}),
+    ...(title ? { title: absolute ? { absolute: title } : title } : {}),
     ...(description ? { description } : {}),
     alternates: {
       canonical: url,
@@ -73,7 +78,7 @@ export function buildMetadata({
       alternateLocale: locale === 'ar' ? ['en_US'] : ['ar_AE'],
       images: [image ?? OG_IMAGE],
       ...(type === 'article' && publishedTime
-        ? { publishedTime, authors: [appConfig.site.url] }
+        ? { publishedTime, ...(modifiedTime ? { modifiedTime } : {}), authors: [`${appConfig.site.url}/`] }
         : {}),
     },
     twitter: {
@@ -152,7 +157,17 @@ export function breadcrumbJsonLd(locale: string, items: Array<[string, string]>)
   }
 }
 
-export function JsonLd({ data }: { data: object | object[] }) {
+export function JsonLd({ data: input }: { data: object | object[] }) {
+  // Several nodes go out as one @graph, not a bare top-level array (which some validators skip).
+  const data = Array.isArray(input)
+    ? {
+        '@context': 'https://schema.org',
+        '@graph': input.map(node => {
+          const { '@context': _context, ...rest } = node as Record<string, unknown>
+          return rest
+        }),
+      }
+    : input
   return (
     <script
       type="application/ld+json"

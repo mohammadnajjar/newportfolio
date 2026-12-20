@@ -18,6 +18,7 @@
   ],
   "en": {
     "title": "Multi-tenant Laravel architecture: the pattern I'd use every time",
+    "seoTitle": "Multi-tenant Laravel architecture: the pattern I use",
     "excerpt": "Row-level tenant isolation, shared schema, zero dual-writes. Five years of multi-tenant mistakes condensed into one migration file and a middleware.",
     "metaDescription": "Row-level tenant isolation, shared schema, zero dual-writes. Five years of multi-tenant mistakes condensed into one migration file and a middleware.",
     "category": "Architecture",
@@ -84,6 +85,7 @@
   },
   "ar": {
     "title": "معمارية Laravel متعددة المستأجرين: النمط الذي سأستخدمه في كل مرة",
+    "seoTitle": "معمارية Laravel متعددة المستأجرين: النمط الذي أعتمده",
     "excerpt": "عزل على مستوى الصف، وschema مشترك، دون كتابات مزدوجة. خمس سنوات من أخطاء multi-tenant مختصرة في ملف migration واحد وmiddleware واحد.",
     "metaDescription": "عزل على مستوى الصف وschema مشترك دون كتابات مزدوجة. خمس سنوات من أخطاء multi-tenant في migration واحد وmiddleware وglobal scope.",
     "category": "المعمارية",

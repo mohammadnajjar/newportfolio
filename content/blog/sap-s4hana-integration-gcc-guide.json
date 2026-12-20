@@ -37,6 +37,7 @@
   ],
   "en": {
     "title": "SAP S/4HANA integration Dubai guide: e-commerce, CRM and e-invoicing for GCC companies",
+    "seoTitle": "SAP S/4HANA integration Dubai guide for GCC companies",
     "excerpt": "Released OData APIs for real-time calls, IDocs for volume, one layer that owns keys and retries, and master data cleaned before anyone writes a mapping. A practical plan for GCC teams.",
     "metaDescription": "SAP S/4HANA integration Dubai guide: OData, BAPI or IDoc, middleware choices, master data, VAT and e-invoicing for GCC e-commerce and CRM projects.",
     "category": "Integration",
@@ -103,6 +104,7 @@
   },
   "ar": {
     "title": "تكامل SAP S/4HANA في دبي والخليج: دليل عملي للتجارة الإلكترونية وCRM والفوترة الإلكترونية",
+    "seoTitle": "تكامل SAP S/4HANA في دبي والخليج: دليل عملي",
     "excerpt": "واجهات OData المعتمدة للاستدعاءات الفورية، والـ IDoc للأحجام الكبيرة، وطبقة واحدة تملك المفاتيح وإعادة المحاولة، وبيانات رئيسية نظيفة قبل أي ربط. خطة عملية لفرق الخليج.",
     "metaDescription": "دليل تكامل SAP S/4HANA في دبي والخليج: OData أو BAPI أو IDoc، اختيار الطبقة الوسيطة، البيانات الرئيسية، ضريبة القيمة المضافة والفوترة الإلكترونية.",
     "category": "التكامل",

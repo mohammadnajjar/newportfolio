@@ -916,6 +916,7 @@ export function getProjectDetails(locale: string): Record<string, ProjectDetail>
  */
 const META_DESCRIPTIONS: Record<'en' | 'ar', Record<string, string>> = {
   en: {
+    'procurehub': 'B2B procurement platform at procurehub.ae: vendor management, an RFQ flow, purchase order tracking and an admin dashboard, built with Laravel and Vue.js.',
     'damin': 'Lead-management CRM with a Contact → Lead → Opportunity → Issue pipeline, a central Stage Engine, JSONB custom fields and a bilingual UI.',
     'gonsure': 'Insurance lifecycle CRM ingesting GTM DataLayer events via HMAC-verified webhooks, tracking customers in real time across 6 stages and 30 substages.',
     'leadsbox': 'AI sales CRM at leadsbox.ae: one inbox for Meta, Google and TikTok leads, auto-assigned in 1.2 seconds, with voice-logged calls and enforced follow-ups.',
@@ -929,6 +930,11 @@ const META_DESCRIPTIONS: Record<'en' | 'ar', Record<string, string>> = {
     'lootah-ecommerce': 'Backend API for Lootah\'s main e-commerce mobile app: product catalog, cart, checkout, order management and delivery tracking in one API.',
   },
   ar: {
+    'damin': 'CRM لإدارة العملاء المحتملين والتأمين مع Pipeline كامل من Contact إلى Issue، ومحرك مراحل مركزي وحقول JSONB مخصصة وتقارير وواجهة ثنائية اللغة.',
+    'mindtrax': 'موقع منتج بالذكاء الاصطناعي على mindtraxai.com: تصميم وتطوير كامل، صفحة هبوط، عرض للمنتج، وتدفق ترحيب للمستخدمين الجدد، مبني بـ Laravel وReact.',
+    'procurehub': 'منصة مشتريات B2B على procurehub.ae: إدارة الموردين، تدفق طلبات الأسعار، تتبع أوامر الشراء، ولوحة إدارة كاملة، مبنية بـ Laravel وVue.js.',
+    'nottingham-mep': 'موقع شركة هندسة MEP على nottingham-mep.com: معرض للمشاريع، كتالوج الخدمات، صفحات الفريق، ونماذج لجذب العملاء، بقالب WordPress مخصص.',
+    'ysl-robotics': 'موقع شركة تقنية على yslootahrobotics.com: عرض المنتجات، نظرة على القدرات، كتالوج حلول الروبوتات، ونموذج تواصل لجذب العملاء، مبني بـ Laravel وReact.',
     'leadsbox': 'نظام CRM بالذكاء الاصطناعي على leadsbox.ae: صندوق وارد موحّد لعملاء Meta وGoogle وTikTok، توزيع تلقائي خلال 1.2 ثانية، وتسجيل صوتي لكل مكالمة.',
     'marah': 'تطبيق لإدارة المزارع والمواشي يربط المُربّين والأطباء البيطريين والتجّار: إدارة القطيع، سوق إلكتروني، حجز الأطباء، ودعم العربية والإنجليزية.',
     'reparee': 'نظام تشغيل للورشة الحديثة: الاستقبال، توزيع الفنيين، القطع، الفوترة والتحليلات على خط زمني واحد قابل للتدقيق، في ورش بـ 14 دولة.',

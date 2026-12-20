@@ -96,6 +96,9 @@ export function checkPost(post, { blocked = [], deadLinks = [] } = {}) {
     if (n < MIN_WORDS) add(isOlderPersonalPost ? 'P1' : 'P0', `thin_${loc}`, `${loc} body has ${n} words; at least ${MIN_WORDS} are needed to answer the search properly.`)
     const metaLen = String(l.metaDescription || '').length
     if (metaLen > META_MAX) add('P0', `meta_long_${loc}`, `${loc} meta description is ${metaLen} characters; the limit is ${META_MAX}.`)
+    // The <title> is seoTitle when set, else title; past 60 characters search results cut it.
+    const pageTitle = String(l.seoTitle || l.title || '')
+    if (pageTitle.length > 60) add('P2', `title_long_${loc}`, `${loc} page title is ${pageTitle.length} characters; add a "seoTitle" of at most 60 with the keyword first (the h1 keeps "title").`)
     if (loc === 'ar' && l.bodyIsEnglish) add('P1', 'ar_body_english', 'The Arabic version still uses the English body.')
 
     const opening = paragraphs(l.lead || l.body)[0] || stripHtml(l.lead)

@@ -17,6 +17,7 @@
   ],
   "en": {
     "title": "Tech lead managing an engineering team: eleven engineers, no PM hat",
+    "seoTitle": "Tech lead managing an engineering team of eleven",
     "excerpt": "I still write code every day. Here's how I organize my week, protect maker-time, and still review every PR that matters, without becoming the bottleneck.",
     "metaDescription": "I still write code every day. Here's how I organize my week, protect maker-time, and still review every PR that matters, without becoming the bottleneck.",
     "category": "Leadership",
@@ -78,6 +79,7 @@
   },
   "ar": {
     "title": "قيادة فريق هندسي كقائد تقني: أحد عشر مهندساً دون التحول إلى مدير مشاريع",
+    "seoTitle": "قيادة فريق هندسي كقائد تقني: أحد عشر مهندساً",
     "excerpt": "لا أزال أكتب كوداً كل يوم. هكذا أنظّم أسبوعي وأحمي وقت التركيز وأراجع كل PR مهم، دون أن أصبح عنق الزجاجة.",
     "metaDescription": "كيف أقود فريقاً من أحد عشر مهندساً وأكتب كوداً كل يوم: حماية وقت التركيز، مراجعات PR، جلسات 1-on-1، وفلتر توظيف عملي.",
     "category": "القيادة",

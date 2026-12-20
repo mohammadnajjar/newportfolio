@@ -84,10 +84,28 @@ export default async function ServicesPage({ params }: PageProps) {
           hasOfferCatalog: {
             '@type': 'OfferCatalog',
             name: t('metaTitle'),
-            itemListElement: services.map(svc => ({
-              '@type': 'Offer',
-              itemOffered: { '@type': 'Service', name: svc.title, description: svc.desc, provider: { '@id': PERSON_ID } },
-            })),
+            itemListElement: services.map(svc => {
+              // Only the "starting at" figure shown on the page: a minimum price, never an invented fixed one.
+              const amount = Number(svc.price.replace(/[^0-9.]/g, ''))
+              const priced = svc.price.trim().startsWith('$') && amount > 0
+              return {
+                '@type': 'Offer',
+                ...(priced
+                  ? {
+                      price: amount,
+                      priceCurrency: 'USD',
+                      priceSpecification: { '@type': 'PriceSpecification', minPrice: amount, priceCurrency: 'USD' },
+                    }
+                  : {}),
+                url: absoluteUrl(locale, 'services'),
+                itemOffered: {
+                  '@type': 'Service',
+                  name: svc.title,
+                  description: svc.desc,
+                  provider: { '@id': PERSON_ID },
+                },
+              }
+            }),
           },
         }}
       />

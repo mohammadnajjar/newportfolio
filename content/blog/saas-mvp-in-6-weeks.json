@@ -17,6 +17,7 @@
   ],
   "en": {
     "title": "SaaS MVP development in six weeks: what I build and what I cut",
+    "seoTitle": "SaaS MVP development in six weeks: what I build and cut",
     "excerpt": "Six weeks isn't a deadline: it's a forcing function. The real work is deciding what not to build. Here's the exact list of features I cut every time, the three I refuse to compromise on, and why week 5 is the hardest.",
     "metaDescription": "SaaS MVP development in six weeks: the features I cut every time, the three I refuse to compromise on, and why week 5 is the hardest.",
     "category": "Architecture",

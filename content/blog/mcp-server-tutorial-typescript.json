@@ -37,6 +37,7 @@
   ],
   "en": {
     "title": "MCP server tutorial: build your first Model Context Protocol server",
+    "seoTitle": "MCP server tutorial: build your first server in TypeScript",
     "excerpt": "Build an MCP server in TypeScript with the official SDK: zod-validated tools over stdio, a read-only tool, a guarded write, and Claude Code setup.",
     "metaDescription": "MCP server tutorial in TypeScript: official SDK, zod tool schemas, stdio transport, a read-only and a guarded write tool, Claude Code and Desktop setup.",
     "category": "Tutorial",

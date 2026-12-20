@@ -30,6 +30,7 @@
   ],
   "en": {
     "title": "AI voice agent telesales with Gemini Live: what a pilot taught me",
+    "seoTitle": "AI voice agent telesales with Gemini Live: pilot lessons",
     "excerpt": "A real-time voice sales agent is easy to demo and hard to trust. These are the lessons from a pilot: latency, barge-in, Arabic and English, human handoff, logging and promises.",
     "metaDescription": "AI voice agent telesales with Gemini Live API: latency, barge-in, Arabic and English, human handoff and what the agent must never promise.",
     "category": "AI agents",
@@ -94,6 +95,7 @@
   },
   "ar": {
     "title": "وكيل مبيعات صوتي بالذكاء الاصطناعي مع Gemini Live: ما علّمني إياه المشروع التجريبي",
+    "seoTitle": "وكيل مبيعات صوتي بالذكاء الاصطناعي مع Gemini Live",
     "excerpt": "وكيل المبيعات الصوتي سهل في العرض التجريبي وصعب في الثقة. هذه دروس مشروع تجريبي: زمن الاستجابة، المقاطعة، العربية والإنجليزية، التحويل لموظف، السجلات، والوعود الممنوعة.",
     "metaDescription": "وكيل مبيعات صوتي بالذكاء الاصطناعي مع Gemini Live API: زمن الاستجابة، المقاطعة، العربية والإنجليزية، التحويل لموظف، وما يُمنع أن يعد به.",
     "category": "وكلاء الذكاء الاصطناعي",
