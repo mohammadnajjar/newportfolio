@@ -1,0 +1,173 @@
+{
+  "slug": "ai-agent-guardrails-approvals",
+  "status": "published",
+  "date": "2026-12-20",
+  "readMinutes": 5,
+  "tone": "tone-ink",
+  "filterTags": [
+    "architecture",
+    "ai",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "ai agent guardrails approvals",
+    "ar": "ضوابط وكيل الذكاء الاصطناعي والموافقات"
+  },
+  "sources": [
+    {
+      "title": "OWASP GenAI Security Project: LLM06:2025 Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    },
+    {
+      "title": "Model Context Protocol specification: Tools",
+      "url": "https://modelcontextprotocol.io/specification/latest/server/tools"
+    },
+    {
+      "title": "Claude Agent SDK docs: Configure permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    },
+    {
+      "title": "OpenAI docs: Guardrails and human review",
+      "url": "https://developers.openai.com/api/docs/guides/agents/guardrails-approvals"
+    },
+    {
+      "title": "OpenAI Agents SDK (JavaScript): Human-in-the-loop",
+      "url": "https://openai.github.io/openai-agents-js/guides/human-in-the-loop"
+    }
+  ],
+  "basedOn": [
+    "own content pipeline exposed as an MCP server: deterministic checker, deny list in code, pull request as the human approval gate (already described in the published MCP post)",
+    "published position on agent authority in business systems: code proposes, a human approves costly or irreversible actions",
+    "official docs on agent permissions and human review"
+  ],
+  "en": {
+    "title": "AI agent guardrails approvals: approve the action, not the chat",
+    "excerpt": "A guardrail filters. An approval decides. The pattern I'd use so that the thing a person approves is exactly the thing that runs.",
+    "metaDescription": "AI agent guardrails approvals: what to automate, what a person must approve, and how to make the approved action the one that actually runs.",
+    "category": "AI agents",
+    "thumbLabel": "Agent approvals",
+    "tags": [
+      "AI agents",
+      "Guardrails",
+      "Human in the loop",
+      "MCP",
+      "Architecture"
+    ],
+    "lead": "My answer on AI agent guardrails approvals: let automatic guardrails reject bad input and arguments, and make a named person approve every costly or irreversible action. The approval covers one frozen payload, expires, works once, and is enforced by your code, never by the prompt.",
+    "toc": [
+      {
+        "id": "filter-or-decide",
+        "label": "Guardrails filter, approvals decide"
+      },
+      {
+        "id": "which-actions",
+        "label": "Which actions need a person"
+      },
+      {
+        "id": "frozen-action",
+        "label": "Approve a frozen action"
+      },
+      {
+        "id": "execution-time",
+        "label": "Check again at execution"
+      },
+      {
+        "id": "framework-traps",
+        "label": "What the framework won't do for you"
+      },
+      {
+        "id": "approval-fatigue",
+        "label": "Too many approvals is no approval"
+      },
+      {
+        "id": "my-gate",
+        "label": "The gate I use myself"
+      }
+    ],
+    "body": "<p>\"We have a human in the loop\" is the most comforting sentence in an agent design review, and it often means very little. A person saw a chat message that said \"I'll process the refund, OK?\" and typed yes. Which refund? What amount? Calculated by whom? What happens if the yes arrives tomorrow?</p><p>I treat an approval as a transaction with a record, not as a moment in a conversation.</p><h2 id=\"filter-or-decide\">Guardrails filter, approvals decide</h2><p>These two get mixed up, and they do different jobs. A guardrail is an automatic check on input, output or a tool call: it passes or fails. An approval pauses the work until a person or an explicit policy says yes or no. OpenAI's docs draw the same line: <a href=\"https://developers.openai.com/api/docs/guides/agents/guardrails-approvals\">guardrails for automatic checks, human review for approval decisions</a>.</p><p>You need both. A guardrail can reject a malformed order reference in milliseconds, and nobody should be woken up for that. It cannot tell you whether this customer deserves an exception to the returns policy. A second model that \"reviews\" the first one is still a filter. It can be useful, and it is not a person who is accountable for the money.</p><p>Under both sits plain authorization. OWASP's <a href=\"https://genai.owasp.org/llmrisk/llm062025-excessive-agency/\">Excessive Agency</a> entry asks for minimum permissions, actions executed in the context of the specific user, authorization enforced in downstream systems, and human approval for high-impact actions. The order matters to me. If the agent holds an admin token, an approval screen is decoration.</p><h2 id=\"which-actions\">Which actions need a person</h2><p>I sort tools by what it costs to be wrong, not by how clever the model is.</p><table><thead><tr><th>Action</th><th>Example</th><th>Who decides</th></tr></thead><tbody><tr><td>Read</td><td>Order status, stock level</td><td>Code checks permission, no approval</td></tr><tr><td>Reversible write</td><td>Draft a reply, add an internal note</td><td>Agent acts, everything is logged</td></tr><tr><td>Costly or irreversible</td><td>Refund, price change, cancellation, tax document</td><td>Code proposes, a person approves</td></tr></tbody></table><p>Thresholds, such as the refund size a team lead can sign, live in configuration the business owns. A sentence in a system prompt is a request. A check in code is a rule. I wrote about that split in <a href=\"/blog/ai-agents-business-gcc-where-authority-stops/\">the model for language, the code for money</a>.</p><h2 id=\"frozen-action\">Approve a frozen action, not a conversation</h2><p>The tool the model sees should be <code>propose_refund</code>, not <code>refund</code>. It takes an order reference and a reason code. Your code computes the amount, validates it, and writes a row. The model gets back \"pending approval\" and tells the customer exactly that.</p><pre><code class=\"language-sql\">CREATE TABLE pending_actions (\n  id              CHAR(36) PRIMARY KEY,\n  tool            VARCHAR(64) NOT NULL,\n  payload         JSON NOT NULL,        -- computed by code, never edited\n  requested_by    BIGINT NOT NULL,      -- the user the agent acts for\n  approved_by     BIGINT NULL,\n  status          VARCHAR(16) NOT NULL, -- pending, approved, rejected, executing, done, failed\n  idempotency_key VARCHAR(128) NOT NULL UNIQUE,\n  expires_at      TIMESTAMP NOT NULL\n);</code></pre><p>The approver's screen is rendered from <code>payload</code>, not from the model's summary of it. This is the detail I refuse to compromise on. A summary can be wrong, or shaped by text a customer pasted into the chat. The <a href=\"https://modelcontextprotocol.io/specification/latest/server/tools\">MCP specification</a> says the same from the client side: show tool inputs to the user before calling the server.</p><p>If the amount changes, that is a new row and a new approval. Editing an approved payload is how \"approved 50\" becomes \"executed 500\".</p><h2 id=\"execution-time\">Check again at execution</h2><p>Time passes between yes and run. The order may have shipped, the approver may have lost the role, another agent may have refunded it already. So the worker that executes claims the row first:</p><pre><code class=\"language-sql\">UPDATE pending_actions\nSET status = 'executing'\nWHERE id = ?\n  AND status = 'approved'\n  AND expires_at &gt; CURRENT_TIMESTAMP;</code></pre><p>One affected row means go. Zero means stop. After the claim, the code checks the business state again and confirms the approver is allowed to approve this amount and is not the requester. Then it calls the payment or ERP API with the stored idempotency key. A double click, a queue retry and a resumed agent run should all end in one refund.</p><p>Rejection is a real outcome too. Return it to the agent with a reason it can explain, and make sure the same proposal cannot be raised again in a loop.</p><h2 id=\"framework-traps\">What the framework won't do for you</h2><p>Agent SDKs now ship approval features. Use them, and read the fine print.</p><ul><li><strong>Claude Agent SDK.</strong> Calls approved by an allow rule or a permissive mode <a href=\"https://code.claude.com/docs/en/agent-sdk/permissions\">never reach the <code>canUseTool</code> callback</a>. If your only check lives in that callback and the tool is also in <code>allowedTools</code>, the check can be silently skipped. The docs point to a <code>PreToolUse</code> hook for checks that must also cover auto-approved calls.</li><li><strong>OpenAI Agents SDK.</strong> A tool with <code>needsApproval</code> pauses the run, and you can serialize the state and resume later. The docs warn that <a href=\"https://openai.github.io/openai-agents-js/guides/human-in-the-loop\">restoring state does not authenticate the snapshot or the person submitting it</a>. Keep it on the server, authenticate the reviewer and consume the request once.</li><li><strong>MCP.</strong> The specification says there should be a human able to deny tool calls, and that clients must treat <a href=\"https://modelcontextprotocol.io/specification/latest/server/tools\">tool annotations as untrusted unless the server is trusted</a>. A server calling its own tool harmless proves nothing.</li></ul><p>This is why I put the last gate in the system that owns the data. The SDK pause is a good user experience. The <code>pending_actions</code> claim is the control, and it still holds when you change model, framework or channel. If you are still wiring your first tools, the <a href=\"/blog/ai-agent-tool-calling-tutorial/\">tool calling tutorial</a> is the place to start.</p><h2 id=\"approval-fatigue\">Too many approvals is no approval</h2><p>Ask for a signature on every step and people stop reading. By the third identical popup, the thumb moves on its own. I would rather have few approvals that carry weight.</p><ul><li>Remove approvals from reads and from anything you can undo cheaply.</li><li>Show the decision on one screen: what, how much, for whom, why, and what changes if approved.</li><li>Give every request an owner and an expiry. Expired means not done, never done by default.</li><li>Log rejections. A tool that is rejected often has a bad description, a bad rule or a bad input.</li></ul><h2 id=\"my-gate\">The gate I use myself</h2><p>My own content pipeline runs as an MCP server with a handful of narrow tools. A deterministic checker rejects drafts that break the rules, including a deny list for client names. The last tool opens a pull request. Nothing publishes until I merge. The guardrail is the checker, the approval is the merge, and the diff I approve is the thing that ships. I described the design in <a href=\"/blog/mcp-server-for-business-workflows/\">MCP server for business workflows</a>.</p><p>A refund is not a blog post, but the shape carries over: narrow proposal, automatic checks, a readable diff, a named person, one execution. Before going live I would test the ugly paths: approve twice, approve after expiry, approve your own request, and change the order between approval and execution. If you want a second pair of eyes on that design, <a href=\"/contact/\">tell me what your agent is allowed to do</a>.</p>",
+    "faq": [
+      {
+        "q": "What is the difference between AI agent guardrails and approvals?",
+        "a": "A guardrail is an automatic check on input, output or a tool call that passes or fails. An approval pauses the action until a person or an explicit policy decides. Use guardrails for format, permissions and limits, and approvals for costly or irreversible actions."
+      },
+      {
+        "q": "Which AI agent actions should require human approval?",
+        "a": "Anything expensive or hard to undo: refunds, payments, price changes, cancellations, deletions, tax documents and messages sent in bulk. Reads and cheap reversible writes can run with permission checks and logging."
+      },
+      {
+        "q": "Can a system prompt enforce an approval rule?",
+        "a": "No. A prompt guides the model, and it can be ignored or manipulated by injected text. Enforce the rule in code: the model can only propose, and a separate worker executes after a recorded approval."
+      },
+      {
+        "q": "How do I stop an approved action from running twice?",
+        "a": "Claim the pending row with a conditional update before executing, store a unique idempotency key with the action, and send that key to the downstream API if it supports one."
+      }
+    ]
+  },
+  "ar": {
+    "title": "ضوابط وكيل الذكاء الاصطناعي والموافقات: وافِق على الإجراء لا على المحادثة",
+    "excerpt": "الضابط الآلي يصفّي، والموافقة تقرر. النمط الذي أعتمده ليكون ما وافق عليه الإنسان هو نفسه ما يُنفَّذ.",
+    "metaDescription": "ضوابط وكيل الذكاء الاصطناعي والموافقات: ما يُؤتمت، وما يحتاج موافقة بشرية، وكيف تضمن أن الإجراء الموافَق عليه هو ما يُنفَّذ.",
+    "category": "وكلاء الذكاء الاصطناعي",
+    "thumbLabel": "موافقات الوكيل",
+    "tags": [
+      "وكلاء الذكاء الاصطناعي",
+      "Guardrails",
+      "Human in the loop",
+      "MCP",
+      "هندسة الأنظمة"
+    ],
+    "lead": "خلاصة رأيي في ضوابط وكيل الذكاء الاصطناعي والموافقات: الضوابط الآلية ترفض المدخلات الخاطئة، وكل إجراء مكلف أو غير قابل للتراجع يوافق عليه شخص معروف. الموافقة تخص payload مجمّداً، ولها مدة صلاحية، وتُستخدم مرة واحدة، ويفرضها الكود لا الـ prompt.",
+    "toc": [
+      {
+        "id": "filter-or-decide",
+        "label": "الضابط يصفّي والموافقة تقرر"
+      },
+      {
+        "id": "which-actions",
+        "label": "أي الإجراءات تحتاج إنساناً"
+      },
+      {
+        "id": "frozen-action",
+        "label": "وافِق على إجراء مجمّد"
+      },
+      {
+        "id": "execution-time",
+        "label": "تحقّق مجدداً عند التنفيذ"
+      },
+      {
+        "id": "framework-traps",
+        "label": "ما لن يفعله الـ framework عنك"
+      },
+      {
+        "id": "approval-fatigue",
+        "label": "كثرة الموافقات تُلغيها"
+      },
+      {
+        "id": "my-gate",
+        "label": "البوابة التي أستخدمها بنفسي"
+      }
+    ],
+    "body": "<p>\"لدينا إنسان في الحلقة (human in the loop)\" أكثر جملة مطمئنة في مراجعة تصميم أي وكيل، وكثيراً ما لا تعني شيئاً يُذكر. شخص رأى رسالة تقول \"سأنفذ الاسترداد، موافق؟\" فكتب نعم. أي استرداد؟ بأي مبلغ؟ ومن حسبه؟ وماذا لو وصلت \"نعم\" غداً؟</p><p>أنا أتعامل مع الموافقة على أنها معاملة لها سجل، لا لحظة عابرة داخل محادثة.</p><h2 id=\"filter-or-decide\">الضابط يصفّي والموافقة تقرر</h2><p>يخلط الناس بين الاثنين مع أن لكل منهما وظيفة. الضابط (guardrail) فحص آلي على المدخلات أو المخرجات أو استدعاء الأداة، ونتيجته نجاح أو فشل. الموافقة توقف العمل حتى يقول شخص أو سياسة صريحة نعم أو لا. وتوثيق OpenAI يرسم الخط نفسه: <a href=\"https://developers.openai.com/api/docs/guides/agents/guardrails-approvals\">الضوابط للفحوص الآلية، والمراجعة البشرية لقرارات الموافقة</a>.</p><p>تحتاج إلى الاثنين. الضابط يرفض رقم طلب مشوّهاً في أجزاء من الثانية، ولا داعي لإزعاج أحد بذلك. لكنه لا يعرف إن كان هذا العميل يستحق استثناءً من سياسة الإرجاع. ونموذج ثانٍ \"يراجع\" الأول يبقى مصفاة: قد يفيد، لكنه ليس شخصاً مسؤولاً عن المال.</p><p>وتحت الاثنين تقع الصلاحيات (authorization). بند <a href=\"https://genai.owasp.org/llmrisk/llm062025-excessive-agency/\">Excessive Agency</a> في OWASP يطلب أقل صلاحيات ممكنة، وتنفيذ الإجراءات في سياق المستخدم المحدد، وفرض التفويض في الأنظمة الخلفية، وموافقة بشرية على الإجراءات عالية الأثر. والترتيب مهم عندي: إذا كان الوكيل يحمل admin token فشاشة الموافقة مجرد زينة.</p><h2 id=\"which-actions\">أي الإجراءات تحتاج إنساناً</h2><p>أصنّف الأدوات بحسب كلفة الخطأ، لا بحسب ذكاء النموذج.</p><table><thead><tr><th>الإجراء</th><th>مثال</th><th>من يقرر</th></tr></thead><tbody><tr><td>قراءة</td><td>حالة الطلب، رصيد المخزون</td><td>الكود يفحص الصلاحية، بلا موافقة</td></tr><tr><td>كتابة قابلة للتراجع</td><td>مسودة رد، ملاحظة داخلية</td><td>الوكيل ينفذ وكل شيء مسجَّل</td></tr><tr><td>مكلف أو غير قابل للتراجع</td><td>استرداد، تغيير سعر، إلغاء، مستند ضريبي</td><td>الكود يقترح وشخص يوافق</td></tr></tbody></table><p>الحدود، مثل سقف الاسترداد الذي يوقّعه قائد الفريق، توضع في إعدادات يملكها فريق الأعمال. الجملة في system prompt رجاء، أما الفحص في الكود فقاعدة. كتبت عن هذا الفصل في <a href=\"/ar/blog/ai-agents-business-gcc-where-authority-stops/\">النموذج للغة والكود للمال</a>.</p><h2 id=\"frozen-action\">وافِق على إجراء مجمّد لا على محادثة</h2><p>الأداة التي يراها النموذج يجب أن تكون <code>propose_refund</code> لا <code>refund</code>. تستقبل رقم الطلب ورمز السبب، ثم يحسب الكود المبلغ ويتحقق منه ويكتب سجلاً. يعود إلى النموذج \"بانتظار الموافقة\"، فيخبر العميل بذلك بالضبط.</p><pre><code class=\"language-sql\">CREATE TABLE pending_actions (\n  id              CHAR(36) PRIMARY KEY,\n  tool            VARCHAR(64) NOT NULL,\n  payload         JSON NOT NULL,        -- يحسبه الكود ولا يُعدَّل أبداً\n  requested_by    BIGINT NOT NULL,      -- المستخدم الذي يعمل الوكيل نيابة عنه\n  approved_by     BIGINT NULL,\n  status          VARCHAR(16) NOT NULL, -- pending, approved, rejected, executing, done, failed\n  idempotency_key VARCHAR(128) NOT NULL UNIQUE,\n  expires_at      TIMESTAMP NOT NULL\n);</code></pre><p>شاشة الموافِق تُبنى من <code>payload</code> لا من تلخيص النموذج له. هذه نقطة لا أساوم عليها، فالتلخيص قد يخطئ، وقد يتأثر بنص لصقه العميل في المحادثة. و<a href=\"https://modelcontextprotocol.io/specification/latest/server/tools\">مواصفة MCP</a> تقول الأمر نفسه من جهة الـ client: اعرض مدخلات الأداة على المستخدم قبل استدعاء الخادم.</p><p>إذا تغيّر المبلغ فهذا سجل جديد وموافقة جديدة. تعديل payload بعد الموافقة هو الطريق الذي يتحول به \"وافقت على 50\" إلى \"نُفّذ 500\".</p><h2 id=\"execution-time\">تحقّق مجدداً عند التنفيذ</h2><p>بين \"نعم\" والتنفيذ يمر وقت. ربما شُحن الطلب، أو فقد الموافِق دوره، أو سبق وكيل آخر إلى الاسترداد. لذلك يحجز الـ worker المنفّذ السجل أولاً:</p><pre><code class=\"language-sql\">UPDATE pending_actions\nSET status = 'executing'\nWHERE id = ?\n  AND status = 'approved'\n  AND expires_at &gt; CURRENT_TIMESTAMP;</code></pre><p>صف واحد متأثر يعني تابع، وصفر يعني توقف. بعد الحجز يفحص الكود حالة العمل من جديد، ويتأكد أن الموافِق يملك صلاحية هذا المبلغ وأنه ليس صاحب الطلب. ثم يستدعي API الدفع أو ERP مع idempotency key المخزّن. النقرة المزدوجة وإعادة المحاولة في الـ queue واستئناف تشغيل الوكيل يجب أن تنتهي كلها باسترداد واحد.</p><p>والرفض نتيجة حقيقية أيضاً. أعده إلى الوكيل مع سبب يستطيع شرحه، وامنع رفع المقترح نفسه في حلقة متكررة.</p><h2 id=\"framework-traps\">ما لن يفعله الـ framework عنك</h2><p>مكتبات الوكلاء (Agent SDKs) توفر اليوم ميزات للموافقة. استخدمها، واقرأ تفاصيلها.</p><ul><li><strong>Claude Agent SDK.</strong> الاستدعاءات التي توافق عليها allow rule أو وضع متساهل <a href=\"https://code.claude.com/docs/en/agent-sdk/permissions\">لا تصل أبداً إلى <code>canUseTool</code></a>. إذا كان فحصك الوحيد هناك والأداة مدرجة أيضاً في <code>allowedTools</code>، فقد يُتجاوز الفحص بصمت. التوثيق يوجّه إلى <code>PreToolUse</code> hook للفحوص التي يجب أن تشمل الاستدعاءات الموافَق عليها تلقائياً.</li><li><strong>OpenAI Agents SDK.</strong> الأداة التي تحمل <code>needsApproval</code> توقف التشغيل، ويمكنك حفظ الحالة واستئنافها لاحقاً. ويحذّر التوثيق من أن <a href=\"https://openai.github.io/openai-agents-js/guides/human-in-the-loop\">استعادة الحالة لا تتحقق من هوية اللقطة ولا من مقدّمها</a>. احتفظ بها على الخادم، وتحقّق من هوية المراجع، واستهلك الطلب مرة واحدة.</li><li><strong>MCP.</strong> المواصفة تقول إنه ينبغي وجود إنسان قادر على رفض استدعاء الأدوات، وإن على الـ client <a href=\"https://modelcontextprotocol.io/specification/latest/server/tools\">اعتبار tool annotations غير موثوقة ما لم يكن الخادم موثوقاً</a>. أن يصف الخادم أداته بأنها غير مؤذية لا يثبت شيئاً.</li></ul><p>لهذا أضع البوابة الأخيرة في النظام الذي يملك البيانات. توقف الـ SDK تجربة مستخدم جيدة، أما حجز السجل في <code>pending_actions</code> فهو الضابط الفعلي، ويبقى قائماً حين تغيّر النموذج أو المكتبة أو القناة. وإذا كنت تربط أدواتك الأولى فابدأ من <a href=\"/ar/blog/ai-agent-tool-calling-tutorial/\">شرح tool calling</a>.</p><h2 id=\"approval-fatigue\">كثرة الموافقات تُلغيها</h2><p>اطلب توقيعاً على كل خطوة وسيتوقف الناس عن القراءة. عند النافذة المتطابقة الثالثة يتحرك الإصبع وحده. أفضّل موافقات قليلة لها وزن.</p><ul><li>أزل الموافقة عن القراءة وعن كل ما يمكن التراجع عنه بكلفة قليلة.</li><li>اعرض القرار في شاشة واحدة: ماذا، وكم، ولمن، ولماذا، وما الذي سيتغير عند الموافقة.</li><li>اجعل لكل طلب مالكاً ومدة صلاحية. المنتهي يعني لم يُنفَّذ، ولا يعني تنفيذاً تلقائياً.</li><li>سجّل حالات الرفض. الأداة التي تُرفض كثيراً وصفها سيئ أو قاعدتها سيئة أو مدخلاتها سيئة.</li></ul><h2 id=\"my-gate\">البوابة التي أستخدمها بنفسي</h2><p>خط إنتاج المحتوى الخاص بي يعمل كخادم MCP فيه أدوات قليلة ضيقة المهمة. فاحص حتمي (deterministic) يرفض المسودات المخالفة للقواعد، ومنه قائمة منع لأسماء العملاء. والأداة الأخيرة تفتح pull request. لا يُنشر شيء حتى أدمجه بنفسي. الضابط هو الفاحص، والموافقة هي الدمج، والـ diff الذي أوافق عليه هو ما يُنشر. شرحت التصميم في <a href=\"/ar/blog/mcp-server-for-business-workflows/\">خادم MCP لسير عمل الأعمال</a>.</p><p>الاسترداد ليس مقالاً، لكن الشكل نفسه ينتقل: مقترح ضيق، وفحوص آلية، وفرق مقروء، وشخص معروف، وتنفيذ واحد. وقبل الإطلاق أختبر المسارات المزعجة: موافقة مرتين، وموافقة بعد انتهاء الصلاحية، وموافقة على طلبك أنت، وتغيير الطلب بين الموافقة والتنفيذ. وإذا أردت مراجعة هذا التصميم معي، <a href=\"/ar/contact/\">أخبرني بما يُسمح لوكيلك أن يفعله</a>.</p>",
+    "faq": [
+      {
+        "q": "ما الفرق بين ضوابط وكيل الذكاء الاصطناعي والموافقات؟",
+        "a": "الضابط فحص آلي على المدخلات أو المخرجات أو استدعاء الأداة، ينجح أو يفشل. الموافقة توقف الإجراء حتى يقرر شخص أو سياسة صريحة. استخدم الضوابط للصيغة والصلاحيات والحدود، والموافقات للإجراءات المكلفة أو غير القابلة للتراجع."
+      },
+      {
+        "q": "أي إجراءات الوكيل تحتاج إلى موافقة بشرية؟",
+        "a": "كل ما هو مكلف أو يصعب التراجع عنه: الاسترداد، والمدفوعات، وتغيير الأسعار، والإلغاء، والحذف، والمستندات الضريبية، والرسائل الجماعية. أما القراءة والكتابة الرخيصة القابلة للتراجع فيكفيها فحص الصلاحية والتسجيل."
+      },
+      {
+        "q": "هل يكفي system prompt لفرض قاعدة الموافقة؟",
+        "a": "لا. الـ prompt يوجّه النموذج، وقد يتجاهله أو يتلاعب به نص محقون. افرض القاعدة في الكود: النموذج يقترح فقط، و worker منفصل ينفذ بعد موافقة مسجَّلة."
+      },
+      {
+        "q": "كيف أمنع تنفيذ الإجراء الموافَق عليه مرتين؟",
+        "a": "احجز السجل المعلّق بتحديث مشروط قبل التنفيذ، وخزّن مع الإجراء idempotency key فريداً، وأرسله إلى الـ API الخلفي إن كان يدعمه."
+      }
+    ]
+  },
+  "image": "/blog/ai-agent-guardrails-approvals.webp"
+}
