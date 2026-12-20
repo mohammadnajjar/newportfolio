@@ -88,11 +88,11 @@ export default async function ContactPage({ params }: PageProps) {
                   <div className="val">mohammadnajjar.com</div>
                 </div>
               </a>
-              <a href="https://cal.com/mohammadnajjar" target="_blank" rel="noopener noreferrer" className="contact-channel">
+              <a href="https://cal.com/mohammadnajjar/30min" target="_blank" rel="noopener noreferrer" className="contact-channel">
                 <div className="contact-channel-icon">C</div>
                 <div className="contact-channel-body">
                   <div className="lbl">{t('channels.bookCallLabel')}</div>
-                  <div className="val">cal.com/mohammadnajjar</div>
+                  <div className="val">cal.com/mohammadnajjar/30min</div>
                 </div>
               </a>
             </div>

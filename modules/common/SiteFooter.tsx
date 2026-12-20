@@ -74,7 +74,7 @@ export default async function SiteFooter({ headline = '' }: { headline?: Headlin
             <h4>{t('connect')}</h4>
             <a href="mailto:mohammadnajjamgl@gmail.com"><EnvelopeSimple {...icon} /> {t('email')}</a>
             <a href="https://wa.me/971501026045" target="_blank" rel="noopener noreferrer"><WhatsappLogo {...icon} /> {t('whatsapp')}</a>
-            <a href="https://cal.com/mohammadnajjar" target="_blank" rel="noopener noreferrer"><CalendarBlank {...icon} /> {t('bookCall')}</a>
+            <a href="https://cal.com/mohammadnajjar/30min" target="_blank" rel="noopener noreferrer"><CalendarBlank {...icon} /> {t('bookCall')}</a>
             <a href="https://linkedin.com/in/mglnaj" target="_blank" rel="noopener noreferrer"><LinkedinLogo {...icon} /> {t('linkedin')}</a>
             <a href="https://github.com/mohammadnajjar" target="_blank" rel="noopener noreferrer"><GithubLogo {...icon} /> {t('github')}</a>
           </div>

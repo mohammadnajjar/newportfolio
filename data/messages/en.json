@@ -43,6 +43,13 @@
     "backToTop": "Back to top",
     "replyNote": "Dubai based, working with teams across the GCC. I reply within a few hours."
   },
+  "contactFab": {
+    "open": "Contact options",
+    "close": "Close contact options",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "book": "Book a free call"
+  },
   "common": {
     "readMore": "Read more",
     "viewAll": "View all",

@@ -5,6 +5,7 @@ import { appConfig } from '@/config/app.config'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import { routing } from '@/lib/i18n/routing'
+import ContactFab from '@/modules/common/ContactFab'
 
 interface LocaleLayoutProps {
   children: React.ReactNode
@@ -46,6 +47,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       <body className={locale === 'ar' ? 'locale-ar' : 'locale-en'}>
         <NextIntlClientProvider messages={messages} locale={locale}>
           {children}
+          <ContactFab />
         </NextIntlClientProvider>
         {appConfig.analytics.clarityId && (
           <Script id="ms-clarity-init" strategy="lazyOnload">

@@ -1807,6 +1807,8 @@ footer {
   color: var(--paper);
   padding: 72px 0 32px;
 }
+/* Room under the footer so the floating contact button never covers "Back to top" */
+footer { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
 
 .footer-top {
   display: grid;

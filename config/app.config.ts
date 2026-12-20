@@ -32,7 +32,7 @@ export const appConfig = {
     whatsapp: '+971501026045',
     whatsappUrl: 'https://wa.me/971501026045',
     linkedin: 'https://www.linkedin.com/in/mglnaj',
-    cal: 'https://cal.com/mohammadnajjar',
+    cal: 'https://cal.com/mohammadnajjar/30min',
   },
   stats: {
     yearsExperience: '6+',
