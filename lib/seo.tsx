@@ -244,38 +244,53 @@ export interface ServicePackage {
 }
 
 /**
- * The fixed-price service packages as Service + Product nodes, each with the "starting at" price
- * shown on the page as its Offer. No ratings, reviews or other fields the page does not state.
+ * The fixed-price service packages, each as two linked nodes: a Service (who provides it, where)
+ * and a standalone Product (@type exactly "Product", which is what Google and Ahrefs look for)
+ * carrying the "starting at" price shown on the page as its Offer. A package without a shown
+ * price gets only its Service node. No ratings, reviews or other fields the page does not state.
  */
 export function servicePackagesJsonLd(locale: string, packages: ServicePackage[]) {
   const servicesUrl = absoluteUrl(locale, 'services')
-  return packages.map(pkg => {
+  const image = `${appConfig.site.url}/og-card.png`
+  return packages.flatMap(pkg => {
     const amount = Number(pkg.price.replace(/[^0-9.]/g, ''))
     const priced = pkg.price.trim().startsWith('$') && amount > 0
-    return {
+    const serviceId = `${servicesUrl}#service-${pkg.slug}`
+    const productId = `${servicesUrl}#product-${pkg.slug}`
+    const service = {
       '@context': 'https://schema.org',
-      '@type': ['Service', 'Product'],
-      '@id': `${servicesUrl}#package-${pkg.slug}`,
+      '@type': 'Service',
+      '@id': serviceId,
       name: pkg.title,
       description: pkg.desc,
-      image: `${appConfig.site.url}/og-card.png`,
+      image,
       url: servicesUrl,
-      brand: { '@id': ORGANIZATION_ID },
       provider: { '@id': ORGANIZATION_ID },
       areaServed: { '@type': 'Country', name: 'United Arab Emirates' },
-      ...(priced
-        ? {
-            offers: {
-              '@type': 'Offer',
-              price: amount,
-              priceCurrency: 'USD',
-              priceSpecification: { '@type': 'PriceSpecification', minPrice: amount, priceCurrency: 'USD' },
-              availability: 'https://schema.org/InStock',
-              url: servicesUrl,
-              seller: { '@id': ORGANIZATION_ID },
-            },
-          }
-        : {}),
+      ...(priced ? { isRelatedTo: { '@id': productId } } : {}),
     }
+    if (!priced) return [service]
+    const product = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      '@id': productId,
+      name: pkg.title,
+      description: pkg.desc,
+      image,
+      url: servicesUrl,
+      brand: { '@type': 'Brand', name: appConfig.author.name },
+      category: 'Software development service',
+      isRelatedTo: { '@id': serviceId },
+      offers: {
+        '@type': 'Offer',
+        price: amount,
+        priceCurrency: 'USD',
+        priceSpecification: { '@type': 'PriceSpecification', minPrice: amount, priceCurrency: 'USD' },
+        availability: 'https://schema.org/InStock',
+        url: servicesUrl,
+        seller: { '@id': ORGANIZATION_ID },
+      },
+    }
+    return [service, product]
   })
 }

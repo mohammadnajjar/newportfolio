@@ -80,7 +80,7 @@ export function projectDates(slug: string): { datePublished?: string; dateModifi
 
 /** Files that render each static page (besides its route file and the messages), by path. */
 const STATIC_PAGE_DATA: Record<string, string[]> = {
-  '': ['config/app.config.ts', 'lib/projects.ts', 'content/projects.json'],
+  '': ['config/app.config.ts', 'lib/projects.ts', 'content/projects.json', 'modules/experience/SkillsGrid.tsx', 'modules/faq/FAQAccordion.tsx'],
   about: ['data/about/index.ts', 'config/app.config.ts'],
   work: ['lib/projects.ts', 'content/projects.json', 'modules/work/WorkFilter.tsx'],
   services: ['modules/services/TechStack.tsx'],

@@ -4,7 +4,7 @@ import { SiteTicker, SiteNav, SiteFooter } from '@/modules/common'
 import { FAQAccordion } from '@/modules/faq'
 import { isolateLatin, isolateLatinHtml } from '@/lib/bidi'
 import { appConfig } from '@/config/app.config'
-import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, webPageJsonLd } from '@/lib/seo'
+import { JsonLd, PERSON_ID, absoluteUrl, breadcrumbJsonLd, buildMetadata, personRef, webPageJsonLd } from '@/lib/seo'
 import { staticPageDates } from '@/lib/git-dates'
 
 interface PageProps {
@@ -438,6 +438,22 @@ export default async function DigitalTransformationPage({ params }: PageProps) {
     inLanguage: locale,
     mainEntity: c.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: stripTags(f.a) } })),
   }
+  // The page is a long-form guide (og:type article): an Article with git-history dates, like /process/.
+  const articleLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    headline: c.title,
+    description: c.description,
+    inLanguage: locale,
+    url,
+    mainEntityOfPage: url,
+    image: `${appConfig.site.url}/og-card.png`,
+    ...staticPageDates(PATH),
+    author: personRef(),
+    publisher: { '@id': PERSON_ID },
+    about: { '@id': `${url}#service` },
+  }
   const breadcrumbLd = breadcrumbJsonLd(locale, [
     [c.crumbHome, ''],
     [c.crumbServices, 'services'],
@@ -446,7 +462,7 @@ export default async function DigitalTransformationPage({ params }: PageProps) {
 
   return (
     <>
-      <JsonLd data={[webPageJsonLd(locale, PATH, c.title, c.description), serviceLd, faqLd, breadcrumbLd]} />
+      <JsonLd data={[webPageJsonLd(locale, PATH, c.title, c.description), articleLd, serviceLd, faqLd, breadcrumbLd]} />
       <SiteTicker items={c.ticker} />
       <SiteNav active="services" />
 
