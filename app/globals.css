@@ -1761,6 +1761,9 @@ nav.site-nav {
    15. FAQ
    ============================================================ */
 .faq-list {
+  /* always the full width of the section container, never a capped column */
+  width: 100%;
+  max-width: none;
   margin-top: 32px;
   border-top: 2px solid var(--ink);
 }
@@ -4283,7 +4286,6 @@ html[dir="rtl"] .zq-tool textarea[dir="ltr"] { text-align: right; }
 .zq-reads a:last-child { border-bottom: none; }
 .zq-reads a:hover { color: var(--accent); }
 
-.zq-faq { max-width: 960px; }
 
 /* Tools index */
 .zq-tools-list {
@@ -5328,7 +5330,7 @@ html[dir="rtl"] .post-toc a { padding: 7px 14px 7px 0; }
 .dt-links ul:last-child { margin-bottom: 0; }
 .dt-links li { padding: 8px 0; font-size: 16px; line-height: 1.5; }
 
-.dt-faq .faq-list { margin-top: 40px; max-width: 900px; }
+.dt-faq .faq-list { margin-top: 40px; }
 
 @media (max-width: 1024px) {
   .dt-data-grid, .dt-start-grid { grid-template-columns: 1fr; gap: 40px; }
