@@ -1,0 +1,207 @@
+{
+  "slug": "laravel-horizon-tutorial",
+  "status": "published",
+  "date": "2026-12-21",
+  "readMinutes": 7,
+  "tone": "tone-blue",
+  "filterTags": [
+    "tutorials",
+    "laravel",
+    "performance",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "laravel horizon tutorial",
+    "ar": "شرح Laravel Horizon"
+  },
+  "sources": [
+    {
+      "title": "Laravel 13 documentation: Horizon (checked 2026-12-21)",
+      "url": "https://laravel.com/docs/13.x/horizon"
+    },
+    {
+      "title": "Laravel 13 documentation: Queues (checked 2026-12-21)",
+      "url": "https://laravel.com/docs/13.x/queues"
+    },
+    {
+      "title": "Laravel 13 documentation: Task Scheduling (checked 2026-12-21)",
+      "url": "https://laravel.com/docs/13.x/scheduling"
+    },
+    {
+      "title": "Laravel 13 documentation: HTTP Client (checked 2026-12-21)",
+      "url": "https://laravel.com/docs/13.x/http-client"
+    },
+    {
+      "title": "Packagist: laravel/horizon (checked 2026-12-21)",
+      "url": "https://packagist.org/packages/laravel/horizon"
+    }
+  ],
+  "basedOn": [
+    "Mohammad's Laravel queue and integration work (queued ERP and payment integrations); the order and ERP example is written fresh",
+    "Laravel 13 official docs for Horizon, Queues, Scheduling and HTTP Client",
+    "Horizon default config and provisioning code on GitHub"
+  ],
+  "en": {
+    "title": "Laravel Horizon tutorial: from install to deploy, step by step",
+    "seoTitle": "Laravel Horizon tutorial: install to deploy, step by step",
+    "excerpt": "Set up Horizon on Laravel 13 with a separate supervisor for slow ERP calls, safe timeouts, a locked dashboard, alerts and a clean deploy.",
+    "metaDescription": "Laravel Horizon tutorial for Laravel 13: Redis setup, supervisors, balancing, timeouts, failed jobs, dashboard security and Supervisor deploy.",
+    "category": "Tutorial",
+    "thumbLabel": "Horizon setup",
+    "tags": [
+      "Laravel",
+      "Horizon",
+      "Redis",
+      "Queues",
+      "Supervisor"
+    ],
+    "lead": "This Laravel Horizon tutorial takes six steps: install Horizon on a Redis queue, define supervisors in config/horizon.php, write a safe job, run php artisan horizon, secure the dashboard with metrics and alerts, then keep it alive with Supervisor and restart it on every deploy.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "What you will build"
+      },
+      {
+        "id": "prerequisites",
+        "label": "Prerequisites"
+      },
+      {
+        "id": "step-1-install",
+        "label": "Step 1: Install Horizon"
+      },
+      {
+        "id": "step-2-supervisors",
+        "label": "Step 2: Define supervisors"
+      },
+      {
+        "id": "step-3-job",
+        "label": "Step 3: Write the job"
+      },
+      {
+        "id": "step-4-run",
+        "label": "Step 4: Run and watch"
+      },
+      {
+        "id": "step-5-secure",
+        "label": "Step 5: Dashboard, metrics, alerts"
+      },
+      {
+        "id": "step-6-deploy",
+        "label": "Step 6: Deploy"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      },
+      {
+        "id": "next-steps",
+        "label": "Next steps"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">What you will build</h2>\n<p>A Laravel 13 app where <a href=\"https://laravel.com/docs/13.x/horizon\">Horizon</a> runs two groups of workers: one for ordinary background jobs, and one for slow calls that send orders to an ERP. The dashboard is restricted, long waits raise an email, and a deploy restarts the workers cleanly. It is written against PHP 8.4 and Horizon 5.52.0, which <a href=\"https://packagist.org/packages/laravel/horizon\">Packagist lists</a> as released on 2026-11-16.</p>\n<p>The split is the part I care about. A slow third-party API should never make a password reset email wait in line behind it.</p>\n<h2 id=\"prerequisites\">Prerequisites</h2>\n<ul>\n<li>PHP 8.4 with the <code>pcntl</code>, <code>posix</code> and <code>redis</code> (phpredis) extensions. On Windows, use WSL2 or Docker.</li>\n<li>Composer and a Laravel 13 application with a working database.</li>\n<li>A Redis server. Horizon <a href=\"https://laravel.com/docs/13.x/horizon#installation\">does not support Redis Cluster</a>.</li>\n<li>A Linux server for production.</li>\n<li>You know how to create and dispatch a job. If not, start with my <a href=\"/blog/laravel-queues-tutorial/\">Laravel queues tutorial</a>.</li>\n</ul>\n<h2 id=\"step-1-install\">Step 1: Install Horizon on a Redis queue</h2>\n<p>If you have no local Redis, start one in Docker. Then install the package and publish its files, as the <a href=\"https://laravel.com/docs/13.x/horizon#installation\">installation docs</a> show.</p>\n<pre><code class=\"language-bash\">docker run --name horizon-redis -p 6379:6379 -d redis:7\ncomposer require laravel/horizon\nphp artisan horizon:install</code></pre>\n<p>New Laravel apps use the <code>database</code> queue by default, and Horizon only works with Redis. Change <code>.env</code>. The <code>ERP_URL</code> points at a local stub we create in step 4.</p>\n<pre><code class=\"language-bash\">QUEUE_CONNECTION=redis\nERP_URL=http://127.0.0.1:9999</code></pre>\n<p>Check it: <code>php artisan config:show queue.default</code> should print <code>redis</code>.</p>\n<h2 id=\"step-2-supervisors\">Step 2: Define two supervisors</h2>\n<p>A Horizon supervisor is a group of workers with its own queues and limits. Before configuring them, understand one rule. The worker <code>timeout</code> must be a few seconds shorter than the connection's <code>retry_after</code>, otherwise <a href=\"https://laravel.com/docs/13.x/queues#job-expiration\">a job can be processed twice</a>. The default Redis connection uses <code>retry_after</code> of 90 seconds. Slow jobs need more, so give them their own connection instead of raising the limit for everything. Add this inside <code>connections</code> in <code>config/queue.php</code>:</p>\n<pre><code class=\"language-php\">'redis-long' =&gt; [\n    'driver' =&gt; 'redis',\n    'connection' =&gt; env('REDIS_QUEUE_CONNECTION', 'default'),\n    'queue' =&gt; 'erp',\n    'retry_after' =&gt; 150,\n    'block_for' =&gt; null,\n    'after_commit' =&gt; true,\n],</code></pre>\n<p><code>after_commit</code> holds the job until the open database transaction commits, so a worker never looks for an order that is not saved yet.</p>\n<p>Now replace the <code>waits</code>, <code>defaults</code> and <code>environments</code> keys in <code>config/horizon.php</code>:</p>\n<pre><code class=\"language-php\">'waits' =&gt; [\n    'redis:default' =&gt; 60,\n    'redis-long:erp' =&gt; 300,\n],\n\n'defaults' =&gt; [\n    'supervisor-1' =&gt; [\n        'connection' =&gt; 'redis',\n        'queue' =&gt; ['default'],\n        'balance' =&gt; 'auto',\n        'autoScalingStrategy' =&gt; 'time',\n        'maxProcesses' =&gt; 1,\n        'maxTime' =&gt; 3600,\n        'maxJobs' =&gt; 1000,\n        'memory' =&gt; 128,\n        'tries' =&gt; 3,\n        'timeout' =&gt; 60,\n        'backoff' =&gt; [10, 60, 300],\n    ],\n    'supervisor-erp' =&gt; [\n        'connection' =&gt; 'redis-long',\n        'queue' =&gt; ['erp'],\n        'balance' =&gt; 'auto',\n        'autoScalingStrategy' =&gt; 'time',\n        'maxProcesses' =&gt; 1,\n        'maxTime' =&gt; 3600,\n        'memory' =&gt; 128,\n        'tries' =&gt; 5,\n        'timeout' =&gt; 120,\n        'backoff' =&gt; [10, 60, 300],\n    ],\n],\n\n'environments' =&gt; [\n    'production' =&gt; [\n        'supervisor-1' =&gt; [\n            'maxProcesses' =&gt; 10,\n            'balanceMaxShift' =&gt; 1,\n            'balanceCooldown' =&gt; 3,\n        ],\n        'supervisor-erp' =&gt; ['maxProcesses' =&gt; 3],\n    ],\n    'local' =&gt; [\n        'supervisor-1' =&gt; ['maxProcesses' =&gt; 3],\n        'supervisor-erp' =&gt; ['maxProcesses' =&gt; 1],\n    ],\n],</code></pre>\n<p>Why two supervisors and not one with two queues? Under <a href=\"https://laravel.com/docs/13.x/horizon#balancing-strategies\">auto balancing</a>, the order of queues gives no priority. Separate supervisors give each workload its own ceiling. I also cap the ERP group low on purpose: the system on the other side usually has less capacity than your workers.</p>\n<p>Check it: <code>php artisan config:show horizon.environments</code> should list your values. You will see both supervisors running in step 4.</p>\n<h2 id=\"step-3-job\">Step 3: Write a job that is safe to retry</h2>\n<p>Create an order model and a job.</p>\n<pre><code class=\"language-bash\">php artisan make:model Order -m\nphp artisan make:job SendOrderToErp</code></pre>\n<p>In the new migration, use these columns, then run <code>php artisan migrate</code>.</p>\n<pre><code class=\"language-php\">Schema::create('orders', function (Blueprint $table) {\n    $table-&gt;id();\n    $table-&gt;string('reference')-&gt;unique();\n    $table-&gt;decimal('total', 12, 2);\n    $table-&gt;timestamp('erp_synced_at')-&gt;nullable();\n    $table-&gt;timestamps();\n});</code></pre>\n<p>Add the ERP address to <code>config/services.php</code>:</p>\n<pre><code class=\"language-php\">'erp' =&gt; [\n    'url' =&gt; env('ERP_URL'),\n],</code></pre>\n<p>Then write <code>app/Jobs/SendOrderToErp.php</code>:</p>\n<pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Jobs;\n\nuse App\\Models\\Order;\nuse Illuminate\\Contracts\\Queue\\ShouldBeUnique;\nuse Illuminate\\Contracts\\Queue\\ShouldQueue;\nuse Illuminate\\Foundation\\Queue\\Queueable;\nuse Illuminate\\Queue\\Attributes\\Timeout;\nuse Illuminate\\Queue\\Attributes\\Tries;\nuse Illuminate\\Queue\\Attributes\\UniqueFor;\nuse Illuminate\\Support\\Facades\\Http;\n\n#[Tries(5)]\n#[Timeout(90)]\n#[UniqueFor(3600)]\nclass SendOrderToErp implements ShouldQueue, ShouldBeUnique\n{\n    use Queueable;\n\n    public function __construct(public Order $order)\n    {\n        $this-&gt;onConnection('redis-long')-&gt;onQueue('erp');\n    }\n\n    public function uniqueId(): string\n    {\n        return (string) $this-&gt;order-&gt;id;\n    }\n\n    public function tags(): array\n    {\n        return ['erp', 'order:'.$this-&gt;order-&gt;reference];\n    }\n\n    public function handle(): void\n    {\n        if ($this-&gt;order-&gt;erp_synced_at !== null) {\n            return;\n        }\n\n        Http::withHeaders(['Idempotency-Key' =&gt; 'order-'.$this-&gt;order-&gt;id])\n            -&gt;connectTimeout(5)\n            -&gt;timeout(30)\n            -&gt;post(config('services.erp.url'), [\n                'reference' =&gt; $this-&gt;order-&gt;reference,\n                'total' =&gt; $this-&gt;order-&gt;total,\n            ])\n            -&gt;throw();\n\n        $this-&gt;order-&gt;forceFill(['erp_synced_at' =&gt; now()])-&gt;save();\n    }\n}</code></pre>\n<p>Three timeouts are nested here: the <a href=\"https://laravel.com/docs/13.x/http-client\">HTTP call</a> (30s) is inside the job (90s), which is inside the supervisor (120s), which is inside <code>retry_after</code> (150s). Keep that order. With auto balancing, Horizon can force-kill a worker after the supervisor timeout while scaling down, so the job timeout has to be the smaller one.</p>\n<p><a href=\"https://laravel.com/docs/13.x/queues#unique-jobs\">ShouldBeUnique</a> stops a second copy from being queued. It does not protect you when the ERP accepted the order and your worker died before saving. The idempotency key covers that only if the receiving API honours it, so ask. I wrote more about this in <a href=\"/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">idempotent queues and webhooks</a>.</p>\n<p>Check it: <code>php -l app/Jobs/SendOrderToErp.php</code> should report no syntax errors.</p>\n<h2 id=\"step-4-run\">Step 4: Run Horizon and watch a job fail and succeed</h2>\n<p>Save this as <code>erp-stub.php</code> in the project root. It pretends to be the ERP.</p>\n<pre><code class=\"language-php\">&lt;?php\n\nhttp_response_code(201);\necho json_encode(['ok' =&gt; true]);</code></pre>\n<p>Start Horizon in one terminal and leave the stub off for now.</p>\n<pre><code class=\"language-bash\">php artisan horizon</code></pre>\n<p>In a second terminal, open <code>php artisan tinker</code> and dispatch:</p>\n<pre><code class=\"language-php\">$order = App\\Models\\Order::forceCreate(['reference' =&gt; 'SO-1001', 'total' =&gt; 250]);\nApp\\Jobs\\SendOrderToErp::dispatch($order);</code></pre>\n<p>Open <code>/horizon</code> on your local app. The job fails to connect and goes back to the queue with a delay. Now start the stub in a third terminal:</p>\n<pre><code class=\"language-bash\">php -S 127.0.0.1:9999 erp-stub.php</code></pre>\n<p>A later attempt succeeds and the job moves to completed. Search by the tag <code>order:SO-1001</code> under monitoring to follow one order. If all five attempts fail, the job lands in failed jobs with its exception, and you can retry it from the dashboard once the cause is fixed.</p>\n<p>Useful commands:</p>\n<pre><code class=\"language-bash\">php artisan horizon:status\nphp artisan horizon:pause-supervisor supervisor-erp\nphp artisan horizon:continue-supervisor supervisor-erp\nphp artisan horizon:forget --all</code></pre>\n<p>Pausing only the ERP group is what you want during an ERP maintenance window: emails keep flowing. <code>horizon:forget --all</code> deletes every failed job, so read them first.</p>\n<h2 id=\"step-5-secure\">Step 5: Secure the dashboard, collect metrics, send alerts</h2>\n<p>Outside the <code>local</code> environment, access is controlled by the <a href=\"https://laravel.com/docs/13.x/horizon#dashboard-authorization\">viewHorizon gate</a>. In <code>app/Providers/HorizonServiceProvider.php</code>, list who may enter and where alerts go:</p>\n<pre><code class=\"language-php\">public function boot(): void\n{\n    parent::boot();\n\n    Horizon::routeMailNotificationsTo('ops@example.com');\n}\n\nprotected function gate(): void\n{\n    Gate::define('viewHorizon', function (User $user) {\n        return in_array($user-&gt;email, ['ops@example.com']);\n    });\n}</code></pre>\n<p>The visitor has to be signed in to your app for this gate to pass. Job payloads and exception traces can contain customer data, so keep the list short. Alerts use your mail configuration and fire on the <a href=\"https://laravel.com/docs/13.x/horizon#notifications\">wait thresholds</a> from step 2.</p>\n<p>The metrics graphs stay empty until you schedule snapshots in <code>routes/console.php</code>:</p>\n<pre><code class=\"language-php\">use Illuminate\\Support\\Facades\\Schedule;\n\nSchedule::command('horizon:snapshot')-&gt;everyFiveMinutes();</code></pre>\n<p>Locally, run <code>php artisan schedule:work</code>. On the server, add the <a href=\"https://laravel.com/docs/13.x/scheduling#running-the-scheduler\">single scheduler cron entry</a>:</p>\n<pre><code class=\"language-bash\">* * * * * cd /var/www/example.com &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</code></pre>\n<p>Check it: <code>php artisan schedule:list</code> shows the snapshot command.</p>\n<h2 id=\"step-6-deploy\">Step 6: Keep Horizon alive and restart it on deploy</h2>\n<p>In production, a process monitor runs <code>php artisan horizon</code>. Install Supervisor (<code>sudo apt-get install supervisor</code>) and create <code>/etc/supervisor/conf.d/horizon.conf</code>:</p>\n<pre><code class=\"language-ini\">[program:horizon]\nprocess_name=%(program_name)s\ncommand=php /var/www/example.com/artisan horizon\nautostart=true\nautorestart=true\nuser=www-data\nredirect_stderr=true\nstdout_logfile=/var/www/example.com/storage/logs/horizon.log\nstopwaitsecs=3600</code></pre>\n<pre><code class=\"language-bash\">sudo supervisorctl reread\nsudo supervisorctl update\nsudo supervisorctl start horizon</code></pre>\n<p><code>stopwaitsecs</code> must exceed your longest job, or Supervisor may kill it halfway. Then add this to the end of the deploy script:</p>\n<pre><code class=\"language-bash\">php artisan config:cache\nphp artisan horizon:terminate</code></pre>\n<p>Workers hold the old code in memory. <a href=\"https://laravel.com/docs/13.x/horizon#deploying-horizon\">horizon:terminate</a> lets current jobs finish, then Supervisor starts a fresh process. Check it with <code>php artisan horizon:status</code>. For containers, see my <a href=\"/blog/laravel-docker-tutorial/\">Laravel Docker tutorial</a>.</p>\n<h2 id=\"common-mistakes\">Common mistakes</h2>\n<ul>\n<li><strong>Jobs never appear in the dashboard.</strong> <code>QUEUE_CONNECTION</code> is still <code>database</code>, or the config cache is stale. Fix <code>.env</code>, rebuild the cache, terminate Horizon.</li>\n<li><strong>Jobs stay pending on staging.</strong> There is no <code>staging</code> entry under <code>environments</code>. Every <code>APP_ENV</code> you run needs one, or a <code>*</code> wildcard.</li>\n<li><strong>The same job runs twice.</strong> The timeout is equal to or longer than <code>retry_after</code>.</li>\n<li><strong>A job fails after one try.</strong> With no <code>tries</code> on the supervisor or the job, Horizon allows a single attempt. Rate limiting and overlap middleware also consume attempts.</li>\n<li><strong>The urgent queue still waits.</strong> Auto balancing ignores queue order. Use a separate supervisor.</li>\n<li><strong>403 on /horizon in production.</strong> The gate has no matching user, or nobody is signed in.</li>\n<li><strong>Old code keeps running after a release.</strong> The deploy script does not call <code>horizon:terminate</code>.</li>\n</ul>\n<h2 id=\"next-steps\">Next steps</h2>\n<p>Watch wait time first, then runtime, then throughput, and change process counts only after you have a few days of snapshots. If your queues carry ERP, payment or invoicing traffic and you want a second pair of eyes on the design, see my <a href=\"/services/\">services</a> or <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "Does Laravel Horizon work with the database or SQS queue?",
+        "a": "No. Horizon requires a Redis queue connection, and the Laravel documentation states it is not compatible with Redis Cluster. For database or SQS queues, run queue:work under a process monitor."
+      },
+      {
+        "q": "What is the difference between queue:work and Horizon?",
+        "a": "queue:work is a single worker process. Horizon manages groups of workers from a config file, balances them across queues and adds a dashboard for throughput, runtime, wait times and failed jobs."
+      },
+      {
+        "q": "Do I still need Supervisor with Horizon?",
+        "a": "Yes. Supervisor, or another process monitor, keeps the php artisan horizon command running and starts it again after horizon:terminate during a deploy. You no longer need one Supervisor program per queue."
+      },
+      {
+        "q": "Why is the Horizon metrics page empty?",
+        "a": "Metrics come from snapshots. Schedule horizon:snapshot every five minutes in routes/console.php and make sure the Laravel scheduler runs through cron, or schedule:work on your machine."
+      },
+      {
+        "q": "Which balance option should I choose?",
+        "a": "Use auto for queues with changing load, simple for a fixed number of workers split evenly, and false when queues must be processed strictly in the listed order."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح Laravel Horizon خطوة بخطوة: من التثبيت إلى النشر",
+    "excerpt": "إعداد Horizon على Laravel 13 مع supervisor مستقل لنداءات ERP البطيئة، ومهلات آمنة، ولوحة محمية، وتنبيهات، ونشر نظيف.",
+    "metaDescription": "شرح Laravel Horizon على Laravel 13: إعداد Redis وsupervisors وtimeouts والمهام الفاشلة وحماية اللوحة والنشر باستخدام Supervisor.",
+    "category": "شرح",
+    "thumbLabel": "إعداد Horizon",
+    "tags": [
+      "Laravel",
+      "Horizon",
+      "Redis",
+      "Queues",
+      "Supervisor"
+    ],
+    "lead": "شرح Laravel Horizon في ست خطوات: ثبّته على queue من نوع Redis، عرّف الـ supervisors في config/horizon.php، اكتب job آمنة عند الإعادة، شغّل php artisan horizon، احمِ اللوحة وفعّل المقاييس والتنبيهات، ثم أبقه حياً بـ Supervisor وأعد تشغيله مع كل نشر.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "ماذا سنبني"
+      },
+      {
+        "id": "prerequisites",
+        "label": "المتطلبات"
+      },
+      {
+        "id": "step-1-install",
+        "label": "الخطوة ١: تثبيت Horizon"
+      },
+      {
+        "id": "step-2-supervisors",
+        "label": "الخطوة ٢: تعريف الـ supervisors"
+      },
+      {
+        "id": "step-3-job",
+        "label": "الخطوة ٣: كتابة الـ job"
+      },
+      {
+        "id": "step-4-run",
+        "label": "الخطوة ٤: التشغيل والمراقبة"
+      },
+      {
+        "id": "step-5-secure",
+        "label": "الخطوة ٥: اللوحة والمقاييس والتنبيهات"
+      },
+      {
+        "id": "step-6-deploy",
+        "label": "الخطوة ٦: النشر"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      },
+      {
+        "id": "next-steps",
+        "label": "الخطوات التالية"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">ماذا سنبني</h2>\n<p>تطبيق Laravel 13 يشغّل فيه <a href=\"https://laravel.com/docs/13.x/horizon\">Horizon</a> مجموعتين من الـ workers: واحدة للمهام الخلفية العادية، وأخرى للنداءات البطيئة التي ترسل الطلبات إلى نظام ERP. اللوحة مقيّدة، والانتظار الطويل يرسل بريداً، والنشر يعيد تشغيل الـ workers دون قطع المهام. الشرح مكتوب على PHP 8.4 وHorizon 5.52.0 الذي <a href=\"https://packagist.org/packages/laravel/horizon\">يعرضه Packagist</a> بتاريخ إصدار 2026-11-16.</p>\n<p>الفصل بين المجموعتين هو ما يهمني هنا. لا يجوز أن تنتظر رسالة استعادة كلمة المرور خلف API خارجي بطيء.</p>\n<h2 id=\"prerequisites\">المتطلبات</h2>\n<ul>\n<li>PHP 8.4 مع امتدادات <code>pcntl</code> و<code>posix</code> و<code>redis</code> (أي phpredis). على Windows استخدم WSL2 أو Docker.</li>\n<li>Composer وتطبيق Laravel 13 بقاعدة بيانات تعمل.</li>\n<li>خادم Redis. ‏Horizon <a href=\"https://laravel.com/docs/13.x/horizon#installation\">لا يدعم Redis Cluster</a>.</li>\n<li>خادم Linux لبيئة الإنتاج.</li>\n<li>معرفة إنشاء job وإرسالها. إن لم تكن لديك، ابدأ بـ <a href=\"/ar/blog/laravel-queues-tutorial/\">شرح Laravel Queues</a>.</li>\n</ul>\n<h2 id=\"step-1-install\">الخطوة ١: ثبّت Horizon على queue من نوع Redis</h2>\n<p>إن لم يكن لديك Redis محلياً، شغّله في Docker. ثم ثبّت الحزمة وانشر ملفاتها كما في <a href=\"https://laravel.com/docs/13.x/horizon#installation\">توثيق التثبيت</a>.</p>\n<pre><code class=\"language-bash\">docker run --name horizon-redis -p 6379:6379 -d redis:7\ncomposer require laravel/horizon\nphp artisan horizon:install</code></pre>\n<p>تطبيقات Laravel الجديدة تستخدم queue من نوع <code>database</code> افتراضياً، وHorizon يعمل مع Redis فقط. عدّل ملف <code>.env</code>. المتغير <code>ERP_URL</code> يشير إلى خادم وهمي ننشئه في الخطوة ٤.</p>\n<pre><code class=\"language-bash\">QUEUE_CONNECTION=redis\nERP_URL=http://127.0.0.1:9999</code></pre>\n<p>للتحقق: الأمر <code>php artisan config:show queue.default</code> يجب أن يطبع <code>redis</code>.</p>\n<h2 id=\"step-2-supervisors\">الخطوة ٢: عرّف supervisor لكل نوع من العمل</h2>\n<p>الـ supervisor في Horizon مجموعة workers لها queues وحدود خاصة بها. قبل الإعداد افهم قاعدة واحدة: قيمة <code>timeout</code> يجب أن تكون أقصر ببضع ثوانٍ من <code>retry_after</code> في الاتصال، وإلا <a href=\"https://laravel.com/docs/13.x/queues#job-expiration\">قد تُنفَّذ المهمة مرتين</a>. اتصال Redis الافتراضي يضبط <code>retry_after</code> على 90 ثانية. المهام البطيئة تحتاج أكثر، فأعطها اتصالاً مستقلاً بدل رفع الحد على كل شيء. أضف هذا داخل <code>connections</code> في <code>config/queue.php</code>:</p>\n<pre><code class=\"language-php\">'redis-long' =&gt; [\n    'driver' =&gt; 'redis',\n    'connection' =&gt; env('REDIS_QUEUE_CONNECTION', 'default'),\n    'queue' =&gt; 'erp',\n    'retry_after' =&gt; 150,\n    'block_for' =&gt; null,\n    'after_commit' =&gt; true,\n],</code></pre>\n<p>الخيار <code>after_commit</code> يؤخر إرسال المهمة حتى تُعتمد المعاملة المفتوحة في قاعدة البيانات، فلا يبحث الـ worker عن طلب لم يُحفظ بعد.</p>\n<p>ثم استبدل المفاتيح <code>waits</code> و<code>defaults</code> و<code>environments</code> في <code>config/horizon.php</code>:</p>\n<pre><code class=\"language-php\">'waits' =&gt; [\n    'redis:default' =&gt; 60,\n    'redis-long:erp' =&gt; 300,\n],\n\n'defaults' =&gt; [\n    'supervisor-1' =&gt; [\n        'connection' =&gt; 'redis',\n        'queue' =&gt; ['default'],\n        'balance' =&gt; 'auto',\n        'autoScalingStrategy' =&gt; 'time',\n        'maxProcesses' =&gt; 1,\n        'maxTime' =&gt; 3600,\n        'maxJobs' =&gt; 1000,\n        'memory' =&gt; 128,\n        'tries' =&gt; 3,\n        'timeout' =&gt; 60,\n        'backoff' =&gt; [10, 60, 300],\n    ],\n    'supervisor-erp' =&gt; [\n        'connection' =&gt; 'redis-long',\n        'queue' =&gt; ['erp'],\n        'balance' =&gt; 'auto',\n        'autoScalingStrategy' =&gt; 'time',\n        'maxProcesses' =&gt; 1,\n        'maxTime' =&gt; 3600,\n        'memory' =&gt; 128,\n        'tries' =&gt; 5,\n        'timeout' =&gt; 120,\n        'backoff' =&gt; [10, 60, 300],\n    ],\n],\n\n'environments' =&gt; [\n    'production' =&gt; [\n        'supervisor-1' =&gt; [\n            'maxProcesses' =&gt; 10,\n            'balanceMaxShift' =&gt; 1,\n            'balanceCooldown' =&gt; 3,\n        ],\n        'supervisor-erp' =&gt; ['maxProcesses' =&gt; 3],\n    ],\n    'local' =&gt; [\n        'supervisor-1' =&gt; ['maxProcesses' =&gt; 3],\n        'supervisor-erp' =&gt; ['maxProcesses' =&gt; 1],\n    ],\n],</code></pre>\n<p>لماذا supervisorان وليس واحداً بقائمتين؟ لأن <a href=\"https://laravel.com/docs/13.x/horizon#balancing-strategies\">التوازن التلقائي auto</a> لا يعطي أي أولوية لترتيب الـ queues. الفصل يمنح كل حمل سقفه الخاص. وأنا أتعمد إبقاء سقف مجموعة ERP منخفضاً: النظام في الطرف الآخر يحتمل عادة أقل مما تستطيع workers عندك دفعه.</p>\n<p>للتحقق: الأمر <code>php artisan config:show horizon.environments</code> يعرض قيمك. وسترى المجموعتين تعملان في الخطوة ٤.</p>\n<h2 id=\"step-3-job\">الخطوة ٣: اكتب job آمنة عند إعادة المحاولة</h2>\n<p>أنشئ نموذج الطلب والـ job.</p>\n<pre><code class=\"language-bash\">php artisan make:model Order -m\nphp artisan make:job SendOrderToErp</code></pre>\n<p>في ملف الـ migration الجديد استخدم هذه الأعمدة، ثم نفّذ <code>php artisan migrate</code>.</p>\n<pre><code class=\"language-php\">Schema::create('orders', function (Blueprint $table) {\n    $table-&gt;id();\n    $table-&gt;string('reference')-&gt;unique();\n    $table-&gt;decimal('total', 12, 2);\n    $table-&gt;timestamp('erp_synced_at')-&gt;nullable();\n    $table-&gt;timestamps();\n});</code></pre>\n<p>أضف عنوان ERP إلى <code>config/services.php</code>:</p>\n<pre><code class=\"language-php\">'erp' =&gt; [\n    'url' =&gt; env('ERP_URL'),\n],</code></pre>\n<p>ثم اكتب الملف <code>app/Jobs/SendOrderToErp.php</code>:</p>\n<pre><code class=\"language-php\">&lt;?php\n\nnamespace App\\Jobs;\n\nuse App\\Models\\Order;\nuse Illuminate\\Contracts\\Queue\\ShouldBeUnique;\nuse Illuminate\\Contracts\\Queue\\ShouldQueue;\nuse Illuminate\\Foundation\\Queue\\Queueable;\nuse Illuminate\\Queue\\Attributes\\Timeout;\nuse Illuminate\\Queue\\Attributes\\Tries;\nuse Illuminate\\Queue\\Attributes\\UniqueFor;\nuse Illuminate\\Support\\Facades\\Http;\n\n#[Tries(5)]\n#[Timeout(90)]\n#[UniqueFor(3600)]\nclass SendOrderToErp implements ShouldQueue, ShouldBeUnique\n{\n    use Queueable;\n\n    public function __construct(public Order $order)\n    {\n        $this-&gt;onConnection('redis-long')-&gt;onQueue('erp');\n    }\n\n    public function uniqueId(): string\n    {\n        return (string) $this-&gt;order-&gt;id;\n    }\n\n    public function tags(): array\n    {\n        return ['erp', 'order:'.$this-&gt;order-&gt;reference];\n    }\n\n    public function handle(): void\n    {\n        if ($this-&gt;order-&gt;erp_synced_at !== null) {\n            return;\n        }\n\n        Http::withHeaders(['Idempotency-Key' =&gt; 'order-'.$this-&gt;order-&gt;id])\n            -&gt;connectTimeout(5)\n            -&gt;timeout(30)\n            -&gt;post(config('services.erp.url'), [\n                'reference' =&gt; $this-&gt;order-&gt;reference,\n                'total' =&gt; $this-&gt;order-&gt;total,\n            ])\n            -&gt;throw();\n\n        $this-&gt;order-&gt;forceFill(['erp_synced_at' =&gt; now()])-&gt;save();\n    }\n}</code></pre>\n<p>هنا ثلاث مهلات متداخلة: <a href=\"https://laravel.com/docs/13.x/http-client\">نداء HTTP</a> (30 ثانية) داخل مهلة الـ job (90)، وهذه داخل مهلة الـ supervisor (120)، وهذه داخل <code>retry_after</code> (150). حافظ على هذا الترتيب. مع التوازن التلقائي قد ينهي Horizon الـ worker قسراً بعد مهلة الـ supervisor أثناء تقليل العدد، لذلك يجب أن تكون مهلة الـ job هي الأصغر.</p>\n<p>الواجهة <a href=\"https://laravel.com/docs/13.x/queues#unique-jobs\">ShouldBeUnique</a> تمنع دخول نسخة ثانية إلى الـ queue. لكنها لا تحميك حين يقبل ERP الطلب ثم يتوقف الـ worker قبل الحفظ. مفتاح الـ idempotency يغطي هذه الحالة فقط إذا كان الـ API المستقبل يحترمه، فاسأل عن ذلك. كتبت تفصيلاً أكثر في <a href=\"/ar/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">الـ queues والـ webhooks الآمنة من التكرار</a>.</p>\n<p>للتحقق: الأمر <code>php -l app/Jobs/SendOrderToErp.php</code> يجب ألا يُظهر أخطاء صياغة.</p>\n<h2 id=\"step-4-run\">الخطوة ٤: شغّل Horizon وراقب المهمة تفشل ثم تنجح</h2>\n<p>احفظ هذا الملف باسم <code>erp-stub.php</code> في جذر المشروع، وهو يمثل دور ERP.</p>\n<pre><code class=\"language-php\">&lt;?php\n\nhttp_response_code(201);\necho json_encode(['ok' =&gt; true]);</code></pre>\n<p>شغّل Horizon في نافذة طرفية، واترك الخادم الوهمي متوقفاً الآن.</p>\n<pre><code class=\"language-bash\">php artisan horizon</code></pre>\n<p>في نافذة ثانية افتح <code>php artisan tinker</code> وأرسل المهمة:</p>\n<pre><code class=\"language-php\">$order = App\\Models\\Order::forceCreate(['reference' =&gt; 'SO-1001', 'total' =&gt; 250]);\nApp\\Jobs\\SendOrderToErp::dispatch($order);</code></pre>\n<p>افتح <code>/horizon</code> في تطبيقك المحلي. ستفشل المهمة في الاتصال وتعود إلى الـ queue مع تأخير. الآن شغّل الخادم الوهمي في نافذة ثالثة:</p>\n<pre><code class=\"language-bash\">php -S 127.0.0.1:9999 erp-stub.php</code></pre>\n<p>تنجح محاولة لاحقة وتنتقل المهمة إلى المكتملة. ابحث بالوسم <code>order:SO-1001</code> في قسم المراقبة لتتبع طلب واحد. وإذا فشلت المحاولات الخمس كلها، تظهر المهمة في المهام الفاشلة مع الاستثناء، ويمكنك إعادتها من اللوحة بعد إصلاح السبب.</p>\n<p>أوامر مفيدة:</p>\n<pre><code class=\"language-bash\">php artisan horizon:status\nphp artisan horizon:pause-supervisor supervisor-erp\nphp artisan horizon:continue-supervisor supervisor-erp\nphp artisan horizon:forget --all</code></pre>\n<p>إيقاف مجموعة ERP وحدها هو ما تحتاجه أثناء صيانة النظام الآخر: البريد يستمر. أما <code>horizon:forget --all</code> فيحذف كل المهام الفاشلة، فاقرأها أولاً.</p>\n<h2 id=\"step-5-secure\">الخطوة ٥: احمِ اللوحة واجمع المقاييس وأرسل التنبيهات</h2>\n<p>خارج بيئة <code>local</code> يتحكم في الدخول <a href=\"https://laravel.com/docs/13.x/horizon#dashboard-authorization\">gate باسم viewHorizon</a>. في الملف <code>app/Providers/HorizonServiceProvider.php</code> حدد من يدخل وأين تصل التنبيهات:</p>\n<pre><code class=\"language-php\">public function boot(): void\n{\n    parent::boot();\n\n    Horizon::routeMailNotificationsTo('ops@example.com');\n}\n\nprotected function gate(): void\n{\n    Gate::define('viewHorizon', function (User $user) {\n        return in_array($user-&gt;email, ['ops@example.com']);\n    });\n}</code></pre>\n<p>يجب أن يكون الزائر مسجلاً دخوله في تطبيقك حتى يسمح له الـ gate. بيانات المهام وتفاصيل الاستثناءات قد تحتوي معلومات عملاء، فأبقِ القائمة قصيرة. التنبيهات تستخدم إعدادات البريد لديك وتعتمد على <a href=\"https://laravel.com/docs/13.x/horizon#notifications\">حدود الانتظار</a> التي ضبطتها في الخطوة ٢.</p>\n<p>تبقى رسوم المقاييس فارغة حتى تجدول اللقطات في <code>routes/console.php</code>:</p>\n<pre><code class=\"language-php\">use Illuminate\\Support\\Facades\\Schedule;\n\nSchedule::command('horizon:snapshot')-&gt;everyFiveMinutes();</code></pre>\n<p>محلياً شغّل <code>php artisan schedule:work</code>. وعلى الخادم أضف <a href=\"https://laravel.com/docs/13.x/scheduling#running-the-scheduler\">سطر cron الوحيد للمجدول</a>:</p>\n<pre><code class=\"language-bash\">* * * * * cd /var/www/example.com &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</code></pre>\n<p>للتحقق: الأمر <code>php artisan schedule:list</code> يعرض أمر اللقطات.</p>\n<h2 id=\"step-6-deploy\">الخطوة ٦: أبقِ Horizon حياً وأعد تشغيله عند النشر</h2>\n<p>في الإنتاج يشغّل مراقب عمليات الأمر <code>php artisan horizon</code>. ثبّت Supervisor بالأمر <code>sudo apt-get install supervisor</code> ثم أنشئ الملف <code>/etc/supervisor/conf.d/horizon.conf</code>:</p>\n<pre><code class=\"language-ini\">[program:horizon]\nprocess_name=%(program_name)s\ncommand=php /var/www/example.com/artisan horizon\nautostart=true\nautorestart=true\nuser=www-data\nredirect_stderr=true\nstdout_logfile=/var/www/example.com/storage/logs/horizon.log\nstopwaitsecs=3600</code></pre>\n<pre><code class=\"language-bash\">sudo supervisorctl reread\nsudo supervisorctl update\nsudo supervisorctl start horizon</code></pre>\n<p>قيمة <code>stopwaitsecs</code> يجب أن تتجاوز أطول job عندك، وإلا قد يقتلها Supervisor في منتصف التنفيذ. ثم أضف هذا في نهاية سكربت النشر:</p>\n<pre><code class=\"language-bash\">php artisan config:cache\nphp artisan horizon:terminate</code></pre>\n<p>الـ workers تحتفظ بالكود القديم في الذاكرة. الأمر <a href=\"https://laravel.com/docs/13.x/horizon#deploying-horizon\">horizon:terminate</a> يترك المهام الجارية تكتمل، ثم يبدأ Supervisor عملية جديدة. تحقق بالأمر <code>php artisan horizon:status</code>. وللحاويات راجع <a href=\"/ar/blog/laravel-docker-tutorial/\">شرح Docker مع Laravel</a>.</p>\n<h2 id=\"common-mistakes\">أخطاء شائعة</h2>\n<ul>\n<li><strong>المهام لا تظهر في اللوحة.</strong> ما زال <code>QUEUE_CONNECTION</code> على <code>database</code>، أو أن config cache قديم. صحّح <code>.env</code> وأعد بناء الـ cache ثم أنهِ Horizon ليبدأ من جديد.</li>\n<li><strong>المهام معلقة على staging.</strong> لا يوجد مفتاح <code>staging</code> تحت <code>environments</code>. كل قيمة <code>APP_ENV</code> تشغّلها تحتاج مدخلاً، أو مدخلاً عاماً <code>*</code>.</li>\n<li><strong>المهمة نفسها تُنفَّذ مرتين.</strong> قيمة timeout تساوي <code>retry_after</code> أو أطول منها.</li>\n<li><strong>المهمة تفشل بعد محاولة واحدة.</strong> دون <code>tries</code> على الـ supervisor أو الـ job يسمح Horizon بمحاولة واحدة. كما أن middleware الخاص بـ rate limiting ومنع التداخل يستهلك محاولات.</li>\n<li><strong>الـ queue العاجلة ما زالت تنتظر.</strong> التوازن التلقائي يتجاهل الترتيب. استخدم supervisor مستقلاً.</li>\n<li><strong>خطأ 403 على ‎/horizon في الإنتاج.</strong> لا يوجد مستخدم مطابق في الـ gate، أو لم يسجل أحد الدخول.</li>\n<li><strong>الكود القديم يعمل بعد الإصدار.</strong> سكربت النشر لا يستدعي <code>horizon:terminate</code>.</li>\n</ul>\n<h2 id=\"next-steps\">الخطوات التالية</h2>\n<p>راقب زمن الانتظار أولاً، ثم زمن التنفيذ، ثم الإنتاجية، ولا تغيّر أعداد العمليات قبل أن تتجمع لديك لقطات بضعة أيام. وإذا كانت الـ queues عندك تحمل حركة ERP أو مدفوعات أو فوترة وتريد مراجعة للتصميم، اطّلع على <a href=\"/ar/services/\">خدماتي</a> أو <a href=\"/ar/contact/\">تواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "هل يعمل Laravel Horizon مع queue من نوع database أو SQS؟",
+        "a": "لا. يتطلب Horizon اتصال queue من نوع Redis، ويذكر توثيق Laravel أنه غير متوافق مع Redis Cluster. مع database أو SQS شغّل queue:work تحت مراقب عمليات."
+      },
+      {
+        "q": "ما الفرق بين queue:work وHorizon؟",
+        "a": "الأمر queue:work عملية worker واحدة. أما Horizon فيدير مجموعات من الـ workers من ملف إعداد، ويوازنها بين الـ queues، ويضيف لوحة للإنتاجية وزمن التنفيذ والانتظار والمهام الفاشلة."
+      },
+      {
+        "q": "هل أحتاج Supervisor مع Horizon؟",
+        "a": "نعم. يبقي Supervisor أو أي مراقب عمليات الأمر php artisan horizon عاملاً ويعيد تشغيله بعد horizon:terminate أثناء النشر. لكنك لا تحتاج برنامجاً منفصلاً لكل queue."
+      },
+      {
+        "q": "لماذا صفحة المقاييس في Horizon فارغة؟",
+        "a": "المقاييس تأتي من اللقطات. جدول horizon:snapshot كل خمس دقائق في routes/console.php وتأكد أن مجدول Laravel يعمل عبر cron، أو عبر schedule:work على جهازك."
+      },
+      {
+        "q": "أي خيار balance أختار؟",
+        "a": "استخدم auto للأحمال المتغيرة، وsimple لعدد ثابت من الـ workers يُقسم بالتساوي، وfalse حين يجب تنفيذ الـ queues بالترتيب المكتوب تماماً."
+      }
+    ]
+  },
+  "image": "/blog/laravel-horizon-tutorial.webp"
+}
