@@ -1,0 +1,156 @@
+{
+  "slug": "uae-digital-government-strategy-2025-explained",
+  "status": "published",
+  "date": "2026-12-21",
+  "readMinutes": 5,
+  "tone": "tone-blue",
+  "filterTags": [
+    "architecture",
+    "leadership",
+    "ai",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "uae digital government strategy 2025 explained",
+    "ar": "شرح استراتيجية الإمارات للحكومة الرقمية 2025"
+  },
+  "sources": [
+    {
+      "title": "Dubai Media Office: UAE Cabinet meeting, agentic AI framework and data policies, 23 April 2026 (checked 2026-12-21)",
+      "url": "https://www.mediaoffice.ae/en/news/2026/april/23-04/mohammed-bin-rashid-chairs-uae-cabinet-meeting"
+    },
+    {
+      "title": "Department of Government Enablement Abu Dhabi: Abu Dhabi Government Digital Strategy 2025-2027 update (checked 2026-12-21)",
+      "url": "https://www.dge.gov.ae/en/news/adg-digital-strategy-update-2025"
+    }
+  ],
+  "basedOn": [
+    "Public primary sources: u.ae strategy page, Dubai Media Office, DGE Abu Dhabi",
+    "General integration and architecture practice: ERP integration, idempotent flows, approval gates for AI agents",
+    "Review note: direct fetch of u.ae timed out, so the strategy page was read through a public text reader; verify the targets table and quoted phrases in a browser before merging"
+  ],
+  "en": {
+    "title": "UAE Digital Government Strategy 2025 explained: what it asks of your architecture",
+    "seoTitle": "UAE Digital Government Strategy 2025 explained",
+    "excerpt": "Eight dimensions and a table of 2025 targets, read by a solution architect. What each one means for integration, data and the services your team delivers.",
+    "metaDescription": "UAE Digital Government Strategy 2025 explained: eight dimensions, the 2025 targets, and what they mean for integration and data design.",
+    "category": "Digital transformation",
+    "thumbLabel": "UAE digital government",
+    "tags": [
+      "UAE",
+      "Digital government",
+      "Solution architecture",
+      "Integration",
+      "Data"
+    ],
+    "lead": "Here is the UAE Digital Government Strategy 2025 explained in brief: a federal plan to make government digital by design, built on eight dimensions and measured by targets for satisfaction, end-to-end digitisation, skills and maturity. For delivery teams, it means integrated services, governed data and fewer documents requested from users.",
+    "toc": [
+      {
+        "id": "what-it-is",
+        "label": "What the strategy is"
+      },
+      {
+        "id": "eight-dimensions",
+        "label": "The eight dimensions"
+      },
+      {
+        "id": "targets",
+        "label": "The 2025 targets"
+      },
+      {
+        "id": "architecture",
+        "label": "What it means for architecture"
+      },
+      {
+        "id": "after-2025",
+        "label": "What has been added since"
+      },
+      {
+        "id": "where-to-start",
+        "label": "Where I would start"
+      }
+    ],
+    "body": "<p>A strategy page can be read in five minutes. Designing a service that honours it takes months, because almost every line on that page turns into an integration, a data owner or a queue somebody has to run. That gap is where I work as a solution architect, so this is my reading of the document from the delivery side.</p><h2 id=\"what-it-is\">What the strategy is</h2><p>The <a href=\"https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/government-services-and-digital-transformation/uae-national-digital-government-strategy\">UAE Digital Government Strategy 2025 page on u.ae</a> (checked 2026-12-21) states its aim as creating broad, cross-sectoral government commitment to embedding digital aspects into overall government strategy. The dimensions draw on the OECD Digital Government Policy Framework.</p><p>The same page lists its priorities, which I would summarise like this:</p><ul><li>World-class digital infrastructure.</li><li>A unified digital platform and common digital enablers.</li><li>Integrated, easy and fast services designed around customer needs.</li><li>Higher digital capabilities and skills.</li><li>Legislation that is ready for the transformation.</li><li>More efficient government work.</li></ul><p>Read that list as an architect and one thing stands out. Only one line is about screens. The rest is about shared components, skills, law and how work moves between entities.</p><h2 id=\"eight-dimensions\">The eight dimensions, in delivery terms</h2><p>The left column is what the <a href=\"https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/government-services-and-digital-transformation/uae-national-digital-government-strategy\">strategy page</a> names. The right column is my translation into design work, not official guidance.</p><table><thead><tr><th>Dimension</th><th>What I would put in the design</th></tr></thead><tbody><tr><td>Leaving no one behind (inclusive by default)</td><td>Arabic and English from the first wireframe, accessibility tests, a path for people who cannot finish online.</td></tr><tr><td>Resilient</td><td>Degraded modes, retries, restore drills, a plan for when a dependency is down.</td></tr><tr><td>Fit for the digital age</td><td>Agreed contracts between teams and entities, with named owners.</td></tr><tr><td>User-driven</td><td>Journeys mapped from the person's need, not the department chart.</td></tr><tr><td>Digital by design</td><td>Policy, process and system designed together.</td></tr><tr><td>Data-driven</td><td>Owned master data, quality checks, lineage.</td></tr><tr><td>Open by default</td><td>Publishable datasets and explainable rules.</td></tr><tr><td>Proactiveness</td><td>Events that trigger a service or a notice before anyone applies.</td></tr></tbody></table><p>Three of these change the architecture more than the others.</p><h3>Digital by design</h3><p>The page says policy processes must have digital embedded as a mandatory, by design element, with clear leadership and enforcement, and it mentions regulatory sandboxes for co-creating legislation. My practical version: put the person who writes the business rule in the same room as the person who models the data. A rule that says \"eligible applicants\" is not a rule until someone can name the field, the source system and what happens when the value is missing.</p><h3>Data-driven and open by default</h3><p>The page describes data as a key strategic asset for generating public value, and asks for rules and ethical principles for trustworthy reuse. Under open by default it speaks of making government data and policy-making processes, including algorithms, available to the public. For a delivery team, that means decision logic cannot live only inside a script nobody can read. I keep rules versioned, testable and able to say why they returned a result.</p><h3>Proactiveness</h3><p>This is the hardest one. The page talks about anticipating people's needs, removing the need to apply or submit supporting documents where possible, using UAE PASS as single sign-on, and sending notifications across a life event. You cannot build that with a form and a database. You need to know that something happened in another system, trust the message, process it once even when it arrives twice, and keep a record of what you did with it.</p><p>The mechanics are familiar from any enterprise integration: events, queued consumers, idempotency keys, a dead-letter path and reconciliation. I showed the small version in <a href=\"/blog/event-driven-architecture-laravel-tutorial/\">my event-driven architecture tutorial</a>.</p><h2 id=\"targets\">The 2025 targets</h2><p>The <a href=\"https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/government-services-and-digital-transformation/uae-national-digital-government-strategy\">strategy page</a> states these targets for 2025 (checked 2026-12-21):</p><table><thead><tr><th>Indicator</th><th>Target</th></tr></thead><tbody><tr><td>Citizen and business satisfaction with digital government services (very satisfied)</td><td>90%</td></tr><tr><td>Services listed on the unified digital platform</td><td>90%</td></tr><tr><td>Services digitised end-to-end</td><td>100%</td></tr><tr><td>Services needing personal verification or a manual signature that offer a digital option</td><td>100%</td></tr><tr><td>Transactions completed digitally end-to-end</td><td>85%</td></tr><tr><td>Federal and local entities at very high maturity on the assessment model</td><td>100%</td></tr><tr><td>Federal workforce trained on digital government capabilities and standards</td><td>100%</td></tr><tr><td>Federal workforce trained in modern technologies such as AI and blockchain</td><td>10%</td></tr></tbody></table><p>Look at the difference between services digitised and transactions completed digitally. They measure two different things, and your telemetry has to do the same. A service can be fully available online while a user still abandons it at the upload step and walks to a counter. I would instrument each journey with a start event, a completion event and a fallback reason from the first release. Without those three, a percentage in a steering committee deck is a guess.</p><h2 id=\"after-2025\">What has been added since</h2><p>The targets carry a 2025 date, so quote them as the goals of that plan, not as current results. Newer decisions also matter for any design you start now.</p><p>On 23 April 2026, the <a href=\"https://www.mediaoffice.ae/en/news/2026/april/23-04/mohammed-bin-rashid-chairs-uae-cabinet-meeting\">Dubai Media Office reported</a> a UAE Cabinet framework to move 50% of government sectors, services and operations to autonomous agentic AI models within two years. The same report mentions a data-sharing policy built on collecting data once and using it securely across entities, and a government services digital records policy for managing service data.</p><p>Emirates also have their own plans. Abu Dhabi's <a href=\"https://www.dge.gov.ae/en/news/adg-digital-strategy-update-2025\">Department of Government Enablement</a> describes a Digital Strategy 2025-2027 that aims for a fully AI-native government by 2027, with sovereign cloud for 100% of government systems (announcement dated 30 September 2025). So check which level you are building for, federal or emirate, before you pick a reference.</p><p>My view on agents is the same here as anywhere: the model can read, draft and propose, while code and people hold the authority to change a record. I explain that split in <a href=\"/blog/ai-agent-guardrails-approvals/\">approve the action, not the chat</a>.</p><h2 id=\"where-to-start\">Where I would start</h2><p>If I joined a team asked to align a service with this strategy, I would not start with a platform purchase. I would take one journey and do five things:</p><ol><li>List every document the user is asked for, and which system already holds that fact.</li><li>Name an owner for each of those data sets.</li><li>Expose them through one integration layer with versioned contracts, not point-to-point scripts.</li><li>Instrument start, completion and fallback.</li><li>Only then decide where automation or an agent removes a step, and who approves it.</li></ol><p>The first item is the cheapest and the most revealing. Every repeated document is a missing integration, or a data set nobody trusts enough to reuse.</p><p>What I would cut: a new portal that sits on top of the same manual handoffs. It looks like progress and leaves the back office exactly as slow. Teams that deliver in Saudi Arabia as well should map the same design against that country's own requirements instead of copying UAE targets across. My <a href=\"/digital-transformation/\">digital transformation page for the UAE and Saudi Arabia</a> sets out that sequence.</p><p>This is general information, not legal advice: confirm the current strategy, policies and rules with the Telecommunications and Digital Government Regulatory Authority (TDRA) or the relevant emirate authority.</p><p>If you have one service you want to take through those five steps, <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "What is the UAE Digital Government Strategy 2025?",
+        "a": "It is a federal strategy, described on u.ae, to embed digital into overall government strategy. It is built on eight dimensions and sets 2025 targets for satisfaction, digitisation, skills and maturity."
+      },
+      {
+        "q": "What are the eight dimensions of the strategy?",
+        "a": "Leaving no one behind (inclusive by default), resilient, fit for the digital age, user-driven, digital by design, data-driven, open by default and proactiveness."
+      },
+      {
+        "q": "Does the strategy apply only to federal entities?",
+        "a": "The strategy page sets its very high maturity target for both federal and local entities, while its training targets refer to the federal workforce. Emirates such as Abu Dhabi also publish their own digital strategies."
+      },
+      {
+        "q": "What should an engineering team build first to align with it?",
+        "a": "My advice: pick one user journey, find the documents it asks for that another system already holds, assign data owners, integrate those sources through one layer, and measure completion."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح استراتيجية الإمارات للحكومة الرقمية 2025: ماذا تطلب من معمارية أنظمتك",
+    "seoTitle": "شرح استراتيجية الإمارات للحكومة الرقمية 2025",
+    "excerpt": "ثمانية أبعاد وجدول مستهدفات لعام 2025 من منظور مهندس حلول: ما الذي يعنيه كل منها للتكامل والبيانات والخدمات التي يبنيها فريقك.",
+    "metaDescription": "شرح استراتيجية الإمارات للحكومة الرقمية 2025: الأبعاد الثمانية ومستهدفاتها وأثرها على تصميم التكامل والبيانات.",
+    "category": "التحول الرقمي",
+    "thumbLabel": "الحكومة الرقمية",
+    "tags": [
+      "الإمارات",
+      "الحكومة الرقمية",
+      "هندسة الحلول",
+      "التكامل",
+      "البيانات"
+    ],
+    "lead": "إليك شرح استراتيجية الإمارات للحكومة الرقمية 2025 باختصار: خطة اتحادية لحكومة رقمية من التصميم، تقوم على ثمانية أبعاد ومستهدفات للرضا والرقمنة الكاملة والمهارات والنضج. ولفرق التنفيذ تعني خدمات متكاملة وبيانات محكومة ومستندات أقل تُطلب من المستخدم.",
+    "toc": [
+      {
+        "id": "what-it-is",
+        "label": "ما هي الاستراتيجية"
+      },
+      {
+        "id": "eight-dimensions",
+        "label": "الأبعاد الثمانية"
+      },
+      {
+        "id": "targets",
+        "label": "مستهدفات 2025"
+      },
+      {
+        "id": "architecture",
+        "label": "قياس الرحلة لا الشاشة"
+      },
+      {
+        "id": "after-2025",
+        "label": "ما أضيف بعدها"
+      },
+      {
+        "id": "where-to-start",
+        "label": "من أين أبدأ"
+      }
+    ],
+    "body": "<p>صفحة الاستراتيجية تُقرأ في خمس دقائق، أما تصميم خدمة تلتزم بها فيستغرق أشهراً، لأن كل سطر فيها تقريباً يتحول إلى تكامل أو مالك بيانات أو queue يجب أن يشغّله أحد. في هذه المسافة أعمل بصفتي مهندس حلول، وهذه قراءتي للوثيقة من جهة التنفيذ.</p><h2 id=\"what-it-is\">ما هي الاستراتيجية</h2><p>تذكر <a href=\"https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/government-services-and-digital-transformation/uae-national-digital-government-strategy\">صفحة استراتيجية الحكومة الرقمية لدولة الإمارات 2025 على u.ae</a> (اطلعت عليها بتاريخ 2026-12-21) أن هدفها بناء التزام حكومي واسع عبر القطاعات بتضمين الجوانب الرقمية في الاستراتيجيات الحكومية. وتستند الأبعاد إلى إطار سياسة الحكومة الرقمية لمنظمة التعاون الاقتصادي والتنمية (OECD).</p><p>وتعرض الصفحة أولويات ألخصها هكذا:</p><ul><li>بنية تحتية رقمية عالمية المستوى.</li><li>منصة رقمية موحدة وممكنات رقمية مشتركة.</li><li>خدمات متكاملة وسهلة وسريعة تُصمم حول احتياجات المتعامل.</li><li>رفع القدرات والمهارات الرقمية.</li><li>جاهزية التشريعات للتحول.</li><li>رفع كفاءة العمل الحكومي.</li></ul><p>حين تقرأ القائمة بعين معماري تلاحظ أن سطراً واحداً فقط يخص الشاشات. الباقي مكونات مشتركة ومهارات وتشريعات وطريقة انتقال العمل بين الجهات.</p><h2 id=\"eight-dimensions\">الأبعاد الثمانية بلغة التنفيذ</h2><p>العمود الأول هو ما تسميه <a href=\"https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/government-services-and-digital-transformation/uae-national-digital-government-strategy\">صفحة الاستراتيجية</a>، والثاني ترجمتي له إلى عمل تصميمي وليس توجيهاً رسمياً.</p><table><thead><tr><th>البعد</th><th>ما أضعه في التصميم</th></tr></thead><tbody><tr><td>عدم ترك أحد خلف الركب (الشمولية افتراضياً)</td><td>العربية والإنجليزية من أول wireframe، واختبارات إتاحة، ومسار لمن لا يستطيع إكمال الخدمة إلكترونياً.</td></tr><tr><td>المرونة</td><td>أوضاع تشغيل مخفّضة، وإعادة محاولة، وتمارين استعادة، وخطة عند توقف نظام تعتمد عليه.</td></tr><tr><td>التوافق مع العصر الرقمي</td><td>عقود تكامل متفق عليها بين الفرق والجهات، ولكل منها مالك.</td></tr><tr><td>التركيز على المستخدم</td><td>رحلات تُرسم من حاجة الإنسان لا من الهيكل الإداري.</td></tr><tr><td>التصميم الرقمي أولاً</td><td>تصميم السياسة والإجراء والنظام معاً.</td></tr><tr><td>الاعتماد على البيانات</td><td>بيانات رئيسية لها مالك، وفحوص جودة، وتتبع للمصدر.</td></tr><tr><td>الانفتاح افتراضياً</td><td>مجموعات بيانات قابلة للنشر وقواعد يمكن تفسيرها.</td></tr><tr><td>الاستباقية</td><td>أحداث تطلق خدمة أو إشعاراً قبل أن يتقدم أحد بطلب.</td></tr></tbody></table><p>ثلاثة منها تغيّر المعمارية أكثر من غيرها.</p><h3>التصميم الرقمي أولاً</h3><p>تنص الصفحة على أن يكون الجانب الرقمي عنصراً إلزامياً من التصميم في عمليات صنع السياسات، مع قيادة واضحة وإنفاذ، وتذكر البيئات التنظيمية التجريبية (regulatory sandboxes) للمشاركة في صياغة التشريعات. تطبيقي العملي: اجمع من يكتب قاعدة العمل مع من يصمم نموذج البيانات. عبارة «المتقدمون المؤهلون» لا تصبح قاعدة حتى يسمّي أحدهم الحقل والنظام المصدر وما يحدث إذا غابت القيمة.</p><h3>البيانات والانفتاح</h3><p>تصف الصفحة البيانات بأنها أصل استراتيجي لتوليد القيمة العامة، وتطلب قواعد ومبادئ أخلاقية لإعادة استخدامها بثقة. وتحت الانفتاح افتراضياً تتحدث عن إتاحة البيانات الحكومية وعمليات صنع السياسات، ومنها الخوارزميات، للجمهور. ومعنى ذلك لفريق التنفيذ أن منطق القرار لا يصح أن يبقى في script لا يقرؤه أحد. أحتفظ بالقواعد في إصدارات قابلة للاختبار وقادرة على تفسير سبب النتيجة.</p><h3>الاستباقية</h3><p>هذا أصعبها. تتحدث الصفحة عن توقع احتياجات الناس، والاستغناء عن تقديم الطلبات والمستندات الداعمة حيث أمكن، واستخدام UAE PASS للدخول الموحد (Single Sign-On)، وإرسال الإشعارات على امتداد أحداث الحياة. لا يُبنى هذا بنموذج إلكتروني وقاعدة بيانات. تحتاج أن تعرف أن شيئاً حدث في نظام آخر، وأن تثق بالرسالة، وأن تعالجها مرة واحدة ولو وصلت مرتين، وأن تسجل ما فعلته بها.</p><p>الأدوات مألوفة من أي تكامل مؤسسي: events، ومستهلكون عبر queue، ومفاتيح idempotency، ومسار للرسائل الفاشلة، ومطابقة دورية. شرحت النسخة المصغرة منها في <a href=\"/ar/blog/event-driven-architecture-laravel-tutorial/\">درس المعمارية المبنية على الأحداث في Laravel</a>.</p><h2 id=\"targets\">مستهدفات 2025</h2><p>تحدد <a href=\"https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/government-services-and-digital-transformation/uae-national-digital-government-strategy\">صفحة الاستراتيجية</a> هذه المستهدفات لعام 2025 (بحسب اطلاعي بتاريخ 2026-12-21):</p><table><thead><tr><th>المؤشر</th><th>المستهدف</th></tr></thead><tbody><tr><td>رضا المتعاملين من أفراد وأعمال عن الخدمات الحكومية الرقمية (راضٍ جداً)</td><td>90%</td></tr><tr><td>الخدمات المدرجة على المنصة الرقمية الموحدة</td><td>90%</td></tr><tr><td>الخدمات المرقمنة من البداية إلى النهاية</td><td>100%</td></tr><tr><td>الخدمات التي تتطلب تحققاً شخصياً أو توقيعاً يدوياً وتوفر خياراً رقمياً</td><td>100%</td></tr><tr><td>المعاملات المنجزة رقمياً من البداية إلى النهاية</td><td>85%</td></tr><tr><td>الجهات الاتحادية والمحلية بمستوى نضج مرتفع جداً في نموذج التقييم</td><td>100%</td></tr><tr><td>موظفو الحكومة الاتحادية المدربون على قدرات ومعايير الحكومة الرقمية</td><td>100%</td></tr><tr><td>موظفو الحكومة الاتحادية المدربون على تقنيات حديثة مثل AI وblockchain</td><td>10%</td></tr></tbody></table><h2 id=\"architecture\">قياس الرحلة لا الشاشة</h2><p>انتبه إلى الفرق بين الخدمات المرقمنة والمعاملات المنجزة رقمياً. هما يقيسان أمرين مختلفين، ويجب أن تفعل بيانات القياس في نظامك الشيء نفسه. قد تكون الخدمة متاحة إلكترونياً بالكامل، ومع ذلك يتركها المستخدم عند خطوة رفع المستند ويذهب إلى مركز الخدمة. لذلك أسجل لكل رحلة من الإصدار الأول حدث بداية وحدث اكتمال وسبب التحول إلى قناة أخرى. من دون هذه الثلاثة تصبح النسبة المعروضة على اللجنة التوجيهية تخميناً.</p><h2 id=\"after-2025\">ما أضيف بعدها</h2><p>المستهدفات مؤرخة بعام 2025، فاذكرها على أنها أهداف تلك الخطة لا نتائج حالية. وهناك قرارات أحدث تهم أي تصميم تبدأه الآن.</p><p>في 23 أبريل 2026 نشر <a href=\"https://www.mediaoffice.ae/en/news/2026/april/23-04/mohammed-bin-rashid-chairs-uae-cabinet-meeting\">المكتب الإعلامي لحكومة دبي</a> خبر إطار أقره مجلس الوزراء لتحويل 50% من القطاعات والخدمات والعمليات الحكومية إلى نماذج الذكاء الاصطناعي المساعد ذاتي التنفيذ (Agentic AI) خلال عامين. ويذكر الخبر نفسه سياسة لمشاركة البيانات تقوم على جمع البيانات مرة واحدة واستخدامها بأمان بين الجهات، وسياسة للسجلات الرقمية للخدمات الحكومية تنظم إدارة بيانات الخدمات.</p><p>وللإمارات المحلية خططها أيضاً. تصف <a href=\"https://www.dge.gov.ae/en/news/adg-digital-strategy-update-2025\">دائرة التمكين الحكومي في أبوظبي</a> استراتيجية رقمية 2025-2027 تستهدف حكومة معتمدة على الذكاء الاصطناعي بالكامل بحلول 2027، مع حوسبة سحابية سيادية لـ 100% من الأنظمة الحكومية (إعلان بتاريخ 30 سبتمبر 2025). فحدد أولاً هل تبني لمستوى اتحادي أم محلي قبل أن تختار مرجعك.</p><p>ورأيي في الـ agents هنا كما في أي مكان: النموذج يقرأ ويصوغ ويقترح، أما صلاحية تغيير السجل فتبقى للكود وللإنسان. فصّلت ذلك في <a href=\"/ar/blog/ai-agent-guardrails-approvals/\">مقال الموافقة على الإجراء لا على المحادثة</a>.</p><h2 id=\"where-to-start\">من أين أبدأ</h2><p>لو انضممت إلى فريق مطلوب منه مواءمة خدمة مع هذه الاستراتيجية فلن أبدأ بشراء منصة. سآخذ رحلة واحدة وأنفذ خمس خطوات:</p><ol><li>أحصر كل مستند يُطلب من المستخدم، والنظام الذي يملك تلك المعلومة أصلاً.</li><li>أحدد مالكاً لكل مجموعة من هذه البيانات.</li><li>أتيحها عبر طبقة تكامل واحدة بعقود ذات إصدارات، لا عبر scripts تربط كل نظامين مباشرة.</li><li>أقيس البداية والاكتمال والتحول إلى قناة أخرى.</li><li>وبعد ذلك فقط أقرر أين تلغي الأتمتة أو الـ agent خطوة، ومن يوافق عليها.</li></ol><p>الخطوة الأولى هي الأقل كلفة والأكثر كشفاً. كل مستند يتكرر طلبه يعني تكاملاً ناقصاً، أو بيانات لا يثق بها أحد بما يكفي لإعادة استخدامها.</p><p>وما أستبعده هو بوابة جديدة فوق التسليم اليدوي نفسه بين الأقسام: تبدو تقدماً وتترك العمل الداخلي على بطئه. ومن يعمل في السعودية أيضاً فليطابق التصميم مع متطلباتها الخاصة بدل نقل مستهدفات الإمارات إليها. تجد هذا التسلسل في <a href=\"/ar/digital-transformation/\">صفحة التحول الرقمي في الإمارات والسعودية</a>.</p><p>هذه معلومات عامة وليست استشارة قانونية، فتأكد من الاستراتيجية والسياسات والقواعد السارية لدى هيئة تنظيم الاتصالات والحكومة الرقمية (TDRA) أو الجهة المحلية المختصة.</p><p>إن كانت لديك خدمة تريد أن تمر بها عبر هذه الخطوات الخمس، <a href=\"/ar/contact/\">تواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "ما هي استراتيجية الإمارات للحكومة الرقمية 2025؟",
+        "a": "استراتيجية اتحادية يعرضها موقع u.ae لتضمين الجوانب الرقمية في الاستراتيجيات الحكومية، تقوم على ثمانية أبعاد وتحدد مستهدفات لعام 2025 للرضا والرقمنة والمهارات والنضج."
+      },
+      {
+        "q": "ما الأبعاد الثمانية للاستراتيجية؟",
+        "a": "عدم ترك أحد خلف الركب (الشمولية افتراضياً)، والمرونة، والتوافق مع العصر الرقمي، والتركيز على المستخدم، والتصميم الرقمي أولاً، والاعتماد على البيانات، والانفتاح افتراضياً، والاستباقية."
+      },
+      {
+        "q": "هل تقتصر الاستراتيجية على الجهات الاتحادية؟",
+        "a": "مستهدف النضج المرتفع جداً في صفحة الاستراتيجية يشمل الجهات الاتحادية والمحلية، بينما تخص مستهدفات التدريب موظفي الحكومة الاتحادية. وتنشر إمارات مثل أبوظبي استراتيجياتها الرقمية الخاصة."
+      },
+      {
+        "q": "ماذا يبني الفريق الهندسي أولاً ليتوافق معها؟",
+        "a": "نصيحتي: اختر رحلة مستخدم واحدة، وحدد المستندات التي تطلبها ويملكها نظام آخر، وعيّن مالكي البيانات، واربط المصادر عبر طبقة تكامل واحدة، ثم قس نسبة الإكمال."
+      }
+    ]
+  },
+  "image": "/blog/uae-digital-government-strategy-2025-explained.webp"
+}
