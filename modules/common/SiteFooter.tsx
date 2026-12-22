@@ -73,7 +73,6 @@ export default async function SiteFooter({ headline = '' }: { headline?: Headlin
           <div className="footer-col">
             <h4>{t('connect')}</h4>
             <a href="mailto:mohammadnajjamgl@gmail.com"><Icon name="mail" size={18} /> {t('email')}</a>
-            <a href="https://wa.me/971501026045" target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={18} /> {t('whatsapp')}</a>
             <a href="https://cal.com/mohammadnajjar/30min" target="_blank" rel="noopener noreferrer"><Icon name="calendar" size={18} /> {t('bookCall')}</a>
             <a href="https://linkedin.com/in/mglnaj" target="_blank" rel="noopener noreferrer"><Icon name="linkedin" size={18} /> {t('linkedin')}</a>
             <a href="https://github.com/mohammadnajjar" target="_blank" rel="noopener noreferrer"><Icon name="github" size={18} /> {t('github')}</a>

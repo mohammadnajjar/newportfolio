@@ -29,8 +29,6 @@ export const appConfig = {
   },
   contact: {
     email: 'mohammadnajjamgl@gmail.com',
-    whatsapp: '+971501026045',
-    whatsappUrl: 'https://wa.me/971501026045',
     linkedin: 'https://www.linkedin.com/in/mglnaj',
     cal: 'https://cal.com/mohammadnajjar/30min',
   },

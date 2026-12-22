@@ -89,7 +89,6 @@ export default async function FAQPage({ params }: PageProps) {
           <p>{t('help.desc')}</p>
           <div className="help-cta-group">
             <a href="mailto:mohammadnajjamgl@gmail.com?subject=Quick%20Question" className="btn-big on-dark">{t('help.emailMe')} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span></a>
-            <a href="https://wa.me/971501026045" className="btn-big secondary" target="_blank" rel="noopener noreferrer">{t('help.whatsapp')}</a>
           </div>
         </div>
       </section>

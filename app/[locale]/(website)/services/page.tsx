@@ -124,9 +124,6 @@ export default async function ServicesPage({ params }: PageProps) {
             <a href={appConfig.contact.cal} target="_blank" rel="noopener noreferrer" className="btn-big">
               {t('howToStart.cta')} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
             </a>
-            <a href={appConfig.contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className="start-wa">
-              <Icon name="whatsapp" size={18} /> {t('howToStart.whatsapp')}
-            </a>
           </div>
         </div>
       </section>
@@ -152,15 +149,6 @@ export default async function ServicesPage({ params }: PageProps) {
                   <div className="service-actions">
                     <a href={appConfig.contact.cal} target="_blank" rel="noopener noreferrer" className="service-cta" aria-label={`${t('getQuote')}: ${s.title}`}>
                       {t('getQuote')} <span className="arrow"><Icon name="arrow-right" mirror={false} /></span>
-                    </a>
-                    <a
-                      href={`https://wa.me/971501026045?text=${encodeURIComponent(t('whatsappMessage', { title: s.title }))}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="service-cta-secondary"
-                      aria-label={`${t('askWhatsapp')}: ${s.title}`}
-                    >
-                      {t('askWhatsapp')}
                     </a>
                   </div>
                 </div>
@@ -265,14 +253,6 @@ export default async function ServicesPage({ params }: PageProps) {
             <Link href="/contact" className="btn-big">
               {t('megaCta.ctaPrimary')} <span className="arrow"><Icon name="arrow-up-right" mirror={false} /></span>
             </Link>
-            <a
-              href="https://wa.me/971501026045?text=Hi%20Mohammad%2C%20I%27d%20like%20to%20discuss%20a%20project."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-ghost btn-ghost-light"
-            >
-              <IconText text={t('megaCta.ctaSecondary')} />
-            </a>
           </div>
           <div className="mega-cta-note">
             <IconText text={t('megaCta.note')} />

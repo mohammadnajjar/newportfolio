@@ -63,13 +63,6 @@ export default async function ContactPage({ params }: PageProps) {
                   <div className="val">mohammadnajjamgl@gmail.com</div>
                 </div>
               </a>
-              <a href="https://wa.me/971501026045" target="_blank" rel="noopener noreferrer" className="contact-channel">
-                <div className="contact-channel-icon">W</div>
-                <div className="contact-channel-body">
-                  <div className="lbl">{t('channels.whatsappLabel')}</div>
-                  <div className="val">+971 50 102 6045</div>
-                </div>
-              </a>
               <a href="https://www.linkedin.com/in/mglnaj" target="_blank" rel="noopener noreferrer" className="contact-channel">
                 <div className="contact-channel-icon">L</div>
                 <div className="contact-channel-body">

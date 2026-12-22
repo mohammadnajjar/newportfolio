@@ -127,10 +127,9 @@ const en: AboutCopy = {
     {
       id: 'contact',
       q: 'How can I contact Mohammad Najjar?',
-      a: 'By email at mohammadnajjamgl@gmail.com, on WhatsApp at +971 50 102 6045, on LinkedIn, or by booking a call. He is based in Dubai (GMT+4).',
+      a: 'By email at mohammadnajjamgl@gmail.com, on LinkedIn, or by booking a call. He is based in Dubai (GMT+4).',
       links: [
         { label: 'Email', href: 'mailto:mohammadnajjamgl@gmail.com' },
-        { label: 'WhatsApp', href: 'https://wa.me/971501026045' },
         { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mglnaj' },
         { label: 'Book a call', href: 'https://cal.com/mohammadnajjar/30min' },
         { label: 'Contact page', href: '/contact' },
@@ -232,10 +231,9 @@ const ar: AboutCopy = {
     {
       id: 'contact',
       q: 'كيف أتواصل مع محمد نجار؟',
-      a: 'عبر البريد mohammadnajjamgl@gmail.com، أو واتساب على الرقم +971 50 102 6045، أو LinkedIn، أو بحجز مكالمة. مقيم في دبي (GMT+4).',
+      a: 'عبر البريد mohammadnajjamgl@gmail.com، أو LinkedIn، أو بحجز مكالمة. مقيم في دبي (GMT+4).',
       links: [
         { label: 'البريد الإلكتروني', href: 'mailto:mohammadnajjamgl@gmail.com' },
-        { label: 'واتساب', href: 'https://wa.me/971501026045' },
         { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mglnaj' },
         { label: 'احجز مكالمة', href: 'https://cal.com/mohammadnajjar/30min' },
         { label: 'صفحة التواصل', href: '/contact' },

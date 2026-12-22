@@ -5,12 +5,12 @@ import { useTranslations } from 'next-intl'
 import { usePathname } from '@/lib/i18n/navigation'
 import { appConfig } from '@/config/app.config'
 import styles from './ContactFab.module.css'
-import { CalendarIcon, ChatIcon, Icon, MailIcon, WhatsappIcon, XIcon } from '@/modules/icons'
+import { CalendarIcon, ChatIcon, Icon, MailIcon, XIcon } from '@/modules/icons'
 
 /**
- * Floating contact button: one tap opens WhatsApp, email and the free call booking.
- * Hrefs stay plain wa.me / mailto: / cal.com links so the GTM click listener in the
- * locale layout records whatsapp_click, email_click and book_call.
+ * Floating contact button: one tap opens email and the free call booking.
+ * Hrefs stay plain mailto: / cal.com links so the GTM click listener in the
+ * locale layout records email_click and book_call.
  * Hidden on /contact, which already lists the same channels.
  */
 export default function ContactFab() {
@@ -50,7 +50,6 @@ export default function ContactFab() {
   if (pathname.replace(/\/$/, '') === '/contact') return null
 
   const items = [
-    { href: appConfig.contact.whatsappUrl, label: t('whatsapp'), Icon: WhatsappIcon, external: true },
     { href: `mailto:${appConfig.contact.email}`, label: t('email'), Icon: MailIcon, external: false },
     { href: appConfig.contact.cal, label: t('book'), Icon: CalendarIcon, external: true },
   ]
