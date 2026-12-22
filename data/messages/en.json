@@ -35,7 +35,6 @@
     "location": "Dubai, UAE · GMT+4",
     "email": "Email",
     "linkedin": "LinkedIn",
-    "whatsapp": "WhatsApp",
     "bookCall": "Book a Call",
     "sendMessage": "Send me a message",
     "headlineTalk1": "Let's talk.",
@@ -54,7 +53,6 @@
   "contactFab": {
     "open": "Contact options",
     "close": "Close contact options",
-    "whatsapp": "WhatsApp",
     "email": "Email",
     "book": "Book a free call"
   },
@@ -359,8 +357,6 @@
       }
     ],
     "getQuote": "Book a free call",
-    "askWhatsapp": "Ask on WhatsApp",
-    "whatsappMessage": "Hi Mohammad, I'm interested in your \"{title}\" service. Can we talk?",
     "compare": {
       "eyebrow": "What's included",
       "title1": "Baked into every",
@@ -387,7 +383,7 @@
         "Performance baseline + Core Web Vitals report",
         "Pair programming & code review with your team",
         "Roadmap, hiring & technical-interview guidance",
-        "Direct WhatsApp / Slack channel during the engagement"
+        "Direct Slack channel during the engagement"
       ],
       "note": "✓  Want something not listed? Ask. Most \"extras\" on other agencies' invoices are already on this page."
 ,
@@ -462,7 +458,6 @@
       "title3": "fits?",
       "desc": "30-minute free call. Tell me the goal, the constraints and the deadline, I'll tell you honestly which service fits (or if none of them do).",
       "ctaPrimary": "Book a discovery call",
-      "ctaSecondary": "Or WhatsApp directly →",
       "note": "✓ Free 30-min call  ·  ✓ Free NDA on request  ·  ✓ Reply under 4h"
     },
     "howToStart": {
@@ -482,7 +477,6 @@
         }
       ],
       "cta": "Book a free 30-minute call",
-      "whatsapp": "Or message me on WhatsApp",
       "notSure": "Not sure which package fits? Book the call and we will decide together."
     },
     "durationLabel": "Timeline",
@@ -795,13 +789,12 @@
       "title2": "your",
       "title3": "answer?",
       "desc": "No problem. Send me the question directly, I'll reply within a few hours, and I won't charge you to ask.",
-      "emailMe": "Email me",
-      "whatsapp": "WhatsApp"
+      "emailMe": "Email me"
     }
   },
   "contactPage": {
     "metaTitle": "Contact a Solution Architect in Dubai",
-    "metaDesc": "Get in touch, email, WhatsApp, LinkedIn, or book a free 30-minute discovery call. Replies in under 4 hours, GMT+4.",
+    "metaDesc": "Get in touch, email, LinkedIn, or book a free 30-minute discovery call. Replies in under 4 hours, GMT+4.",
     "ticker": "CONTACT · DUBAI · GMT+4 | RESPONSE UNDER 4H IN BUSINESS HOURS | FREE NDA · FREE DISCOVERY CALL",
     "header": "Get in touch",
     "intro": {
@@ -812,7 +805,6 @@
     },
     "channels": {
       "emailLabel": "Email, fastest",
-      "whatsappLabel": "WhatsApp, for quick questions",
       "linkedinLabel": "LinkedIn, for long threads",
       "bookCallLabel": "Book a call, 30 minutes, free",
       "githubLabel": "GitHub, code & OSS",
@@ -850,7 +842,7 @@
         },
         {
           "q": "Can we meet in person if I'm in Dubai?",
-          "a": "Happy to, DIFC, Business Bay or Downtown. Just propose a coffee spot in the form or on WhatsApp and I'll confirm."
+          "a": "Happy to, DIFC, Business Bay or Downtown. Just propose a coffee spot in the form and I'll confirm."
         }
       ],
       "fullFaq": "See full FAQ →"
