@@ -159,7 +159,7 @@ export function externalLinks(post) {
 }
 
 // Official sites that refuse connections from outside their country (CI runners, our server in Europe).
-// A timeout or refused connection from them is not a dead link; a real 4xx/5xx still is.
+// A timeout, refused connection or bot block (401/403/429) from them is not a dead link; a real 404/5xx still is.
 const GEO_BLOCKED = ['zatca.gov.sa', 'u.ae', 'ai.gov.ae', 'tdra.gov.ae', 'mof.gov.ae', 'tax.gov.ae', 'dga.gov.sa', 'my.gov.sa', 'sdaia.gov.sa', 'vision2030.gov.sa', 'tamm.abudhabi', 'dge.gov.ae', 'uaelegislation.gov.ae', 'etimad.sa']
 const geoBlocked = url => { try { const h = new URL(url).hostname.toLowerCase(); return GEO_BLOCKED.some(d => h === d || h.endsWith(`.${d}`)) } catch { return false } }
 
@@ -170,7 +170,7 @@ async function deadLinksOf(post) {
       let res = await fetch(url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(15000) })
       // Some servers answer HEAD wrongly (Google support pages: HEAD 404, GET 200): confirm any 4xx with a GET.
       if (res.status >= 400 && res.status < 500) res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 (radar link check)' } })
-      if (res.status >= 400) dead.push(`${url} (${res.status})`)
+      if (res.status >= 400) dead.push(geoBlocked(url) && [401, 403, 429].includes(res.status) ? `${url} (geo-blocked)` : `${url} (${res.status})`)
     } catch (e) {
       dead.push(geoBlocked(url) ? `${url} (geo-blocked)` : `${url} (${e.name === 'TimeoutError' ? 'timeout' : 'no response'})`)
     }
