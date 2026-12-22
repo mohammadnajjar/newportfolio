@@ -125,6 +125,8 @@
 @media (max-width: 560px) {
   .ph { box-shadow: 4px 4px 0 var(--ink); }
   .ph-banner { padding: 28px 0 32px; }
+  /* Phones: only the first two strip photos (the third is lazy, so a hidden one is never downloaded) */
+  .ph-strip .ph:nth-child(n+3) { display: none; }
   .ph-split-text p { font-size: 17px; }
 }
 
