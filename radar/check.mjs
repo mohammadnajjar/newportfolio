@@ -160,7 +160,7 @@ export function externalLinks(post) {
 
 // Official sites that refuse connections from outside their country (CI runners, our server in Europe).
 // A timeout or refused connection from them is not a dead link; a real 4xx/5xx still is.
-const GEO_BLOCKED = ['zatca.gov.sa']
+const GEO_BLOCKED = ['zatca.gov.sa', 'u.ae', 'ai.gov.ae', 'tdra.gov.ae', 'mof.gov.ae', 'tax.gov.ae', 'dga.gov.sa', 'my.gov.sa', 'sdaia.gov.sa', 'vision2030.gov.sa', 'tamm.abudhabi', 'dge.gov.ae', 'uaelegislation.gov.ae', 'etimad.sa']
 const geoBlocked = url => { try { const h = new URL(url).hostname.toLowerCase(); return GEO_BLOCKED.some(d => h === d || h.endsWith(`.${d}`)) } catch { return false } }
 
 async function deadLinksOf(post) {
