@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import './photos.css'
 import '@/modules/icons/icons.css'
 import { appConfig } from '@/config/app.config'
 

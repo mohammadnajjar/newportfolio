@@ -6,6 +6,7 @@ import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import { getAppsAndSaaS, getWebsites, websiteChips, type ProjectListing } from '@/lib/projects'
 import { Icon } from '@/modules/icons'
+import { PhotoBanner } from '@/modules/common/PhotoBlocks'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -86,6 +87,8 @@ export default async function WorkPage({ params }: PageProps) {
           <p>{t('header.desc')}</p>
         </div>
       </header>
+
+      <PhotoBanner id="work-setsquare" locale={locale} />
 
       <section>
         <div className="container">

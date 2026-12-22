@@ -1,11 +1,12 @@
 {
   "slug": "message-queue",
   "category": "integration",
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "relatedTerms": [
     "idempotency",
     "webhook",
-    "modular-monolith"
+    "modular-monolith",
+    "digital-transformation"
   ],
   "relatedPosts": [
     "laravel-queues-that-dont-lie",

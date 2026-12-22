@@ -1,11 +1,12 @@
 {
   "slug": "sap-s4hana",
   "category": "integration",
-  "updated": "2026-12-12",
+  "updated": "2026-12-21",
   "relatedTerms": [
     "clean-core",
     "e-invoicing",
-    "message-queue"
+    "message-queue",
+    "digital-transformation"
   ],
   "relatedPosts": [
     "sap-s4hana-integration-gcc-guide",

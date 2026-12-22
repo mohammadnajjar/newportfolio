@@ -5,6 +5,7 @@ import { isolateLatin } from '@/lib/bidi'
 import { GLOSSARY_CATEGORIES, GLOSSARY_CATEGORY_LABELS, getGlossaryTerms } from '@/lib/glossary'
 import { JsonLd, absoluteUrl, breadcrumbJsonLd, buildMetadata, webPageJsonLd } from '@/lib/seo'
 import { Icon } from '@/modules/icons'
+import { PhotoBanner } from '@/modules/common/PhotoBlocks'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -91,6 +92,8 @@ export default async function GlossaryIndexPage({ params }: PageProps) {
           <p>{bidi(c.desc)}</p>
         </div>
       </header>
+
+      <PhotoBanner id="glossary-mug" locale={locale} slim />
 
       <section>
         <div className="container">

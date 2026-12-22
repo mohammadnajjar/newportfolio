@@ -6,6 +6,8 @@ import { isolateLatin } from '@/lib/bidi'
 import { getAboutCopy, type AboutLink } from '@/data/about'
 import { staticPageDates } from '@/lib/git-dates'
 import { JsonLd, absoluteUrl, breadcrumbJsonLd, buildMetadata, personJsonLd } from '@/lib/seo'
+import { PhotoBanner } from '@/modules/common/PhotoBlocks'
+import { DtAbout } from '@/modules/common/DtBlocks'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -100,6 +102,8 @@ export default async function AboutPage({ params }: PageProps) {
         </div>
       </header>
 
+      <PhotoBanner id="about-notes" locale={locale} />
+
       <section>
         <div className="container">
           <div className="faq-layout">
@@ -166,6 +170,8 @@ export default async function AboutPage({ params }: PageProps) {
           </div>
         </div>
       </div>
+
+      <DtAbout locale={locale} photoId="about-code" />
 
       <SiteFooter headline="talk" />
     </>

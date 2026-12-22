@@ -148,6 +148,14 @@ export default async function GlossaryTermPage({ params }: PageProps) {
 
             <div dangerouslySetInnerHTML={{ __html: ar ? isolateLatinHtml(term.body) : term.body }} />
 
+            {slug === 'digital-transformation' && (
+              <p>
+                <Link href={'/digital-transformation' as never}>
+                  {ar ? 'اقرأ الدليل الكامل: التحول الرقمي في الإمارات والسعودية' : 'Read the full guide: digital transformation in the UAE and Saudi Arabia'}
+                </Link>
+              </p>
+            )}
+
             {relatedTerms.length > 0 && (
               <>
                 <h2 id="related-terms">{c.relatedTerms}</h2>

@@ -5,6 +5,7 @@ import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import { TOOLS, toolsIndexCopy } from '@/data/tools'
 import { Icon } from '@/modules/icons'
+import { PhotoBanner } from '@/modules/common/PhotoBlocks'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -48,6 +49,8 @@ export default async function ToolsPage({ params }: PageProps) {
           <p>{c.desc}</p>
         </div>
       </header>
+
+      <PhotoBanner id="tools-laptop" locale={locale} slim />
 
       <section>
         <div className="container">

@@ -7,6 +7,8 @@ import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import { Icon, TechLogo } from '@/modules/icons'
+import { PhotoBanner } from '@/modules/common/PhotoBlocks'
+import { DtProcess } from '@/modules/common/DtBlocks'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -71,6 +73,8 @@ export default async function ProcessPage({ params }: PageProps) {
         </div>
       </header>
 
+      <PhotoBanner id="process-room" locale={locale} />
+
       <section>
         <div className="container">
           <div className="process-list">
@@ -93,6 +97,8 @@ export default async function ProcessPage({ params }: PageProps) {
           </div>
         </div>
       </section>
+
+      <DtProcess locale={locale} />
 
       <section className="principles-section">
         <div className="container">

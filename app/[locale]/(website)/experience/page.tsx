@@ -1,10 +1,12 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { staticPageDates } from '@/lib/git-dates'
 import { JsonLd, absoluteUrl, buildMetadata, personJsonLd } from '@/lib/seo'
+import { Link } from '@/lib/i18n/navigation'
 import SiteTicker from '@/modules/common/SiteTicker'
 import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import SkillsGrid from '@/modules/experience/SkillsGrid'
+import { PhotoBanner } from '@/modules/common/PhotoBlocks'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -60,6 +62,14 @@ export default async function ExperiencePage({ params }: PageProps) {
           <p>{t('header.desc')}</p>
         </div>
       </header>
+
+      <PhotoBanner id="servers-b" locale={locale} slim />
+      <div className="container">
+        <p className="ph-strip-note" style={{ marginTop: '24px' }}>
+          {locale === 'ar' ? 'تبحث عن جانب التحول الرقمي من هذه الخبرة؟ اقرأ ' : 'Looking for the transformation side of this experience? Read '}
+          <Link href={'/digital-transformation' as never} className="ph-text-link">{locale === 'ar' ? 'التحول الرقمي في الإمارات والسعودية' : 'digital transformation in the UAE and Saudi Arabia'}</Link>.
+        </p>
+      </div>
 
       <section id="architect" style={{ background: 'var(--paper-dark)', padding: '4rem 0' }}>
         <div className="container">

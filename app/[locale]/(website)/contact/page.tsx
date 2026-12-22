@@ -8,6 +8,8 @@ import SiteFooter from '@/modules/common/SiteFooter'
 import FAQAccordion from '@/modules/faq/FAQAccordion'
 import ContactForm from '@/modules/contact/ContactForm'
 import { Icon, IconText } from '@/modules/icons'
+import Photo from '@/modules/common/Photo'
+import { sitePhoto } from '@/data/site-photos'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -105,6 +107,8 @@ export default async function ContactPage({ params }: PageProps) {
                 {t('sla.desc')}
               </div>
             </div>
+
+            <Photo photo={sitePhoto('contact-riyadh', locale)} className="ph-reveal" style={{ marginTop: '28px', aspectRatio: '16 / 9' }} sizes="(max-width: 900px) 100vw, 560px" />
           </div>
 
           <ContactForm />

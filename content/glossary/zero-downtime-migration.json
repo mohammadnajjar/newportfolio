@@ -1,11 +1,12 @@
 {
   "slug": "zero-downtime-migration",
   "category": "architecture",
-  "updated": "2026-12-12",
+  "updated": "2026-12-21",
   "relatedTerms": [
     "multi-tenancy",
     "modular-monolith",
-    "architecture-decision-record"
+    "architecture-decision-record",
+    "digital-transformation"
   ],
   "relatedPosts": [
     "zero-downtime-migrations"

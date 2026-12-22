@@ -7,6 +7,8 @@ import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import TechStack from '@/modules/services/TechStack'
 import { Icon, IconText, type IconName } from '@/modules/icons'
+import { DtHome, DtServices, DtAbout, DtProcess } from '@/modules/common/DtBlocks'
+import { PhotoBanner, PhotoStrip } from '@/modules/common/PhotoBlocks'
 
 const SERVICE_ICONS: Record<string, IconName> = { 'system-design': 'tree-structure', 'business-systems': 'buildings', websites: 'browser', 'mobile-apps': 'device-mobile' }
 const STEP_ICONS: IconName[] = ['calendar-check', 'document', 'rocket']
@@ -101,6 +103,8 @@ export default async function ServicesPage({ params }: PageProps) {
         </div>
       </header>
 
+      <PhotoBanner id="services-desk" locale={locale} />
+
       <section className="start-section">
         <div className="container">
           <h2 className="start-title">{t('howToStart.title')}</h2>
@@ -171,6 +175,8 @@ export default async function ServicesPage({ params }: PageProps) {
         </div>
       </section>
 
+      <DtServices locale={locale} photoId="servers-a" />
+
       <section className="compare-section">
         <div className="container">
           <div className="section-intro">
@@ -216,6 +222,11 @@ export default async function ServicesPage({ params }: PageProps) {
             </h2>
             <p className="section-desc">{t('industries.desc')}</p>
           </div>
+
+          <PhotoStrip ids={['sector-containers', 'sector-shop', 'ksa-road']} locale={locale} />
+          <p className="ph-strip-note" style={{ marginBottom: '40px' }}>
+            {locale === 'ar' ? 'صور توضيحية لبيئات القطاعات التي أعمل فيها. لا تظهر هنا مواقع عملاء.' : 'Illustrative photos of the environments in these sectors. No client sites are shown.'}
+          </p>
 
           <div className="industry-grid">
             {industries.map(ind => (

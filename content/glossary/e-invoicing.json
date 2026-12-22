@@ -1,13 +1,14 @@
 {
   "slug": "e-invoicing",
   "category": "einvoicing",
-  "updated": "2026-12-12",
+  "updated": "2026-12-21",
   "relatedTerms": [
     "pint-ae",
     "multi-tenancy",
     "sap-s4hana",
     "clearance-and-reporting",
-    "tlv-encoding"
+    "tlv-encoding",
+    "digital-transformation"
   ],
   "relatedPosts": [
     "e-invoicing-integration-guide-zatca-uae",

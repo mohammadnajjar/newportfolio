@@ -1,11 +1,12 @@
 {
   "slug": "clean-core",
   "category": "integration",
-  "updated": "2026-12-12",
+  "updated": "2026-12-21",
   "relatedTerms": [
     "sap-s4hana",
     "architecture-decision-record",
-    "webhook"
+    "webhook",
+    "digital-transformation"
   ],
   "relatedPosts": [
     "sap-s4hana-integration-gcc-guide",

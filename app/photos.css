@@ -1,0 +1,133 @@
+/* ============================================================
+   Photos: licensed real photography across the site.
+   Same language as the rest of the site: ink outline, soft radius, hard offset shadow, cream paper.
+   Layout families: .ph-banner (wide band), .ph-split (photo + text), .ph-stack (tilted pair),
+   .ph-strip (three rounded photos in a row). Gentle reveal only, never parallax.
+   ============================================================ */
+
+.ph {
+  position: relative;
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: var(--paper-dark);
+  box-shadow: 6px 6px 0 var(--ink);
+  overflow: hidden;
+  line-height: 0;
+}
+.ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ph-cap {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 6px 12px;
+  background: rgba(245, 241, 232, 0.92);
+  border-top: 1.5px solid var(--ink);
+  font: 500 11px/1.4 var(--font-mono);
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+/* Wide band under a page header */
+.ph-banner { padding: 40px 0 48px; }
+.ph-banner .ph { aspect-ratio: 21 / 8; }
+.ph-banner.ph-banner-slim .ph { aspect-ratio: 21 / 6; }
+
+/* Photo next to text */
+.ph-split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 56px;
+  align-items: center;
+}
+.ph-split.ph-split-flip { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.ph-split .ph { aspect-ratio: 4 / 3; }
+.ph-split-text h2 {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4.2vw, 56px);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  margin-bottom: 18px;
+}
+.ph-split-text h2 .serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+.ph-split-text p { font-size: 18px; line-height: 1.65; color: var(--ink-soft); max-width: 62ch; }
+.ph-split-text p + p { margin-top: 14px; }
+.ph-split-tags { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 6px; padding: 0; list-style: none; }
+.ph-split-tags li {
+  font: 600 13px/1 var(--font-mono);
+  padding: 9px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+}
+.ph-split-links { display: flex; flex-wrap: wrap; gap: 14px 24px; margin-top: 24px; align-items: center; }
+
+/* Tilted stacked pair */
+.ph-stack { position: relative; aspect-ratio: 5 / 4; }
+.ph-stack .ph { position: absolute; width: 72%; aspect-ratio: 4 / 3; }
+.ph-stack .ph:nth-child(1) { inset-block-start: 0; inset-inline-start: 0; transform: rotate(-3deg); }
+.ph-stack .ph:nth-child(2) { inset-block-end: 0; inset-inline-end: 0; transform: rotate(2.5deg); box-shadow: 7px 7px 0 var(--accent); }
+[dir="rtl"] .ph-stack .ph:nth-child(1) { transform: rotate(3deg); }
+[dir="rtl"] .ph-stack .ph:nth-child(2) { transform: rotate(-2.5deg); }
+
+/* Rounded strip of three */
+.ph-strip { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; }
+.ph-strip .ph { height: clamp(220px, 23vw, 330px); box-shadow: 4px 4px 0 var(--ink); border-radius: var(--radius-lg); }
+.ph-strip-note { margin-top: 18px; font-size: 16px; color: var(--ink-soft); max-width: 70ch; line-height: 1.6; }
+
+.ph-section { padding: 72px 0; }
+.ph-section.ph-tint { background: var(--paper-dark); border-block: 2px solid var(--ink); }
+
+/* Digital transformation scope list used in services, process and about */
+.dt-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-top: 28px; }
+.dt-map-item {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.dt-map-item h3 { font-size: 18px; font-weight: 800; margin: 0 0 6px; }
+.dt-map-item p { font-size: 15.5px; line-height: 1.55; color: var(--ink-soft); }
+.dt-map-item .dt-map-step { font: 700 12px/1 var(--font-mono); color: var(--accent); letter-spacing: 0.04em; display: block; margin-bottom: 8px; }
+.dt-note { margin-top: 22px; font-size: 14px; line-height: 1.6; color: var(--ink-mute); max-width: 72ch; }
+
+/* Gentle reveal: a short rise and fade as the photo enters view. Progressive enhancement only:
+   browsers without scroll-driven animations show the photo at once; reduced motion never animates. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .ph-reveal {
+      animation: ph-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    @keyframes ph-rise {
+      from { opacity: 0; translate: 0 22px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .ph-split, .ph-split.ph-split-flip { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .ph-banner .ph, .ph-banner.ph-banner-slim .ph { aspect-ratio: 16 / 9; }
+  .ph-stack { max-width: 520px; margin-inline: auto; width: 100%; }
+  .ph-strip { grid-template-columns: minmax(0, 1fr); }
+  .ph-strip .ph { height: auto; aspect-ratio: 16 / 10; }
+  .ph-section { padding: 48px 0; }
+}
+@media (max-width: 560px) {
+  .ph { box-shadow: 4px 4px 0 var(--ink); }
+  .ph-banner { padding: 28px 0 32px; }
+  .ph-split-text p { font-size: 17px; }
+}
+
+.ph-text-link { font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.ph-text-link:hover { color: var(--accent); }
+.ph-split-flip .section-intro { max-width: none; }
