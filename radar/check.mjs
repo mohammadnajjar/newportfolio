@@ -163,9 +163,13 @@ export function externalLinks(post) {
 const GEO_BLOCKED = ['zatca.gov.sa', 'u.ae', 'ai.gov.ae', 'tdra.gov.ae', 'mof.gov.ae', 'tax.gov.ae', 'dga.gov.sa', 'my.gov.sa', 'sdaia.gov.sa', 'vision2030.gov.sa', 'tamm.abudhabi', 'dge.gov.ae', 'uaelegislation.gov.ae', 'etimad.sa']
 const geoBlocked = url => { try { const h = new URL(url).hostname.toLowerCase(); return GEO_BLOCKED.some(d => h === d || h.endsWith(`.${d}`)) } catch { return false } }
 
+// Domains reserved for examples (RFC 2606, RFC 6761): sample URLs in a tutorial, never real links to open.
+export const isExampleUrl = url => { try { return /(^|\.)(example\.(com|org|net)|example|test|localhost|invalid)$/.test(new URL(url).hostname.toLowerCase()) } catch { return false } }
+
 async function deadLinksOf(post) {
   const dead = []
   for (const url of externalLinks(post)) {
+    if (isExampleUrl(url)) continue
     try {
       let res = await fetch(url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(15000) })
       // Some servers answer HEAD wrongly (Google support pages: HEAD 404, GET 200): confirm any 4xx with a GET.
