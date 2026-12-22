@@ -1,0 +1,153 @@
+{
+  "slug": "uae-artificial-intelligence-strategy-2031-explained",
+  "status": "published",
+  "date": "2026-12-22",
+  "readMinutes": 5,
+  "tone": "tone-blue",
+  "filterTags": [
+    "architecture",
+    "ai",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "uae artificial intelligence strategy 2031 explained",
+    "ar": "شرح استراتيجية الإمارات للذكاء الاصطناعي 2031"
+  },
+  "sources": [
+    {
+      "title": "UAE Ministry of Foreign Affairs: UAE Artificial Intelligence strategy announcement, October 2017 (checked 2026-12-22)",
+      "url": "https://www.mofa.gov.ae/en/mediahub/news/2019/2017/10/17/17-10-2017-uae-artificial-intelligence"
+    },
+    {
+      "title": "OECD.AI Policy Navigator: UAE National Strategy for AI (checked 2026-12-22)",
+      "url": "https://oecd.ai/en/dashboards/policy-initiatives/uae-national-strategy-for-ai-8711"
+    }
+  ],
+  "basedOn": [
+    "public sources: UAE MOFA announcement and OECD.AI policy entry",
+    "practitioner view from enterprise integration and data work",
+    "published posts on AI agent approvals and a voice agent pilot"
+  ],
+  "en": {
+    "title": "UAE artificial intelligence strategy 2031 explained: what an architect builds",
+    "seoTitle": "UAE artificial intelligence strategy 2031 explained",
+    "excerpt": "Eight objectives, read by someone who has to deliver systems. What each one asks of your data, integrations and controls before any model goes live.",
+    "metaDescription": "UAE artificial intelligence strategy 2031 explained: the eight objectives and what they mean for your data, integration and governance work.",
+    "category": "Digital transformation",
+    "thumbLabel": "AI Strategy 2031",
+    "tags": [
+      "UAE",
+      "AI strategy",
+      "Data architecture",
+      "Governance"
+    ],
+    "lead": "UAE artificial intelligence strategy 2031 explained: a national plan, announced in October 2017, for the UAE to be among the world's AI leaders. It lists eight objectives, covering priority sectors, talent, government services, data infrastructure and governance. For delivery teams, the practical starting point is data and control.",
+    "toc": [
+      {
+        "id": "what-it-is",
+        "label": "What the strategy is"
+      },
+      {
+        "id": "eight-objectives",
+        "label": "The eight objectives"
+      },
+      {
+        "id": "data-first",
+        "label": "Why I start with data"
+      },
+      {
+        "id": "services",
+        "label": "AI in services: the action layer"
+      },
+      {
+        "id": "governance",
+        "label": "Governance you can show"
+      },
+      {
+        "id": "first-quarter",
+        "label": "What I would do first"
+      }
+    ],
+    "body": "<p>A strategy document does not ship anything. Somebody has to turn a sentence like \"adopt AI across government services\" into tables, APIs, queues and a person who is allowed to press approve. That translation is where my work sits, so this is how I read the plan.</p><h2 id=\"what-it-is\">What the strategy is</h2><p>The <a href=\"https://oecd.ai/en/dashboards/policy-initiatives/uae-national-strategy-for-ai-8711\">OECD.AI Policy Navigator</a> (checked 2026-12-22) records that the UAE Government announced the vision of the National Strategy for Artificial Intelligence 2031 in October 2017, with the aim of the UAE being one of the world's leaders in AI.</p><p>The <a href=\"https://www.mofa.gov.ae/en/mediahub/news/2019/2017/10/17/17-10-2017-uae-artificial-intelligence\">Ministry of Foreign Affairs announcement</a> (page dated 18 October 2017, checked 2026-12-22) places it within the UAE Centennial 2071 goals. It says the aim is to promote government performance and create an innovative and highly productive environment through investment in AI, building on the existing Smart Government system. It describes five connected core axes, covering development, research, preparation and progressive application of AI in government.</p><p>The same announcement names the sectors it targeted at launch: transportation, healthcare, space exploration, smart consumption, water, technology, education and agriculture. If a sponsor says \"we are a priority sector\", ask which document and which year they mean, and write the answer into the project charter.</p><h2 id=\"eight-objectives\">The eight objectives</h2><p>OECD.AI lists eight objectives. In the table, the first column is my short paraphrase of each one. The second column is my own reading of what a delivery team should do about it. It is an architect's view, not part of the strategy.</p><table><thead><tr><th>Objective</th><th>What I would do about it</th></tr></thead><tbody><tr><td>Build the country's reputation as a destination for AI</td><td>Nothing to code. Ship things that work and can be explained.</td></tr><tr><td>Raise competitive assets in priority sectors by deploying AI</td><td>Pick one process with a measurable baseline.</td></tr><tr><td>Develop a fertile ecosystem for AI</td><td>Expose clean APIs so partners and vendors can plug in without database access.</td></tr><tr><td>Adopt AI across government services to improve lives</td><td>Design the action layer: permissions, approvals, audit.</td></tr><tr><td>Attract and train talent for AI-enabled jobs</td><td>Pair your engineers with the people who run the process today.</td></tr><tr><td>Bring research capability to work with target industries</td><td>Prepare datasets that can be shared under clear rules.</td></tr><tr><td>Provide data and infrastructure to become a test bed for AI</td><td>Fix ownership, quality and access for your data.</td></tr><tr><td>Ensure strong governance and effective regulation</td><td>Log every decision and keep a way to switch the model off.</td></tr></tbody></table><p>Read the list as an engineer and one thing stands out: data infrastructure and governance are objectives of their own. They are not footnotes under a model. I would budget for them the same way.</p><h2 id=\"data-first\">Why I start with data</h2><p>Most AI requests I would expect from an enterprise sound like this: \"we want an assistant that answers questions about our customers, orders or cases.\" The hard part is rarely the model call. It is that the customer lives in a CRM, the order in an ERP, the case in a ticketing tool, and the three disagree about who the customer is.</p><p>So before any prompt, I want five answers for each entity the model will touch:</p><ul><li>Which system is the source of truth, and who owns it by role.</li><li>Which identifier joins it to the other systems.</li><li>How fresh it must be: seconds, hours or a nightly load.</li><li>Which fields are personal or sensitive, and who may read them.</li><li>What happens to the answer when a record is wrong.</li></ul><p>Then comes the plumbing: events or change feeds out of the core systems, idempotent consumers so a retried message does not create a duplicate, and a dead letter queue that somebody reads. None of this is new. It is integration work, and it decides whether the assistant tells the truth. I put the wider sequence on my page about <a href=\"/digital-transformation/\">digital transformation in the UAE and Saudi Arabia</a>: data, integration and process come before AI.</p><p>Teams that operate in both countries should keep one data model with country rules at the edges. Residency and access requirements have to be checked per country, and a design that cannot separate storage or processing by country is expensive to change later.</p><h2 id=\"services\">AI in services: the action layer</h2><p>The fourth objective, AI across government services, is the one I would design most carefully, in public and private work alike. A model that answers a question can be wrong and embarrassing. A model that changes a record can be wrong and costly.</p><p>My rule is simple. The model handles language. Code handles money, status and permissions. The model may propose \"reschedule this appointment\" or \"issue this credit note\", but a typed service validates the request, checks who is asking, and either runs it or queues it for a person. The approval is attached to the exact action and its parameters, not to the conversation. I explain the pattern in <a href=\"/blog/ai-agent-guardrails-approvals/\">approve the action, not the chat</a>.</p><p>Arabic and English need the same care. Test both with real phrasing from the people who will use the service, including mixed sentences and local dialect. Voice adds latency and interruptions on top, which is why I treat a voice channel as its own project (see <a href=\"/blog/ai-voice-agent-telesales-gemini-live-pilot/\">what a voice agent pilot taught me</a>).</p><p>AI also sits on top of a digital service, it does not replace it. If the underlying form, identity check or payment step is broken, a chat window in front of it only hides the problem. For the service side, read my notes on the <a href=\"/blog/uae-digital-government-strategy-2025-explained/\">UAE Digital Government Strategy 2025</a>.</p><h2 id=\"governance\">Governance you can show</h2><p>\"Strong governance\" has to become things an auditor or a director can open on a screen. I would refuse to launch without these:</p><ul><li>A register of every model use: purpose, owner role, data it reads, actions it can take.</li><li>A log per request: input, retrieved records, model and version, output, action, approver.</li><li>An evaluation set that runs before any change to a prompt, model or data source.</li><li>A switch that turns the model off and leaves the process working by hand.</li><li>A retention rule for those logs, because they contain personal data too.</li></ul><p>The switch is the item I would never cut. Models get deprecated, providers have outages and policies change. A process that only works with one model behind it is fragile by design.</p><p>This is general information, not legal advice: confirm the current rules with the UAE Artificial Intelligence Office and the authority that regulates your sector before you act on them.</p><h2 id=\"first-quarter\">What I would do first</h2><p>Do not start with a platform purchase. Start with one process that is frequent, boring and measurable, where a wrong suggestion can be caught by a person. Write down the current handling time and error rate from your own systems. Connect the two or three sources it needs, read only. Let the model draft and let people decide. After you have evidence from real cases, choose which actions it may run on its own, one at a time.</p><p>The strategy gives direction up to 2031. Your architecture decides whether you can follow it without rebuilding halfway. If you want a second pair of eyes on that first process, <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "What is the UAE artificial intelligence strategy 2031?",
+        "a": "It is the national AI strategy whose vision the UAE Government announced in October 2017, aiming for the UAE to be one of the world's AI leaders. OECD.AI lists eight objectives, including priority sectors, talent, government services, data infrastructure and governance (checked 2026-12-22)."
+      },
+      {
+        "q": "Which sectors did the strategy target at launch?",
+        "a": "The Ministry of Foreign Affairs announcement of October 2017 names transportation, healthcare, space exploration, smart consumption, water, technology, education and agriculture. Check which list and year a sponsor or tender refers to before you plan around it."
+      },
+      {
+        "q": "Does a private company need to do anything about it?",
+        "a": "Treat the strategy as direction, not as a compliance checklist. Your obligations come from the laws and sector rules that apply to you, so confirm them with the relevant authority. Preparing clean data, APIs and audit logs is useful either way."
+      },
+      {
+        "q": "Where should an enterprise start with AI under this direction?",
+        "a": "Start with one frequent and measurable process, connect its data sources read only, let the model draft and let a person decide. Add automated actions one at a time, with logs and a way to switch the model off."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح استراتيجية الإمارات للذكاء الاصطناعي 2031: ماذا يبني مهندس الحلول؟",
+    "seoTitle": "شرح استراتيجية الإمارات للذكاء الاصطناعي 2031",
+    "excerpt": "ثمانية أهداف بقراءة شخص مطلوب منه تسليم أنظمة تعمل: ماذا يطلب كل هدف من بياناتك وتكاملاتك وضوابطك قبل تشغيل أي نموذج.",
+    "metaDescription": "شرح استراتيجية الإمارات للذكاء الاصطناعي 2031: الأهداف الثمانية وأثرها على البيانات والتكامل والحوكمة.",
+    "category": "التحول الرقمي",
+    "thumbLabel": "استراتيجية 2031",
+    "tags": [
+      "الإمارات",
+      "الذكاء الاصطناعي",
+      "هندسة البيانات",
+      "الحوكمة"
+    ],
+    "lead": "شرح استراتيجية الإمارات للذكاء الاصطناعي 2031 باختصار: خطة وطنية أُعلنت في أكتوبر 2017 لتكون الإمارات من الدول الرائدة عالمياً في المجال. لها ثمانية أهداف تشمل القطاعات ذات الأولوية والمواهب والخدمات الحكومية والبنية التحتية للبيانات والحوكمة. ولفرق التنفيذ، البداية العملية هي البيانات والضوابط.",
+    "toc": [
+      {
+        "id": "what-it-is",
+        "label": "ما هي الاستراتيجية"
+      },
+      {
+        "id": "eight-objectives",
+        "label": "الأهداف الثمانية"
+      },
+      {
+        "id": "data-first",
+        "label": "لماذا أبدأ بالبيانات"
+      },
+      {
+        "id": "services",
+        "label": "الذكاء الاصطناعي في الخدمات"
+      },
+      {
+        "id": "governance",
+        "label": "حوكمة يمكن إثباتها"
+      },
+      {
+        "id": "first-quarter",
+        "label": "ما الذي أفعله أولاً"
+      }
+    ],
+    "body": "<p>وثيقة الاستراتيجية لا تشغّل نظاماً. هناك من عليه أن يحوّل عبارة مثل «تبنّي الذكاء الاصطناعي في الخدمات الحكومية» إلى جداول وAPI وqueue وشخص يملك صلاحية الموافقة. عملي يقع في هذه الترجمة تحديداً، وهكذا أقرأ الخطة.</p><h2 id=\"what-it-is\">ما هي الاستراتيجية</h2><p>يذكر <a href=\"https://oecd.ai/en/dashboards/policy-initiatives/uae-national-strategy-for-ai-8711\">مرصد السياسات OECD.AI</a> (تم التحقق في 2026-12-22) أن حكومة الإمارات أعلنت في أكتوبر 2017 رؤية الاستراتيجية الوطنية للذكاء الاصطناعي 2031، بهدف أن تكون الدولة من رواد العالم في هذا المجال.</p><p>ويضعها <a href=\"https://www.mofa.gov.ae/en/mediahub/news/2019/2017/10/17/17-10-2017-uae-artificial-intelligence\">إعلان وزارة الخارجية</a> (صفحة مؤرخة في 18 أكتوبر 2017، تم التحقق في 2026-12-22) ضمن أهداف مئوية الإمارات 2071. ويقول الإعلان إن الغاية هي تعزيز الأداء الحكومي وخلق بيئة مبتكرة عالية الإنتاجية عبر الاستثمار في الذكاء الاصطناعي، بالبناء على منظومة الحكومة الذكية القائمة. ويصف خمسة محاور مترابطة تشمل التطوير والبحث والإعداد والتطبيق التدريجي للذكاء الاصطناعي في الحكومة.</p><p>ويسمّي الإعلان نفسه القطاعات المستهدفة عند الإطلاق: النقل، والصحة، واستكشاف الفضاء، والاستهلاك الذكي، والمياه، والتكنولوجيا، والتعليم، والزراعة. فإذا قال لك راعي المشروع «نحن قطاع ذو أولوية»، فاسأله عن الوثيقة والسنة، واكتب الجواب في ميثاق المشروع.</p><h2 id=\"eight-objectives\">الأهداف الثمانية</h2><p>يعرض OECD.AI ثمانية أهداف. العمود الأول في الجدول صياغة مختصرة مني لكل هدف، والعمود الثاني قراءتي لما ينبغي أن يفعله فريق التنفيذ. هي رؤية مهندس وليست جزءاً من الاستراتيجية.</p><table><thead><tr><th>الهدف</th><th>ما أفعله تجاهه</th></tr></thead><tbody><tr><td>ترسيخ مكانة الدولة وجهةً للذكاء الاصطناعي</td><td>لا شيء يُبرمج هنا. سلّم أنظمة تعمل ويمكن شرحها.</td></tr><tr><td>رفع تنافسية القطاعات ذات الأولوية بتطبيق الذكاء الاصطناعي</td><td>اختر عملية واحدة لها خط أساس قابل للقياس.</td></tr><tr><td>تطوير منظومة خصبة للذكاء الاصطناعي</td><td>وفّر API نظيفة يتصل بها الشركاء والموردون دون وصول إلى قاعدة البيانات.</td></tr><tr><td>تبنّي الذكاء الاصطناعي في الخدمات الحكومية لتحسين الحياة</td><td>صمّم طبقة التنفيذ: صلاحيات وموافقات وسجل تدقيق.</td></tr><tr><td>استقطاب المواهب وتدريبها على وظائف المستقبل</td><td>اجمع مهندسيك بمن يديرون العملية اليوم.</td></tr><tr><td>جلب القدرات البحثية للعمل مع الصناعات المستهدفة</td><td>جهّز بيانات يمكن مشاركتها وفق قواعد واضحة.</td></tr><tr><td>توفير البيانات والبنية التحتية لتكون الدولة بيئة اختبار</td><td>احسم ملكية بياناتك وجودتها وصلاحيات الوصول إليها.</td></tr><tr><td>ضمان حوكمة قوية وتنظيم فعّال</td><td>سجّل كل قرار، وأبقِ طريقة لإيقاف النموذج.</td></tr></tbody></table><p>حين تقرأ القائمة بعين المهندس تلاحظ أن البنية التحتية للبيانات والحوكمة هدفان مستقلان، وليسا هامشاً تحت النموذج. وأنا أخصص لهما الميزانية على هذا الأساس.</p><h2 id=\"data-first\">لماذا أبدأ بالبيانات</h2><p>أغلب طلبات الذكاء الاصطناعي التي أتوقعها من أي مؤسسة تأتي بهذه الصيغة: «نريد مساعداً يجيب عن أسئلة حول عملائنا وطلباتنا ومعاملاتنا». نادراً ما تكون الصعوبة في استدعاء النموذج. الصعوبة أن العميل في نظام CRM، والطلب في نظام ERP، والمعاملة في نظام التذاكر، والثلاثة تختلف في تعريف العميل.</p><p>لذلك أريد قبل أي prompt خمس إجابات لكل كيان سيلمسه النموذج:</p><ul><li>ما النظام المرجعي، وأي دور وظيفي يملكه.</li><li>ما المعرّف الذي يربطه بالأنظمة الأخرى.</li><li>ما مدى الحداثة المطلوبة: ثوانٍ أم ساعات أم تحميل ليلي.</li><li>ما الحقول الشخصية أو الحساسة، ومن يحق له قراءتها.</li><li>ماذا يحدث للإجابة حين يكون السجل خاطئاً.</li></ul><p>بعدها تأتي التوصيلات: events أو change feeds تخرج من الأنظمة الأساسية، ومستهلكات idempotent حتى لا تُنشئ الرسالة المعادة سجلاً مكرراً، وdead letter queue يقرؤها شخص فعلاً. لا جديد في هذا كله. إنه عمل تكامل، وهو الذي يحدد إن كان المساعد سيقول الحقيقة. عرضت التسلسل الأوسع في صفحة <a href=\"/ar/digital-transformation/\">التحول الرقمي في الإمارات والسعودية</a>: البيانات والتكامل والعمليات قبل الذكاء الاصطناعي.</p><p>والفرق العاملة في البلدين يناسبها نموذج بيانات واحد مع قواعد كل دولة على الأطراف. متطلبات مكان حفظ البيانات والوصول إليها تُراجع لكل دولة على حدة، والتصميم الذي لا يستطيع فصل التخزين أو المعالجة حسب الدولة يكلّف كثيراً عند تعديله لاحقاً.</p><h2 id=\"services\">الذكاء الاصطناعي في الخدمات: طبقة التنفيذ</h2><p>الهدف الرابع، أي الذكاء الاصطناعي في الخدمات الحكومية، هو ما أصممه بأكبر قدر من الحذر، في القطاعين العام والخاص. النموذج الذي يجيب عن سؤال قد يخطئ فيسبب إحراجاً. أما النموذج الذي يعدّل سجلاً فقد يخطئ فيسبب خسارة.</p><p>قاعدتي بسيطة: النموذج يتولى اللغة، والكود يتولى المال والحالة والصلاحيات. للنموذج أن يقترح «أعد جدولة هذا الموعد» أو «أصدر إشعار دائن»، لكن خدمة محددة المدخلات تتحقق من الطلب ومن هوية صاحبه، ثم تنفذه أو تضعه في queue بانتظار شخص. وترتبط الموافقة بالإجراء نفسه ومعاملاته، لا بالمحادثة. شرحت هذا النمط في <a href=\"/ar/blog/ai-agent-guardrails-approvals/\">مقال الموافقة على الإجراء لا على المحادثة</a>.</p><p>والعربية والإنجليزية تحتاجان العناية نفسها. اختبر كلتيهما بعبارات حقيقية من مستخدمي الخدمة، بما فيها الجمل المختلطة واللهجة المحلية. والصوت يضيف زمن الاستجابة والمقاطعة، ولهذا أعامل القناة الصوتية مشروعاً مستقلاً (راجع <a href=\"/ar/blog/ai-voice-agent-telesales-gemini-live-pilot/\">ما علّمني إياه مشروع تجريبي لوكيل صوتي</a>).</p><p>ثم إن الذكاء الاصطناعي يقوم فوق الخدمة الرقمية ولا يحل محلها. إذا كان النموذج الإلكتروني أو التحقق من الهوية أو خطوة الدفع معطلة، فنافذة المحادثة أمامها تخفي المشكلة فقط. ولجانب الخدمات، اقرأ ملاحظاتي عن <a href=\"/ar/blog/uae-digital-government-strategy-2025-explained/\">استراتيجية الحكومة الرقمية في الإمارات 2025</a>.</p><h2 id=\"governance\">حوكمة يمكن إثباتها</h2><p>عبارة «حوكمة قوية» يجب أن تصبح أشياء يفتحها المدقق أو المدير على الشاشة. ولا أقبل الإطلاق دونها:</p><ul><li>سجل بكل استخدام للنموذج: الغرض، والدور المالك، والبيانات التي يقرؤها، والإجراءات المتاحة له.</li><li>سجل لكل طلب: المدخل، والسجلات المسترجعة، والنموذج وإصداره، والمخرج، والإجراء، ومن وافق.</li><li>مجموعة تقييم تعمل قبل أي تغيير في prompt أو نموذج أو مصدر بيانات.</li><li>مفتاح يوقف النموذج ويُبقي العملية تعمل يدوياً.</li><li>قاعدة للاحتفاظ بهذه السجلات، لأنها تحتوي بيانات شخصية أيضاً.</li></ul><p>المفتاح هو البند الذي لا أحذفه أبداً. النماذج تُسحب من الخدمة، والمزوّدون تتعطل خدماتهم، والسياسات تتغير. والعملية التي لا تعمل إلا بنموذج واحد خلفها هشة من تصميمها.</p><p>هذه معلومات عامة وليست استشارة قانونية: تأكد من القواعد الحالية لدى مكتب الذكاء الاصطناعي في الإمارات والجهة المنظمة لقطاعك قبل أن تبني عليها قراراً.</p><h2 id=\"first-quarter\">ما الذي أفعله أولاً</h2><p>لا تبدأ بشراء منصة. ابدأ بعملية واحدة متكررة ورتيبة وقابلة للقياس، يستطيع فيها شخص أن يلتقط الاقتراح الخاطئ. دوّن زمن المعالجة ونسبة الخطأ الحاليين من أنظمتك. اربط المصدرين أو الثلاثة التي تحتاجها بصلاحية قراءة فقط. دع النموذج يكتب المسودة ودع الناس يقررون. وبعد أن تجمع أدلة من حالات حقيقية، اختر الإجراءات التي ينفذها وحده، واحداً تلو الآخر.</p><p>الاستراتيجية ترسم الاتجاه حتى 2031، وبنيتك التقنية تحدد إن كنت ستتبعه دون إعادة بناء في منتصف الطريق. إذا أردت رأياً ثانياً في تلك العملية الأولى، <a href=\"/ar/contact/\">تواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "ما هي استراتيجية الإمارات للذكاء الاصطناعي 2031؟",
+        "a": "هي الاستراتيجية الوطنية التي أعلنت حكومة الإمارات رؤيتها في أكتوبر 2017، بهدف أن تكون الدولة من رواد العالم في المجال. ويعرض OECD.AI ثمانية أهداف لها تشمل القطاعات ذات الأولوية والمواهب والخدمات الحكومية والبيانات والحوكمة (تم التحقق في 2026-12-22)."
+      },
+      {
+        "q": "ما القطاعات التي استهدفتها الاستراتيجية عند إطلاقها؟",
+        "a": "يسمّي إعلان وزارة الخارجية في أكتوبر 2017 النقل والصحة واستكشاف الفضاء والاستهلاك الذكي والمياه والتكنولوجيا والتعليم والزراعة. تحقق من القائمة والسنة التي يقصدها راعي المشروع أو كراسة الشروط قبل التخطيط عليها."
+      },
+      {
+        "q": "هل على الشركات الخاصة أن تفعل شيئاً تجاهها؟",
+        "a": "تعامل مع الاستراتيجية على أنها اتجاه لا قائمة امتثال. التزاماتك تأتي من القوانين وقواعد القطاع المنطبقة عليك، فتأكد منها لدى الجهة المختصة. وتجهيز البيانات وAPI وسجلات التدقيق مفيد في كل الأحوال."
+      },
+      {
+        "q": "من أين تبدأ المؤسسة بتطبيق الذكاء الاصطناعي؟",
+        "a": "من عملية متكررة وقابلة للقياس: اربط مصادر بياناتها بصلاحية قراءة، ودع النموذج يقترح والإنسان يقرر. ثم أضف الإجراءات الآلية واحداً تلو الآخر مع السجلات وطريقة لإيقاف النموذج."
+      }
+    ]
+  },
+  "image": "/blog/uae-artificial-intelligence-strategy-2031-explained.webp"
+}
