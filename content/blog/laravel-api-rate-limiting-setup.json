@@ -1,0 +1,195 @@
+{
+  "slug": "laravel-api-rate-limiting-setup",
+  "status": "published",
+  "date": "2026-12-22",
+  "readMinutes": 5,
+  "tone": "tone-blue",
+  "filterTags": [
+    "architecture",
+    "laravel",
+    "integration",
+    "saas"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "laravel api rate limiting",
+    "ar": "تحديد معدل الطلبات في Laravel API"
+  },
+  "sources": [
+    {
+      "title": "Laravel 13 docs: Routing, rate limiting (checked 2026-12-22)",
+      "url": "https://laravel.com/docs/13.x/routing"
+    },
+    {
+      "title": "Laravel 13 docs: Rate Limiting (checked 2026-12-22)",
+      "url": "https://laravel.com/php/docs/13.x/rate-limiting.md"
+    },
+    {
+      "title": "Laravel 13 docs: Queues, job middleware (checked 2026-12-22)",
+      "url": "https://laravel.com/docs/13.x/queues"
+    },
+    {
+      "title": "Laravel 13 docs: Configuring trusted proxies (checked 2026-12-22)",
+      "url": "https://laravel.com/docs/13.x/requests#configuring-trusted-proxies"
+    },
+    {
+      "title": "laravel/framework 13.x: ThrottleRequests.php (checked 2026-12-22)",
+      "url": "https://raw.githubusercontent.com/laravel/framework/13.x/src/Illuminate/Routing/Middleware/ThrottleRequests.php"
+    },
+    {
+      "title": "laravel/framework 13.x: RateLimiter.php (checked 2026-12-22)",
+      "url": "https://raw.githubusercontent.com/laravel/framework/13.x/src/Illuminate/Cache/RateLimiter.php"
+    },
+    {
+      "title": "laravel/framework 13.x: Middleware configuration, throttleApi (checked 2026-12-22)",
+      "url": "https://raw.githubusercontent.com/laravel/framework/13.x/src/Illuminate/Foundation/Configuration/Middleware.php"
+    },
+    {
+      "title": "RFC 6585, section 4: 429 Too Many Requests (checked 2026-12-22)",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585#section-4"
+    }
+  ],
+  "basedOn": [
+    "Laravel API, multi-tenant SaaS and integration work (generic: queues, webhooks, third-party API limits)",
+    "Reading of the Laravel 13.x throttle middleware and RateLimiter source"
+  ],
+  "en": {
+    "title": "Laravel API rate limiting: the setup I'd actually ship",
+    "seoTitle": "Laravel API rate limiting: the setup I'd ship",
+    "excerpt": "throttle:60,1 is a start, not a design. How I'd key, store and test limits in a Laravel API, and where the defaults surprise people.",
+    "metaDescription": "Laravel API rate limiting done properly: named limiters, tenant and user keys, Redis counters, clear 429s, and the traps in the defaults.",
+    "category": "Architecture",
+    "thumbLabel": "Rate limits",
+    "tags": [
+      "Laravel",
+      "API design",
+      "Rate limiting",
+      "Redis",
+      "Multi-tenant SaaS"
+    ],
+    "lead": "For Laravel API rate limiting, I define named limiters with RateLimiter::for, key them by tenant and user (IP only for guests), attach them with the throttle middleware and keep counters in Redis. Laravel answers with 429 and Retry-After. The window is fixed, so plan for bursts.",
+    "toc": [
+      {
+        "id": "defaults",
+        "label": "Check what is on by default"
+      },
+      {
+        "id": "keys",
+        "label": "The key is the design"
+      },
+      {
+        "id": "algorithm",
+        "label": "What the limiter really does"
+      },
+      {
+        "id": "storage",
+        "label": "Counters and proxies"
+      },
+      {
+        "id": "responses",
+        "label": "A 429 a client can act on"
+      },
+      {
+        "id": "outbound",
+        "label": "Outbound limits belong in the queue"
+      },
+      {
+        "id": "cut",
+        "label": "What I would not do"
+      }
+    ],
+    "body": "<p>One line of middleware gives you a rate limit. It does not give you a rate limiting design. The difference shows up when one integration partner runs a bulk sync, and every other user behind the same key, server or IP starts to feel it.</p><p>A limit is a business decision written in code: who shares a budget, how big it is, and what the caller does when it runs out. I settle those three before I pick a number.</p><h2 id=\"defaults\">Check what is on by default</h2><p>Do not assume your API is throttled. In the Laravel 13.x <a href=\"https://raw.githubusercontent.com/laravel/framework/13.x/src/Illuminate/Foundation/Configuration/Middleware.php\">middleware configuration source</a> (checked 2026-12-22), the <code>api</code> group gets <code>throttle:api</code> only after <code>throttleApi()</code> is called in <code>bootstrap/app.php</code>. You then define the <code>api</code> limiter yourself, in a service provider.</p><p>The second surprise is the inline form, <code>throttle:60,1</code>. The <a href=\"https://raw.githubusercontent.com/laravel/framework/13.x/src/Illuminate/Routing/Middleware/ThrottleRequests.php\">ThrottleRequests source</a> builds its key for a signed-in user from the user identifier alone, with no route in it. Put <code>throttle:60,1</code> on a search route and on an export route and the two draw from one counter. That is rarely what the author meant. I use named limiters everywhere, so sharing a budget is a choice I can read in one file.</p><h2 id=\"keys\">The key is the design</h2><p>In a multi-tenant system, a per-user limit alone is not enough. A tenant with 200 users gets 200 budgets. A per-tenant limit alone is also wrong, because one script can starve every colleague. I want both. The <a href=\"https://laravel.com/docs/13.x/routing\">routing documentation</a> lets a limiter return an array of limits:</p><pre><code>RateLimiter::for('api', function (Request $request) {\n    $user = $request-&gt;user();\n\n    if (! $user) {\n        return Limit::perMinute(30)-&gt;by('ip:'.$request-&gt;ip());\n    }\n\n    return [\n        Limit::perMinute(1200)-&gt;by('tenant:'.$user-&gt;tenant_id),\n        Limit::perMinute(120)-&gt;by('user:'.$user-&gt;id),\n    ];\n});</code></pre><p>The numbers are placeholders. Take yours from real traffic and from what your database can absorb. The prefixes matter: the same docs ask for unique <code>by</code> values when limits are segmented on the same thing, and without <code>tenant:</code> and <code>user:</code>, tenant 7 and user 7 would collide.</p><p>Also check that the limiter sees the user you think it sees. If a route accepts a token optionally and the right guard has not resolved it, <code>$request-&gt;user()</code> is null and your paying integration lands in the guest bucket. One test catches this. How the tenant gets onto the request in the first place is its own subject, covered in my <a href=\"/blog/laravel-multi-tenancy-tutorial/\">multi-tenancy tutorial</a>.</p><p>Then split by cost. A cached lookup and a PDF export should not share a number. I would keep a general <code>api</code> limiter and add small named ones for the expensive routes: exports, reports, login, anything that sends an SMS or calls a paid service.</p><h2 id=\"algorithm\">What the limiter really does</h2><p>Laravel's counter is a fixed window. The <a href=\"https://raw.githubusercontent.com/laravel/framework/13.x/src/Illuminate/Cache/RateLimiter.php\">RateLimiter source</a> writes a timer on the first hit, and later hits do not extend it. So with 60 per minute, a client can send one request, wait, send 59 near the end of the window and 60 more right after it resets. That is close to double the rate for a moment. If your downstream cannot take that, add a second, shorter limit such as <code>Limit::perSecond()</code>.</p><p>The middleware also checks all limits first and increments them afterwards, as two separate passes in the <a href=\"https://raw.githubusercontent.com/laravel/framework/13.x/src/Illuminate/Routing/Middleware/ThrottleRequests.php\">same source</a>. Two things follow. A rejected request does not consume budget, so a client that keeps hammering does not push its own reset further away. And concurrent requests can pass the check before any of them is counted, so treat the middleware as protection, not as an exact quota.</p><p>Where the cap must be hard (OTP sends, a paid lookup, a sold quota), I do not rely on check-then-count. The <a href=\"https://laravel.com/php/docs/13.x/rate-limiting.md\">rate limiting docs</a> suggest testing the value returned by <code>increment</code>, which is atomic on the Redis, Memcached and database stores:</p><pre><code>if (RateLimiter::increment('otp:'.$user-&gt;id) &gt; 3) {\n    abort(429, 'Too many codes requested.');\n}</code></pre><h2 id=\"storage\">Counters and proxies</h2><p>The limiter uses your default cache store unless you set a <code>limiter</code> key in <code>config/cache.php</code>, per the <a href=\"https://laravel.com/php/docs/13.x/rate-limiting.md\">docs</a>. With a store local to each server, such as <code>file</code>, two servers mean two sets of counters and roughly twice the limit. I point the limiter at a shared Redis. If Redis is your cache, <code>$middleware-&gt;throttleWithRedis()</code> switches to the Redis version of the middleware, as the <a href=\"https://laravel.com/docs/13.x/routing\">routing docs</a> describe.</p><p>Guest limits keyed by IP have another trap. Behind a load balancer, every visitor can appear to come from the balancer's address, and all guests share one bucket. Configure <a href=\"https://laravel.com/docs/13.x/requests#configuring-trusted-proxies\">trusted proxies</a> before you trust <code>$request-&gt;ip()</code>. Trust the proxies you know. A wildcard is only sensible when the application cannot be reached around the balancer.</p><h2 id=\"responses\">A 429 a client can act on</h2><p><a href=\"https://www.rfc-editor.org/rfc/rfc6585#section-4\">RFC 6585</a> defines 429 and allows a <code>Retry-After</code> header. Laravel's middleware sends it, along with <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code> on a blocked request. If you customise the body, pass the headers through:</p><pre><code>return Limit::perMinute(120)\n    -&gt;by('user:'.$user-&gt;id)\n    -&gt;response(fn (Request $request, array $headers) =&gt; response()-&gt;json([\n        'code' =&gt; 'rate_limited',\n        'message' =&gt; 'Too many requests. Wait for Retry-After seconds.',\n    ], 429, $headers));</code></pre><p>Forget <code>$headers</code> and a well-behaved client has nothing to wait on, so it retries at once. Write the limits into the API documentation too. A partner should not discover them in production.</p><p>Laravel also has <code>after()</code>, which counts a request only if the response matches, for example only 404s to slow down ID guessing. It is useful, and narrow.</p><p>Test it like any other rule: send requests up to the limit, assert that the next one returns 429 with <code>Retry-After</code>, then assert that a second tenant is still served. The last assertion is the one I care about.</p><h2 id=\"outbound\">Outbound limits belong in the queue</h2><p>The API you call has limits as well. I would not make a user's HTTP request wait on a carrier, an ERP or a messaging provider. Dispatch a job and throttle it with the <code>RateLimited</code> job middleware from the <a href=\"https://laravel.com/docs/13.x/queues\">queue docs</a>:</p><pre><code>public function middleware(): array\n{\n    return [new RateLimited('carrier-api')];\n}\n\npublic function retryUntil(): DateTime\n{\n    return now()-&gt;addMinutes(30);\n}</code></pre><p>The detail that bites: a released job still counts as an attempt. With a low <code>tries</code> value, a job can fail without ever calling the provider. A time window with <code>retryUntil</code> says what you mean. For a provider that is throwing errors, <code>ThrottlesExceptions</code> pauses the retries. The rest of that design, idempotency included, is in my piece on <a href=\"/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">queues and idempotent webhooks</a>.</p><h2 id=\"cut\">What I would not do</h2><ul><li>Put the same user-style limit on incoming webhooks. A payment provider's burst is legitimate. <a href=\"/blog/webhook-security-hmac-signature-first-check/\">Verify the signature</a>, store, queue, answer quickly.</li><li>Treat rate limiting as DDoS protection. By the time PHP returns a 429, the request has already reached your application. Volume attacks belong at the edge.</li><li>Build a custom sliding window on day one. Start with named limiters and a shorter burst limit. Write your own only when a measured problem demands it.</li></ul><p>If you want a second pair of eyes on your API's limits and tenancy boundaries, see my <a href=\"/services/\">services</a>.</p>",
+    "faq": [
+      {
+        "q": "Is Laravel API rate limiting enabled by default?",
+        "a": "Do not assume so. In Laravel 13.x the api middleware group includes throttle:api only after throttleApi() is called in bootstrap/app.php, and you define the api limiter with RateLimiter::for."
+      },
+      {
+        "q": "Should I limit by IP address or by user?",
+        "a": "Limit signed-in callers by user, and by tenant in a multi-tenant product. Use IP only for guests, and configure trusted proxies first, or visitors behind a load balancer may share one bucket."
+      },
+      {
+        "q": "Do I need Redis for rate limiting in Laravel?",
+        "a": "Not strictly. The limiter runs on your cache store. With more than one application server you need a shared store, and Redis is my choice. throttleWithRedis() switches the middleware to its Redis implementation."
+      },
+      {
+        "q": "Does Laravel use a sliding window?",
+        "a": "The default cache-based limiter is a fixed window: a timer starts on the first hit and is not extended. Add a shorter second limit if bursts at the window edge would hurt."
+      },
+      {
+        "q": "How do I rate limit queued jobs that call a third-party API?",
+        "a": "Attach the RateLimited job middleware with a named limiter. Released jobs still count as attempts, so define retryUntil or raise the number of tries."
+      }
+    ]
+  },
+  "ar": {
+    "title": "تحديد معدل الطلبات في Laravel API: الإعداد الذي أعتمده",
+    "seoTitle": "تحديد معدل الطلبات في Laravel API: إعداد عملي",
+    "excerpt": "سطر throttle:60,1 بداية وليس تصميماً. كيف أختار المفاتيح وأخزن العدادات وأختبر الحدود، وأين تفاجئك الإعدادات الافتراضية.",
+    "metaDescription": "تحديد معدل الطلبات في Laravel API: named limiters ومفاتيح لكل tenant ومستخدم وعدادات في Redis وردود 429 واضحة وفخاخ الإعدادات.",
+    "category": "هندسة البرمجيات",
+    "thumbLabel": "حدود الطلبات",
+    "tags": [
+      "Laravel",
+      "تصميم API",
+      "Rate limiting",
+      "Redis",
+      "Multi-tenant SaaS"
+    ],
+    "lead": "تحديد معدل الطلبات في Laravel API عندي: named limiters عبر RateLimiter::for، ومفتاح لكل tenant ومستخدم (وIP للزوار فقط)، وربطها بـ throttle middleware، وعدادات في Redis. يرد Laravel بـ 429 مع Retry-After. النافذة ثابتة، فاحسب حساب الدفعات المفاجئة.",
+    "toc": [
+      {
+        "id": "defaults",
+        "label": "تأكد مما هو مفعّل"
+      },
+      {
+        "id": "keys",
+        "label": "المفتاح هو التصميم"
+      },
+      {
+        "id": "algorithm",
+        "label": "ما يفعله الـ limiter فعلاً"
+      },
+      {
+        "id": "storage",
+        "label": "العدادات والـ proxies"
+      },
+      {
+        "id": "responses",
+        "label": "رد 429 يفهمه العميل"
+      },
+      {
+        "id": "outbound",
+        "label": "الحدود الصادرة مكانها الـ queue"
+      },
+      {
+        "id": "cut",
+        "label": "ما لا أفعله"
+      }
+    ],
+    "body": "<p>سطر middleware واحد يمنحك حداً للطلبات، لكنه لا يمنحك تصميماً. يظهر الفرق حين يشغّل شريك تكامل مزامنة ضخمة، فيتأثر كل من يشاركه المفتاح أو الخادم أو عنوان IP.</p><p>الحد قرار عمل مكتوب في الكود: من يتقاسم الرصيد، وكم حجمه، وماذا يفعل المتصل حين ينفد. أحسم هذه الثلاثة قبل أن أختار أي رقم.</p><h2 id=\"defaults\">تأكد مما هو مفعّل</h2><p>لا تفترض أن الـ API لديك محمي. في <a href=\"https://raw.githubusercontent.com/laravel/framework/13.x/src/Illuminate/Foundation/Configuration/Middleware.php\">كود إعداد الـ middleware</a> في Laravel 13.x (اطلعت عليه في 2026-12-22)، لا تحصل مجموعة <code>api</code> على <code>throttle:api</code> إلا بعد استدعاء <code>throttleApi()</code> في <code>bootstrap/app.php</code>. بعدها تعرّف أنت الـ limiter باسم <code>api</code> داخل service provider.</p><p>المفاجأة الثانية هي الصيغة المباشرة <code>throttle:60,1</code>. في <a href=\"https://raw.githubusercontent.com/laravel/framework/13.x/src/Illuminate/Routing/Middleware/ThrottleRequests.php\">كود ThrottleRequests</a> يُبنى مفتاح المستخدم المسجل من معرّفه فقط، دون أي ذكر للـ route. ضع <code>throttle:60,1</code> على مسار البحث ومسار التصدير وستجدهما يسحبان من عداد واحد. ونادراً ما يكون هذا مقصود الكاتب. لذلك أستخدم named limiters في كل مكان، ليصبح تقاسم الرصيد قراراً أقرؤه في ملف واحد.</p><h2 id=\"keys\">المفتاح هو التصميم</h2><p>في نظام multi-tenant لا يكفي حد لكل مستخدم، فالمنشأة التي لديها 200 مستخدم تحصل على 200 رصيد. ولا يكفي حد للمنشأة وحدها، لأن script واحداً يستطيع حرمان جميع الزملاء. أريد الاثنين معاً، و<a href=\"https://laravel.com/docs/13.x/routing\">توثيق الـ routing</a> يسمح للـ limiter بإرجاع مصفوفة من الحدود:</p><pre><code>RateLimiter::for('api', function (Request $request) {\n    $user = $request-&gt;user();\n\n    if (! $user) {\n        return Limit::perMinute(30)-&gt;by('ip:'.$request-&gt;ip());\n    }\n\n    return [\n        Limit::perMinute(1200)-&gt;by('tenant:'.$user-&gt;tenant_id),\n        Limit::perMinute(120)-&gt;by('user:'.$user-&gt;id),\n    ];\n});</code></pre><p>الأرقام هنا للتوضيح. خذ أرقامك من حركة الطلبات الفعلية ومما تتحمله قاعدة بياناتك. البادئات مهمة: التوثيق نفسه يطلب قيم <code>by</code> فريدة عند تعدد الحدود، ومن دون <code>tenant:</code> و<code>user:</code> يتصادم الـ tenant رقم 7 مع المستخدم رقم 7.</p><p>تأكد أيضاً أن الـ limiter يرى المستخدم الذي تظنه. إذا كان المسار يقبل token اختيارياً ولم يتعرف عليه الـ guard المناسب، فستكون <code>$request-&gt;user()</code> فارغة، وسيقع تكاملك المدفوع في رصيد الزوار. اختبار واحد يكشف ذلك. أما كيفية ربط الـ tenant بالطلب أصلاً فشرحتها في <a href=\"/ar/blog/laravel-multi-tenancy-tutorial/\">مقال الـ multi-tenancy</a>.</p><p>ثم افصل حسب التكلفة. لا يصح أن يتشارك استعلام مخزن مؤقتاً وتصدير PDF الرقم نفسه. أُبقي limiter عاماً باسم <code>api</code>، وأضيف حدوداً صغيرة مسماة للمسارات المكلفة: التصدير، والتقارير، وتسجيل الدخول، وكل ما يرسل SMS أو يستدعي خدمة مدفوعة.</p><h2 id=\"algorithm\">ما يفعله الـ limiter فعلاً</h2><p>عداد Laravel يعمل بنافذة ثابتة (fixed window). <a href=\"https://raw.githubusercontent.com/laravel/framework/13.x/src/Illuminate/Cache/RateLimiter.php\">كود RateLimiter</a> يكتب مؤقتاً مع أول طلب، ولا تمدده الطلبات التالية. فمع حد 60 في الدقيقة يستطيع العميل إرسال طلب واحد، ثم ينتظر ويرسل 59 قرب نهاية النافذة، ثم 60 أخرى فور إعادة الضبط. أي ما يقارب ضعف المعدل للحظة. إذا كانت الأنظمة خلف الـ API لا تتحمل ذلك فأضف حداً ثانياً أقصر مثل <code>Limit::perSecond()</code>.</p><p>كما أن الـ middleware يفحص كل الحدود أولاً ثم يزيد العدادات بعدها، في خطوتين منفصلتين في <a href=\"https://raw.githubusercontent.com/laravel/framework/13.x/src/Illuminate/Routing/Middleware/ThrottleRequests.php\">الكود نفسه</a>. ينتج عن ذلك أمران. الطلب المرفوض لا يستهلك رصيداً، فالعميل الذي يواصل المحاولة لا يؤخر موعد إعادة الضبط. والطلبات المتزامنة قد تجتاز الفحص قبل احتساب أي منها، فاعتبر الـ middleware حماية لا حصة دقيقة.</p><p>حين يجب أن يكون السقف صارماً (إرسال OTP، أو استعلام مدفوع، أو حصة مباعة) لا أعتمد على الفحص ثم العد. <a href=\"https://laravel.com/php/docs/13.x/rate-limiting.md\">توثيق Rate Limiting</a> يقترح فحص القيمة التي تعيدها <code>increment</code>، وهي عملية atomic مع Redis وMemcached وقاعدة البيانات:</p><pre><code>if (RateLimiter::increment('otp:'.$user-&gt;id) &gt; 3) {\n    abort(429, 'Too many codes requested.');\n}</code></pre><h2 id=\"storage\">العدادات والـ proxies</h2><p>يستخدم الـ limiter مخزن الـ cache الافتراضي ما لم تضبط مفتاح <code>limiter</code> في <code>config/cache.php</code>، وفق <a href=\"https://laravel.com/php/docs/13.x/rate-limiting.md\">التوثيق</a>. مع مخزن محلي لكل خادم مثل <code>file</code>، يعني وجود خادمين مجموعتين من العدادات ونحو ضعف الحد. لذلك أوجّه الـ limiter إلى Redis مشترك. وإذا كان Redis هو الـ cache لديك، فإن <code>$middleware-&gt;throttleWithRedis()</code> ينقلك إلى نسخة Redis من الـ middleware كما يصف <a href=\"https://laravel.com/docs/13.x/routing\">توثيق الـ routing</a>.</p><p>وللحدود المبنية على IP فخ آخر. خلف load balancer قد يظهر كل الزوار بعنوان الموازن، فيتقاسمون رصيداً واحداً. اضبط <a href=\"https://laravel.com/docs/13.x/requests#configuring-trusted-proxies\">trusted proxies</a> قبل أن تثق في <code>$request-&gt;ip()</code>. ثق بالـ proxies التي تعرفها، ولا تستخدم الرمز العام <code>*</code> إلا إذا تعذر الوصول إلى التطبيق من خارج الموازن.</p><h2 id=\"responses\">رد 429 يفهمه العميل</h2><p>يعرّف <a href=\"https://www.rfc-editor.org/rfc/rfc6585#section-4\">RFC 6585</a> الرمز 429 ويسمح بإرفاق <code>Retry-After</code>. ويرسله Laravel مع <code>X-RateLimit-Limit</code> و<code>X-RateLimit-Remaining</code> و<code>X-RateLimit-Reset</code> عند حجب الطلب. إذا خصصت محتوى الرد فمرر الـ headers معه:</p><pre><code>return Limit::perMinute(120)\n    -&gt;by('user:'.$user-&gt;id)\n    -&gt;response(fn (Request $request, array $headers) =&gt; response()-&gt;json([\n        'code' =&gt; 'rate_limited',\n        'message' =&gt; 'Too many requests. Wait for Retry-After seconds.',\n    ], 429, $headers));</code></pre><p>إذا نسيت <code>$headers</code> فلن يجد العميل الملتزم ما يدله على مدة الانتظار، فيعيد المحاولة فوراً. واكتب الحدود في توثيق الـ API أيضاً، فلا ينبغي أن يكتشفها الشريك في بيئة الإنتاج.</p><p>يوفر Laravel كذلك <code>after()</code> لاحتساب الطلب فقط إذا طابق الرد شرطاً، مثل ردود 404 وحدها لإبطاء تخمين المعرّفات. أداة مفيدة، ونطاقها ضيق.</p><p>اختبر الحد كأي قاعدة عمل: أرسل طلبات حتى السقف، وتأكد أن التالي يعيد 429 مع <code>Retry-After</code>، ثم تأكد أن tenant آخر ما زال يُخدم. الفحص الأخير هو ما يهمني.</p><h2 id=\"outbound\">الحدود الصادرة مكانها الـ queue</h2><p>الـ API الذي تستدعيه له حدوده أيضاً. لا أجعل طلب المستخدم ينتظر شركة شحن أو ERP أو مزود رسائل. أرسل job وقيّده بـ <code>RateLimited</code> من <a href=\"https://laravel.com/docs/13.x/queues\">توثيق الـ queues</a>:</p><pre><code>public function middleware(): array\n{\n    return [new RateLimited('carrier-api')];\n}\n\npublic function retryUntil(): DateTime\n{\n    return now()-&gt;addMinutes(30);\n}</code></pre><p>التفصيل المؤذي: الـ job المعاد إلى الطابور يُحتسب محاولة. مع قيمة <code>tries</code> منخفضة قد يفشل دون أن يستدعي المزود ولو مرة. تحديد مهلة زمنية بـ <code>retryUntil</code> يعبر عن قصدك. وإذا كان المزود يرمي أخطاء فإن <code>ThrottlesExceptions</code> يوقف المحاولات مؤقتاً. بقية التصميم، ومنها idempotency، في مقال <a href=\"/ar/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">الـ queues والـ webhooks</a>.</p><h2 id=\"cut\">ما لا أفعله</h2><ul><li>لا أضع على الـ webhooks الواردة حد المستخدمين نفسه. دفعة الطلبات من مزود الدفع مشروعة. <a href=\"/ar/blog/webhook-security-hmac-signature-first-check/\">تحقق من التوقيع</a>، ثم خزّن، ثم أرسل إلى الـ queue، ورد بسرعة.</li><li>لا أعتبر تحديد المعدل حماية من DDoS. حين يرد PHP بـ 429 يكون الطلب قد وصل إلى تطبيقك فعلاً. هجمات الحجم مكان صدها عند الحافة (edge).</li><li>لا أبني sliding window مخصصة من اليوم الأول. أبدأ بـ named limiters وحد قصير للدفعات، ولا أكتب حلاً خاصاً إلا حين تفرضه مشكلة مقيسة.</li></ul><p>إذا أردت مراجعة لحدود الـ API وحدود العزل بين المنشآت لديك، فاطلع على <a href=\"/ar/services/\">الخدمات</a>.</p>",
+    "faq": [
+      {
+        "q": "هل تحديد معدل الطلبات مفعّل افتراضياً في Laravel API؟",
+        "a": "لا تفترض ذلك. في Laravel 13.x تتضمن مجموعة api الـ middleware المسمى throttle:api فقط بعد استدعاء throttleApi() في bootstrap/app.php، ثم تعرّف الـ limiter بواسطة RateLimiter::for."
+      },
+      {
+        "q": "هل أحدد المعدل حسب IP أم حسب المستخدم؟",
+        "a": "للمسجلين حسب المستخدم، وحسب الـ tenant أيضاً في منتج multi-tenant. واستخدم IP للزوار فقط بعد ضبط trusted proxies، وإلا فقد يتقاسم الزوار خلف load balancer رصيداً واحداً."
+      },
+      {
+        "q": "هل أحتاج Redis لتحديد المعدل في Laravel؟",
+        "a": "ليس بالضرورة، فالـ limiter يعمل على مخزن الـ cache. لكن مع أكثر من خادم تحتاج مخزناً مشتركاً، وRedis هو اختياري. ويحول throttleWithRedis() الـ middleware إلى تنفيذ Redis."
+      },
+      {
+        "q": "هل يستخدم Laravel نافذة منزلقة (sliding window)؟",
+        "a": "الـ limiter الافتراضي المبني على الـ cache يعمل بنافذة ثابتة: يبدأ المؤقت مع أول طلب ولا يتمدد. أضف حداً ثانياً أقصر إذا كانت الدفعات عند حافة النافذة تضرك."
+      },
+      {
+        "q": "كيف أحدد معدل الـ jobs التي تستدعي API خارجياً؟",
+        "a": "اربط الـ job بـ RateLimited middleware مع limiter مسمى. الإعادة إلى الطابور تُحتسب محاولة، فعرّف retryUntil أو ارفع عدد المحاولات."
+      }
+    ]
+  },
+  "image": "/blog/laravel-api-rate-limiting-setup.webp"
+}
