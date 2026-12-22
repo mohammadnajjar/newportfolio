@@ -10,7 +10,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { BlogPostFull, TOCEntry } from './blog-posts'
-import { lastChanged, latestDate } from './git-dates'
+import { lastChanged, latestDate, sharedLayoutDate } from './git-dates'
 
 export interface ContentPostLocale {
   title: string
@@ -114,7 +114,7 @@ export function getContentPosts(locale: string): ContentPost[] {
       sources: file.sources,
       isoDate: file.date,
       // Last refresh: the file's own `updated`, or the last git commit that changed the post file if later.
-      isoUpdated: latestDate(file.updated || file.date, lastChanged(`content/blog/${file.slug}.json`)) ?? file.date,
+      isoUpdated: latestDate(file.updated || file.date, lastChanged(`content/blog/${file.slug}.json`), sharedLayoutDate()) ?? file.date,
       bodyLang: isAr && !l.bodyIsEnglish ? 'ar' : 'en',
     }
   })

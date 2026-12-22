@@ -54,6 +54,18 @@ export function firstMention(text: string, ...files: string[]): string | undefin
 /** The locale messages file and shared data every page reads its copy from. */
 export const MESSAGE_FILES = ['data/messages/en.json', 'data/messages/ar.json']
 
+/**
+ * Layout components whose text and links render on every page (header nav, footer link block and
+ * the "aligned with" footer links). A change to them changes the visible content of every page, so
+ * their last commit counts toward each page's dateModified. Styling, tracking and widgets do not.
+ */
+export const SHARED_LAYOUT_FILES = ['modules/common/SiteFooter.tsx', 'modules/common/AlignedWith.tsx', 'modules/common/SiteNav.tsx']
+
+/** Date of the last commit that changed the shared layout text and links. */
+export function sharedLayoutDate(): string | undefined {
+  return lastChanged(...SHARED_LAYOUT_FILES)
+}
+
 /** Page route source for a path under app/[locale]/(website). '' = home. */
 export function routeFile(route: string): string {
   return `app/[locale]/(website)/${route ? `${route}/` : ''}page.tsx`
@@ -62,7 +74,7 @@ export function routeFile(route: string): string {
 /** datePublished / dateModified for a static page: its route file plus the given data files. */
 export function pageDates(route: string, ...dataFiles: string[]): { datePublished?: string; dateModified?: string } {
   const files = [routeFile(route), ...dataFiles]
-  return { datePublished: firstAdded(routeFile(route)), dateModified: lastChanged(...files) }
+  return { datePublished: firstAdded(routeFile(route)), dateModified: latestDate(lastChanged(...files), sharedLayoutDate()) }
 }
 
 const PROJECT_DATA = ['lib/projects.ts', 'content/projects.json']
@@ -74,7 +86,7 @@ const PROJECT_DATA = ['lib/projects.ts', 'content/projects.json']
  */
 export function projectDates(slug: string): { datePublished?: string; dateModified?: string } {
   const datePublished = firstMention(slug, ...PROJECT_DATA)
-  const dateModified = lastChanged(...PROJECT_DATA, `public/assets/projects/${slug}`, routeFile('projects/[slug]'), ...MESSAGE_FILES)
+  const dateModified = latestDate(lastChanged(...PROJECT_DATA, `public/assets/projects/${slug}`, routeFile('projects/[slug]'), ...MESSAGE_FILES), sharedLayoutDate())
   return { datePublished, dateModified: dateModified ?? datePublished }
 }
 

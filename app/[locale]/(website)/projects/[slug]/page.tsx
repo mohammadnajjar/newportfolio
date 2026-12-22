@@ -68,11 +68,26 @@ export default async function ProjectPage({ params }: PageProps) {
     publisher: { '@id': PERSON_ID },
   }
 
+  // Ahrefs classes case studies as product pages, so each also carries a standalone Product node.
+  // No Offer, rating or review: these pages show no real price and no reviews.
+  const productLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': `${pageUrl}#product`,
+    name: p.title,
+    description: getProjectMetaDescription(locale, slug, p.summary),
+    image: `${appConfig.site.url}${p.cover || p.image || '/og-card.png'}`,
+    url: pageUrl,
+    category: p.category,
+    brand: { '@type': 'Brand', name: 'Mohammad Najjar' },
+  }
+
   return (
     <>
       <JsonLd
         data={[
           articleLd,
+          productLd,
           breadcrumbJsonLd(locale, [
             [locale === 'ar' ? 'الرئيسية' : 'Home', ''],
             [tNav('work'), 'work'],
