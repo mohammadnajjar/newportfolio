@@ -16,6 +16,30 @@ function field(form: HTMLFormElement, name: string): string {
   return (el?.value ?? '').trim()
 }
 
+/** Session key written by the small script in the layout when a visit lands with utm_* values. */
+export const UTM_KEY = 'najjar_utm'
+const UTM_NAMES = ['utm_source', 'utm_medium', 'utm_campaign'] as const
+/** The radar accepts only these characters in a utm value; anything else would make it refuse the whole request. */
+const UTM_OK = /^[A-Za-z0-9_.-]{1,100}$/
+
+/** utm_* of this page (if it has any), else the ones kept for this session when the visitor landed on another page. */
+function currentUtm(): Partial<Record<(typeof UTM_NAMES)[number], string>> {
+  const out: Partial<Record<(typeof UTM_NAMES)[number], string>> = {}
+  let kept: Record<string, unknown> = {}
+  try {
+    kept = JSON.parse(window.sessionStorage.getItem(UTM_KEY) || '{}') || {}
+  } catch {
+    // storage blocked: only this page's own values are used
+  }
+  const params = new URLSearchParams(window.location.search)
+  const fromUrl = UTM_NAMES.some(n => params.get(n))
+  for (const n of UTM_NAMES) {
+    const v = fromUrl ? params.get(n) : kept[n]
+    if (typeof v === 'string' && UTM_OK.test(v)) out[n] = v
+  }
+  return out
+}
+
 /** Collects the form, sends it to the radar, falls back to a prefilled email. */
 export async function submitLead(form: HTMLFormElement, language: 'ar' | 'en'): Promise<LeadResult> {
   const extras = [
@@ -24,7 +48,7 @@ export async function submitLead(form: HTMLFormElement, language: 'ar' | 'en'): 
     ['Timeline', field(form, 'timeline')],
   ].filter(([, v]) => v)
   const message = [field(form, 'message'), extras.map(([k, v]) => `${k}: ${v}`).join('\n')].filter(Boolean).join('\n\n')
-  const params = new URLSearchParams(window.location.search)
+  const utm = currentUtm()
   const body = {
     name: field(form, 'name'),
     email: field(form, 'email'),
@@ -33,9 +57,9 @@ export async function submitLead(form: HTMLFormElement, language: 'ar' | 'en'): 
     message: message || '-',
     page_url: window.location.href.split('#')[0],
     language,
-    utm_source: params.get('utm_source') || undefined,
-    utm_medium: params.get('utm_medium') || undefined,
-    utm_campaign: params.get('utm_campaign') || undefined,
+    utm_source: utm.utm_source,
+    utm_medium: utm.utm_medium,
+    utm_campaign: utm.utm_campaign,
     [HONEYPOT]: field(form, HONEYPOT),
   }
 
