@@ -40,6 +40,7 @@
   ],
   "en": {
     "title": "Claude widgets guide: how to create and use phone widgets",
+    "seoTitle": "Claude widgets: setup on iPhone and Android, with a prompt",
     "excerpt": "Build a Home Screen widget with Claude that shows late orders from one sheet. Prompts, permissions, limits, and the rules I would set for a Gulf team.",
     "metaDescription": "How to create Claude widgets on iPhone and Android step by step: a ready prompt, data access, testing against the source and team rules, with an example.",
     "category": "Tutorial",
