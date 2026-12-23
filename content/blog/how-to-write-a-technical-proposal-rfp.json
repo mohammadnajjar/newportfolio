@@ -1,0 +1,220 @@
+{
+  "slug": "how-to-write-a-technical-proposal-rfp",
+  "status": "published",
+  "date": "2026-12-23",
+  "readMinutes": 7,
+  "tone": "tone-blue",
+  "filterTags": [
+    "tutorials",
+    "architecture",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "how to write a technical proposal rfp",
+    "ar": "شرح كتابة العرض الفني للمناقصة"
+  },
+  "sources": [
+    {
+      "title": "FAR 15.204-5, Part IV: Sections L and M (checked 2026-12-23)",
+      "url": "https://www.acquisition.gov/far/15.204-5"
+    },
+    {
+      "title": "FAR 15.204-1, Uniform contract format (checked 2026-12-23)",
+      "url": "https://www.acquisition.gov/far/15.204-1"
+    },
+    {
+      "title": "RFC 2119: Key words to indicate requirement levels (checked 2026-12-23)",
+      "url": "https://www.rfc-editor.org/rfc/rfc2119"
+    },
+    {
+      "title": "Python documentation: csv (checked 2026-12-23)",
+      "url": "https://docs.python.org/3/library/csv.html"
+    },
+    {
+      "title": "Python documentation: re (checked 2026-12-23)",
+      "url": "https://docs.python.org/3/library/re.html"
+    },
+    {
+      "title": "Pandoc User's Guide (checked 2026-12-23)",
+      "url": "https://pandoc.org/MANUAL.html"
+    },
+    {
+      "title": "Pandoc releases (checked 2026-12-23)",
+      "url": "https://pandoc.org/releases.html"
+    }
+  ],
+  "basedOn": [
+    "solution architecture practice: scoping, integration design and requirement traceability",
+    "official docs: FAR 15.204, RFC 2119, Python csv and re, Pandoc manual"
+  ],
+  "en": {
+    "title": "How to write a technical proposal RFP, step by step",
+    "excerpt": "Turn an RFP into a traceable technical proposal: a compliance matrix, a page budget that follows the scoring, and a check that runs before you submit.",
+    "metaDescription": "How to write a technical proposal for an RFP: extract requirements, follow the scoring, answer with evidence and check coverage before submitting.",
+    "category": "Tutorial",
+    "thumbLabel": "RFP proposal",
+    "tags": [
+      "RFP",
+      "Technical proposal",
+      "Solution architecture",
+      "Compliance matrix",
+      "Python"
+    ],
+    "lead": "How to write a technical proposal for an RFP: read the instructions and scoring first, turn every requirement into a row in a compliance matrix, give pages to what carries marks, answer each requirement with design and evidence, state your assumptions, then check coverage before submitting.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "What you will build"
+      },
+      {
+        "id": "prerequisites",
+        "label": "Prerequisites"
+      },
+      {
+        "id": "step-1-rules",
+        "label": "Step 1: Read the rules and the scoring"
+      },
+      {
+        "id": "step-2-matrix",
+        "label": "Step 2: Extract the requirements"
+      },
+      {
+        "id": "step-3-budget",
+        "label": "Step 3: Budget pages by weight"
+      },
+      {
+        "id": "step-4-write",
+        "label": "Step 4: Write the answers"
+      },
+      {
+        "id": "step-5-assumptions",
+        "label": "Step 5: State assumptions and ask questions"
+      },
+      {
+        "id": "step-6-check",
+        "label": "Step 6: Check coverage"
+      },
+      {
+        "id": "step-7-build",
+        "label": "Step 7: Build and submit"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      },
+      {
+        "id": "next-steps",
+        "label": "Next steps"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">What you will build</h2><p>A small proposal workspace: a compliance matrix pulled from the RFP text, a page budget based on the evaluation weights, a Markdown proposal, a script that fails when a mandatory requirement has no answer, and a Word file built from all of it. It is written against Python 3 (3.12 or newer) and <a href=\"https://pandoc.org/releases.html\">Pandoc 3.15, released 2026-12-16</a>.</p><p>I treat a proposal the way I treat an integration: every input has to map to an output, and anything unmapped is a defect. Good prose does not rescue a missed requirement.</p><h2 id=\"prerequisites\">Prerequisites</h2><ul><li>Python 3.12 or newer. On Windows, type <code>python</code> where the commands say <code>python3</code>.</li><li>Pandoc 3.x.</li><li>The full RFP package, including annexes and addenda.</li><li>One person who owns the design and one who owns the price. They can be the same person, but the documents stay separate if the RFP asks for that.</li></ul><h2 id=\"step-1-rules\">Step 1: Read the rules and the scoring</h2><p>Before any design, find two things: how to respond and how you will be judged. US federal solicitations in the uniform contract format make this explicit: <a href=\"https://www.acquisition.gov/far/15.204-5\">Section L holds the instructions to offerors and Section M the evaluation factors with their relative importance</a> (FAR 15.204-5, checked 2026-12-23), inside a <a href=\"https://www.acquisition.gov/far/15.204-1\">fixed table of sections A to M</a>. Other RFPs use other names, but I look for the same two parts.</p><p>Write down the deadline and time zone, the page limit, the file formats, the mandatory forms, the cut-off for questions and the submission channel. UAE federal tenders, for example, involve registered suppliers <a href=\"https://mof.gov.ae/en/public-finance/government-procurement/digital-procurement-platform/\">submitting bids through the Ministry of Finance Digital Procurement Platform</a> (ministry page, checked 2026-12-23). Do not discover a registration step on the last day.</p><p>Then copy the scoring into a file. These weights are an example, use the ones in your RFP:</p><pre><code class=\"language-bash\">mkdir proposal\ncd proposal\nprintf 'section,weight\\nArchitecture,35\\nIntegration and data,25\\nDelivery plan,20\\nTeam and support,20\\n' &gt; evaluation.csv</code></pre><p><strong>Check:</strong> you can say in one sentence what wins: lowest price among compliant bids, a weighted technical and price score, or something else.</p><h2 id=\"step-2-matrix\">Step 2: Extract the requirements</h2><p>Save the RFP as plain text in <code>rfp.txt</code>. A short sample to try first:</p><pre><code class=\"language-bash\">printf '3.1 The solution shall integrate with the ERP through documented APIs. The bidder must describe error handling.\\n3.2 The platform should support Arabic and English.\\n3.3 The bidder may propose a phased rollout.\\n' &gt; rfp.txt</code></pre><p>Words like must, should and may carry different weight. <a href=\"https://www.rfc-editor.org/rfc/rfc2119\">RFC 2119</a> defines them for internet standards: MUST and SHALL are absolute, SHOULD allows a justified exception, MAY is optional. An RFP may define its own meanings, and those win. Save this as <code>extract.py</code>. It uses the standard <a href=\"https://docs.python.org/3/library/re.html\"><code>re</code></a> and <a href=\"https://docs.python.org/3/library/csv.html\"><code>csv</code></a> modules.</p><pre><code class=\"language-python\">import csv\nimport re\nimport sys\nfrom pathlib import Path\n\nLEVELS = [\n    (\"mandatory\", r\"\\b(must|shall|required|mandatory|may not)\\b|يجب|يلتزم|يتعين|لا يجوز\"),\n    (\"recommended\", r\"\\b(should|recommended)\\b|ينبغي|يفضل\"),\n    (\"optional\", r\"\\b(may|optional)\\b|يجوز|اختياري\"),\n]\nCLAUSE = re.compile(r\"^(\\d+(?:\\.\\d+)+\\.?|\\d+\\.)\\s+(.*)$\")\nFIELDS = [\"id\", \"clause\", \"level\", \"requirement\", \"owner\", \"status\", \"proposal_ref\", \"note\"]\n\n\ndef split(clause, buffer):\n    for sentence in re.split(r\"(?&lt;=[.;؛])\\s+\", \" \".join(buffer)):\n        if sentence:\n            yield clause, sentence\n\n\ndef sentences(text):\n    clause, buffer = \"\", []\n    for line in text.splitlines() + [\"\"]:\n        line = line.strip()\n        match = CLAUSE.match(line)\n        if match or not line:\n            yield from split(clause, buffer)\n            buffer = []\n        if match:\n            clause, line = match.group(1).rstrip(\".\"), match.group(2)\n        if line:\n            buffer.append(line)\n\n\nrows = []\nfor clause, sentence in sentences(Path(sys.argv[1]).read_text(encoding=\"utf-8-sig\")):\n    level = next((name for name, pattern in LEVELS\n                  if re.search(pattern, sentence, flags=re.IGNORECASE)), None)\n    if level:\n        rows.append({\"id\": f\"R{len(rows) + 1:03d}\", \"clause\": clause,\n                     \"level\": level, \"requirement\": sentence})\n\n# \"x\" refuses to overwrite a matrix you have already filled in\nwith open(sys.argv[2], \"x\", newline=\"\", encoding=\"utf-8-sig\") as f:\n    writer = csv.DictWriter(f, fieldnames=FIELDS)\n    writer.writeheader()\n    writer.writerows(rows)\n\nprint(f\"{len(rows)} requirements written to {sys.argv[2]}\")</code></pre><pre><code class=\"language-bash\">python3 extract.py rfp.txt compliance.csv</code></pre><p><strong>Check:</strong> the sample prints 4 requirements. On a real RFP, read the whole document against the file. The script only produces a first draft: tables, annexes and requirements written as plain statements need to be added by hand. Then give every row an owner.</p><h2 id=\"step-3-budget\">Step 3: Budget pages by weight</h2><p>Teams write most about what they know best. The evaluator scores what the RFP says. Save as <code>budget.py</code>:</p><pre><code class=\"language-python\">import csv\nimport sys\n\ntotal_pages = int(sys.argv[1])\nwith open(\"evaluation.csv\", newline=\"\", encoding=\"utf-8-sig\") as f:\n    rows = list(csv.DictReader(f))\n\ntotal = sum(float(row[\"weight\"]) for row in rows)\nfor row in rows:\n    pages = total_pages * float(row[\"weight\"]) / total\n    print(f\"{row['section']}: {pages:.1f} pages\")</code></pre><pre><code class=\"language-bash\">python3 budget.py 30</code></pre><p><strong>Check:</strong> with the example weights, Architecture gets 10.5 pages. Treat the result as a starting point, and follow any per-section limit the RFP sets.</p><h2 id=\"step-4-write\">Step 4: Write the answers</h2><p>Follow the RFP's own structure if it gives one. If it does not, use this skeleton in <code>proposal.md</code>. The <code>{#...}</code> identifiers are <a href=\"https://pandoc.org/MANUAL.html\">Pandoc header attributes</a>, and the matrix will point at them.</p><pre><code class=\"language-markdown\">---\ntitle: \"Technical proposal: order integration\"\nlang: en\n---\n\n# Understanding of the requirement {#sec-understanding}\n\n# Solution architecture {#sec-architecture}\n\n# Integration and data {#sec-integration}\n\n**Requirement 3.1.** Orders reach the ERP through its documented APIs.\n\n**Design.** A queue sits between the channel and the ERP. Each order carries\na unique key, so a retry does not create a second document.\n\n**Failure handling.** Failed messages go to a review queue with the error\nand the payload. A named role replays them.\n\n**Evidence.** Sequence diagram and acceptance test for a duplicate order.\n\n# Delivery plan and team {#sec-delivery}\n\n# Risks, assumptions and exclusions {#sec-risks}\n\n# Compliance matrix {#sec-compliance}</code></pre><p>The pattern is requirement, design, failure handling, evidence. I refuse to write \"our platform supports integration\". Name the interface, say what happens when it is down, and say how the client can test it. Promise only what your team has agreed to build and operate.</p><p><strong>Check:</strong> hand one section to an engineer who has not seen the RFP. They should be able to say what will be built.</p><h2 id=\"step-5-assumptions\">Step 5: State assumptions and ask questions</h2><p>Every unknown goes to one of three places: a clarification question (before the cut-off), a written assumption, or an exclusion. An assumption needs a consequence, otherwise it protects nobody.</p><pre><code class=\"language-markdown\">| ID  | Assumption                          | If it is wrong                  |\n|-----|-------------------------------------|---------------------------------|\n| A01 | The ERP APIs exist in a test system | Integration dates are replanned |\n| A02 | The client provides sample data     | Migration scope is reassessed   |</code></pre><p>Add this table under the risks heading. Check the RFP first: some buyers reject conditional bids, so an assumption that changes the scope is better raised as a question.</p><p><strong>Check:</strong> no open question in your team chat is missing from one of the three places.</p><h2 id=\"step-6-check\">Step 6: Check coverage</h2><p>Open <code>compliance.csv</code> and fill <code>status</code> with <code>comply</code>, <code>partial</code> or <code>exception</code>, and <code>proposal_ref</code> with a section identifier such as <code>sec-integration</code>. Partial and exception rows need a note, written for the buyer to read. Then save this as <code>check.py</code>:</p><pre><code class=\"language-python\">import csv\nimport re\nimport sys\nfrom pathlib import Path\n\ntext = Path(\"proposal.md\").read_text(encoding=\"utf-8-sig\")\nanchors = set(re.findall(r\"^#{1,6} .*\\{#([\\w-]+)\\}\\s*$\", text, flags=re.MULTILINE))\nproblems = []\n\nwith open(\"compliance.csv\", newline=\"\", encoding=\"utf-8-sig\") as f:\n    for row in csv.DictReader(f):\n        status = row[\"status\"].strip().lower()\n        if row[\"level\"] != \"mandatory\" and not status:\n            continue\n        if status not in {\"comply\", \"partial\", \"exception\"}:\n            problems.append(f\"{row['id']}: status is missing or unknown\")\n        if row[\"proposal_ref\"].strip() not in anchors:\n            problems.append(f\"{row['id']}: proposal_ref matches no heading\")\n        if status in {\"partial\", \"exception\"} and not row[\"note\"].strip():\n            problems.append(f\"{row['id']}: add a note\")\n\n# for RFPs that want prices only in the financial file\nfor number, line in enumerate(text.splitlines(), 1):\n    if re.search(r\"\\b(AED|SAR|USD)\\b|\\$\\s?\\d\", line):\n        problems.append(f\"proposal.md:{number}: looks like a price\")\n\nprint(\"\\n\".join(problems) or \"OK\")\nsys.exit(1 if problems else 0)</code></pre><pre><code class=\"language-bash\">python3 check.py</code></pre><p><strong>Check:</strong> it prints <code>OK</code>. That proves every mandatory row points somewhere, not that the answer is good. A second person reads each row against its section.</p><h2 id=\"step-7-build\">Step 7: Build and submit</h2><p>Turn the matrix into a table with <code>matrix.py</code>:</p><pre><code class=\"language-python\">import csv\n\n\ndef cell(value):\n    return value.replace(\"|\", \"\\\\|\").strip()\n\n\nwith open(\"compliance.csv\", newline=\"\", encoding=\"utf-8-sig\") as f:\n    rows = list(csv.DictReader(f))\n\nlines = [\"| ID | Clause | Requirement | Status | Section | Note |\",\n         \"|---|---|---|---|---|---|\"]\nfor row in rows:\n    ref = row[\"proposal_ref\"].strip()\n    link = f\"[{ref}](#{ref})\" if ref else \"\"\n    values = [row[\"id\"], row[\"clause\"], cell(row[\"requirement\"]),\n              row[\"status\"], link, cell(row[\"note\"])]\n    lines.append(\"| \" + \" | \".join(values) + \" |\")\n\nwith open(\"matrix.md\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"\\n\".join(lines) + \"\\n\")</code></pre><p>Then build the Word file. The <a href=\"https://pandoc.org/MANUAL.html\">Pandoc manual</a> documents <code>--reference-doc</code> for styles, headers and margins, and <code>--toc</code> for the table of contents.</p><pre><code class=\"language-bash\">python3 matrix.py\npandoc -o reference.docx --print-default-data-file reference.docx\npandoc proposal.md matrix.md --reference-doc=reference.docx --toc -o technical-proposal.docx</code></pre><p>Edit <code>reference.docx</code> once with your styles, and do not regenerate it afterwards. For an Arabic proposal, the manual lists <code>lang</code> and <code>dir</code> as language settings (<code>-M lang=ar -M dir=rtl</code>). Open the result and inspect tables and numbering yourself.</p><p><strong>Check:</strong> open the final file, update the table of contents, count pages, remove comments and tracked changes, and upload early enough to fix a rejected file. This is general information, not legal advice: confirm the current procurement rules with the issuing entity, and for UAE federal tenders with the Ministry of Finance.</p><h2 id=\"common-mistakes\">Common mistakes</h2><ul><li><strong>Writing before reading the scoring.</strong> Fix: finish step 1 first.</li><li><strong>Missing an addendum.</strong> Fix: extract each addendum into its own CSV and merge the changes by hand.</li><li><strong>\"Fully compliant\" everywhere.</strong> Fix: use partial and exception honestly, with a note. What you sign may become part of the contract.</li><li><strong>False matches.</strong> \"May 2027\" is a date, not an optional requirement. Fix: review every row.</li><li><strong>A broken CSV after Excel.</strong> Some regional settings save semicolons. Fix: save as CSV UTF-8 with commas.</li><li><strong>Prices or confidential material in the wrong file.</strong> Fix: search the final document, including diagrams and file properties.</li></ul><h2 id=\"next-steps\">Next steps</h2><p>Before you commit to an integration approach, work through <a href=\"/blog/integration-platform-vs-custom-code-tutorial/\">integration platform vs custom code</a>. If the RFP touches an ERP, my <a href=\"/blog/erp-integration-best-practices/\">ERP integration rules</a> make good design answers. If you want a second pair of eyes on the architecture, see my <a href=\"/services/\">services</a>.</p>",
+    "faq": [
+      {
+        "q": "What should a technical proposal for an RFP include?",
+        "a": "Your understanding of the requirement, the solution design, integration and data handling, delivery plan, team and support, risks, assumptions and exclusions, and a compliance matrix. If the RFP prescribes a structure, use that one."
+      },
+      {
+        "q": "What is a compliance matrix?",
+        "a": "A table that lists every requirement with its clause, your status (comply, partial or exception) and the section that answers it. It lets the evaluator find the answer and lets you find gaps."
+      },
+      {
+        "q": "Should the price go in the technical proposal?",
+        "a": "Follow the RFP. Where it asks for separate technical and financial submissions, keep every price out of the technical file."
+      },
+      {
+        "q": "How long should a technical proposal be?",
+        "a": "As long as the page limit allows and the requirements need. Divide the pages according to the evaluation weights."
+      },
+      {
+        "q": "Can I use AI to write it?",
+        "a": "Check the RFP and your confidentiality obligations first. A model can help draft or find gaps, but a named person has to verify every requirement and every commitment."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح كتابة العرض الفني للمناقصة خطوة بخطوة",
+    "excerpt": "حوّل كراسة الشروط إلى عرض فني قابل للتتبع: compliance matrix، وتوزيع للصفحات يتبع درجات التقييم، وفحص يعمل قبل التسليم.",
+    "metaDescription": "شرح كتابة العرض الفني للمناقصة: استخراج المتطلبات، اتباع معايير التقييم، الإجابة بالأدلة، وفحص التغطية قبل التسليم.",
+    "category": "شرح",
+    "thumbLabel": "العرض الفني",
+    "tags": [
+      "RFP",
+      "العرض الفني",
+      "هندسة الحلول",
+      "Compliance Matrix",
+      "Python"
+    ],
+    "lead": "شرح كتابة العرض الفني للمناقصة باختصار: اقرأ التعليمات ومعايير التقييم أولاً، وحوّل كل متطلب إلى سطر في compliance matrix، ووزّع الصفحات حسب الدرجات، وأجب عن كل متطلب بتصميم ودليل، واكتب افتراضاتك، ثم افحص التغطية قبل التسليم.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "ماذا سنبني"
+      },
+      {
+        "id": "prerequisites",
+        "label": "المتطلبات"
+      },
+      {
+        "id": "step-1-rules",
+        "label": "الخطوة ١: اقرأ القواعد ومعايير التقييم"
+      },
+      {
+        "id": "step-2-matrix",
+        "label": "الخطوة ٢: استخرج المتطلبات"
+      },
+      {
+        "id": "step-3-budget",
+        "label": "الخطوة ٣: وزّع الصفحات حسب الدرجات"
+      },
+      {
+        "id": "step-4-write",
+        "label": "الخطوة ٤: اكتب الإجابات"
+      },
+      {
+        "id": "step-5-assumptions",
+        "label": "الخطوة ٥: دوّن الافتراضات واطرح الأسئلة"
+      },
+      {
+        "id": "step-6-check",
+        "label": "الخطوة ٦: افحص التغطية"
+      },
+      {
+        "id": "step-7-build",
+        "label": "الخطوة ٧: ابنِ الملف وسلّمه"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      },
+      {
+        "id": "next-steps",
+        "label": "الخطوات التالية"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">ماذا سنبني</h2><p>مساحة عمل صغيرة للعرض: compliance matrix (مصفوفة الامتثال) مستخرجة من نص كراسة الشروط، وتوزيع للصفحات حسب أوزان التقييم، وعرض مكتوب بـ Markdown، و script يفشل إذا بقي متطلب إلزامي بلا إجابة، وملف Word يُبنى من ذلك كله. الكود مكتوب لـ Python 3 (الإصدار 3.12 أو أحدث) و <a href=\"https://pandoc.org/releases.html\">Pandoc 3.15 الصادر في 2026-12-16</a>.</p><p>أتعامل مع العرض كما أتعامل مع أي integration: لكل مدخل مخرج يقابله، وما لا مقابل له خلل. الصياغة الجيدة لا تنقذ متطلباً سقط.</p><h2 id=\"prerequisites\">المتطلبات</h2><ul><li>Python 3.12 أو أحدث. على Windows اكتب <code>python</code> بدل <code>python3</code>.</li><li>Pandoc 3.x.</li><li>حزمة كراسة الشروط كاملة، مع الملاحق والتعديلات (addenda).</li><li>مسؤول عن التصميم ومسؤول عن السعر. قد يكونان شخصاً واحداً، لكن الملفين يبقيان منفصلين إن طلبت الكراسة ذلك.</li></ul><h2 id=\"step-1-rules\">الخطوة ١: اقرأ القواعد ومعايير التقييم</h2><p>قبل أي تصميم ابحث عن أمرين: كيف تقدّم العرض، وكيف سيُقيَّم. طلبات العروض الفيدرالية الأمريكية المكتوبة بالصيغة الموحدة تصرّح بذلك: <a href=\"https://www.acquisition.gov/far/15.204-5\">القسم L للتعليمات الموجهة للمتقدمين، والقسم M لعوامل التقييم وأهميتها النسبية</a> (FAR 15.204-5، اطّلعت عليه في 2026-12-23)، ضمن <a href=\"https://www.acquisition.gov/far/15.204-1\">جدول ثابت للأقسام من A إلى M</a>. قد تختلف التسميات في مناقصات أخرى، لكني أبحث عن الجزأين نفسيهما.</p><p>دوّن الموعد النهائي ومنطقته الزمنية، وحد الصفحات، وصيغ الملفات، والنماذج الإلزامية، وآخر موعد للأسئلة، وقناة التسليم. في المناقصات الاتحادية بالإمارات مثلاً <a href=\"https://mof.gov.ae/en/public-finance/government-procurement/digital-procurement-platform/\">يقدّم الموردون المسجلون عطاءاتهم عبر منصة المشتريات الرقمية التابعة لوزارة المالية</a> (بحسب صفحة الوزارة في 2026-12-23). لا تترك اكتشاف خطوة التسجيل لليوم الأخير.</p><p>ثم انسخ درجات التقييم إلى ملف. هذه الأوزان مثال، استخدم أوزان مناقصتك:</p><pre><code class=\"language-bash\">mkdir proposal\ncd proposal\nprintf 'section,weight\\nArchitecture,35\\nIntegration and data,25\\nDelivery plan,20\\nTeam and support,20\\n' &gt; evaluation.csv</code></pre><p><strong>للتأكد:</strong> يجب أن تستطيع القول في جملة واحدة ما الذي يفوز: أقل سعر بين العروض المطابقة، أم مجموع موزون للفني والمالي، أم غير ذلك.</p><h2 id=\"step-2-matrix\">الخطوة ٢: استخرج المتطلبات</h2><p>احفظ نص الكراسة في <code>rfp.txt</code>. وهذه عينة قصيرة للتجربة أولاً:</p><pre><code class=\"language-bash\">printf '3.1 The solution shall integrate with the ERP through documented APIs. The bidder must describe error handling.\\n3.2 The platform should support Arabic and English.\\n3.3 The bidder may propose a phased rollout.\\n' &gt; rfp.txt</code></pre><p>كلمات مثل يجب وينبغي ويجوز ليست متساوية. يعرّف <a href=\"https://www.rfc-editor.org/rfc/rfc2119\">RFC 2119</a> نظيراتها الإنجليزية لمعايير الإنترنت: MUST و SHALL إلزام مطلق، و SHOULD تسمح باستثناء مبرر، و MAY اختيارية. وإذا عرّفت الكراسة معانيها الخاصة فهي المرجع. احفظ التالي في <code>extract.py</code>، وهو يعتمد على الوحدتين القياسيتين <a href=\"https://docs.python.org/3/library/re.html\"><code>re</code></a> و <a href=\"https://docs.python.org/3/library/csv.html\"><code>csv</code></a>، ويلتقط الصيغ العربية أيضاً.</p><pre><code class=\"language-python\">import csv\nimport re\nimport sys\nfrom pathlib import Path\n\nLEVELS = [\n    (\"mandatory\", r\"\\b(must|shall|required|mandatory|may not)\\b|يجب|يلتزم|يتعين|لا يجوز\"),\n    (\"recommended\", r\"\\b(should|recommended)\\b|ينبغي|يفضل\"),\n    (\"optional\", r\"\\b(may|optional)\\b|يجوز|اختياري\"),\n]\nCLAUSE = re.compile(r\"^(\\d+(?:\\.\\d+)+\\.?|\\d+\\.)\\s+(.*)$\")\nFIELDS = [\"id\", \"clause\", \"level\", \"requirement\", \"owner\", \"status\", \"proposal_ref\", \"note\"]\n\n\ndef split(clause, buffer):\n    for sentence in re.split(r\"(?&lt;=[.;؛])\\s+\", \" \".join(buffer)):\n        if sentence:\n            yield clause, sentence\n\n\ndef sentences(text):\n    clause, buffer = \"\", []\n    for line in text.splitlines() + [\"\"]:\n        line = line.strip()\n        match = CLAUSE.match(line)\n        if match or not line:\n            yield from split(clause, buffer)\n            buffer = []\n        if match:\n            clause, line = match.group(1).rstrip(\".\"), match.group(2)\n        if line:\n            buffer.append(line)\n\n\nrows = []\nfor clause, sentence in sentences(Path(sys.argv[1]).read_text(encoding=\"utf-8-sig\")):\n    level = next((name for name, pattern in LEVELS\n                  if re.search(pattern, sentence, flags=re.IGNORECASE)), None)\n    if level:\n        rows.append({\"id\": f\"R{len(rows) + 1:03d}\", \"clause\": clause,\n                     \"level\": level, \"requirement\": sentence})\n\n# \"x\" يمنع الكتابة فوق مصفوفة سبق أن عبّأتها\nwith open(sys.argv[2], \"x\", newline=\"\", encoding=\"utf-8-sig\") as f:\n    writer = csv.DictWriter(f, fieldnames=FIELDS)\n    writer.writeheader()\n    writer.writerows(rows)\n\nprint(f\"{len(rows)} requirements written to {sys.argv[2]}\")</code></pre><pre><code class=\"language-bash\">python3 extract.py rfp.txt compliance.csv</code></pre><p><strong>للتأكد:</strong> تطبع العينة 4 متطلبات. في كراسة حقيقية اقرأ الوثيقة كاملة مقابل الملف. ما ينتجه الـ script مسودة أولى فقط: الجداول والملاحق والمتطلبات المكتوبة بصيغة خبرية تُضاف يدوياً. ثم عيّن مسؤولاً لكل سطر.</p><h2 id=\"step-3-budget\">الخطوة ٣: وزّع الصفحات حسب الدرجات</h2><p>يميل الفريق إلى الإسهاب فيما يتقنه، بينما يمنح المقيّم الدرجات على ما طلبته الكراسة. احفظ التالي في <code>budget.py</code>:</p><pre><code class=\"language-python\">import csv\nimport sys\n\ntotal_pages = int(sys.argv[1])\nwith open(\"evaluation.csv\", newline=\"\", encoding=\"utf-8-sig\") as f:\n    rows = list(csv.DictReader(f))\n\ntotal = sum(float(row[\"weight\"]) for row in rows)\nfor row in rows:\n    pages = total_pages * float(row[\"weight\"]) / total\n    print(f\"{row['section']}: {pages:.1f} pages\")</code></pre><pre><code class=\"language-bash\">python3 budget.py 30</code></pre><p><strong>للتأكد:</strong> بأوزان المثال تحصل Architecture على 10.5 صفحة. اعتبر الناتج نقطة بداية، والتزم بأي حد تضعه الكراسة لكل قسم.</p><h2 id=\"step-4-write\">الخطوة ٤: اكتب الإجابات</h2><p>اتبع هيكل الكراسة إن حددت هيكلاً. وإلا فاستخدم هذا في <code>proposal.md</code>. المعرّفات <code>{#...}</code> هي <a href=\"https://pandoc.org/MANUAL.html\">header attributes في Pandoc</a>، وإليها ستشير المصفوفة.</p><pre><code class=\"language-markdown\">---\ntitle: \"Technical proposal: order integration\"\nlang: en\n---\n\n# Understanding of the requirement {#sec-understanding}\n\n# Solution architecture {#sec-architecture}\n\n# Integration and data {#sec-integration}\n\n**Requirement 3.1.** Orders reach the ERP through its documented APIs.\n\n**Design.** A queue sits between the channel and the ERP. Each order carries\na unique key, so a retry does not create a second document.\n\n**Failure handling.** Failed messages go to a review queue with the error\nand the payload. A named role replays them.\n\n**Evidence.** Sequence diagram and acceptance test for a duplicate order.\n\n# Delivery plan and team {#sec-delivery}\n\n# Risks, assumptions and exclusions {#sec-risks}\n\n# Compliance matrix {#sec-compliance}</code></pre><p>النمط هو: المتطلب، ثم التصميم، ثم التعامل مع الفشل، ثم الدليل. أرفض كتابة \"منصتنا تدعم التكامل\". سمِّ الـ interface، وقل ماذا يحدث عند تعطله، وكيف يختبره العميل. ولا تَعِد إلا بما وافق فريقك على بنائه وتشغيله.</p><p><strong>للتأكد:</strong> أعطِ قسماً لمهندس لم يرَ الكراسة. يجب أن يستطيع وصف ما سيُبنى.</p><h2 id=\"step-5-assumptions\">الخطوة ٥: دوّن الافتراضات واطرح الأسئلة</h2><p>كل مجهول يذهب إلى واحد من ثلاثة: سؤال استيضاح (قبل الموعد النهائي للأسئلة)، أو افتراض مكتوب، أو استثناء من النطاق. والافتراض بلا أثر محدد لا يحمي أحداً.</p><pre><code class=\"language-markdown\">| ID  | Assumption                          | If it is wrong                  |\n|-----|-------------------------------------|---------------------------------|\n| A01 | The ERP APIs exist in a test system | Integration dates are replanned |\n| A02 | The client provides sample data     | Migration scope is reassessed   |</code></pre><p>ضع الجدول تحت عنوان المخاطر. وراجع الكراسة أولاً: بعض الجهات ترفض العروض المشروطة، لذا فالافتراض الذي يغيّر النطاق الأفضل أن يُطرح سؤالاً.</p><p><strong>للتأكد:</strong> لا يبقى سؤال مفتوح في محادثة الفريق خارج هذه الأماكن الثلاثة.</p><h2 id=\"step-6-check\">الخطوة ٦: افحص التغطية</h2><p>افتح <code>compliance.csv</code> واملأ <code>status</code> بإحدى القيم <code>comply</code> أو <code>partial</code> أو <code>exception</code>، و <code>proposal_ref</code> بمعرّف القسم مثل <code>sec-integration</code>. أسطر partial و exception تحتاج ملاحظة مكتوبة ليقرأها صاحب المناقصة. ثم احفظ التالي في <code>check.py</code>:</p><pre><code class=\"language-python\">import csv\nimport re\nimport sys\nfrom pathlib import Path\n\ntext = Path(\"proposal.md\").read_text(encoding=\"utf-8-sig\")\nanchors = set(re.findall(r\"^#{1,6} .*\\{#([\\w-]+)\\}\\s*$\", text, flags=re.MULTILINE))\nproblems = []\n\nwith open(\"compliance.csv\", newline=\"\", encoding=\"utf-8-sig\") as f:\n    for row in csv.DictReader(f):\n        status = row[\"status\"].strip().lower()\n        if row[\"level\"] != \"mandatory\" and not status:\n            continue\n        if status not in {\"comply\", \"partial\", \"exception\"}:\n            problems.append(f\"{row['id']}: status is missing or unknown\")\n        if row[\"proposal_ref\"].strip() not in anchors:\n            problems.append(f\"{row['id']}: proposal_ref matches no heading\")\n        if status in {\"partial\", \"exception\"} and not row[\"note\"].strip():\n            problems.append(f\"{row['id']}: add a note\")\n\n# للمناقصات التي تشترط وضع الأسعار في الملف المالي فقط\nfor number, line in enumerate(text.splitlines(), 1):\n    if re.search(r\"\\b(AED|SAR|USD)\\b|\\$\\s?\\d\", line):\n        problems.append(f\"proposal.md:{number}: looks like a price\")\n\nprint(\"\\n\".join(problems) or \"OK\")\nsys.exit(1 if problems else 0)</code></pre><pre><code class=\"language-bash\">python3 check.py</code></pre><p><strong>للتأكد:</strong> يطبع <code>OK</code>. هذا يثبت أن كل متطلب إلزامي يشير إلى قسم، لا أن الإجابة جيدة. ليقرأ شخص ثانٍ كل سطر مقابل قسمه.</p><h2 id=\"step-7-build\">الخطوة ٧: ابنِ الملف وسلّمه</h2><p>حوّل المصفوفة إلى جدول باستخدام <code>matrix.py</code>:</p><pre><code class=\"language-python\">import csv\n\n\ndef cell(value):\n    return value.replace(\"|\", \"\\\\|\").strip()\n\n\nwith open(\"compliance.csv\", newline=\"\", encoding=\"utf-8-sig\") as f:\n    rows = list(csv.DictReader(f))\n\nlines = [\"| ID | Clause | Requirement | Status | Section | Note |\",\n         \"|---|---|---|---|---|---|\"]\nfor row in rows:\n    ref = row[\"proposal_ref\"].strip()\n    link = f\"[{ref}](#{ref})\" if ref else \"\"\n    values = [row[\"id\"], row[\"clause\"], cell(row[\"requirement\"]),\n              row[\"status\"], link, cell(row[\"note\"])]\n    lines.append(\"| \" + \" | \".join(values) + \" |\")\n\nwith open(\"matrix.md\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"\\n\".join(lines) + \"\\n\")</code></pre><p>ثم ابنِ ملف Word. يوثق <a href=\"https://pandoc.org/MANUAL.html\">دليل Pandoc</a> الخيار <code>--reference-doc</code> للأنماط والترويسة والهوامش، والخيار <code>--toc</code> لجدول المحتويات.</p><pre><code class=\"language-bash\">python3 matrix.py\npandoc -o reference.docx --print-default-data-file reference.docx\npandoc proposal.md matrix.md --reference-doc=reference.docx --toc -o technical-proposal.docx</code></pre><p>عدّل <code>reference.docx</code> مرة واحدة بأنماطك ولا تولّده من جديد بعدها. وللعرض العربي يذكر الدليل الإعدادين <code>lang</code> و <code>dir</code> ضمن إعدادات اللغة (<code>-M lang=ar -M dir=rtl</code>). افتح الناتج وافحص الجداول والترقيم بنفسك.</p><p><strong>للتأكد:</strong> افتح الملف النهائي، وحدّث جدول المحتويات، وعدّ الصفحات، واحذف التعليقات و tracked changes، وارفعه مبكراً بما يكفي لإصلاح ملف مرفوض. هذه معلومات عامة وليست استشارة قانونية: تأكد من قواعد المشتريات السارية لدى الجهة الطارحة، ولدى وزارة المالية في المناقصات الاتحادية بالإمارات.</p><h2 id=\"common-mistakes\">أخطاء شائعة</h2><ul><li><strong>الكتابة قبل قراءة معايير التقييم.</strong> الحل: أنهِ الخطوة ١ أولاً.</li><li><strong>إغفال أحد التعديلات على الكراسة.</strong> الحل: استخرج كل تعديل في CSV مستقل وادمج التغييرات يدوياً.</li><li><strong>\"مطابق تماماً\" في كل سطر.</strong> الحل: استخدم partial و exception بصدق مع ملاحظة. ما توقّع عليه قد يصبح جزءاً من العقد.</li><li><strong>تطابقات خاطئة.</strong> عبارة \"May 2027\" تاريخ وليست متطلباً اختيارياً، و\"لا يجب\" تحتاج قراءة بشرية. الحل: راجع كل سطر.</li><li><strong>ملف CSV يتلف بعد Excel.</strong> بعض الإعدادات الإقليمية تحفظ بفاصلة منقوطة. الحل: احفظ بصيغة CSV UTF-8 بفواصل عادية.</li><li><strong>أسعار أو مواد سرية في الملف الخطأ.</strong> الحل: ابحث في الملف النهائي، بما فيه المخططات وخصائص الملف.</li></ul><h2 id=\"next-steps\">الخطوات التالية</h2><p>قبل أن تلتزم بأسلوب التكامل، اقرأ <a href=\"/ar/blog/integration-platform-vs-custom-code-tutorial/\">شرح المقارنة بين integration platform والكود المخصص</a>. وإذا كانت المناقصة تمس نظام ERP ففي <a href=\"/ar/blog/erp-integration-best-practices/\">قواعد تكامل ERP</a> مادة جيدة لإجابات التصميم. وإن أردت مراجعة ثانية للمعمارية، اطلع على <a href=\"/ar/services/\">خدماتي</a>.</p>",
+    "faq": [
+      {
+        "q": "ماذا يتضمن العرض الفني للمناقصة؟",
+        "a": "فهمك للمتطلب، وتصميم الحل، والتكامل والبيانات، وخطة التنفيذ، والفريق والدعم، والمخاطر والافتراضات والاستثناءات، و compliance matrix. وإذا حددت الكراسة هيكلاً فالتزم به."
+      },
+      {
+        "q": "ما هي compliance matrix؟",
+        "a": "جدول يسرد كل متطلب مع رقم بنده، وموقفك منه (مطابق أو جزئي أو استثناء)، والقسم الذي يجيب عنه. يساعد المقيّم على إيجاد الإجابة ويساعدك على كشف الثغرات."
+      },
+      {
+        "q": "هل أذكر السعر في العرض الفني؟",
+        "a": "اتبع الكراسة. إذا طلبت تقديم العرضين الفني والمالي منفصلين، فلا تضع أي سعر في الملف الفني."
+      },
+      {
+        "q": "كم يكون طول العرض الفني؟",
+        "a": "بقدر ما يسمح به حد الصفحات وتحتاجه المتطلبات. وزّع الصفحات حسب أوزان التقييم."
+      },
+      {
+        "q": "هل أستخدم الذكاء الاصطناعي في كتابته؟",
+        "a": "راجع الكراسة والتزامات السرية أولاً. يمكن للنموذج أن يساعد في المسودة أو كشف الثغرات، لكن يجب أن يتحقق شخص محدد من كل متطلب وكل التزام."
+      }
+    ]
+  },
+  "image": "/blog/how-to-write-a-technical-proposal-rfp.webp"
+}
