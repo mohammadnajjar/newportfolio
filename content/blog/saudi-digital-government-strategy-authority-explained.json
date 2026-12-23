@@ -1,0 +1,174 @@
+{
+  "slug": "saudi-digital-government-strategy-authority-explained",
+  "status": "published",
+  "date": "2026-12-23",
+  "readMinutes": 5,
+  "tone": "tone-blue",
+  "filterTags": [
+    "architecture",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "saudi digital government strategy and the digital government authority",
+    "ar": "استراتيجية الحكومة الرقمية في السعودية وهيئة الحكومة الرقمية"
+  },
+  "sources": [
+    {
+      "title": "Saudipedia (Ministry of Media): Digital Government Authority (checked 2026-12-23)",
+      "url": "https://saudipedia.com/en/article/323/government-and-politics/commissions/digital-government-authority"
+    },
+    {
+      "title": "سعوديبيديا (وزارة الإعلام): هيئة الحكومة الرقمية (checked 2026-12-23)",
+      "url": "https://saudipedia.com/%D9%87%D9%8A%D8%A6%D8%A9-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D8%A9-%D8%A7%D9%84%D8%B1%D9%82%D9%85%D9%8A%D8%A9"
+    },
+    {
+      "title": "Saudipedia (Ministry of Media): Digital Government Regulatory Framework (checked 2026-12-23)",
+      "url": "https://saudipedia.com/en/digital-government-regulatory-framework"
+    },
+    {
+      "title": "Saudipedia (Ministry of Media): Digital Transformation Index, Qiyas (checked 2026-12-23)",
+      "url": "https://saudipedia.com/en/article/2964/government-and-politics/digital-government/digital-transformation-index"
+    },
+    {
+      "title": "Saudi Press Agency: Digital Transformation Measurement Index for government entities, 2025 (checked 2026-12-23)",
+      "url": "https://www.spa.gov.sa/N2437761"
+    },
+    {
+      "title": "OECD.AI: Digital Government Strategy 2023-2030, Saudi Arabia (checked 2026-12-23)",
+      "url": "https://oecd.ai/en/dashboards/policy-initiatives/digital-government-strategy-2023-2030-6950"
+    },
+    {
+      "title": "World Bank blog: A people-centric approach to digital transformation in Saudi Arabia (checked 2026-12-23)",
+      "url": "https://blogs.worldbank.org/digital-development/people-centric-approach-digital-transformation-kingdom-saudi-arabia"
+    }
+  ],
+  "basedOn": [
+    "Solution architecture and enterprise integration work: APIs, queues, webhooks, idempotency, audit trails",
+    "UnifyApps and ERP integration design (generic, private client work, no details used)",
+    "Public pages on the Saudi Digital Government Authority, its regulatory framework, the Qiyas index and the strategy entry"
+  ],
+  "en": {
+    "title": "Saudi Digital Government Strategy and the Digital Government Authority: what to design for",
+    "seoTitle": "Saudi digital government strategy and authority (DGA)",
+    "excerpt": "Who regulates digital government in Saudi Arabia, what the strategy and framework ask for, and how I would turn that into integration, data and evidence decisions.",
+    "metaDescription": "Saudi digital government strategy and the Digital Government Authority explained, with what an architect should design for.",
+    "category": "Digital transformation",
+    "thumbLabel": "Saudi digital government",
+    "tags": [
+      "Saudi Arabia",
+      "Digital government",
+      "DGA",
+      "Integration",
+      "Architecture"
+    ],
+    "lead": "The Saudi digital government strategy and the Digital Government Authority answer two questions: where government services are heading, and who regulates the work. The Authority (DGA), established in 2021, regulates digital government in government entities. For an architect, that means integrated services, data requested once, mobile first, and evidence that can be measured.",
+    "toc": [
+      {
+        "id": "who",
+        "label": "What the Authority does"
+      },
+      {
+        "id": "strategy",
+        "label": "The strategy and the framework"
+      },
+      {
+        "id": "measure",
+        "label": "How progress is measured"
+      },
+      {
+        "id": "design",
+        "label": "What I would design for"
+      },
+      {
+        "id": "order",
+        "label": "The order I would build in"
+      },
+      {
+        "id": "vendors",
+        "label": "If you supply a government entity"
+      }
+    ],
+    "body": "<p>A strategy document does not integrate two systems. A team does, with an API contract, a data owner and a log that shows what happened. I read government programmes as a list of design constraints, and the Saudi one is specific enough to use that way.</p><h2 id=\"who\">What the Digital Government Authority does</h2><p>The Digital Government Authority was established in 2021 by a Council of Ministers decision. According to <a href=\"https://saudipedia.com/en/article/323/government-and-politics/commissions/digital-government-authority\">Saudipedia's page on the Authority</a> (published under the Ministry of Media, checked 2026-12-23), it has financial and administrative independence, is organisationally linked to the Prime Minister, and regulates digital government activities in government entities. It replaced the Yusr e-government programme and the National Center for Digital Certification.</p><p>The same page lists its tasks. Four of them matter most to someone who builds systems:</p><ul><li>taking part in preparing the national digital government strategy</li><li>setting technical standards for government digital transformation</li><li>supervising the governance of government digital cloud work</li><li>supporting government entities in adopting modern technologies</li></ul><p>So the Authority is not only a place where policy is announced. Its standards reach your backlog: what a service must do, how it is hosted, and what an entity has to show.</p><h2 id=\"strategy\">The strategy and the regulatory framework</h2><p>The <a href=\"https://oecd.ai/en/dashboards/policy-initiatives/digital-government-strategy-2023-2030-6950\">OECD.AI entry</a> (updated December 2025, checked 2026-12-23) lists the Digital Government Strategy 2023-2030, with the DGA as the body responsible for developing and implementing it. The entry says it sets out aspirations, vision, objectives, initiatives and a roadmap, aligned with Saudi Vision 2030 and the UN Sustainable Development Goals. Strategies get revised, so take targets from the edition the Authority currently publishes, not from a slide someone saved two years ago.</p><p>Next to the strategy sits the Digital Government Regulatory Framework. <a href=\"https://saudipedia.com/en/digital-government-regulatory-framework\">Saudipedia's framework page</a> (checked 2026-12-23) says the DGA board approved it on 1 August 2022. It groups five policies: governance and compliance, inclusive government platforms, digital services and skills management, beneficiary centricity, and technology. It also names eight principles, among them mobile first, a one-time request for user data, digital by design, accessibility by default and digital by default.</p><p>A <a href=\"https://blogs.worldbank.org/digital-development/people-centric-approach-digital-transformation-kingdom-saudi-arabia\">World Bank blog post from April 2023</a> describes the same direction: citizen-centred, integrated services built on government-wide standards such as openness, transparency and ease of use, with a mobile-first focus.</p><h2 id=\"measure\">How progress is measured</h2><p>This is the part I would read first. The DGA runs the Digital Transformation Measurement, known as Qiyas, which checks how well government entities comply with basic digital transformation standards. <a href=\"https://saudipedia.com/en/article/2964/government-and-politics/digital-government/digital-transformation-index\">Saudipedia's index page</a> (checked 2026-12-23) says the method moved in 2022 from measuring maturity to measuring compliance. A criterion counts as fully compliant when all its requirements are met, partially compliant when one is missed, and non-compliant when two or more are missed.</p><p>The same page reports 69.39% for 2021, 80.96% for 2022 and 85.53% for 2023 across 226 entities. The <a href=\"https://www.spa.gov.sa/N2437761\">Saudi Press Agency headline for the 2025 cycle</a> (checked 2026-12-23) puts the index at 88.30%. Because the method changed in 2022, I would not draw one line through all of these numbers.</p><p>The design lesson is plain. If each requirement is checked on its own, then each requirement needs its own evidence. A team that builds the feature and leaves the proof for the week before assessment is doing the work twice.</p><h2 id=\"design\">What I would design for</h2><p>My view here is about delivery, not about policy. This is how I would turn the principles into engineering decisions.</p><table><thead><tr><th>Principle or policy</th><th>Design decision</th></tr></thead><tbody><tr><td>One-time data request</td><td>One owning system per data element, and other services read it through an API</td></tr><tr><td>Integrated, inclusive platforms</td><td>Versioned contracts, shared identifiers, events for state changes</td></tr><tr><td>Mobile first</td><td>Design the small screen and the slow connection before the desktop portal</td></tr><tr><td>Accessibility by default</td><td>Accessibility checks in the build pipeline, plus testing with people</td></tr><tr><td>Digital by design</td><td>Redesign the process first, then build the screens</td></tr><tr><td>Governance and compliance</td><td>Audit trail, named owners, evidence stored next to the requirement</td></tr></tbody></table><h3>Asking once is an integration problem</h3><p>The one-time data principle sounds like a form design rule. It is really a rule about ownership. If three services keep their own copy of a mobile number, the person will be asked again, or worse, will get a message on the old number. You need to decide which system owns each field, how others read it, and what happens when the owner is down.</p><p>I would cache reads with a short, stated lifetime, publish a change event when the value moves, and make every consumer idempotent, because events get delivered twice. The same habits apply to any ERP, and I wrote about them in <a href=\"/blog/erp-integration-best-practices/\">the integration rules I will not compromise on</a>.</p><h3>Evidence is a feature</h3><p>For each requirement I would keep one row: the requirement identifier, the control that meets it, the owner, the place the proof comes from, and the date it was last checked. Where possible the proof is generated by the system: a pipeline report, an access review export, a query over the audit table. A screenshot in a shared folder goes stale quietly.</p><h2 id=\"order\">The order I would build in</h2><ol><li>Map the service end to end as the beneficiary lives it, including the steps that leave your system.</li><li>List the data it needs and name the owner of each element.</li><li>Fix identity, access and audit logging before the first screen ships.</li><li>Build one integration layer with contracts, retries and a dead-letter queue.</li><li>Connect each requirement to its evidence while the code is written.</li><li>Add AI only where a person can check the result and a wrong answer is cheap to reverse.</li></ol><p>What I cut first is the second portal. A new front end on top of unclear data ownership gives people one more place to type the same thing. The same sequence applies to private companies, which I describe on my <a href=\"/digital-transformation/\">digital transformation page for the UAE and Saudi Arabia</a>. If you work on both markets, compare it with my reading of the <a href=\"/blog/uae-digital-government-strategy-2025-explained/\">UAE Digital Government Strategy 2025</a>.</p><h2 id=\"vendors\">If you supply a government entity</h2><p>Ask early which DGA standards and controls apply to the service, which edition, and who on the client side signs off the evidence. Ask where data must be hosted and which national platforms the service has to connect to. Put the answers in the architecture decision records. These questions are cheap in week one and expensive after the integration is built.</p><p>This is general information, not legal advice: confirm the current strategy, standards and rules with the Digital Government Authority before you rely on them.</p><p>If you want a second pair of eyes on an integration or data design, <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "What is the Digital Government Authority in Saudi Arabia?",
+        "a": "It is the body that regulates digital government activities in government entities. Saudipedia says it was established in 2021 by a Council of Ministers decision and is organisationally linked to the Prime Minister."
+      },
+      {
+        "q": "What is the Saudi Digital Government Strategy period?",
+        "a": "OECD.AI lists the Digital Government Strategy 2023-2030, with the Digital Government Authority responsible for it. Check the Authority's current edition before quoting targets."
+      },
+      {
+        "q": "What is the Qiyas digital transformation index?",
+        "a": "It is the Authority's measurement of how well government entities comply with basic digital transformation standards. The Saudi Press Agency reported 88.30% for the 2025 cycle."
+      },
+      {
+        "q": "What does the one-time data principle mean for system design?",
+        "a": "Each data element needs one owning system, and other services should read it through an agreed interface instead of asking the person again."
+      }
+    ]
+  },
+  "ar": {
+    "title": "استراتيجية الحكومة الرقمية في السعودية وهيئة الحكومة الرقمية: على أي أساس تصمم نظامك",
+    "seoTitle": "استراتيجية الحكومة الرقمية في السعودية وهيئتها",
+    "excerpt": "من ينظم الحكومة الرقمية في السعودية، وماذا تطلب الاستراتيجية والإطار التنظيمي، وكيف أحوّل ذلك إلى قرارات في التكامل والبيانات والإثبات.",
+    "metaDescription": "استراتيجية الحكومة الرقمية في السعودية وهيئة الحكومة الرقمية: الدور والمبادئ، وما الذي يصممه المعماري.",
+    "category": "التحول الرقمي",
+    "thumbLabel": "الحكومة الرقمية السعودية",
+    "tags": [
+      "السعودية",
+      "الحكومة الرقمية",
+      "هيئة الحكومة الرقمية",
+      "التكامل",
+      "المعمارية"
+    ],
+    "lead": "استراتيجية الحكومة الرقمية في السعودية وهيئة الحكومة الرقمية تجيبان عن سؤالين: إلى أين تتجه الخدمات الحكومية، ومن ينظم العمل. الهيئة، المنشأة عام 2021، تنظم أعمال الحكومة الرقمية في الجهات الحكومية. وللمعماري يعني ذلك خدمات متكاملة، وبيانات تُطلب مرة واحدة، والجوال أولاً، وإثباتاً قابلاً للقياس.",
+    "toc": [
+      {
+        "id": "who",
+        "label": "ماذا تفعل الهيئة"
+      },
+      {
+        "id": "strategy",
+        "label": "الاستراتيجية والإطار التنظيمي"
+      },
+      {
+        "id": "measure",
+        "label": "كيف يُقاس التقدم"
+      },
+      {
+        "id": "design",
+        "label": "ما الذي أصمم له"
+      },
+      {
+        "id": "order",
+        "label": "ترتيب البناء"
+      },
+      {
+        "id": "vendors",
+        "label": "إن كنت مورداً لجهة حكومية"
+      }
+    ],
+    "body": "<p>وثيقة الاستراتيجية لا تربط نظامين. الفريق هو من يربطهما، بعقد API ومالك للبيانات وسجل يبين ما حدث. أقرأ البرامج الحكومية على أنها قائمة قيود تصميمية، والبرنامج السعودي محدد بما يكفي لقراءته بهذه الطريقة.</p><h2 id=\"who\">ماذا تفعل هيئة الحكومة الرقمية</h2><p>أُنشئت هيئة الحكومة الرقمية عام 2021 بقرار من مجلس الوزراء. وبحسب <a href=\"https://saudipedia.com/%D9%87%D9%8A%D8%A6%D8%A9-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D8%A9-%D8%A7%D9%84%D8%B1%D9%82%D9%85%D9%8A%D8%A9\">صفحة الهيئة في سعوديبيديا</a> التابعة لوزارة الإعلام (اطلعت عليها في 2026-12-23)، تتمتع بالاستقلال المالي والإداري وترتبط تنظيمياً برئيس مجلس الوزراء، وقد حلت محل برنامج «يسر» للتعاملات الإلكترونية الحكومية والمركز الوطني للتصديق الرقمي. وتوضح <a href=\"https://saudipedia.com/en/article/323/government-and-politics/commissions/digital-government-authority\">النسخة الإنجليزية من الصفحة</a> أنها الجهة التي تنظم أعمال الحكومة الرقمية في الجهات الحكومية.</p><p>ومن مهامها أربع تهم من يبني الأنظمة أكثر من غيرها:</p><ul><li>المشاركة في إعداد الاستراتيجية الوطنية للحكومة الرقمية</li><li>وضع المعايير الفنية للتحول الرقمي الحكومي</li><li>حوكمة أعمال السحابة الرقمية الحكومية</li><li>مساندة الجهات الحكومية في تبني التقنيات الحديثة</li></ul><p>معايير الهيئة إذن تصل إلى قائمة أعمال فريقك: ما يجب أن تفعله الخدمة، وكيف تُستضاف، وما الذي على الجهة أن تثبته.</p><h2 id=\"strategy\">الاستراتيجية والإطار التنظيمي</h2><p>تُدرج <a href=\"https://oecd.ai/en/dashboards/policy-initiatives/digital-government-strategy-2023-2030-6950\">صفحة OECD.AI</a> (محدثة في ديسمبر 2025، واطلعت عليها في 2026-12-23) استراتيجية الحكومة الرقمية 2023-2030، وتذكر أن هيئة الحكومة الرقمية مسؤولة عن إعدادها وتنفيذها. وتقول الصفحة إنها تحدد الطموحات والرؤية والأهداف والمبادرات وخارطة الطريق، بالمواءمة مع رؤية السعودية 2030 وأهداف الأمم المتحدة للتنمية المستدامة. الاستراتيجيات تُراجع، فخذ المستهدفات من النسخة التي تنشرها الهيئة حالياً، لا من شريحة عرض محفوظة منذ عامين.</p><p>وإلى جانب الاستراتيجية هناك الإطار التنظيمي للحكومة الرقمية. تذكر <a href=\"https://saudipedia.com/en/digital-government-regulatory-framework\">صفحة الإطار في سعوديبيديا</a> (اطلعت عليها في 2026-12-23) أن مجلس إدارة الهيئة اعتمده في 1 أغسطس 2022. ويضم خمس سياسات: الحوكمة والالتزام، والمنصات الحكومية الشاملة، وإدارة الخدمات الرقمية والمهارات، والتمحور حول المستفيد، والتقنية. ويسمي ثمانية مبادئ منها الجوال أولاً، وطلب بيانات المستفيد مرة واحدة، والرقمنة من التصميم، وإتاحة الوصول افتراضياً، والرقمية افتراضياً.</p><p>وتصف <a href=\"https://blogs.worldbank.org/digital-development/people-centric-approach-digital-transformation-kingdom-saudi-arabia\">تدوينة للبنك الدولي في أبريل 2023</a> الاتجاه نفسه: خدمات متكاملة تتمحور حول المواطن، مبنية على معايير حكومية موحدة مثل الانفتاح والشفافية وسهولة الاستخدام، مع أولوية للجوال.</p><h2 id=\"measure\">كيف يُقاس التقدم</h2><p>هذا هو الجزء الذي أبدأ بقراءته. تدير الهيئة مؤشر قياس التحول الرقمي (قياس)، وهو يفحص مدى التزام الجهات الحكومية بالمعايير الأساسية للتحول الرقمي. وتذكر <a href=\"https://saudipedia.com/en/article/2964/government-and-politics/digital-government/digital-transformation-index\">صفحة المؤشر في سعوديبيديا</a> (اطلعت عليها في 2026-12-23) أن المنهجية انتقلت عام 2022 من قياس النضج إلى قياس الالتزام. يكون المعيار ملتزماً كلياً عند تحقيق جميع متطلباته، وملتزماً جزئياً عند غياب متطلب واحد، وغير ملتزم عند غياب متطلبين أو أكثر.</p><p>وتورد الصفحة نفسها 69.39% لعام 2021، و80.96% لعام 2022، و85.53% لعام 2023 عبر 226 جهة. أما <a href=\"https://www.spa.gov.sa/N2437761\">عنوان وكالة الأنباء السعودية عن دورة 2025</a> (اطلعت عليه في 2026-12-23) فيذكر 88.30%. ولأن المنهجية تغيرت في 2022، لا أرسم خطاً واحداً يمر بهذه الأرقام كلها.</p><p>الدرس التصميمي واضح. ما دام كل متطلب يُفحص وحده، فكل متطلب يحتاج إلى إثباته الخاص. والفريق الذي يبني الميزة ويؤجل الإثبات إلى الأسبوع السابق للتقييم ينجز العمل مرتين.</p><h2 id=\"design\">ما الذي أصمم له</h2><p>رأيي هنا يخص التنفيذ لا السياسة. هكذا أحوّل المبادئ إلى قرارات هندسية.</p><table><thead><tr><th>المبدأ أو السياسة</th><th>القرار التصميمي</th></tr></thead><tbody><tr><td>طلب البيانات مرة واحدة</td><td>نظام مالك واحد لكل عنصر بيانات، وبقية الخدمات تقرأه عبر API</td></tr><tr><td>منصات متكاملة وشاملة</td><td>عقود لها إصدارات، ومعرفات مشتركة، وأحداث لتغيرات الحالة</td></tr><tr><td>الجوال أولاً</td><td>تصميم الشاشة الصغيرة والاتصال البطيء قبل بوابة سطح المكتب</td></tr><tr><td>إتاحة الوصول افتراضياً</td><td>فحوص إتاحة الوصول داخل pipeline البناء، مع اختبار يشارك فيه أشخاص</td></tr><tr><td>الرقمنة من التصميم</td><td>إعادة تصميم الإجراء أولاً ثم بناء الشاشات</td></tr><tr><td>الحوكمة والالتزام</td><td>audit trail، ومالك مسمى، وإثبات محفوظ بجوار المتطلب</td></tr></tbody></table><h3>الطلب مرة واحدة مشكلة تكامل</h3><p>يبدو المبدأ قاعدة في تصميم النماذج، لكنه في الحقيقة قاعدة في الملكية. إذا احتفظت ثلاث خدمات بنسخة خاصة من رقم الجوال، فسيُسأل المستفيد عنه مجدداً، أو تصله رسالة على الرقم القديم. عليك أن تقرر أي نظام يملك كل حقل، وكيف يقرؤه الآخرون، وماذا يحدث حين يتوقف المالك.</p><p>أخزّن القراءات مؤقتاً لمدة قصيرة ومعلنة، وأنشر حدثاً عند تغير القيمة، وأجعل كل مستهلك idempotent لأن الأحداث تصل أحياناً مرتين. هذه العادات نفسها تنطبق على أي ERP، وقد كتبت عنها في <a href=\"/ar/blog/erp-integration-best-practices/\">قواعد التكامل التي لا أتنازل عنها</a>.</p><h3>الإثبات ميزة من ميزات النظام</h3><p>أحتفظ لكل متطلب بسطر واحد: معرف المتطلب، والضابط الذي يحققه، والمالك، ومصدر الإثبات، وتاريخ آخر تحقق. وحيثما أمكن يولّد النظام الإثبات بنفسه: تقرير من pipeline، أو تصدير لمراجعة الصلاحيات، أو استعلام على جدول التدقيق. لقطة الشاشة في مجلد مشترك تتقادم دون أن ينتبه أحد.</p><h2 id=\"order\">ترتيب البناء</h2><ol><li>ارسم الخدمة من أولها إلى آخرها كما يعيشها المستفيد، بما فيها الخطوات التي تخرج من نظامك.</li><li>اكتب البيانات التي تحتاجها وسمّ مالك كل عنصر.</li><li>احسم الهوية والصلاحيات وسجل التدقيق قبل إطلاق أول شاشة.</li><li>ابنِ طبقة تكامل واحدة فيها عقود وإعادة محاولة و dead-letter queue.</li><li>اربط كل متطلب بإثباته أثناء كتابة الكود.</li><li>أضف الذكاء الاصطناعي حيث يستطيع إنسان مراجعة النتيجة ويكون التراجع عن الخطأ رخيصاً.</li></ol><p>أول ما أحذفه هو البوابة الثانية. واجهة جديدة فوق ملكية بيانات غامضة تمنح الناس مكاناً إضافياً لكتابة الشيء نفسه. والترتيب ذاته يصلح للشركات الخاصة، وقد شرحته في <a href=\"/ar/digital-transformation/\">صفحة التحول الرقمي في الإمارات والسعودية</a>. وإن كنت تعمل في السوقين، فقارنه بقراءتي لـ<a href=\"/ar/blog/uae-digital-government-strategy-2025-explained/\">استراتيجية الحكومة الرقمية في الإمارات 2025</a>.</p><h2 id=\"vendors\">إن كنت مورداً لجهة حكومية</h2><p>اسأل مبكراً: أي معايير وضوابط للهيئة تنطبق على الخدمة، وأي إصدار منها، ومن يعتمد الإثبات لدى العميل. واسأل أين يجب استضافة البيانات، وبأي منصات وطنية يجب أن ترتبط الخدمة. ثم دوّن الإجابات في سجلات القرارات المعمارية. هذه الأسئلة رخيصة في الأسبوع الأول ومكلفة بعد بناء التكامل.</p><p>هذه معلومات عامة وليست استشارة قانونية، فتأكد من الاستراتيجية والمعايير والقواعد الحالية لدى هيئة الحكومة الرقمية قبل الاعتماد عليها.</p><p>إن أردت مراجعة ثانية لتصميم تكامل أو بيانات، <a href=\"/ar/contact/\">تواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "ما هي هيئة الحكومة الرقمية في السعودية؟",
+        "a": "هي الجهة التي تنظم أعمال الحكومة الرقمية في الجهات الحكومية. وتذكر سعوديبيديا أنها أُنشئت عام 2021 بقرار من مجلس الوزراء وترتبط تنظيمياً برئيس مجلس الوزراء."
+      },
+      {
+        "q": "ما المدة التي تغطيها استراتيجية الحكومة الرقمية السعودية؟",
+        "a": "تُدرج OECD.AI استراتيجية الحكومة الرقمية 2023-2030 وتذكر أن هيئة الحكومة الرقمية مسؤولة عنها. راجع النسخة الحالية لدى الهيئة قبل الاستشهاد بالمستهدفات."
+      },
+      {
+        "q": "ما هو مؤشر قياس التحول الرقمي؟",
+        "a": "هو قياس تديره الهيئة لمدى التزام الجهات الحكومية بالمعايير الأساسية للتحول الرقمي. وقد ذكرت وكالة الأنباء السعودية نسبة 88.30% لدورة 2025."
+      },
+      {
+        "q": "ماذا يعني مبدأ طلب البيانات مرة واحدة لتصميم النظام؟",
+        "a": "أن يكون لكل عنصر بيانات نظام مالك واحد، وأن تقرأه الخدمات الأخرى عبر واجهة متفق عليها بدل سؤال المستفيد مرة أخرى."
+      }
+    ]
+  },
+  "image": "/blog/saudi-digital-government-strategy-authority-explained.webp"
+}
