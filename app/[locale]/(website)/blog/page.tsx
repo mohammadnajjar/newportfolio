@@ -6,7 +6,6 @@ import SiteNav from '@/modules/common/SiteNav'
 import SiteFooter from '@/modules/common/SiteFooter'
 import BlogIndex from '@/modules/blog/BlogIndex'
 import { getBlogPosts } from '@/lib/blog-posts'
-import { PhotoBanner } from '@/modules/common/PhotoBlocks'
 
 interface PageProps {
   params: Promise<{ locale: string }>
@@ -55,8 +54,6 @@ export default async function BlogPage({ params }: PageProps) {
           <p>{t('desc')}</p>
         </div>
       </header>
-
-      <PhotoBanner id="blog-notebooks" locale={locale} slim />
 
       <BlogIndex posts={posts} />
 

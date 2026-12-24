@@ -110,24 +110,22 @@ function Tags({ c }: { c: (typeof COPY)[Loc] }) {
 }
 
 function Split({
-  locale, photoId, flip, tint, id, block, variant,
+  locale, photoId, id, block, variant,
 }: {
   locale: string
   photoId: PhotoId
-  flip?: boolean
-  tint?: boolean
   id?: string
-  block: 'home' | 'services' | 'about'
+  block: 'services' | 'about'
   variant?: 'tags'
 }) {
   const l: Loc = locale === 'ar' ? 'ar' : 'en'
   const c = COPY[l]
   const b = c[block]
   return (
-    <section className={`ph-section${tint ? ' ph-tint' : ''}`} id={id}>
+    <section className="ph-section" id={id}>
       <div className="container">
-        <div className={`ph-split${flip ? ' ph-split-flip' : ''}`}>
-          {flip ? null : <Photo photo={sitePhoto(photoId, l)} className="ph-reveal" sizes="(max-width: 900px) 100vw, 520px" />}
+        <div className="ph-split">
+          <Photo photo={sitePhoto(photoId, l)} className="ph-reveal" sizes="(max-width: 900px) 100vw, 520px" />
           <div className="ph-split-text">
             <h2>{b.title1} <span className="serif">{b.title2}</span></h2>
             <p>{b.p1}</p>
@@ -135,15 +133,33 @@ function Split({
             {variant === 'tags' ? <Tags c={c} /> : null}
             <Links c={c} />
           </div>
-          {flip ? <Photo photo={sitePhoto(photoId, l)} className="ph-reveal" sizes="(max-width: 900px) 100vw, 520px" /> : null}
         </div>
       </div>
     </section>
   )
 }
 
-export function DtHome({ locale, photoId }: { locale: string; photoId: PhotoId }) {
-  return <Split locale={locale} photoId={photoId} block="home" variant="tags" flip tint id="digital-transformation" />
+/** Home: no photo. The headline takes one column and the text the other. */
+export function DtHome({ locale }: { locale: string }) {
+  const c = COPY[locale === 'ar' ? 'ar' : 'en']
+  const b = c.home
+  return (
+    <section className="ph-section ph-tint" id="digital-transformation">
+      <div className="container">
+        <div className="ph-split ph-split-plain">
+          <div className="ph-split-text">
+            <h2>{b.title1} <span className="serif">{b.title2}</span></h2>
+            <Tags c={c} />
+          </div>
+          <div className="ph-split-text">
+            <p>{b.p1}</p>
+            <p>{b.p2}</p>
+            <Links c={c} />
+          </div>
+        </div>
+      </div>
+    </section>
+  )
 }
 export function DtServices({ locale, photoId }: { locale: string; photoId: PhotoId }) {
   return <Split locale={locale} photoId={photoId} block="services" variant="tags" id="digital-transformation" />

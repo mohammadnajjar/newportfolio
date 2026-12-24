@@ -8,14 +8,6 @@ import type { PhotoData } from '@/modules/common/Photo'
 type Row = { file: string; w: number; h: number; en: string; ar: string; credit?: { en: string; ar: string } }
 
 const ROWS = {
-  'home-dashboard': { file: 'home-dashboard.webp', w: 800, h: 640, en: 'Open laptop on a desk showing a generic analytics dashboard with line and donut charts', ar: 'حاسوب محمول مفتوح على مكتب تظهر على شاشته لوحة تحليلات عامة برسوم خطية ودائرية' },
-  'home-hands': { file: 'home-hands.webp', w: 800, h: 640, en: 'Top view of two hands typing on a laptop keyboard on a wooden desk', ar: 'منظر علوي ليدين تكتبان على لوحة مفاتيح حاسوب محمول فوق مكتب خشبي' },
-  'home-phone': { file: 'home-phone.webp', w: 800, h: 640, en: 'A person holding a smartphone next to an open laptop on a wooden table', ar: 'شخص يمسك هاتفاً ذكياً بجانب حاسوب محمول مفتوح على طاولة خشبية' },
-  'dubai-aerial': {
-    file: 'dubai-aerial.webp', w: 960, h: 720,
-    en: 'Aerial view of the Dubai skyline with the Burj Khalifa above low-rise neighbourhoods', ar: 'منظر جوي لأفق دبي مع برج خليفة فوق أحياء منخفضة المباني',
-    credit: { en: 'Photo: Tim Reckmann, CC BY 2.0', ar: 'الصورة: Tim Reckmann، رخصة CC BY 2.0' },
-  },
   'services-desk': { file: 'services-desk.webp', w: 1600, h: 610, en: 'Laptop on a light wooden desk next to a stack of books and a yellow chair', ar: 'حاسوب محمول على مكتب خشبي فاتح بجانب كومة كتب وكرسي أصفر' },
   'servers-a': {
     file: 'servers-a.webp', w: 960, h: 720,
@@ -41,7 +33,6 @@ const ROWS = {
   'process-notes': { file: 'process-notes.webp', w: 800, h: 600, en: 'Open notebook with a pencil and a cup of coffee on a wooden table', ar: 'دفتر مفتوح وقلم رصاص وفنجان قهوة على طاولة خشبية' },
   'work-setsquare': { file: 'work-setsquare.webp', w: 1600, h: 610, en: 'Top view of hands on a laptop with a phone and a set square on a dark wooden desk', ar: 'منظر علوي ليدين على حاسوب محمول مع هاتف ومثلث هندسي فوق مكتب خشبي داكن' },
   'contact-riyadh': { file: 'contact-riyadh.webp', w: 960, h: 540, en: 'Night view of a lit waterfront in Riyadh with a cable car above the water', ar: 'منظر ليلي لواجهة مائية مضاءة في الرياض مع عربة تلفريك فوق الماء' },
-  'blog-notebooks': { file: 'blog-notebooks.webp', w: 1600, h: 460, en: 'Coffee, notebooks and a pen on a rustic wooden table', ar: 'قهوة ودفاتر وقلم على طاولة خشبية ريفية' },
   'tools-laptop': { file: 'tools-laptop.webp', w: 1600, h: 460, en: 'Hands typing on a laptop', ar: 'يدان تكتبان على حاسوب محمول' },
   'glossary-mug': { file: 'glossary-mug.webp', w: 1600, h: 460, en: 'Laptop beside a white mug on a wooden desk', ar: 'حاسوب محمول بجانب كوب أبيض على مكتب خشبي' },
 } satisfies Record<string, Row>

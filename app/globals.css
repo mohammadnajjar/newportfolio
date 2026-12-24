@@ -5060,7 +5060,7 @@ html[dir="rtl"] .post-toc a { padding: 7px 14px 7px 0; }
   letter-spacing: -0.03em;
   margin-bottom: 24px;
 }
-.bi-latest { padding: 8px 0 72px; }
+.bi-latest { padding: 48px 0 72px; }
 .bi-latest-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);

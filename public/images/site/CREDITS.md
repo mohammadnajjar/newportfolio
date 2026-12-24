@@ -8,13 +8,8 @@ Licence texts: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ , CC B
 |---|---|---|---|---|---|
 | about-code.webp | 960x720 | 30 KB | [CSS code on a screen (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:CSS_code_on_a_screen_%28Unsplash%29.jpg) | Sai Kiran Anagani _imkiran | CC0 |
 | about-notes.webp | 1600x610 | 27 KB | [Businessman working and writing notes in office (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Businessman_working_and_writing_notes_in_office_%28Unsplash%29.jpg) | JESHOOTS.COM jeshoots | CC0 |
-| blog-notebooks.webp | 1600x460 | 97 KB | [Coffee, notebooks and pen (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Coffee%2C_notebooks_and_pen_%28Unsplash%29.jpg) | Freddy Castro readysetfreddy | CC0 |
 | contact-riyadh.webp | 960x540 | 43 KB | [Boulevard Riyadh City.jpg](https://commons.wikimedia.org/wiki/File:Boulevard_Riyadh_City.jpg) | Humanized | CC0 |
-| dubai-aerial.webp | 960x720 | 137 KB | [Dubai Skyline mit Burj Khalifa (18241030269).jpg](https://commons.wikimedia.org/wiki/File:Dubai_Skyline_mit_Burj_Khalifa_%2818241030269%29.jpg) | Tim Reckmann from Hamm, Deutschland | CC BY 2.0 |
 | glossary-mug.webp | 1600x460 | 25 KB | [Laptop and a mug (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Laptop_and_a_mug_%28Unsplash%29.jpg) | Ryan Riggins ryan_riggins | CC0 |
-| home-dashboard.webp | 800x640 | 27 KB | [Statistics on a laptop (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Statistics_on_a_laptop_%28Unsplash%29.jpg) | Carlos Muza kmuza | CC0 |
-| home-hands.webp | 800x640 | 42 KB | [Hands on a laptop keyboard (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Hands_on_a_laptop_keyboard_%28Unsplash%29.jpg) | Fabian Irsara firsara | CC0 |
-| home-phone.webp | 800x640 | 19 KB | [Man with smartphone and laptop (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Man_with_smartphone_and_laptop_%28Unsplash%29.jpg) | Alejandro Escamilla alejandroescamilla | CC0 |
 | ksa-road.webp | 800x600 | 45 KB | [KING FAHD ROAD FEB1.JPG](https://commons.wikimedia.org/wiki/File:KING_FAHD_ROAD_FEB1.JPG) | Ammar shaker | Public domain |
 | process-draw.webp | 800x600 | 24 KB | [Precise drawing (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Precise_drawing_%28Unsplash%29.jpg) | Tamarcus Brown tamarcusbrown | CC0 |
 | process-notes.webp | 800x600 | 20 KB | [Planning over coffee (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Planning_over_coffee_%28Unsplash%29.jpg) | Hope House Press hopehousepress | CC0 |
@@ -27,4 +22,4 @@ Licence texts: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ , CC B
 | tools-laptop.webp | 1600x460 | 14 KB | [Typing on a laptop (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Typing_on_a_laptop_%28Unsplash%29.jpg) | Simon Hattinga Verschure webmarbles | CC0 |
 | work-setsquare.webp | 1600x610 | 81 KB | [Set square near a laptop (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Set_square_near_a_laptop_%28Unsplash%29.jpg) | Stanley Dai tiggerstan | CC0 |
 
-Total: 20 files, 970 KB.
+Total: 15 files, 649 KB.

@@ -11,7 +11,6 @@ import { Icon, IconText, TechLogo } from '@/modules/icons'
 import TestimonialSlider from '@/modules/common/TestimonialSlider'
 import { linkedinRecommendations } from '@/data/testimonials'
 import { DtHome } from '@/modules/common/DtBlocks'
-import { PhotoStrip } from '@/modules/common/PhotoBlocks'
 
 interface Props {
   params: Promise<{ locale: string }>
@@ -190,13 +189,6 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* PHOTO STRIP */}
-      <section className="ph-section" style={{ paddingBottom: 0 }}>
-        <div className="container">
-          <PhotoStrip ids={['home-dashboard', 'home-hands', 'home-phone']} locale={locale} />
-        </div>
-      </section>
-
       {/* SOLUTION ARCHITECTURE SUMMARY */}
       <section id="architect">
         <div className="container">
@@ -226,7 +218,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* DIGITAL TRANSFORMATION */}
-      <DtHome locale={locale} photoId="dubai-aerial" />
+      <DtHome locale={locale} />
 
       {/* SERVICES */}
       <section id="services">

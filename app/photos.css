@@ -46,6 +46,7 @@
   align-items: center;
 }
 .ph-split.ph-split-flip { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.ph-split.ph-split-plain { align-items: start; }
 .ph-split .ph { aspect-ratio: 4 / 3; }
 .ph-split-text h2 {
   font-family: var(--font-display);
