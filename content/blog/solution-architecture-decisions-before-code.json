@@ -1,0 +1,168 @@
+{
+  "slug": "solution-architecture-decisions-before-code",
+  "status": "published",
+  "date": "2026-12-24",
+  "readMinutes": 5,
+  "tone": "tone-ink",
+  "filterTags": [
+    "architecture",
+    "leadership",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "solution architecture",
+    "ar": "هندسة الحلول"
+  },
+  "sources": [
+    {
+      "title": "Michael Nygard, Documenting Architecture Decisions, 15 November 2011 (checked 2026-12-24)",
+      "url": "https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+    },
+    {
+      "title": "AWS Well-Architected Framework, introduction, last updated 16 November 2026 (checked 2026-12-24)",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
+    },
+    {
+      "title": "C4 model, diagrams (checked 2026-12-24)",
+      "url": "https://c4model.com/diagrams"
+    },
+    {
+      "title": "arc42 documentation, template overview (checked 2026-12-24)",
+      "url": "https://docs.arc42.org/home/"
+    }
+  ],
+  "basedOn": [
+    "private client work: solution architecture and enterprise integration (ERP, commerce, payments, e-invoicing)",
+    "own published themes on this site: idempotent webhooks, modular monolith, AI agent approvals",
+    "official docs: ADR, AWS Well-Architected, C4, arc42"
+  ],
+  "en": {
+    "title": "Solution architecture: the decisions I settle before code",
+    "seoTitle": "Solution architecture: what to decide before code",
+    "excerpt": "A diagram can be approved and still be wrong. These are the decisions I want settled and written down before my team builds.",
+    "metaDescription": "Solution architecture is deciding data ownership, integration contracts, failure handling and what not to build. How I do it, and what I write down.",
+    "category": "Architecture",
+    "thumbLabel": "Decide before code",
+    "tags": [
+      "Solution architecture",
+      "Integration",
+      "ADR",
+      "System design"
+    ],
+    "lead": "Solution architecture is the set of decisions that turns one business problem into a system a team can build and run: who owns each piece of data, how systems talk, what happens when they fail, and what you will not build. Its real output is recorded decisions.",
+    "toc": [
+      {
+        "id": "decisions",
+        "label": "What it actually decides"
+      },
+      {
+        "id": "ownership",
+        "label": "Data ownership first"
+      },
+      {
+        "id": "failure",
+        "label": "The failure path"
+      },
+      {
+        "id": "cut",
+        "label": "What I cut"
+      },
+      {
+        "id": "records",
+        "label": "Write the decision down"
+      },
+      {
+        "id": "review",
+        "label": "Testing the design"
+      },
+      {
+        "id": "scope",
+        "label": "Where the role starts and stops"
+      }
+    ],
+    "body": "<p>A diagram with twelve boxes can be approved in one meeting and still be wrong. Every box has a name, every arrow points somewhere, and nobody has said what happens when the arrow fails at two in the morning.</p><p>That gap is the job. I treat solution architecture as a list of decisions with owners and consequences. The drawing comes after them and explains them.</p><h2 id=\"decisions\">What solution architecture actually decides</h2><p>Frameworks and languages matter, but they are rarely the first thing I settle. These questions come earlier, because a wrong answer here is expensive to reverse.</p><table><thead><tr><th>Question</th><th>What gets decided</th><th>What a wrong answer costs</th></tr></thead><tbody><tr><td>Who owns this data?</td><td>One system of record per entity</td><td>Two versions of a customer, stock level or invoice</td></tr><tr><td>How do systems talk?</td><td>API, webhook, queue or batch file</td><td>Coupling that turns one outage into three</td></tr><tr><td>What happens on failure?</td><td>Retries, idempotency, manual recovery</td><td>Duplicate orders or lost ones</td></tr><tr><td>Who is allowed to act?</td><td>Roles, approvals, audit trail</td><td>Actions nobody can explain later</td></tr><tr><td>What will we not build?</td><td>Scope, bought parts, deferred parts</td><td>Months spent on things no one needed</td></tr></tbody></table><p>If a design cannot answer these in plain sentences, it is not ready, however clean the picture looks.</p><h2 id=\"ownership\">Data ownership comes first</h2><p>Take an ordinary commerce flow: a storefront, an ERP, a payment gateway, a warehouse tool and a CRM. Ask five people where the price lives and you may hear three answers. Until that is one answer, integration work only moves the disagreement from system to system, faster.</p><p>My rule is one writer per entity. The ERP writes the price, the storefront reads a copy. The storefront creates the order, the ERP receives it and owns fulfilment from there. A copy is fine. Two writers is a reconciliation project that nobody budgeted for.</p><p>This is also where I push back hardest on requests like \"let both sides edit it\". The request sounds small. It asks for conflict rules, timestamps, a screen to resolve clashes and a person to use that screen. I have written more about this in <a href=\"/blog/erp-integration-best-practices/\">the ERP integration rules I won't compromise on</a>.</p><h2 id=\"failure\">Design the failure path before the happy path</h2><p>The happy path is easy to draw and easy to demo. Production is made of the other paths. A gateway sends the same webhook twice. The ERP is down for maintenance. A request times out after the other side has already done the work.</p><p>For each arrow on the diagram I want four answers:</p><ul><li>Is it safe to send this twice? If not, which key makes it safe?</li><li>Where does the message wait while the other side is down?</li><li>When do we stop retrying, and who is told?</li><li>How does an operator replay it without a developer editing the database?</li></ul><p>The last one is the one teams skip. A dead letter queue that only engineers can read is a support ticket with extra steps. Give operations a screen with the failed item, the reason and a replay button. In Laravel terms, this is queued jobs, unique keys and a small admin view, which I cover in <a href=\"/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">idempotent webhooks that survive SAP and payments</a>.</p><p>The same thinking applies to AI agents. The model can propose a refund. Code and an approval step decide whether it happens. That boundary is an architecture decision, and I explain it in <a href=\"/blog/ai-agent-guardrails-approvals/\">approve the action, not the chat</a>.</p><h2 id=\"cut\">What I cut, and what I refuse to cut</h2><p>A good design is partly a list of things left out. By default I cut these:</p><ul><li><strong>Microservices for a small team.</strong> One deployable with clear module boundaries is easier to test and operate. I would rather split a module later, when load or ownership forces it, than run a distributed system on day one. This is why I like a <a href=\"/blog/laravel-modular-monolith-vertical-saas/\">modular monolith</a>.</li><li><strong>Generic engines.</strong> A workflow builder for three workflows costs more than three workflows.</li><li><strong>Real-time where hourly is enough.</strong> Ask the business what breaks if the number is one hour old. Often the answer is nothing.</li><li><strong>A second provider \"just in case\".</strong> Keep the integration behind one interface and add the second provider when there is a reason.</li></ul><p>Some things I keep even when the timeline is tight: idempotency on anything that moves money or stock, an audit trail on sensitive actions, backups that someone has restored at least once, and access rules enforced on the server. Adding these after launch means repairing data that is already wrong.</p><p>Timelines need the same honesty. External steps, such as a payment merchant account or access to another company's test environment, do not move faster because the sprint is short. I put them on the plan on day one with a named owner.</p><h2 id=\"records\">Write the decision down</h2><p>Six months later, nobody remembers why the queue is there. So someone removes it. The cheapest protection I know is the architecture decision record. Michael Nygard's <a href=\"https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions\">2011 post on documenting architecture decisions</a> gives it five parts (title, context, decision, status, consequences), suggests one or two pages, and asks for all consequences, including the bad ones.</p><p>A short one looks like this:</p><pre><code>ADR 007: ERP is the only writer of product prices\nStatus: accepted\nContext: storefront and ERP both edit prices today.\nDecision: we will write prices in the ERP only.\n          The storefront keeps a read copy.\nConsequences: one source of truth. Price changes reach\n          the storefront with a delay. The storefront\n          price editor is removed.</code></pre><p>For diagrams, I keep them few. The <a href=\"https://c4model.com/diagrams\">C4 model</a> defines levels for system context, containers, components and code, and says you need only those that add value. In my view context and containers carry most conversations. If a client or a new team needs a fuller document, the <a href=\"https://docs.arc42.org/home/\">arc42 template</a> has twelve sections, with room for constraints, runtime scenarios, decisions, risks and technical debt.</p><h2 id=\"review\">How I test a design before building it</h2><p>I walk one real transaction through it, end to end, then break it at every step. Order placed, payment confirmed, ERP offline. Invoice issued, then cancelled. A user loses a role while a task is waiting for their approval. The holes show up in an hour of this, not in a slide review.</p><p>A checklist from outside the team helps too. The <a href=\"https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html\">AWS Well-Architected Framework</a> (page last updated 16 November 2026) frames review around secure, reliable, efficient, cost-effective and sustainable workloads, and describes a review as a constructive conversation about decisions, not an audit. It is written for AWS, but the habit of asking the same hard questions at each milestone travels well.</p><h2 id=\"scope\">Where the role starts and stops</h2><p>The titles overlap, so this is how I split them. Enterprise architecture looks across the whole organisation and its portfolio. Solution architecture takes one business problem across however many systems it touches. Software architecture shapes the inside of one application. On a small team one person does the last two, and that is fine as long as the decisions are still made on purpose.</p><p>The test of the role is whether developers can build without guessing and whether the business knows what it is not getting. If you are hiring for it, ask a candidate for a decision they reversed and why. I describe the day to day in <a href=\"/blog/solution-architect-dubai-what-they-do/\">what a solution architect does for a GCC company</a>.</p><p>If you have a design that needs this kind of pressure before the build starts, see my <a href=\"/services/\">services</a> or <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "What is solution architecture in simple terms?",
+        "a": "It is deciding how one business problem becomes a working system: which system owns which data, how the systems exchange it, what happens when something fails, and what stays out of scope."
+      },
+      {
+        "q": "What is the difference between solution architecture and software architecture?",
+        "a": "As I use the terms, software architecture shapes the inside of one application, while solution architecture covers one business problem across every system it touches, including the ones your team did not build."
+      },
+      {
+        "q": "What documents should a solution architect deliver?",
+        "a": "At minimum a context diagram, a container diagram, the data ownership per entity, the integration contracts with their failure handling, and short decision records for the choices that are expensive to reverse."
+      },
+      {
+        "q": "Does a small project need solution architecture?",
+        "a": "Yes, in proportion. A small project may need one page and three decision records. The questions about data ownership, duplicates and access still apply."
+      }
+    ]
+  },
+  "ar": {
+    "title": "هندسة الحلول: قرارات أحسمها قبل كتابة الكود",
+    "excerpt": "قد يوافق الجميع على المخطط ويبقى خاطئاً. هذه القرارات التي أريدها محسومة ومكتوبة قبل أن يبدأ فريقي البناء.",
+    "metaDescription": "هندسة الحلول هي حسم ملكية البيانات وعقود التكامل ومعالجة الأعطال وما لن نبنيه. هكذا أعمل، وهذا ما أوثّقه.",
+    "category": "الهندسة المعمارية",
+    "thumbLabel": "احسم قبل الكود",
+    "tags": [
+      "هندسة الحلول",
+      "التكامل",
+      "ADR",
+      "تصميم الأنظمة"
+    ],
+    "lead": "هندسة الحلول (solution architecture) هي القرارات التي تحوّل مشكلة عمل واحدة إلى نظام يستطيع الفريق بناءه وتشغيله: من يملك كل بيان، وكيف تتخاطب الأنظمة، وماذا يحدث حين تتعطل، وما الذي لن تبنيه. ومخرجها الحقيقي قرارات موثّقة.",
+    "toc": [
+      {
+        "id": "decisions",
+        "label": "ما الذي تقرره فعلاً"
+      },
+      {
+        "id": "ownership",
+        "label": "ملكية البيانات أولاً"
+      },
+      {
+        "id": "failure",
+        "label": "مسار الفشل"
+      },
+      {
+        "id": "cut",
+        "label": "ما أحذفه"
+      },
+      {
+        "id": "records",
+        "label": "اكتب القرار"
+      },
+      {
+        "id": "review",
+        "label": "اختبار التصميم"
+      },
+      {
+        "id": "scope",
+        "label": "أين يبدأ الدور وأين ينتهي"
+      }
+    ],
+    "body": "<p>قد يمر مخطط من اثني عشر مربعاً في اجتماع واحد وهو خاطئ. لكل مربع اسم ولكل سهم وجهة، لكن أحداً لم يقل ماذا يحدث إذا تعطل السهم في الثانية بعد منتصف الليل.</p><p>هذه الفجوة هي صلب العمل. أتعامل مع هندسة الحلول على أنها قائمة قرارات لكل منها صاحب وتبعات، ثم يأتي الرسم ليشرحها.</p><h2 id=\"decisions\">ما الذي تقرره هندسة الحلول فعلاً</h2><p>لغة البرمجة وإطار العمل مهمان، لكنني نادراً ما أبدأ بهما. الأسئلة التالية تسبقهما، لأن التراجع عن جواب خاطئ فيها مكلف.</p><table><thead><tr><th>السؤال</th><th>ما يُحسم</th><th>ثمن الجواب الخاطئ</th></tr></thead><tbody><tr><td>من يملك هذا البيان؟</td><td>system of record واحد لكل كيان</td><td>نسختان من العميل أو المخزون أو الفاتورة</td></tr><tr><td>كيف تتخاطب الأنظمة؟</td><td>API أو webhook أو queue أو ملف دفعي</td><td>ترابط يجعل العطل الواحد ثلاثة</td></tr><tr><td>ماذا يحدث عند الفشل؟</td><td>إعادة المحاولة وidempotency والاسترداد اليدوي</td><td>طلبات مكررة أو ضائعة</td></tr><tr><td>من يحق له التنفيذ؟</td><td>الأدوار والموافقات وسجل التدقيق</td><td>إجراءات لا يستطيع أحد تفسيرها لاحقاً</td></tr><tr><td>ما الذي لن نبنيه؟</td><td>النطاق وما نشتريه وما نؤجله</td><td>أشهر تُصرف على ما لا يحتاجه أحد</td></tr></tbody></table><p>التصميم الذي لا يجيب عن هذه الأسئلة بجمل واضحة غير جاهز، مهما بدا الرسم مرتباً.</p><h2 id=\"ownership\">ملكية البيانات أولاً</h2><p>خذ مسار تجارة إلكترونية عادياً: متجر، وERP، وبوابة دفع، وأداة مستودعات، وCRM. اسأل خمسة أشخاص أين يعيش السعر، وقد تسمع ثلاثة أجوبة. وما لم يصبح الجواب واحداً، فلن يفعل التكامل سوى نقل الخلاف من نظام إلى آخر بسرعة أكبر.</p><p>قاعدتي كاتب واحد لكل كيان. يكتب ERP السعر ويقرأ المتجر نسخة منه، وينشئ المتجر الطلب ثم يستلمه ERP ويتولى تنفيذه. وجود نسخة لا يضر، أما وجود كاتبين فيعني مشروع مطابقة لم يرصد له أحد ميزانية.</p><p>لهذا أقاوم بشدة طلبات مثل \"دعوا الطرفين يعدّلانه\". يبدو الطلب صغيراً، لكنه يستلزم قواعد تعارض وطوابع زمنية وشاشة لحل الخلافات وموظفاً يستخدمها. كتبت عن هذا بتفصيل أكبر في <a href=\"/ar/blog/erp-integration-best-practices/\">قواعد تكامل ERP التي لا أساوم عليها</a>.</p><h2 id=\"failure\">صمّم مسار الفشل قبل مسار النجاح</h2><p>مسار النجاح سهل الرسم وسهل العرض، لكن الإنتاج مليء بالمسارات الأخرى: ترسل بوابة الدفع الـ webhook نفسه مرتين، أو يتوقف ERP للصيانة، أو تنتهي مهلة الطلب بعد أن أنجز الطرف الآخر العمل.</p><p>أريد لكل سهم في المخطط أربعة أجوبة:</p><ul><li>هل إرساله مرتين آمن؟ وإن لم يكن، فأي مفتاح يجعله آمناً؟</li><li>أين تنتظر الرسالة حين يتعطل الطرف الآخر؟</li><li>متى نتوقف عن إعادة المحاولة، ومن نبلغ؟</li><li>كيف يعيد موظف التشغيل إرسالها دون أن يعدّل مطوّر قاعدة البيانات؟</li></ul><p>السؤال الأخير هو ما تتخطاه الفرق. فإذا كان المهندسون وحدهم يقرؤون dead letter queue، تحولت كل رسالة فاشلة إلى تذكرة دعم بخطوات إضافية. أعطِ فريق التشغيل شاشة فيها العنصر الفاشل وسبب فشله وزر لإعادة الإرسال. في Laravel يعني هذا queued jobs ومفاتيح فريدة وشاشة إدارة صغيرة، وقد شرحتها في <a href=\"/ar/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">webhooks لا تتكرر آثارها مع SAP وبوابات الدفع</a>.</p><p>وينطبق المنطق نفسه على AI agents: يقترح النموذج استرداد المبلغ، ثم يقرر الكود وخطوة الموافقة هل يُنفذ. هذا الحد قرار معماري، وقد فصّلته في <a href=\"/ar/blog/ai-agent-guardrails-approvals/\">وافق على الإجراء لا على المحادثة</a>.</p><h2 id=\"cut\">ما أحذفه وما أرفض حذفه</h2><p>جزء من التصميم الجيد قائمة بما تركته خارجه. أحذف افتراضياً ما يلي:</p><ul><li><strong>microservices لفريق صغير.</strong> تطبيق واحد بحدود واضحة بين وحداته أسهل اختباراً وتشغيلاً. أفضّل فصل وحدة لاحقاً حين يفرض الحمل أو توزيع المسؤولية ذلك، على تشغيل نظام موزع من اليوم الأول، ولهذا أميل إلى <a href=\"/ar/blog/laravel-modular-monolith-vertical-saas/\">modular monolith</a>.</li><li><strong>المحركات العامة.</strong> بناء أداة workflows من أجل ثلاثة مسارات أغلى من بناء المسارات الثلاثة.</li><li><strong>التحديث اللحظي حين يكفي كل ساعة.</strong> اسأل أصحاب العمل ماذا يتعطل لو كان الرقم قديماً بساعة، وغالباً لا يتعطل شيء.</li><li><strong>مزود ثانٍ \"احتياطاً\".</strong> ضع التكامل خلف واجهة واحدة، وأضف المزود الثاني حين يظهر سبب.</li></ul><p>في المقابل أُبقي أموراً حتى مع ضيق الوقت: idempotency لكل ما يحرك مالاً أو مخزوناً، وسجل تدقيق للإجراءات الحساسة، ونسخاً احتياطية استعادها أحد مرة على الأقل، وصلاحيات يفرضها الخادم. إضافة هذه بعد الإطلاق تعني إصلاح بيانات فسدت فعلاً.</p><p>والجدول الزمني يحتاج الصراحة نفسها. الخطوات الخارجية، مثل حساب التاجر لدى بوابة الدفع أو الوصول إلى بيئة اختبار عند شركة أخرى، لا تتسارع لأن الـ sprint قصير. أضعها في الخطة من اليوم الأول وأسمّي مسؤولاً عن كل منها.</p><h2 id=\"records\">اكتب القرار</h2><p>بعد ستة أشهر لن يتذكر أحد سبب وجود الـ queue، فيأتي من يزيلها. أرخص حماية أعرفها هي سجل القرار المعماري (architecture decision record). يقسمه Michael Nygard في <a href=\"https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions\">مقاله المنشور عام 2011 عن توثيق القرارات المعمارية</a> إلى خمسة أجزاء: العنوان والسياق والقرار والحالة والتبعات، ويقترح أن يكون في صفحة أو صفحتين، ويطلب ذكر كل التبعات بما فيها السلبية.</p><p>وهذا مثال قصير:</p><pre><code>ADR 007: ERP is the only writer of product prices\nStatus: accepted\nContext: storefront and ERP both edit prices today.\nDecision: we will write prices in the ERP only.\n          The storefront keeps a read copy.\nConsequences: one source of truth. Price changes reach\n          the storefront with a delay. The storefront\n          price editor is removed.</code></pre><p>أما المخططات فأكتفي بالقليل منها. يعرّف <a href=\"https://c4model.com/diagrams\">نموذج C4</a> مستويات لسياق النظام والحاويات (containers) والمكونات والكود، ويقول إنك تحتاج فقط إلى ما يضيف قيمة. وفي رأيي يكفي مخططا السياق والحاويات لمعظم النقاشات. وإذا احتاج العميل أو فريق جديد إلى وثيقة أوسع، ففي <a href=\"https://docs.arc42.org/home/\">قالب arc42</a> اثنا عشر قسماً تتسع للقيود وسيناريوهات التشغيل والقرارات والمخاطر والدَّين التقني.</p><h2 id=\"review\">كيف أختبر التصميم قبل بنائه</h2><p>أمرر معاملة حقيقية واحدة عبر التصميم من أولها إلى آخرها، ثم أكسرها عند كل خطوة: أُنشئ الطلب وتأكد الدفع وERP متوقف، أو صدرت الفاتورة ثم أُلغيت، أو فقد مستخدم دوره ومهمة تنتظر موافقته. ساعة من هذا تكشف ثغرات لا تظهر في مراجعة الشرائح.</p><p>وتفيد أيضاً قائمة أسئلة من خارج الفريق. يبني <a href=\"https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html\">AWS Well-Architected Framework</a> (آخر تحديث للصفحة 16 نوفمبر 2026) المراجعة على أن تكون أحمال العمل آمنة وموثوقة وفعالة ومجدية التكلفة ومستدامة، ويصف المراجعة بأنها نقاش بنّاء حول القرارات لا تدقيق. الإطار مكتوب لبيئة AWS، لكن عادة طرح الأسئلة الصعبة نفسها عند كل مرحلة تصلح في أي مكان.</p><h2 id=\"scope\">أين يبدأ الدور وأين ينتهي</h2><p>المسميات متداخلة، وهذا تقسيمي لها. البنية المؤسسية (enterprise architecture) تنظر إلى المؤسسة كلها ومحفظة أنظمتها، وهندسة الحلول تتبع مشكلة عمل واحدة عبر كل الأنظمة التي تمسها، وهندسة البرمجيات (software architecture) تشكل داخل تطبيق واحد. في الفريق الصغير يتولى شخص واحد الدورين الأخيرين، ولا ضرر في ذلك ما دامت القرارات تُتخذ عن قصد.</p><p>مقياس نجاح الدور أن يبني المطورون دون تخمين، وأن يعرف صاحب العمل ما الذي لن يحصل عليه. وإذا كنت توظف لهذا الدور، فاطلب من المرشح قراراً تراجع عنه وسببه. وصفت العمل اليومي في <a href=\"/ar/blog/solution-architect-dubai-what-they-do/\">ماذا يفعل مهندس الحلول لشركة خليجية</a>.</p><p>إذا كان لديك تصميم يحتاج إلى هذا الاختبار قبل بدء البناء، فاطلع على <a href=\"/ar/services/\">خدماتي</a> أو <a href=\"/ar/contact/\">تواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "ما هي هندسة الحلول ببساطة؟",
+        "a": "هي تحديد كيف تصبح مشكلة عمل واحدة نظاماً يعمل: أي نظام يملك أي بيان، وكيف تتبادل الأنظمة البيانات، وماذا يحدث عند الفشل، وما الذي يبقى خارج النطاق."
+      },
+      {
+        "q": "ما الفرق بين هندسة الحلول وهندسة البرمجيات؟",
+        "a": "كما أستخدم المصطلحين، تشكل هندسة البرمجيات داخل تطبيق واحد، أما هندسة الحلول فتغطي مشكلة عمل واحدة عبر كل نظام تمسه، ومنها الأنظمة التي لم يبنها فريقك."
+      },
+      {
+        "q": "ما الوثائق التي يجب أن يسلمها مهندس الحلول؟",
+        "a": "على الأقل مخطط السياق، ومخطط الحاويات، ومالك كل كيان من البيانات، وعقود التكامل مع طريقة معالجة أعطالها، وسجلات قرار قصيرة للخيارات المكلف التراجع عنها."
+      },
+      {
+        "q": "هل يحتاج المشروع الصغير إلى هندسة حلول؟",
+        "a": "نعم، بقدر حجمه. قد يكفيه صفحة واحدة وثلاثة سجلات قرار، لكن أسئلة ملكية البيانات والتكرار والصلاحيات تبقى قائمة."
+      }
+    ]
+  },
+  "image": "/blog/solution-architecture-decisions-before-code.webp"
+}
