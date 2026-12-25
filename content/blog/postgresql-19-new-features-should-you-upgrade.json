@@ -1,0 +1,177 @@
+{
+  "slug": "postgresql-19-new-features-should-you-upgrade",
+  "status": "published",
+  "date": "2026-12-25",
+  "readMinutes": 5,
+  "tone": "tone-blue",
+  "filterTags": [
+    "architecture",
+    "performance"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "PostgreSQL 19 new features",
+    "ar": "ما الجديد في PostgreSQL 19"
+  },
+  "sources": [
+    {
+      "title": "PostgreSQL 19 release notes (checked 2026-12-25)",
+      "url": "https://www.postgresql.org/docs/19/release-19.html"
+    },
+    {
+      "title": "PostgreSQL versioning policy and support dates (checked 2026-12-25)",
+      "url": "https://www.postgresql.org/support/versioning/"
+    },
+    {
+      "title": "PostgreSQL 19 documentation: upgrading a cluster (checked 2026-12-25)",
+      "url": "https://www.postgresql.org/docs/19/upgrading.html"
+    },
+    {
+      "title": "PostgreSQL 19 documentation: pg_upgrade (checked 2026-12-25)",
+      "url": "https://www.postgresql.org/docs/19/pgupgrade.html"
+    },
+    {
+      "title": "PostgreSQL 19 documentation: REPACK (checked 2026-12-25)",
+      "url": "https://www.postgresql.org/docs/19/sql-repack.html"
+    },
+    {
+      "title": "PostgreSQL 19 documentation: WAIT (checked 2026-12-25)",
+      "url": "https://www.postgresql.org/docs/19/sql-wait.html"
+    },
+    {
+      "title": "PostgreSQL 19 documentation: pg_plan_advice (checked 2026-12-25)",
+      "url": "https://www.postgresql.org/docs/19/pgplanadvice.html"
+    }
+  ],
+  "basedOn": [
+    "Release post built from the official PostgreSQL 19 release notes and documentation",
+    "Professional background: multi-tenant business systems, queues and integrations on relational databases"
+  ],
+  "en": {
+    "title": "PostgreSQL 19 new features: should you upgrade now?",
+    "excerpt": "REPACK without blocking, read-your-writes on standbys and calmer vacuum are worth wanting. A few changed defaults are worth testing first.",
+    "metaDescription": "PostgreSQL 19 new features that matter for business systems, the breaking changes to check, the upgrade steps and who should wait.",
+    "category": "Databases",
+    "thumbLabel": "PostgreSQL 19",
+    "tags": [
+      "PostgreSQL",
+      "Database upgrade",
+      "Performance",
+      "Architecture"
+    ],
+    "lead": "The PostgreSQL 19 new features worth upgrading for are REPACK (CONCURRENTLY), WAIT for read-your-writes on standbys, and better autovacuum. Start new projects on it once your host and extensions support it. For critical production, rehearse now and switch after testing the changed defaults.",
+    "toc": [
+      {
+        "id": "who-should-upgrade",
+        "label": "Who should upgrade, and when"
+      },
+      {
+        "id": "repack",
+        "label": "REPACK: reclaiming space while the table stays open"
+      },
+      {
+        "id": "wait",
+        "label": "WAIT: read your own writes on a replica"
+      },
+      {
+        "id": "performance",
+        "label": "Vacuum, planner and performance"
+      },
+      {
+        "id": "breaking-changes",
+        "label": "Breaking changes I would check first"
+      },
+      {
+        "id": "upgrade-steps",
+        "label": "The upgrade steps"
+      }
+    ],
+    "body": "<p>PostgreSQL 19 was released on 2026-11-19, and the <a href=\"https://www.postgresql.org/docs/19/release-19.html\">release notes</a> are long. Most of that list will never change how your system behaves. A handful of items will, and two or three of them can hurt if you upgrade on autopilot.</p><h2 id=\"who-should-upgrade\">Who should upgrade, and when</h2><p>The <a href=\"https://www.postgresql.org/support/versioning/\">versioning page</a> (checked 2026-12-25) gives each major version five years of support. These are the dates that drive my decision:</p><table><thead><tr><th>Version</th><th>Final release</th><th>What I would do</th></tr></thead><tbody><tr><td>14 and older</td><td>14 ended on November 12, 2026</td><td>Plan the upgrade now</td></tr><tr><td>15</td><td>November 11, 2027</td><td>Schedule it during 2027, well before November</td></tr><tr><td>16 to 18</td><td>2028 to 2030</td><td>No rush, upgrade for a feature you need</td></tr><tr><td>19</td><td>November 19, 2031</td><td>Target for new systems</td></tr></tbody></table><p>For a new system, I would pick 19 if the managed database provider, the drivers and every extension already support it. For a system that carries money, such as orders, invoices or an ERP sync, I would rehearse on a copy now and move production after the first minor release. That is a risk preference, not a known defect. The project itself recommends staying on the current minor release of whichever major you run.</p><h2 id=\"repack\">REPACK: reclaiming space while the table stays open</h2><p>Busy tables bloat. Job tables, outbox tables, order statuses that change five times a day. The old cure, <code>VACUUM FULL</code>, locks everyone out. Version 19 adds <a href=\"https://www.postgresql.org/docs/19/sql-repack.html\">REPACK</a>, which replaces <code>VACUUM FULL</code> and <code>CLUSTER</code> (the old commands still work). With <code>CONCURRENTLY</code>, reads and writes continue for most of the run.</p><pre><code class=\"language-sql\">REPACK (CONCURRENTLY) orders;\n\n-- follow progress from another session\nSELECT * FROM pg_stat_progress_repack;</code></pre><p>Read the fine print before you put it in a cron job, all of it from the same documentation page:</p><ul><li>It needs free disk at least equal to the table plus its indexes, because it builds a copy.</li><li>It takes an <code>ACCESS EXCLUSIVE</code> lock for the final swap. Usually short, but not zero.</li><li>It does not work on partitioned or unlogged tables, on a table without a primary key or index-based replica identity, or inside a transaction block.</li><li>It is not MVCC-safe: a transaction holding a snapshot taken before the repack can see the table as empty after it commits.</li></ul><p>The last point is the one I refuse to gloss over. A long reporting transaction or a reconciliation job that reads the same table could get an empty result instead of an error. I would run repacks in a window where no such job is active, and check that in code, not in a calendar.</p><h2 id=\"wait\">WAIT: read your own writes on a replica</h2><p>Every team that sends reads to a replica meets this bug: the user saves a record, the next screen reads from a lagging standby, and the record is missing. Version 19 adds the <a href=\"https://www.postgresql.org/docs/19/sql-wait.html\">WAIT command</a>. You take the log position on the primary after the commit, then ask the standby to wait until it has replayed it.</p><pre><code class=\"language-sql\">-- primary, after the commit\nSELECT pg_current_wal_insert_lsn();\n\n-- standby, before the read\nWAIT FOR LSN '0/0306EE20' WITH (TIMEOUT '100ms', NO_THROW);</code></pre><p>With <code>NO_THROW</code> you get a status back, such as <code>success</code> or <code>timeout</code>, and your code must check it. On anything else, read from the primary. Without a timeout the command waits indefinitely, so always set one. It has to run as a top-level command, ideally outside a transaction block or as its first statement. The hard part stays yours: carrying that position from the write request to the read request through your application and pooler.</p><h2 id=\"performance\">Vacuum, planner and performance</h2><p>Autovacuum gets two useful changes. It can now use parallel workers on a table's indexes, controlled by <code>autovacuum_max_parallel_workers</code>, and it orders tables by a new score, visible in <code>pg_stat_autovacuum_scores</code>. The second one matters more to me: when a queue table falls behind, you can finally see where it stands in line. If your background work lives in the database, the patterns in my <a href=\"/blog/laravel-queues-tutorial/\">Laravel queues tutorial</a> still apply, because a vacuum setting does not prevent a duplicate job.</p><p>The release notes also list faster foreign key checks, automatic scaling of I/O worker processes, faster <code>COPY FROM</code> for text and CSV, and <code>NOTIFY</code> waking only the backends that listen. <code>lz4</code> is now the default TOAST compression, which is relevant if you keep large <a href=\"/blog/postgresql-jsonb-laravel-multi-tenant-custom-fields/\">JSONB documents</a>. The notes give no single speed figure, so measure your own slow queries and imports.</p><p>For plans that flip, there is <a href=\"https://www.postgresql.org/docs/19/pgplanadvice.html\">pg_plan_advice</a>. It describes and constrains planner choices, and <code>pg_stash_advice</code> applies advice per query. I would treat it as a tourniquet. Its own documentation warns that when data distribution changes, pinned advice can leave you with a very poor plan. Fix statistics and indexes first.</p><h2 id=\"breaking-changes\">Breaking changes I would check first</h2><p>All of these are in the <a href=\"https://www.postgresql.org/docs/19/release-19.html\">migration section of the release notes</a>:</p><ul><li><strong>JIT is off by default.</strong> If you run large analytical queries, test them and enable JIT where it helps.</li><li><strong>max_locks_per_transaction</strong> goes from 64 to 128, and lock sizing changed. If you set it yourself (many partitions, a schema per tenant), double your value to keep the same capacity.</li><li><strong>io_workers is gone</strong>, replaced by four new settings. Remove it from your config templates.</li><li><strong>json_array()</strong> over zero rows now returns an empty array, not <code>NULL</code>. Search for code that tests for that <code>NULL</code>.</li><li><strong>postgres_fdw</strong> sessions now inherit <code>READ ONLY</code>, so a read-only transaction can no longer modify rows through them.</li><li><strong>Full text search and pg_trgm</strong> classify characters using the database's locale provider. On ICU or builtin databases, output can differ, so reindex and recompute stored <code>tsvector</code> values. With Arabic search, I would compare real queries before and after.</li><li><strong>Upgrade blockers:</strong> <code>btree_gist</code> indexes on <code>inet</code> or <code>cidr</code>, and database, role or tablespace names containing line breaks.</li><li><strong>Authentication and encoding:</strong> RADIUS and the <code>MULE_INTERNAL</code> encoding are removed, and MD5 logins now raise a warning. Move to SCRAM.</li></ul><pre><code class=\"language-sql\">SELECT json_array(SELECT id FROM invoices WHERE false);\n-- PostgreSQL 19 returns [] , earlier versions return NULL</code></pre><p>Monitoring needs a pass too: several wait event names changed, and <code>sync_error_count</code> in <code>pg_stat_subscription_stats</code> is now <code>sync_table_error_count</code>.</p><h2 id=\"upgrade-steps\">The upgrade steps</h2><p>A major upgrade needs dump and restore, <code>pg_upgrade</code> or logical replication, as the <a href=\"https://www.postgresql.org/docs/19/upgrading.html\">upgrade guide</a> explains. My order:</p><ol><li>Read the notes of every major version you skip.</li><li>Install the new binaries and the extension libraries built for 19.</li><li>Run the check. It works while the old server is still up.</li></ol><pre><code class=\"language-bash\">pg_upgrade --check --link \\\n  --old-bindir=/usr/lib/postgresql/18/bin \\\n  --new-bindir=/usr/lib/postgresql/19/bin \\\n  --old-datadir=/var/lib/postgresql/18/main \\\n  --new-datadir=/var/lib/postgresql/19/main</code></pre><ol start=\"4\"><li>Rehearse on a restored copy and time it.</li><li>Choose the rollback before the mode. With <code>--link</code>, once the new cluster has started, the old one is unsafe to use and you restore from backup (<a href=\"https://www.postgresql.org/docs/19/pgupgrade.html\">pg_upgrade documentation</a>). If downtime must be seconds, plan logical replication, and prove your sequence handling in the rehearsal.</li><li>After the upgrade, run any generated scripts, reindex what the notes name, then refresh statistics. <code>pg_upgrade</code> transfers most of them, not all.</li></ol><pre><code class=\"language-bash\">vacuumdb --all --analyze-in-stages --missing-stats-only\nvacuumdb --all --analyze-only</code></pre><p>The database is rarely the only moving part. The integrations that write to it need the same rehearsal, which is why I test retries and duplicates the way I describe in <a href=\"/blog/erp-integration-best-practices/\">ERP integration best practices</a>. If you want a second pair of eyes on an upgrade plan, see my <a href=\"/services/\">services</a>.</p>",
+    "faq": [
+      {
+        "q": "What are the main PostgreSQL 19 new features?",
+        "a": "The REPACK command with a CONCURRENTLY option, the WAIT command for read-your-writes on standbys, parallel autovacuum with a scoring system, logical replication of sequence values, pg_plan_advice, and performance work such as faster foreign key checks."
+      },
+      {
+        "q": "Should I upgrade to PostgreSQL 19 now?",
+        "a": "If you are on 14 or older, plan an upgrade now because those versions are out of support. New systems can start on 19 when the host and extensions support it. On 16 to 18, upgrade when a specific feature justifies the testing."
+      },
+      {
+        "q": "Does REPACK CONCURRENTLY mean no downtime at all?",
+        "a": "No. It holds a lighter lock for most of the run but needs an ACCESS EXCLUSIVE lock for the final swap. It also needs extra disk space and is not MVCC-safe for transactions with older snapshots."
+      },
+      {
+        "q": "Can I upgrade directly from PostgreSQL 15 to 19?",
+        "a": "Yes. The versioning policy says you can skip major versions, but you should read the release notes of the skipped versions first."
+      },
+      {
+        "q": "Why could a query get slower after upgrading?",
+        "a": "Two changes to check: JIT is now disabled by default, which can affect large analytical queries, and parallel vacuum workers now share one cost delay budget, so throttled parallel vacuum might run slower."
+      }
+    ]
+  },
+  "ar": {
+    "title": "ما الجديد في PostgreSQL 19: هل ترقّي الآن؟",
+    "excerpt": "أمر REPACK دون حجب، وقراءة ما كتبته من الـ standby، وتحسينات vacuum تستحق الاهتمام، لكن بعض الإعدادات الافتراضية تغيّرت وتستحق الاختبار أولاً.",
+    "metaDescription": "ما الجديد في PostgreSQL 19 لأنظمة الأعمال: أهم الميزات، والتغييرات الكاسرة، وخطوات الترقية، ومن عليه أن ينتظر.",
+    "category": "قواعد البيانات",
+    "thumbLabel": "PostgreSQL 19",
+    "tags": [
+      "PostgreSQL",
+      "ترقية قواعد البيانات",
+      "الأداء",
+      "هندسة الحلول"
+    ],
+    "lead": "أهم ما الجديد في PostgreSQL 19: أمر REPACK (CONCURRENTLY)، وأمر WAIT لقراءة كتاباتك من الـ standby، وتحسين autovacuum. ابدأ به المشاريع الجديدة متى دعمه مزوّدك والـ extensions، أما الأنظمة الحرجة فاختبرها قبل الترقية.",
+    "toc": [
+      {
+        "id": "who-should-upgrade",
+        "label": "من يرقّي، ومتى"
+      },
+      {
+        "id": "repack",
+        "label": "REPACK: استرجاع المساحة والجدول متاح"
+      },
+      {
+        "id": "wait",
+        "label": "WAIT: اقرأ ما كتبته من الـ replica"
+      },
+      {
+        "id": "performance",
+        "label": "vacuum والـ planner والأداء"
+      },
+      {
+        "id": "breaking-changes",
+        "label": "التغييرات الكاسرة التي أفحصها أولاً"
+      },
+      {
+        "id": "upgrade-steps",
+        "label": "خطوات الترقية"
+      }
+    ],
+    "body": "<p>صدر PostgreSQL 19 في 2026-11-19، و<a href=\"https://www.postgresql.org/docs/19/release-19.html\">ملاحظات الإصدار</a> طويلة. معظم القائمة لن يغيّر سلوك نظامك، لكن بنوداً قليلة ستغيّره، وبعضها قد يؤذيك إن رقّيت دون مراجعة.</p><h2 id=\"who-should-upgrade\">من يرقّي، ومتى</h2><p>تمنح <a href=\"https://www.postgresql.org/support/versioning/\">صفحة سياسة الإصدارات</a> (راجعتها في 2026-12-25) كل إصدار رئيسي خمس سنوات من الدعم، وهذه التواريخ هي أساس قراري:</p><table><thead><tr><th>الإصدار</th><th>الإصدار الأخير</th><th>ما أفعله</th></tr></thead><tbody><tr><td>14 وما قبله</td><td>انتهى دعم 14 في 12 نوفمبر 2026</td><td>أخطط للترقية الآن</td></tr><tr><td>15</td><td>11 نوفمبر 2027</td><td>أجدولها خلال 2027 قبل نوفمبر بوقت كافٍ</td></tr><tr><td>16 إلى 18</td><td>2028 إلى 2030</td><td>لا استعجال، أرقّي لميزة أحتاجها</td></tr><tr><td>19</td><td>19 نوفمبر 2031</td><td>هدف الأنظمة الجديدة</td></tr></tbody></table><p>في نظام جديد أختار 19 إذا كان مزوّد قاعدة البيانات المُدارة والـ drivers وكل الـ extensions تدعمه. أما النظام الذي تمر عبره الأموال، كالطلبات والفواتير ومزامنة ERP، فأتمرّن على نسخة منه الآن ثم أنقل الإنتاج بعد أول إصدار فرعي (minor). هذا تفضيل في إدارة المخاطر وليس عيباً معروفاً. ويوصي المشروع نفسه بالبقاء على أحدث إصدار فرعي من إصدارك الرئيسي.</p><h2 id=\"repack\">REPACK: استرجاع المساحة والجدول متاح</h2><p>الجداول المزدحمة تنتفخ (bloat): جداول الـ jobs، وجداول الـ outbox، وحالات الطلبات التي تتغير خمس مرات في اليوم. وكان العلاج القديم <code>VACUUM FULL</code> يحجب الجميع. يضيف الإصدار 19 أمر <a href=\"https://www.postgresql.org/docs/19/sql-repack.html\">REPACK</a> الذي يحل محل <code>VACUUM FULL</code> و<code>CLUSTER</code> (وما زال الأمران القديمان يعملان). ومع <code>CONCURRENTLY</code> تستمر القراءة والكتابة في معظم مدة التنفيذ.</p><pre><code class=\"language-sql\">REPACK (CONCURRENTLY) orders;\n\n-- تابع التقدم من جلسة أخرى\nSELECT * FROM pg_stat_progress_repack;</code></pre><p>اقرأ القيود قبل أن تضعه في cron، وكلها من صفحة التوثيق نفسها:</p><ul><li>يحتاج مساحة فارغة لا تقل عن حجم الجدول مع فهارسه، لأنه يبني نسخة.</li><li>يأخذ قفل <code>ACCESS EXCLUSIVE</code> عند التبديل النهائي، وهو قصير عادةً لكنه موجود.</li><li>لا يعمل على الجداول المقسّمة (partitioned) أو <code>UNLOGGED</code>، ولا على جدول بلا primary key أو replica identity قائمة على فهرس، ولا داخل transaction block.</li><li>ليس آمناً وفق MVCC: المعاملة التي أخذت snapshot قبل بدء العملية قد ترى الجدول فارغاً بعد اكتمالها.</li></ul><p>البند الأخير لا أتساهل فيه، فمعاملة تقارير طويلة أو مهمة مطابقة تقرأ الجدول نفسه قد تحصل على نتيجة فارغة بدل خطأ. لذلك أشغّل REPACK في نافذة لا تعمل فيها مهام كهذه، وأتحقق من ذلك في الكود لا في التقويم.</p><h2 id=\"wait\">WAIT: اقرأ ما كتبته من الـ replica</h2><p>كل فريق يوجّه القراءة إلى replica يصادف هذا الخلل: يحفظ المستخدم سجلاً، ثم تقرأ الشاشة التالية من standby متأخر فلا تجده. يضيف الإصدار 19 <a href=\"https://www.postgresql.org/docs/19/sql-wait.html\">أمر WAIT</a>. تأخذ موضع السجل (LSN) من الـ primary بعد الـ commit، ثم تطلب من الـ standby أن ينتظر حتى يطبّقه.</p><pre><code class=\"language-sql\">-- primary, after the commit\nSELECT pg_current_wal_insert_lsn();\n\n-- standby, before the read\nWAIT FOR LSN '0/0306EE20' WITH (TIMEOUT '100ms', NO_THROW);</code></pre><p>مع <code>NO_THROW</code> تعود إليك حالة مثل <code>success</code> أو <code>timeout</code>، وعلى الكود أن يفحصها، فإن لم تكن <code>success</code> قرأ من الـ primary. ودون timeout ينتظر الأمر إلى ما لا نهاية، فحدّده دائماً. ويجب أن يُنفَّذ أمراً مستقلاً (top-level)، والأفضل خارج transaction block أو أول تعليمة فيها. ويبقى الجزء الصعب عليك: نقل الموضع من طلب الكتابة إلى طلب القراءة عبر التطبيق والـ pooler.</p><h2 id=\"performance\">vacuum والـ planner والأداء</h2><p>يحصل autovacuum على تغييرين مفيدين: يستطيع الآن استخدام عمال متوازين على فهارس الجدول، ويتحكم في عددهم <code>autovacuum_max_parallel_workers</code>، ويرتّب الجداول وفق نظام نقاط جديد يظهر في <code>pg_stat_autovacuum_scores</code>. الثاني أهم عندي، لأنك حين يتأخر جدول queue تستطيع أخيراً أن ترى موقعه في الدور. وإذا كانت أعمالك الخلفية في قاعدة البيانات، فما في <a href=\"/ar/blog/laravel-queues-tutorial/\">شرح Laravel Queues</a> يبقى لازماً، لأن إعدادات vacuum لا تمنع تكرار job.</p><p>وتذكر ملاحظات الإصدار أيضاً فحصاً أسرع للـ foreign keys، وتوسيعاً تلقائياً لعمال I/O، و<code>COPY FROM</code> أسرع لملفات text وCSV، و<code>NOTIFY</code> الذي صار يوقظ الـ backends المستمعة فقط. وأصبح <code>lz4</code> ضغط TOAST الافتراضي، وهذا يعنيك إن كنت تخزّن <a href=\"/ar/blog/postgresql-jsonb-laravel-multi-tenant-custom-fields/\">مستندات JSONB</a> كبيرة. لا تقدّم الملاحظات رقماً واحداً للسرعة، فقِس استعلاماتك البطيئة وعمليات الاستيراد لديك.</p><p>وللخطط التي تتقلب هناك <a href=\"https://www.postgresql.org/docs/19/pgplanadvice.html\">pg_plan_advice</a>، وهو يصف اختيارات الـ planner ويقيّدها، ويطبّق <code>pg_stash_advice</code> النصيحة على مستوى الاستعلام. أتعامل معه كإسعاف مؤقت، فتوثيقه يحذّر من أن تغيّر توزيع البيانات مع نصيحة مثبّتة قد يتركك بخطة سيئة جداً. أصلح الإحصاءات والفهارس أولاً.</p><h2 id=\"breaking-changes\">التغييرات الكاسرة التي أفحصها أولاً</h2><p>كلها في <a href=\"https://www.postgresql.org/docs/19/release-19.html\">قسم الترحيل من ملاحظات الإصدار</a>:</p><ul><li><strong>JIT معطّل افتراضياً.</strong> إن كنت تشغّل استعلامات تحليلية كبيرة فاختبرها، وفعّل JIT حيث يفيد.</li><li><strong>max_locks_per_transaction</strong> ارتفع من 64 إلى 128، وتغيّر حساب حجم الأقفال. فإن كنت تضبطه بنفسك (partitions كثيرة، أو schema لكل tenant) فضاعف قيمتك لتحافظ على السعة نفسها.</li><li><strong>io_workers أُزيل</strong> وحلّت محله أربعة إعدادات جديدة، فاحذفه من قوالب الإعداد.</li><li><strong>json_array()</strong> على صفر صفوف تعيد الآن مصفوفة فارغة لا <code>NULL</code>. ابحث عن الكود الذي يفحص هذا الـ <code>NULL</code>.</li><li><strong>postgres_fdw</strong>: ترث جلساته الآن <code>READ ONLY</code>، فلا تستطيع معاملة للقراءة فقط أن تعدّل صفوفاً عبره.</li><li><strong>البحث النصي وpg_trgm</strong> يصنّفان الحروف حسب locale provider لقاعدة البيانات. في القواعد المعتمدة على ICU أو builtin قد تختلف النتائج، فأعد بناء الفهارس واحسب قيم <code>tsvector</code> المخزنة من جديد. وفي البحث العربي أقارن استعلامات حقيقية قبل الترقية وبعدها.</li><li><strong>موانع الترقية:</strong> فهارس <code>btree_gist</code> على <code>inet</code> أو <code>cidr</code>، وأسماء قواعد البيانات أو الأدوار أو الـ tablespaces التي تحوي أسطراً جديدة.</li><li><strong>المصادقة والترميز:</strong> أُزيل RADIUS وترميز <code>MULE_INTERNAL</code>، وصار الدخول بـ MD5 يطلق تحذيراً، فانتقل إلى SCRAM.</li></ul><pre><code class=\"language-sql\">SELECT json_array(SELECT id FROM invoices WHERE false);\n-- PostgreSQL 19 returns [] , earlier versions return NULL</code></pre><p>وتحتاج المراقبة إلى مراجعة أيضاً: تغيّرت أسماء بعض wait events، وصار العمود <code>sync_error_count</code> في <code>pg_stat_subscription_stats</code> باسم <code>sync_table_error_count</code>.</p><h2 id=\"upgrade-steps\">خطوات الترقية</h2><p>تتطلب الترقية الرئيسية dump ثم restore، أو <code>pg_upgrade</code>، أو logical replication، كما يشرح <a href=\"https://www.postgresql.org/docs/19/upgrading.html\">دليل الترقية</a>. وهذا ترتيبي:</p><ol><li>اقرأ ملاحظات كل إصدار رئيسي ستتخطاه.</li><li>ثبّت الملفات التنفيذية الجديدة ومكتبات الـ extensions المبنية للإصدار 19.</li><li>شغّل الفحص، وهو يعمل والخادم القديم ما زال قائماً.</li></ol><pre><code class=\"language-bash\">pg_upgrade --check --link \\\n  --old-bindir=/usr/lib/postgresql/18/bin \\\n  --new-bindir=/usr/lib/postgresql/19/bin \\\n  --old-datadir=/var/lib/postgresql/18/main \\\n  --new-datadir=/var/lib/postgresql/19/main</code></pre><ol start=\"4\"><li>تمرّن على نسخة مستعادة وقِس الوقت.</li><li>حدّد طريقة التراجع قبل أن تختار الوضع. مع <code>--link</code>، إذا بدأ الـ cluster الجديد لم يعد القديم آمناً للاستخدام، وعليك الاستعادة من النسخة الاحتياطية (<a href=\"https://www.postgresql.org/docs/19/pgupgrade.html\">توثيق pg_upgrade</a>). وإذا كان التوقف المسموح ثواني فخطّط لـ logical replication، وأثبت في التمرين أن الـ sequences تنتقل صحيحة.</li><li>بعد الترقية شغّل السكربتات المولّدة إن وُجدت، وأعد بناء ما تسميه الملاحظات من فهارس، ثم حدّث الإحصاءات، لأن <code>pg_upgrade</code> ينقل معظمها لا كلها.</li></ol><pre><code class=\"language-bash\">vacuumdb --all --analyze-in-stages --missing-stats-only\nvacuumdb --all --analyze-only</code></pre><p>نادراً ما تكون قاعدة البيانات الجزء المتحرك الوحيد. التكاملات التي تكتب فيها تحتاج التمرين نفسه، ولهذا أختبر إعادة المحاولة والتكرار كما أصف في <a href=\"/ar/blog/erp-integration-best-practices/\">أفضل ممارسات تكامل ERP</a>. وإن أردت مراجعة ثانية لخطة ترقيتك فاطّلع على <a href=\"/ar/services/\">خدماتي</a>.</p>",
+    "faq": [
+      {
+        "q": "ما الجديد في PostgreSQL 19 باختصار؟",
+        "a": "أمر REPACK مع خيار CONCURRENTLY، وأمر WAIT لقراءة كتاباتك من الـ standby، وautovacuum متوازٍ مع نظام نقاط، ونسخ قيم الـ sequences عبر logical replication، وpg_plan_advice، وتحسينات أداء منها فحص أسرع للـ foreign keys."
+      },
+      {
+        "q": "هل أرقّي إلى PostgreSQL 19 الآن؟",
+        "a": "إن كنت على 14 أو أقدم فخطّط للترقية الآن لأن دعمها انتهى. وتستطيع الأنظمة الجديدة أن تبدأ بالإصدار 19 متى دعمه المزوّد والـ extensions. وعلى 16 إلى 18 رقِّ حين تبرر ميزة محددة كلفة الاختبار."
+      },
+      {
+        "q": "هل يعني REPACK CONCURRENTLY عدم وجود أي توقف؟",
+        "a": "لا. يستخدم قفلاً أخف في معظم التنفيذ لكنه يحتاج قفل ACCESS EXCLUSIVE عند التبديل النهائي. كما يحتاج مساحة إضافية، وليس آمناً وفق MVCC للمعاملات ذات الـ snapshot الأقدم."
+      },
+      {
+        "q": "هل أستطيع الترقية من PostgreSQL 15 إلى 19 مباشرة؟",
+        "a": "نعم. تقول سياسة الإصدارات إن بإمكانك تخطي الإصدارات الرئيسية، على أن تقرأ ملاحظات الإصدارات المتخطاة أولاً."
+      },
+      {
+        "q": "لماذا قد يبطؤ استعلام بعد الترقية؟",
+        "a": "افحص تغييرين: JIT صار معطّلاً افتراضياً وقد يؤثر في الاستعلامات التحليلية الكبيرة، وعمال vacuum المتوازي صاروا يتشاركون ميزانية تأخير واحدة، فقد يبطؤ vacuum المتوازي المقيّد."
+      }
+    ]
+  },
+  "image": "/blog/postgresql-19-new-features-should-you-upgrade.webp"
+}
