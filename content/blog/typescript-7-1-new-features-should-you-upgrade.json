@@ -1,0 +1,178 @@
+{
+  "slug": "typescript-7-1-new-features-should-you-upgrade",
+  "status": "published",
+  "date": "2026-12-26",
+  "readMinutes": 5,
+  "tone": "tone-blue",
+  "filterTags": [
+    "architecture",
+    "performance"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "TypeScript 7.1 new features",
+    "ar": "ما الجديد في TypeScript 7.1"
+  },
+  "sources": [
+    {
+      "title": "Announcing TypeScript 7.1, Microsoft (checked 2026-12-26)",
+      "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/"
+    },
+    {
+      "title": "Announcing TypeScript 7.0, Microsoft (checked 2026-12-26)",
+      "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/"
+    },
+    {
+      "title": "Announcing TypeScript 6.0, Microsoft (checked 2026-12-26)",
+      "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/"
+    },
+    {
+      "title": "typescript 7.1.2 package metadata, npm registry (checked 2026-12-26)",
+      "url": "https://registry.npmjs.org/typescript/7.1.2"
+    },
+    {
+      "title": "typescript-eslint: Dependency Versions (checked 2026-12-26)",
+      "url": "https://typescript-eslint.io/users/dependency-versions/"
+    },
+    {
+      "title": "typescript-eslint issue 10940: native TypeScript for type information (checked 2026-12-26)",
+      "url": "https://github.com/typescript-eslint/typescript-eslint/issues/10940"
+    },
+    {
+      "title": "typescript-eslint issue 13457: TypeScript 7.1 support (checked 2026-12-26)",
+      "url": "https://github.com/typescript-eslint/typescript-eslint/issues/13457"
+    }
+  ],
+  "basedOn": [
+    "Release post built from the official TypeScript 7.1, 7.0 and 6.0 announcements",
+    "typescript-eslint documentation and issue tracker",
+    "Architecture view on toolchain upgrades; no claim of having run 7.1"
+  ],
+  "en": {
+    "title": "TypeScript 7.1 new features: should you upgrade now?",
+    "excerpt": "TypeScript 7.1 brings the new API, content mappers and faster builds than 7.0. The upgrade decision depends less on your code and more on the tools around it.",
+    "metaDescription": "TypeScript 7.1 new features: new API, content mappers, es2026 and faster builds. Who should upgrade now, what breaks and who should wait.",
+    "category": "TypeScript",
+    "thumbLabel": "TS 7.1",
+    "tags": [
+      "TypeScript",
+      "Release",
+      "Tooling",
+      "Node.js"
+    ],
+    "lead": "TypeScript 7.1 new features: a new programmatic API, content mappers for Vue, Svelte and similar files, stable es2026 and faster builds than 7.0. Upgrade now if you are on 7.0. From 5.x, go through 6.0 first. If your linting needs the 6.0 API, keep both.",
+    "toc": [
+      {
+        "id": "who-should-upgrade",
+        "label": "Who should upgrade, and when"
+      },
+      {
+        "id": "speed",
+        "label": "Faster builds than 7.0"
+      },
+      {
+        "id": "api-and-mappers",
+        "label": "The new API and content mappers"
+      },
+      {
+        "id": "language",
+        "label": "Language and library additions"
+      },
+      {
+        "id": "breaking",
+        "label": "Breaking and removed behaviour"
+      },
+      {
+        "id": "upgrade-steps",
+        "label": "Upgrade steps"
+      },
+      {
+        "id": "what-i-check",
+        "label": "What I would check first"
+      }
+    ],
+    "body": "<p>A TypeScript upgrade used to be a question about your code. With the native compiler it is a question about your toolchain: the linter, the framework templates, the build scripts, anything that imports <code>typescript</code> and asks it questions. Microsoft <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/\">announced TypeScript 7.1</a> on 17 December 2026, and most of what matters in it is about that second group.</p><h2 id=\"who-should-upgrade\">Who should upgrade, and when</h2><table><thead><tr><th>Your project today</th><th>My call</th></tr></thead><tbody><tr><td>TypeScript 7.0, plain <code>tsc</code></td><td>Upgrade now, after reviewing the two behaviour changes below</td></tr><tr><td>6.0, backend or library, no compiler API tools</td><td>Upgrade in a branch and compare the errors</td></tr><tr><td>6.0 with type-aware ESLint</td><td>Use 7.x for <code>tsc</code>, keep the 6.0 API for the linter</td></tr><tr><td>Vue, Svelte, Astro or MDX</td><td>Trial content mappers, and check which release of yours you get</td></tr><tr><td>Angular templates</td><td>Wait for template tooling to say it is ready</td></tr><tr><td>5.x or older</td><td>Move to 6.0 first</td></tr></tbody></table><p>The linter row is the one that catches teams. The <a href=\"https://typescript-eslint.io/users/dependency-versions/\">typescript-eslint dependency page</a> gives the supported range as <code>&gt;=4.8.4 &lt;6.1.0</code> (checked 26 December 2026). Native TypeScript support exists there, but <a href=\"https://github.com/typescript-eslint/typescript-eslint/issues/10940\">through experimental backends</a>, as a maintainer wrote on 24 December. Formal 7.1 support is <a href=\"https://github.com/typescript-eslint/typescript-eslint/issues/13457\">still tracked in an open work item</a>. I would not put an experimental backend in the gate that blocks a merge.</p><h2 id=\"speed\">Faster builds than 7.0</h2><p>These are Microsoft's figures from the <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/\">7.1 announcement</a>, with <code>--noEmit</code> and the default 4 checker threads. They compare 7.1 with 7.0, not with 6.0.</p><table><thead><tr><th>Codebase</th><th>Time, 7.0 to 7.1</th><th>Memory, 7.0 to 7.1</th></tr></thead><tbody><tr><td>bluesky</td><td>3.97s to 3.3s</td><td>2,036 to 1,466 MiB</td></tr><tr><td>mui-docs</td><td>19.1s to 8.77s</td><td>7,043 to 3,580 MiB</td></tr><tr><td>sentry</td><td>17.5s to 12.8s</td><td>6,459 to 4,668 MiB</td></tr><tr><td>t3code-server</td><td>23s to 16.9s</td><td>6,716 to 4,768 MiB</td></tr><tr><td>vscode</td><td>19.4s to 14.9s</td><td>8,401 to 6,162 MiB</td></tr></tbody></table><p>I care about the memory column more than the time column. A type check that needs less memory can fit a smaller CI runner, or stop being the job that gets killed when three others share the machine. Your ratio will be your own, so measure it before changing runner sizes. The team says 7.2 will keep working on build speed and memory.</p><h2 id=\"api-and-mappers\">The new API and content mappers</h2><p>7.0 <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/\">shipped without a programmatic API</a>. 7.1 adds a new one, with entry points such as <code>typescript/sync</code>, <code>typescript/async</code>, <code>typescript/fs</code>, <code>typescript/ast</code> and an experimental <code>typescript/wasm</code>. It is a different API, so a code generator or custom transform written against the old one needs porting, not a version bump. If your team owns such a script, put it on the plan as its own task.</p><p><a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/\">Content mappers</a> are plugins that let TypeScript check embedded formats. The announcement lists Astro, CSS Modules, Ember, MDX, Svelte and Vue as prototyped or implemented, some only as pre-releases. You register them at the top level of <code>tsconfig.json</code>:</p><pre><code class=\"language-json\">{\n  \"compilerOptions\": {},\n  \"contentMappers\": [\n    {\n      \"package\": \"@vue/content-mapper\",\n      \"options\": { \"target\": 3.5 }\n    }\n  ]\n}</code></pre><p>On the command line you also have to allow it:</p><pre><code class=\"language-bash\">npx tsc --noEmit --runExternalCode</code></pre><p>Read that flag name literally. A mapper is code that runs during your type check. I would treat each one like any build dependency: pinned, reviewed, and kept away from CI jobs that hold secrets while building code from an untrusted pull request. VS Code asks for workspace trust and content mapper permission before it runs them.</p><h2 id=\"language\">Language and library additions</h2><p><strong>Import attributes in ambient modules.</strong> You can type a wildcard module by its attribute instead of its file extension:</p><pre><code class=\"language-ts\">declare module \"*\" with { type: \"css\" } {\n  const sheet: CSSStyleSheet;\n  export default sheet;\n}</code></pre><p><strong>Stable es2026.</strong> <code>--target es2026</code> and the matching <code>lib</code> add types for methods such as <code>Array.fromAsync()</code> and <code>Math.sumPrecise()</code>. A type is not a polyfill, so check your runtime before you call them. And <code>Math.sumPrecise()</code> still works on floating point numbers: keep invoice amounts in minor units or a decimal type.</p><p><strong>Source phase imports.</strong> <code>import source</code> gives you a module object without evaluating it, which for WebAssembly is a <code>WebAssembly.Module</code>. It needs <code>module</code> set to <code>esnext</code>, <code>nodenext</code> or <code>preserve</code>.</p><pre><code class=\"language-ts\">import source pricing from \"./pricing.wasm\";\n\nconst instance = await WebAssembly.instantiate(pricing, {});</code></pre><h2 id=\"breaking\">Breaking and removed behaviour</h2><p>Coming from 7.0, the <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/\">announcement</a> names two things to review. First, the generated DOM types changed, which can surface new errors in front-end code. Second, distributive type parameters are checked more strictly. Code shaped like this can now fail:</p><pre><code class=\"language-ts\">type Show&lt;T extends number, U extends T&gt; = [T, U];\n\ntype Issue&lt;A extends number, B extends A&gt; =\n  A extends B ? never : Show&lt;A, B&gt;;</code></pre><p>Inside the conditional, <code>A</code> has been distributed and <code>B</code> is only known to be assignable to the original <code>A</code>. Remove the constraint you do not need, or add a conditional check. There is also a new <code>--disableDynamicImportExtensionRewriting</code> option for projects that do not want the runtime helper on non-literal dynamic imports.</p><p>Coming from 6.0, the larger break is <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/\">what 7.0 removed</a>: <code>target: es5</code>, <code>moduleResolution</code> <code>node</code> and <code>classic</code>, <code>baseUrl</code>, and the <code>amd</code>, <code>umd</code> and <code>systemjs</code> module formats. <code>strict</code> is on by default, <code>types</code> defaults to an empty array and <code>rootDir</code> to the config's folder. The <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/\">6.0 escape hatch</a>, <code>\"ignoreDeprecations\": \"6.0\"</code>, does not carry into 7.</p><h2 id=\"upgrade-steps\">Upgrade steps</h2><ol><li>On 5.x, move to 6.0 and clear every deprecation warning.</li><li>Set <code>rootDir</code> and list your global packages in <code>types</code>, for example <code>[\"node\"]</code>.</li><li>Find everything that imports <code>typescript</code>: linter, test transformer, generators, framework plugins.</li><li>Install 7.1 in a branch. The <a href=\"https://registry.npmjs.org/typescript/7.1.2\">7.1.2 package</a> declares Node.js 16.20.0 or later.</li></ol><pre><code class=\"language-bash\">npm install -D typescript\nnpx tsc --version\nnpx tsc --noEmit</code></pre><p>If a tool still needs the 6.0 API, use the <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/\">side-by-side aliases Microsoft published with 7.0</a>. <code>tsc</code> then comes from 7.x, which the <code>^7.0.2</code> range lets resolve to 7.1, while imports of <code>typescript</code> get 6.0:</p><pre><code class=\"language-json\">{\n  \"devDependencies\": {\n    \"@typescript/native\": \"npm:typescript@^7.0.2\",\n    \"typescript\": \"npm:@typescript/typescript6@^6.0.2\"\n  }\n}</code></pre><h2 id=\"what-i-check\">What I would check first</h2><p>I would compare the full error list from the old and new compiler on the same commit, then diff the emitted JavaScript and declaration files for anything other people consume. A faster check that emits something different is a release risk, and a shared package is where it hurts.</p><p>Services with a plain <code>tsc</code> build, such as an <a href=\"/blog/mcp-server-tutorial-typescript/\">MCP server</a> or an <a href=\"/blog/ai-agent-tool-calling-tutorial/\">agent with tool calling</a>, are good first candidates. A <a href=\"/blog/nextjs-rtl-arabic-i18n-tutorial/\">Next.js app</a> or anything with framework templates goes later, after its lint and editor setup are proven. If you want a second opinion on the order of a toolchain upgrade across several systems, see my <a href=\"/services/\">services</a>.</p>",
+    "faq": [
+      {
+        "q": "Should I upgrade from TypeScript 7.0 to 7.1?",
+        "a": "Yes for most projects, in a branch first. 7.1 adds the new API and content mappers and reports faster builds with less memory than 7.0. Review the DOM type changes and the stricter distributive type parameter checks."
+      },
+      {
+        "q": "Does typescript-eslint work with TypeScript 7.1?",
+        "a": "As checked on 26 December 2026, its documented range is >=4.8.4 <6.1.0. Native TypeScript 7.1 is available only through experimental backends, and formal support is still in progress. Keeping the 6.0 API side by side is the conservative setup."
+      },
+      {
+        "q": "Can I go straight from TypeScript 5 to 7.1?",
+        "a": "I would not. Move to 6.0 first, where removed options appear as deprecations you can fix one by one. In 7 they are no longer supported."
+      },
+      {
+        "q": "Do Vue and Svelte projects work with TypeScript 7.1?",
+        "a": "Content mappers make it possible, and the announcement lists both, with some mappers published only as pre-releases. On the command line you need the --runExternalCode flag."
+      }
+    ]
+  },
+  "ar": {
+    "title": "ما الجديد في TypeScript 7.1: هل تحدّث الآن؟",
+    "excerpt": "يضيف TypeScript 7.1 واجهة API جديدة و content mappers وبناءً أسرع من 7.0. قرار الترقية يتوقف على الأدوات المحيطة بالكود أكثر من الكود نفسه.",
+    "metaDescription": "ما الجديد في TypeScript 7.1: واجهة API جديدة و content mappers و es2026 وبناء أسرع. من يحدّث الآن، وما الذي ينكسر، ومن ينتظر.",
+    "category": "TypeScript",
+    "thumbLabel": "TS 7.1",
+    "tags": [
+      "TypeScript",
+      "إصدارات",
+      "أدوات التطوير",
+      "Node.js"
+    ],
+    "lead": "ما الجديد في TypeScript 7.1: واجهة API برمجية جديدة، و content mappers لملفات Vue و Svelte وأمثالها، ودعم مستقر لـ es2026، وبناء أسرع من 7.0. حدّث الآن إن كنت على 7.0، ومرّ على 6.0 أولاً إن كنت على 5.x، واحتفظ بالنسختين إن احتاج الـ linter إلى 6.0.",
+    "toc": [
+      {
+        "id": "who-should-upgrade",
+        "label": "من يحدّث ومتى"
+      },
+      {
+        "id": "speed",
+        "label": "بناء أسرع من 7.0"
+      },
+      {
+        "id": "api-and-mappers",
+        "label": "واجهة API الجديدة و content mappers"
+      },
+      {
+        "id": "language",
+        "label": "إضافات اللغة والمكتبة"
+      },
+      {
+        "id": "breaking",
+        "label": "ما الذي ينكسر وما الذي أُزيل"
+      },
+      {
+        "id": "upgrade-steps",
+        "label": "خطوات الترقية"
+      },
+      {
+        "id": "what-i-check",
+        "label": "ما الذي أفحصه أولاً"
+      }
+    ],
+    "body": "<p>كانت ترقية TypeScript سؤالاً عن الكود الذي تكتبه. أما مع المترجم الـ native فأصبحت سؤالاً عن سلسلة الأدوات: الـ linter وقوالب الـ framework وسكربتات البناء، وكل ما يستورد <code>typescript</code> ليسأله عن الأنواع. <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/\">أعلنت Microsoft إصدار TypeScript 7.1</a> في 17 ديسمبر 2026، وأهم ما فيه يخص هذه الأدوات.</p><h2 id=\"who-should-upgrade\">من يحدّث ومتى</h2><table><thead><tr><th>وضع مشروعك اليوم</th><th>قراري</th></tr></thead><tbody><tr><td>TypeScript 7.0 مع <code>tsc</code> فقط</td><td>حدّث الآن بعد مراجعة التغييرين السلوكيين أدناه</td></tr><tr><td>6.0 في backend أو مكتبة دون أدوات تعتمد على compiler API</td><td>حدّث في branch وقارن الأخطاء</td></tr><tr><td>6.0 مع ESLint يعتمد على معلومات الأنواع</td><td>استخدم 7.x لأمر <code>tsc</code> وأبقِ API الإصدار 6.0 للـ linter</td></tr><tr><td>Vue أو Svelte أو Astro أو MDX</td><td>جرّب content mappers، وتحقق من نوع الإصدار المنشور لأداتك</td></tr><tr><td>قوالب Angular</td><td>انتظر حتى تعلن أدوات القوالب جاهزيتها</td></tr><tr><td>5.x أو أقدم</td><td>انتقل إلى 6.0 أولاً</td></tr></tbody></table><p>سطر الـ linter هو الذي يفاجئ الفرق. تحدد <a href=\"https://typescript-eslint.io/users/dependency-versions/\">صفحة الإصدارات المدعومة في typescript-eslint</a> النطاق بـ <code>&gt;=4.8.4 &lt;6.1.0</code> (اطلعت عليها في 26 ديسمبر 2026). الدعم الـ native موجود، لكنه <a href=\"https://github.com/typescript-eslint/typescript-eslint/issues/10940\">عبر backends تجريبية</a> كما كتب أحد القائمين على المشروع في 24 ديسمبر، وما زال <a href=\"https://github.com/typescript-eslint/typescript-eslint/issues/13457\">الدعم الرسمي لإصدار 7.1 قيد العمل</a>. لن أضع backend تجريبياً في الفحص الذي يمنع الـ merge.</p><h2 id=\"speed\">بناء أسرع من 7.0</h2><p>هذه أرقام Microsoft في <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/\">إعلان 7.1</a>، مع <code>--noEmit</code> وأربعة checker threads وهي القيمة الافتراضية. المقارنة بين 7.1 و 7.0، وليست مع 6.0.</p><table><thead><tr><th>المشروع</th><th>الزمن من 7.0 إلى 7.1</th><th>الذاكرة من 7.0 إلى 7.1</th></tr></thead><tbody><tr><td>bluesky</td><td>من 3.97s إلى 3.3s</td><td>من 2,036 إلى 1,466 MiB</td></tr><tr><td>mui-docs</td><td>من 19.1s إلى 8.77s</td><td>من 7,043 إلى 3,580 MiB</td></tr><tr><td>sentry</td><td>من 17.5s إلى 12.8s</td><td>من 6,459 إلى 4,668 MiB</td></tr><tr><td>t3code-server</td><td>من 23s إلى 16.9s</td><td>من 6,716 إلى 4,768 MiB</td></tr><tr><td>vscode</td><td>من 19.4s إلى 14.9s</td><td>من 8,401 إلى 6,162 MiB</td></tr></tbody></table><p>يهمني عمود الذاكرة أكثر من عمود الزمن، لأن فحص الأنواع الأقل استهلاكاً قد يكفيه CI runner أصغر، أو يتوقف عن كونه المهمة التي تُقتل حين تشاركها ثلاث مهام على الجهاز نفسه. ستكون نسبتك مختلفة، فقِسها قبل أن تغيّر أحجام الـ runners. ويقول الفريق إن 7.2 سيواصل العمل على سرعة البناء والذاكرة.</p><h2 id=\"api-and-mappers\">واجهة API الجديدة و content mappers</h2><p>صدر 7.0 <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/\">دون واجهة برمجية (API)</a>، ويضيف 7.1 واجهة جديدة بمداخل مثل <code>typescript/sync</code> و <code>typescript/async</code> و <code>typescript/fs</code> و <code>typescript/ast</code>، إضافة إلى <code>typescript/wasm</code> التجريبي. هي واجهة مختلفة، فأي code generator أو transform كتبته على الواجهة القديمة يحتاج إلى نقل، ولا يكفيه رفع رقم الإصدار. إن كان فريقك يملك سكربتاً كهذا فضعه في الخطة مهمة مستقلة.</p><p>أما <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/\">content mappers</a> فهي plugins تسمح لـ TypeScript بفحص الصيغ المضمّنة. يذكر الإعلان Astro و CSS Modules و Ember و MDX و Svelte و Vue ضمن ما نُفّذ أو بُني له نموذج أولي، وبعضها منشور كـ pre-release فقط. تسجلها في المستوى الأعلى من <code>tsconfig.json</code>:</p><pre><code class=\"language-json\">{\n  \"compilerOptions\": {},\n  \"contentMappers\": [\n    {\n      \"package\": \"@vue/content-mapper\",\n      \"options\": { \"target\": 3.5 }\n    }\n  ]\n}</code></pre><p>وفي سطر الأوامر يجب أن تسمح بتشغيلها صراحةً:</p><pre><code class=\"language-bash\">npx tsc --noEmit --runExternalCode</code></pre><p>اقرأ اسم الـ flag حرفياً، فالـ mapper كود يعمل أثناء فحص الأنواع. أعامل كل واحد منها معاملة أي اعتمادية بناء: إصدار مثبت ومراجعة، وإبعاد عن مهام CI التي تحمل أسراراً بينما تبني كوداً من pull request غير موثوق. ويطلب VS Code الثقة بالـ workspace وإذناً خاصاً قبل تشغيلها.</p><h2 id=\"language\">إضافات اللغة والمكتبة</h2><p><strong>Import attributes في الـ ambient modules.</strong> تستطيع تعريف نوع wildcard module حسب الـ attribute بدلاً من امتداد الملف:</p><pre><code class=\"language-ts\">declare module \"*\" with { type: \"css\" } {\n  const sheet: CSSStyleSheet;\n  export default sheet;\n}</code></pre><p><strong>es2026 المستقر.</strong> يضيف <code>--target es2026</code> ومعه <code>lib</code> المقابل أنواع دوال مثل <code>Array.fromAsync()</code> و <code>Math.sumPrecise()</code>. النوع ليس polyfill، فتحقق من بيئة التشغيل قبل استدعائها. كما أن <code>Math.sumPrecise()</code> يبقى يعمل على أرقام floating point، فخزّن مبالغ الفواتير بأصغر وحدة للعملة أو بنوع decimal.</p><p><strong>Source phase imports.</strong> تعطيك <code>import source</code> كائن الوحدة دون تنفيذها، وهو في WebAssembly كائن <code>WebAssembly.Module</code>. تحتاج إلى ضبط <code>module</code> على <code>esnext</code> أو <code>nodenext</code> أو <code>preserve</code>.</p><pre><code class=\"language-ts\">import source pricing from \"./pricing.wasm\";\n\nconst instance = await WebAssembly.instantiate(pricing, {});</code></pre><h2 id=\"breaking\">ما الذي ينكسر وما الذي أُزيل</h2><p>إن كنت قادماً من 7.0 فإن <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/\">الإعلان</a> يسمي أمرين للمراجعة. الأول تغيّر أنواع DOM المولّدة، وقد يُظهر أخطاء جديدة في كود الواجهة. والثاني فحص أشد للـ distributive type parameters، فقد يفشل الآن كود بهذا الشكل:</p><pre><code class=\"language-ts\">type Show&lt;T extends number, U extends T&gt; = [T, U];\n\ntype Issue&lt;A extends number, B extends A&gt; =\n  A extends B ? never : Show&lt;A, B&gt;;</code></pre><p>داخل الشرط يكون <code>A</code> قد وُزّع، بينما لا يُعرف عن <code>B</code> إلا أنه قابل للإسناد إلى <code>A</code> الأصلي. احذف القيد الذي لا تحتاج إليه، أو أضف فحصاً شرطياً. وهناك أيضاً خيار جديد اسمه <code>--disableDynamicImportExtensionRewriting</code> للمشاريع التي لا تريد الـ runtime helper على الـ dynamic imports غير الحرفية.</p><p>وإن كنت قادماً من 6.0 فالكسر الأكبر هو <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/\">ما أزاله 7.0</a>: <code>target: es5</code>، وقيمتا <code>node</code> و <code>classic</code> في <code>moduleResolution</code>، و <code>baseUrl</code>، وصيغ <code>amd</code> و <code>umd</code> و <code>systemjs</code>. ويكون <code>strict</code> مفعلاً افتراضياً، و <code>types</code> مصفوفة فارغة، و <code>rootDir</code> مجلد ملف الإعدادات. أما <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/\">مخرج الطوارئ في 6.0</a>، أي <code>\"ignoreDeprecations\": \"6.0\"</code>، فلا ينتقل إلى الإصدار 7.</p><h2 id=\"upgrade-steps\">خطوات الترقية</h2><ol><li>إن كنت على 5.x فانتقل إلى 6.0 وعالج كل تحذيرات الإهمال (deprecation).</li><li>اضبط <code>rootDir</code> واذكر الحزم العامة في <code>types</code>، مثل <code>[\"node\"]</code>.</li><li>احصر كل ما يستورد <code>typescript</code>: الـ linter ومحوّل الاختبارات والمولّدات و plugins الـ framework.</li><li>ثبّت 7.1 في branch. تشترط <a href=\"https://registry.npmjs.org/typescript/7.1.2\">حزمة 7.1.2</a> إصدار Node.js 16.20.0 أو أحدث.</li></ol><pre><code class=\"language-bash\">npm install -D typescript\nnpx tsc --version\nnpx tsc --noEmit</code></pre><p>إن كانت إحدى الأدوات لا تزال تحتاج إلى API الإصدار 6.0 فاستخدم <a href=\"https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/\">الـ aliases التي نشرتها Microsoft مع 7.0</a> لتشغيل النسختين جنباً إلى جنب. يأتي <code>tsc</code> عندها من 7.x، ويسمح النطاق <code>^7.0.2</code> بوصوله إلى 7.1، بينما يحصل من يستورد <code>typescript</code> على 6.0:</p><pre><code class=\"language-json\">{\n  \"devDependencies\": {\n    \"@typescript/native\": \"npm:typescript@^7.0.2\",\n    \"typescript\": \"npm:@typescript/typescript6@^6.0.2\"\n  }\n}</code></pre><h2 id=\"what-i-check\">ما الذي أفحصه أولاً</h2><p>أقارن قائمة الأخطاء الكاملة من المترجم القديم والجديد على الـ commit نفسه، ثم أقارن ملفات JavaScript و declarations الناتجة لكل ما يستهلكه آخرون. الفحص الأسرع الذي يُخرج شيئاً مختلفاً خطر على الإصدار، وأكثر ما يؤلم ذلك في الحزم المشتركة.</p><p>الخدمات التي تُبنى بـ <code>tsc</code> وحده، مثل <a href=\"/ar/blog/mcp-server-tutorial-typescript/\">MCP server</a> أو <a href=\"/ar/blog/ai-agent-tool-calling-tutorial/\">وكيل يستدعي الأدوات</a>، مرشحة جيدة للبدء. أما <a href=\"/ar/blog/nextjs-rtl-arabic-i18n-tutorial/\">تطبيق Next.js</a> أو أي مشروع فيه قوالب framework فيأتي لاحقاً، بعد التأكد من إعداد الـ lint والمحرر. وإن أردت رأياً ثانياً في ترتيب ترقية الأدوات عبر عدة أنظمة فاطّلع على <a href=\"/ar/services/\">خدماتي</a>.</p>",
+    "faq": [
+      {
+        "q": "هل أحدّث من TypeScript 7.0 إلى 7.1؟",
+        "a": "نعم في أغلب المشاريع، على أن تبدأ في branch. يضيف 7.1 واجهة API الجديدة و content mappers، وتُظهر أرقام Microsoft بناءً أسرع وذاكرة أقل من 7.0. راجع تغييرات أنواع DOM والفحص الأشد للـ distributive type parameters."
+      },
+      {
+        "q": "هل يعمل typescript-eslint مع TypeScript 7.1؟",
+        "a": "حتى 26 ديسمبر 2026 كان النطاق الموثق >=4.8.4 <6.1.0. دعم TypeScript 7.1 الـ native متاح عبر backends تجريبية فقط، والدعم الرسمي قيد العمل. الإعداد المتحفظ هو إبقاء API الإصدار 6.0 إلى جانب 7.x."
+      },
+      {
+        "q": "هل أنتقل مباشرة من TypeScript 5 إلى 7.1؟",
+        "a": "لا أنصح بذلك. انتقل إلى 6.0 أولاً، فالخيارات المزالة تظهر فيه تحذيرات إهمال تعالجها واحداً واحداً، ولا يدعمها الإصدار 7."
+      },
+      {
+        "q": "هل تعمل مشاريع Vue و Svelte مع TypeScript 7.1؟",
+        "a": "تجعل content mappers ذلك ممكناً، والإعلان يذكر الاثنين، مع أن بعض الـ mappers منشور كـ pre-release فقط. وتحتاج في سطر الأوامر إلى الـ flag المسمى --runExternalCode."
+      }
+    ]
+  },
+  "image": "/blog/typescript-7-1-new-features-should-you-upgrade.webp"
+}
