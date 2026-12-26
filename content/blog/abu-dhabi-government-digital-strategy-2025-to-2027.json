@@ -1,0 +1,207 @@
+{
+  "slug": "abu-dhabi-government-digital-strategy-2025-to-2027",
+  "status": "published",
+  "date": "2026-12-26",
+  "readMinutes": 6,
+  "tone": "tone-blue",
+  "filterTags": [
+    "tutorials",
+    "architecture",
+    "ai",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "abu dhabi government digital strategy 2025 to 2027",
+    "ar": "استراتيجية حكومة أبوظبي الرقمية 2025-2027"
+  },
+  "sources": [
+    {
+      "title": "Abu Dhabi Media Office: Abu Dhabi Government launches Digital Strategy 2025-2027 (checked 2026-12-26)",
+      "url": "https://www.mediaoffice.abudhabi/en/government-affairs/abu-dhabi-government-launches-digital-strategy-2025-2027/"
+    },
+    {
+      "title": "Abu Dhabi Media Office: Digital Strategy 2025-2027 accelerates AI-native government journey (checked 2026-12-26)",
+      "url": "https://www.mediaoffice.abudhabi/en/technology/abu-dhabi-government-digital-strategy-2025-2027-accelerates-ai-native-government-journey/"
+    },
+    {
+      "title": "Department of Government Enablement: 2025 highlights (checked 2026-12-26)",
+      "url": "https://www.dge.gov.ae/en/news/2025-dge-highlights"
+    },
+    {
+      "title": "Department of Government Enablement: sovereign cloud agreement with Microsoft and Core42 (checked 2026-12-26)",
+      "url": "https://www.dge.gov.ae/en/news/microsoft-g42"
+    },
+    {
+      "title": "Department of Government Enablement: GITEX Global 2026 announcement (checked 2026-12-26)",
+      "url": "https://www.dge.gov.ae/en/news/gitex-global-2026"
+    },
+    {
+      "title": "Node.js 24 documentation: test runner (checked 2026-12-26)",
+      "url": "https://nodejs.org/docs/latest-v24.x/api/test.html"
+    },
+    {
+      "title": "GitHub: actions/setup-node (checked 2026-12-26)",
+      "url": "https://github.com/actions/setup-node"
+    }
+  ],
+  "basedOn": [
+    "Solution architecture and enterprise integration practice: service mapping, system of record, approval gates for AI agents",
+    "Official Abu Dhabi government announcements on the 2025-2027 digital strategy"
+  ],
+  "en": {
+    "title": "Abu Dhabi government digital strategy 2025 to 2027: a step by step tutorial for architects",
+    "seoTitle": "Abu Dhabi government digital strategy 2025 to 2027",
+    "excerpt": "What the strategy targets, and how to turn those targets into automated checks on your own service design with a small Node.js project.",
+    "metaDescription": "Abu Dhabi government digital strategy 2025 to 2027: what it targets, and a Node.js tutorial that turns it into checks on your service design.",
+    "category": "Tutorial",
+    "thumbLabel": "Abu Dhabi 2027",
+    "tags": [
+      "Abu Dhabi",
+      "Digital transformation",
+      "Solution architecture",
+      "Node.js",
+      "AI"
+    ],
+    "lead": "The Abu Dhabi government digital strategy 2025 to 2027 is an AED 13 billion plan for an AI-native government by 2027: sovereign cloud for government operations, 100% process automation, a unified ERP platform and over 200 AI solutions. Below, you turn those targets into checks on your own service.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "What you will build"
+      },
+      {
+        "id": "prerequisites",
+        "label": "Prerequisites"
+      },
+      {
+        "id": "step-1-facts",
+        "label": "Step 1: Record the targets"
+      },
+      {
+        "id": "step-2-service",
+        "label": "Step 2: Describe one service"
+      },
+      {
+        "id": "step-3-rules",
+        "label": "Step 3: Write the rules"
+      },
+      {
+        "id": "step-4-report",
+        "label": "Step 4: Print the report"
+      },
+      {
+        "id": "step-5-test",
+        "label": "Step 5: Test the rules"
+      },
+      {
+        "id": "step-6-ci",
+        "label": "Step 6: Run it in CI"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      },
+      {
+        "id": "next-steps",
+        "label": "Next steps"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">What you will build</h2><p>A readiness map: one JSON file for the strategy targets, one for a service you are designing, and a Node.js 24 script that lists where the design falls short. It runs on your laptop and in CI, with no packages to install.</p><p>The strategy was <a href=\"https://www.mediaoffice.abudhabi/en/government-affairs/abu-dhabi-government-launches-digital-strategy-2025-2027/\">announced on 21 January 2025</a> and is implemented by the Department of Government Enablement in Abu Dhabi (DGE) with government entities. The announcement lists these points (checked 2026-12-26):</p><table><thead><tr><th>Area</th><th>What the announcement says</th><th>Design question I ask</th></tr></thead><tbody><tr><td>Cloud</td><td>100% adoption of sovereign cloud computing for government operations</td><td>Where does each data store run?</td></tr><tr><td>Processes</td><td>Digitising and automating 100% of processes</td><td>Which steps still wait for a person?</td></tr><tr><td>ERP</td><td>A unified digital enterprise resource planning platform</td><td>Which system owns each record?</td></tr><tr><td>AI</td><td>Over 200 AI solutions across government services</td><td>What can the model change?</td></tr><tr><td>Security</td><td>Guidelines and frameworks for cybersecurity</td><td>Who called what, and is it logged?</td></tr></tbody></table><p>The same announcement expects over AED 24 billion added to Abu Dhabi's GDP by 2027 and more than 5,000 jobs.</p><p>The middle column comes from the government. The right column and every rule below are my own design choices, not government requirements. Which requirements bind your system is for the entity and your contract to say.</p><h2 id=\"prerequisites\">Prerequisites</h2><ul><li>Node.js 24 LTS.</li><li>Git, and a GitHub repository if you want the CI step.</li><li>Basic JavaScript and JSON.</li><li>One service you know well enough to list its steps, data stores and integrations.</li></ul><h2 id=\"step-1-facts\">Step 1: Record the targets</h2><p>Create an empty folder and add <code>strategy.json</code>. The source and the check date live next to the facts, so a reviewer can see how old they are.</p><pre><code class=\"language-json\">{\n  \"strategy\": \"Abu Dhabi Government Digital Strategy 2025-2027\",\n  \"source\": \"https://www.mediaoffice.abudhabi/en/government-affairs/abu-dhabi-government-launches-digital-strategy-2025-2027/\",\n  \"announced\": \"2025-01-21\",\n  \"checked\": \"2026-12-26\",\n  \"targets\": {\n    \"cloud\": \"100% adoption of sovereign cloud computing for government operations\",\n    \"process\": \"digitising and automating 100% of processes\",\n    \"erp\": \"a unified digital enterprise resource planning platform\",\n    \"ai\": \"over 200 AI solutions across government services\",\n    \"security\": \"guidelines and frameworks for cybersecurity\"\n  }\n}</code></pre><p>Check it with <code>node -e \"JSON.parse(require('fs').readFileSync('strategy.json','utf8'))\"</code>. No output means the file parses.</p><h2 id=\"step-2-service\">Step 2: Describe one service</h2><p>Add <code>service.json</code>. This example is invented: a permit renewal with some deliberate holes. Pick one service, not a whole portfolio, because a map of everything is never finished.</p><pre><code class=\"language-json\">{\n  \"service\": \"trade-permit-renewal\",\n  \"steps\": [\n    { \"id\": \"submit\", \"mode\": \"automated\" },\n    { \"id\": \"check-documents\", \"mode\": \"manual\", \"reason\": \"scanned attachments\", \"owner\": \"licensing team\" },\n    { \"id\": \"collect-fee\", \"mode\": \"automated\" },\n    { \"id\": \"issue-permit\", \"mode\": \"manual\" }\n  ],\n  \"stores\": [\n    { \"name\": \"applications-db\", \"hosting\": \"sovereign-cloud\" },\n    { \"name\": \"attachments-bucket\", \"hosting\": \"public-cloud\" }\n  ],\n  \"masterData\": [\n    { \"entity\": \"applicant\", \"systemOfRecord\": \"crm\" },\n    { \"entity\": \"fee\", \"systemOfRecord\": \"\" }\n  ],\n  \"ai\": [\n    { \"name\": \"document-reader\", \"writes\": false, \"fallback\": \"manual-review\" },\n    { \"name\": \"renewal-agent\", \"writes\": true, \"humanApproval\": false, \"fallback\": \"\" }\n  ],\n  \"integrations\": [\n    { \"name\": \"payment-gateway\", \"auth\": \"mtls\", \"auditLog\": true },\n    { \"name\": \"finance-export\", \"auth\": \"none\", \"auditLog\": false }\n  ]\n}</code></pre><p>On hosting: DGE announced a <a href=\"https://www.dge.gov.ae/en/news/microsoft-g42\">multi-year sovereign cloud agreement with Microsoft and Core42</a> on 18 March 2025. Do not infer from a provider or region name that your workload counts as sovereign. Ask the entity, then write the answer in this field.</p><h2 id=\"step-3-rules\">Step 3: Write the rules</h2><p>Add <code>rules.mjs</code>. It is a pure function: data in, findings out. A <code>fail</code> blocks the build. An <code>open</code> item is a known manual step with a reason and an owner, which stays visible instead of disappearing.</p><pre><code class=\"language-js\">export function findGaps(service) {\n  const findings = [];\n  const add = (level, target, item, problem) =&gt;\n    findings.push({ level, target, item, problem });\n\n  for (const step of service.steps) {\n    if (step.mode === 'automated') continue;\n    if (step.reason &amp;&amp; step.owner) {\n      add('open', 'process', step.id, `manual: ${step.reason}`);\n    } else {\n      add('fail', 'process', step.id, 'not automated, no reason or owner');\n    }\n  }\n\n  for (const store of service.stores) {\n    if (store.hosting !== 'sovereign-cloud') {\n      add('fail', 'cloud', store.name, `hosting is ${store.hosting}`);\n    }\n  }\n\n  for (const record of service.masterData) {\n    if (!record.systemOfRecord) {\n      add('fail', 'erp', record.entity, 'no system of record');\n    }\n  }\n\n  for (const feature of service.ai) {\n    if (feature.writes &amp;&amp; feature.humanApproval !== true) {\n      add('fail', 'ai', feature.name, 'writes without human approval');\n    }\n    if (!feature.fallback) {\n      add('fail', 'ai', feature.name, 'no fallback path');\n    }\n  }\n\n  for (const link of service.integrations) {\n    if (!link.auth || link.auth === 'none') {\n      add('fail', 'security', link.name, 'no authentication');\n    }\n    if (link.auditLog !== true) {\n      add('fail', 'security', link.name, 'no audit log');\n    }\n  }\n\n  return findings;\n}</code></pre><p>The AI rule is the one I would not relax. A model that reads a document and suggests a value is one risk. A model that issues a permit is another. I explain the pattern in <a href=\"/blog/ai-agent-guardrails-approvals/\">approve the action, not the chat</a>.</p><p>The ERP rule is about ownership. A unified platform does not help a service that keeps its own private copy of the fee table. Name the owner of each record before you draw an integration.</p><h2 id=\"step-4-report\">Step 4: Print the report</h2><p>Add <code>check.mjs</code>. It reads both files, prints the findings and sets the exit code.</p><pre><code class=\"language-js\">import { readFileSync } from 'node:fs';\nimport { findGaps } from './rules.mjs';\n\nconst readJson = (path) =&gt; JSON.parse(readFileSync(path, 'utf8'));\n\nconst strategy = readJson('strategy.json');\nconst service = readJson(process.argv[2] ?? 'service.json');\nconst findings = findGaps(service);\n\nconsole.log(`${service.service} vs ${strategy.strategy} (checked ${strategy.checked})`);\nfor (const f of findings) {\n  console.log(`${f.level.toUpperCase()} [${f.target}] ${f.item}: ${f.problem}`);\n}\n\nconst failed = findings.filter((f) =&gt; f.level === 'fail').length;\nconsole.log(`${failed} fail, ${findings.length - failed} open`);\nprocess.exitCode = failed &gt; 0 ? 1 : 0;</code></pre><pre><code class=\"language-bash\">node check.mjs service.json</code></pre><p>For the sample file you should see 7 fails and 1 open item. Each line names a thing someone can fix or a question someone has to answer. That is more useful in a design review than a slide that says \"aligned with the strategy\".</p><h2 id=\"step-5-test\">Step 5: Test the rules</h2><p>Rules that block a build need tests. Add <code>rules.test.mjs</code>. The <a href=\"https://nodejs.org/docs/latest-v24.x/api/test.html\">Node.js test runner</a> picks up files ending in <code>.test.mjs</code> by itself.</p><pre><code class=\"language-js\">import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { readFileSync } from 'node:fs';\nimport { findGaps } from './rules.mjs';\n\nconst readJson = (path) =&gt; JSON.parse(readFileSync(path, 'utf8'));\nconst empty = { steps: [], stores: [], masterData: [], ai: [], integrations: [] };\n\ntest('AI that writes needs a human approval', () =&gt; {\n  const ai = [{ name: 'agent', writes: true, fallback: 'queue' }];\n  const findings = findGaps({ ...empty, ai });\n  assert.deepEqual(findings.map((f) =&gt; f.problem), ['writes without human approval']);\n});\n\ntest('every finding maps to a recorded target', () =&gt; {\n  const { targets } = readJson('strategy.json');\n  for (const f of findGaps(readJson('service.json'))) {\n    assert.ok(targets[f.target], `unknown target ${f.target}`);\n  }\n});</code></pre><pre><code class=\"language-bash\">node --test</code></pre><p>Both tests should pass, even while the service check still fails. The tests check your rules. The script checks your design.</p><h2 id=\"step-6-ci\">Step 6: Run it in CI</h2><p>Add <code>.github/workflows/readiness.yml</code>, using <a href=\"https://github.com/actions/setup-node\">actions/setup-node</a>:</p><pre><code class=\"language-yaml\">name: readiness\non: [push, pull_request]\njobs:\n  readiness:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n          package-manager-cache: false\n      - run: node --test\n      - run: node check.mjs service.json</code></pre><p>Push it. With the sample data the last step fails, which proves the gate works. Fix the fields only when the real design changes. Editing <code>public-cloud</code> to <code>sovereign-cloud</code> to get a green build is worse than having no gate.</p><h2 id=\"common-mistakes\">Common mistakes</h2><ul><li><strong>Reading a government target as a vendor requirement.</strong> The announcement describes government operations. Get your obligations from the entity, the contract and the published standards that apply.</li><li><strong>Calling an online form automation.</strong> If an employee retypes the form into another system, mark the step manual.</li><li><strong>Adding AI before the process is clear.</strong> A model on top of an undocumented approval chain hides the problem. Write the steps first. My <a href=\"/blog/ai-uae-government-services-architecture-view/\">architecture view of AI in UAE government services</a> goes further.</li><li><strong>Quoting old progress figures as current.</strong> A <a href=\"https://www.mediaoffice.abudhabi/en/technology/abu-dhabi-government-digital-strategy-2025-2027-accelerates-ai-native-government-journey/\">30 September 2025 announcement</a> reported more than 100 AI use cases across over 40 government entities. The <a href=\"https://www.dge.gov.ae/en/news/2025-dge-highlights\">DGE review of 8 January 2026</a> said 95% of public sector employees had completed AI training. Always keep the date with the number.</li><li><strong>Test file not found.</strong> <code>rules-tests.mjs</code> does not match the default patterns. Use <code>rules.test.mjs</code>.</li></ul><p>This is general information, not legal advice: confirm the current requirements with the Department of Government Enablement in Abu Dhabi and the entity you work with.</p><h2 id=\"next-steps\">Next steps</h2><p>Run the map on a second service and compare the findings. A problem that appears in both, such as a missing system of record, belongs to the platform, not to one team. Watch DGE's announcements too: its <a href=\"https://www.dge.gov.ae/en/news/gitex-global-2026\">GITEX Global 2026 preview</a> repeats the 2027 AI-native aim and describes new TAMM services.</p><p>For the wider order of work, from connected systems to AI, see <a href=\"/digital-transformation/\">digital transformation in the UAE and Saudi Arabia</a>. If you want a second pair of eyes on a service design, <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "What is the Abu Dhabi government digital strategy 2025 to 2027?",
+        "a": "It is the Abu Dhabi Government's plan, announced on 21 January 2025 and backed by AED 13 billion, to become an AI-native government by 2027. It targets sovereign cloud for government operations, automation of 100% of processes, a unified ERP platform and over 200 AI solutions."
+      },
+      {
+        "q": "Who implements the strategy?",
+        "a": "The Department of Government Enablement in Abu Dhabi (DGE), in collaboration with Abu Dhabi government entities, according to the Abu Dhabi Media Office announcement."
+      },
+      {
+        "q": "Does the strategy require private vendors to use a sovereign cloud?",
+        "a": "The announcement states the target for government operations. It does not set out vendor contract terms, so confirm hosting requirements with the entity you work with before you design."
+      },
+      {
+        "q": "Why use a script instead of a checklist document?",
+        "a": "A script runs on every change and fails the build when a design field regresses. It only checks what you declare, so people still have to verify that the declarations are true."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح استراتيجية حكومة أبوظبي الرقمية 2025-2027 خطوة بخطوة لمهندسي الحلول",
+    "seoTitle": "استراتيجية حكومة أبوظبي الرقمية 2025-2027: شرح عملي",
+    "excerpt": "ما الذي تستهدفه الاستراتيجية، وكيف تحوّل أهدافها إلى فحوص آلية على تصميم خدمتك بمشروع Node.js صغير.",
+    "metaDescription": "استراتيجية حكومة أبوظبي الرقمية 2025-2027: أهدافها، وشرح عملي بـ Node.js يحوّلها إلى فحوص على تصميم خدمتك.",
+    "category": "شرح",
+    "thumbLabel": "أبوظبي 2027",
+    "tags": [
+      "أبوظبي",
+      "التحول الرقمي",
+      "هندسة الحلول",
+      "Node.js",
+      "الذكاء الاصطناعي"
+    ],
+    "lead": "استراتيجية حكومة أبوظبي الرقمية 2025-2027 خطة باستثمار 13 مليار درهم لبناء حكومة AI-native بحلول 2027: سحابة سيادية للعمليات الحكومية، وأتمتة 100% من العمليات، ومنصة ERP موحدة، وأكثر من 200 حل ذكاء اصطناعي. ستحوّل هنا هذه الأهداف إلى فحوص على خدمتك.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "ماذا سنبني"
+      },
+      {
+        "id": "prerequisites",
+        "label": "المتطلبات"
+      },
+      {
+        "id": "step-1-facts",
+        "label": "الخطوة ١: سجّل الأهداف"
+      },
+      {
+        "id": "step-2-service",
+        "label": "الخطوة ٢: صف خدمة واحدة"
+      },
+      {
+        "id": "step-3-rules",
+        "label": "الخطوة ٣: اكتب القواعد"
+      },
+      {
+        "id": "step-4-report",
+        "label": "الخطوة ٤: اطبع التقرير"
+      },
+      {
+        "id": "step-5-test",
+        "label": "الخطوة ٥: اختبر القواعد"
+      },
+      {
+        "id": "step-6-ci",
+        "label": "الخطوة ٦: شغّلها في CI"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      },
+      {
+        "id": "next-steps",
+        "label": "الخطوات التالية"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">ماذا سنبني</h2><p>سنبني خريطة جاهزية من ملف JSON لأهداف الاستراتيجية، وملف ثانٍ للخدمة التي تصممها، وسكربت بـ Node.js 24 يعرض مواضع النقص في التصميم. يعمل المشروع على جهازك وفي CI دون تثبيت أي حزمة.</p><p><a href=\"https://www.mediaoffice.abudhabi/en/government-affairs/abu-dhabi-government-launches-digital-strategy-2025-2027/\">أعلنت حكومة أبوظبي الاستراتيجية في 21 يناير 2025</a>، وتنفذها دائرة التمكين الحكومي في أبوظبي (DGE) مع الجهات الحكومية. يذكر الإعلان النقاط التالية (راجعتُه بتاريخ 2026-12-26):</p><table><thead><tr><th>المجال</th><th>ما يقوله الإعلان</th><th>سؤال التصميم الذي أطرحه</th></tr></thead><tbody><tr><td>السحابة</td><td>اعتماد الحوسبة السحابية السيادية بنسبة 100% في العمليات الحكومية</td><td>أين يعمل كل مخزن بيانات؟</td></tr><tr><td>العمليات</td><td>رقمنة 100% من العمليات وأتمتتها</td><td>أي الخطوات ما زالت تنتظر موظفاً؟</td></tr><tr><td>ERP</td><td>منصة رقمية موحدة لتخطيط الموارد المؤسسية</td><td>أي نظام يملك كل سجل؟</td></tr><tr><td>الذكاء الاصطناعي</td><td>أكثر من 200 حل ذكاء اصطناعي في الخدمات الحكومية</td><td>ما الذي يستطيع النموذج تغييره؟</td></tr><tr><td>الأمن</td><td>إرشادات وأطر للأمن السيبراني</td><td>من استدعى ماذا، وهل سُجّل ذلك الاستدعاء؟</td></tr></tbody></table><p>ويتوقع الإعلان نفسه أن تضيف الاستراتيجية أكثر من 24 مليار درهم إلى الناتج المحلي لأبوظبي بحلول 2027، وأن توفر أكثر من 5000 فرصة عمل.</p><p>العمود الأوسط مأخوذ من الإعلان الحكومي. أما العمود الأخير وكل القواعد أدناه فهي خياراتي في التصميم، وليست متطلبات حكومية. الجهة وعقدك معها يحددان المتطلبات الملزمة لنظامك.</p><h2 id=\"prerequisites\">المتطلبات</h2><ul><li>Node.js 24 LTS.</li><li>Git، ومستودع على GitHub إن أردت خطوة CI.</li><li>معرفة أساسية بـ JavaScript و JSON.</li><li>خدمة واحدة تعرفها بما يكفي لسرد خطواتها ومخازن بياناتها وتكاملاتها.</li></ul><h2 id=\"step-1-facts\">الخطوة ١: سجّل الأهداف</h2><p>أنشئ مجلداً فارغاً وأضف إليه <code>strategy.json</code>. ضع المصدر وتاريخ المراجعة بجانب الحقائق، ليعرف المراجع عمرها.</p><pre><code class=\"language-json\">{\n  \"strategy\": \"Abu Dhabi Government Digital Strategy 2025-2027\",\n  \"source\": \"https://www.mediaoffice.abudhabi/en/government-affairs/abu-dhabi-government-launches-digital-strategy-2025-2027/\",\n  \"announced\": \"2025-01-21\",\n  \"checked\": \"2026-12-26\",\n  \"targets\": {\n    \"cloud\": \"100% adoption of sovereign cloud computing for government operations\",\n    \"process\": \"digitising and automating 100% of processes\",\n    \"erp\": \"a unified digital enterprise resource planning platform\",\n    \"ai\": \"over 200 AI solutions across government services\",\n    \"security\": \"guidelines and frameworks for cybersecurity\"\n  }\n}</code></pre><p>تحقق من الملف بالأمر <code>node -e \"JSON.parse(require('fs').readFileSync('strategy.json','utf8'))\"</code>. إذا لم يطبع شيئاً فالملف سليم.</p><h2 id=\"step-2-service\">الخطوة ٢: صف خدمة واحدة</h2><p>أضف <code>service.json</code>. المثال متخيَّل: تجديد تصريح فيه ثغرات مقصودة. اختر خدمة واحدة لا محفظة خدمات كاملة، لأن خريطة كل شيء لا تكتمل أبداً.</p><pre><code class=\"language-json\">{\n  \"service\": \"trade-permit-renewal\",\n  \"steps\": [\n    { \"id\": \"submit\", \"mode\": \"automated\" },\n    { \"id\": \"check-documents\", \"mode\": \"manual\", \"reason\": \"scanned attachments\", \"owner\": \"licensing team\" },\n    { \"id\": \"collect-fee\", \"mode\": \"automated\" },\n    { \"id\": \"issue-permit\", \"mode\": \"manual\" }\n  ],\n  \"stores\": [\n    { \"name\": \"applications-db\", \"hosting\": \"sovereign-cloud\" },\n    { \"name\": \"attachments-bucket\", \"hosting\": \"public-cloud\" }\n  ],\n  \"masterData\": [\n    { \"entity\": \"applicant\", \"systemOfRecord\": \"crm\" },\n    { \"entity\": \"fee\", \"systemOfRecord\": \"\" }\n  ],\n  \"ai\": [\n    { \"name\": \"document-reader\", \"writes\": false, \"fallback\": \"manual-review\" },\n    { \"name\": \"renewal-agent\", \"writes\": true, \"humanApproval\": false, \"fallback\": \"\" }\n  ],\n  \"integrations\": [\n    { \"name\": \"payment-gateway\", \"auth\": \"mtls\", \"auditLog\": true },\n    { \"name\": \"finance-export\", \"auth\": \"none\", \"auditLog\": false }\n  ]\n}</code></pre><p>وفي شأن الاستضافة، أعلنت دائرة التمكين الحكومي في 18 مارس 2025 <a href=\"https://www.dge.gov.ae/en/news/microsoft-g42\">اتفاقية متعددة السنوات للسحابة السيادية مع Microsoft و Core42</a>. لا تستنتج من اسم المزود أو المنطقة أن نظامك يُعدّ سيادياً. اسأل الجهة، ثم اكتب الجواب في هذا الحقل.</p><h2 id=\"step-3-rules\">الخطوة ٣: اكتب القواعد</h2><p>أضف <code>rules.mjs</code>. هو دالة نقية تأخذ البيانات وتعيد النتائج. النتيجة <code>fail</code> توقف البناء، والنتيجة <code>open</code> خطوة يدوية معروفة لها سبب ومالك، فتبقى ظاهرة ولا تختفي.</p><pre><code class=\"language-js\">export function findGaps(service) {\n  const findings = [];\n  const add = (level, target, item, problem) =&gt;\n    findings.push({ level, target, item, problem });\n\n  for (const step of service.steps) {\n    if (step.mode === 'automated') continue;\n    if (step.reason &amp;&amp; step.owner) {\n      add('open', 'process', step.id, `manual: ${step.reason}`);\n    } else {\n      add('fail', 'process', step.id, 'not automated, no reason or owner');\n    }\n  }\n\n  for (const store of service.stores) {\n    if (store.hosting !== 'sovereign-cloud') {\n      add('fail', 'cloud', store.name, `hosting is ${store.hosting}`);\n    }\n  }\n\n  for (const record of service.masterData) {\n    if (!record.systemOfRecord) {\n      add('fail', 'erp', record.entity, 'no system of record');\n    }\n  }\n\n  for (const feature of service.ai) {\n    if (feature.writes &amp;&amp; feature.humanApproval !== true) {\n      add('fail', 'ai', feature.name, 'writes without human approval');\n    }\n    if (!feature.fallback) {\n      add('fail', 'ai', feature.name, 'no fallback path');\n    }\n  }\n\n  for (const link of service.integrations) {\n    if (!link.auth || link.auth === 'none') {\n      add('fail', 'security', link.name, 'no authentication');\n    }\n    if (link.auditLog !== true) {\n      add('fail', 'security', link.name, 'no audit log');\n    }\n  }\n\n  return findings;\n}</code></pre><p>قاعدة الذكاء الاصطناعي هي التي لا أتساهل فيها. فالنموذج الذي يقرأ مستنداً ويقترح قيمة يحمل خطراً، والنموذج الذي يصدر تصريحاً يحمل خطراً من نوع آخر. شرحتُ هذا النمط في <a href=\"/ar/blog/ai-agent-guardrails-approvals/\">اعتماد الإجراء لا المحادثة</a>.</p><p>أما قاعدة ERP فموضوعها ملكية البيانات. لن تفيد المنصة الموحدة خدمةً تحتفظ بنسخة خاصة من جدول الرسوم، لذلك سمِّ مالك كل سجل قبل أن ترسم أي تكامل.</p><h2 id=\"step-4-report\">الخطوة ٤: اطبع التقرير</h2><p>أضف <code>check.mjs</code>. يقرأ الملفين، ويطبع النتائج، ويضبط exit code.</p><pre><code class=\"language-js\">import { readFileSync } from 'node:fs';\nimport { findGaps } from './rules.mjs';\n\nconst readJson = (path) =&gt; JSON.parse(readFileSync(path, 'utf8'));\n\nconst strategy = readJson('strategy.json');\nconst service = readJson(process.argv[2] ?? 'service.json');\nconst findings = findGaps(service);\n\nconsole.log(`${service.service} vs ${strategy.strategy} (checked ${strategy.checked})`);\nfor (const f of findings) {\n  console.log(`${f.level.toUpperCase()} [${f.target}] ${f.item}: ${f.problem}`);\n}\n\nconst failed = findings.filter((f) =&gt; f.level === 'fail').length;\nconsole.log(`${failed} fail, ${findings.length - failed} open`);\nprocess.exitCode = failed &gt; 0 ? 1 : 0;</code></pre><pre><code class=\"language-bash\">node check.mjs service.json</code></pre><p>مع الملف التجريبي ينبغي أن ترى 7 نتائج fail ونتيجة open واحدة. كل سطر يسمّي شيئاً يمكن إصلاحه أو سؤالاً ينتظر جواباً، وهذا أنفع في مراجعة التصميم من شريحة تقول إن الخدمة \"متوافقة مع الاستراتيجية\".</p><h2 id=\"step-5-test\">الخطوة ٥: اختبر القواعد</h2><p>القواعد التي توقف البناء تحتاج إلى اختبارات. أضف <code>rules.test.mjs</code>، وسيلتقط <a href=\"https://nodejs.org/docs/latest-v24.x/api/test.html\">مشغّل الاختبارات في Node.js</a> الملفات المنتهية بـ <code>.test.mjs</code> تلقائياً.</p><pre><code class=\"language-js\">import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { readFileSync } from 'node:fs';\nimport { findGaps } from './rules.mjs';\n\nconst readJson = (path) =&gt; JSON.parse(readFileSync(path, 'utf8'));\nconst empty = { steps: [], stores: [], masterData: [], ai: [], integrations: [] };\n\ntest('AI that writes needs a human approval', () =&gt; {\n  const ai = [{ name: 'agent', writes: true, fallback: 'queue' }];\n  const findings = findGaps({ ...empty, ai });\n  assert.deepEqual(findings.map((f) =&gt; f.problem), ['writes without human approval']);\n});\n\ntest('every finding maps to a recorded target', () =&gt; {\n  const { targets } = readJson('strategy.json');\n  for (const f of findGaps(readJson('service.json'))) {\n    assert.ok(targets[f.target], `unknown target ${f.target}`);\n  }\n});</code></pre><pre><code class=\"language-bash\">node --test</code></pre><p>ينبغي أن ينجح الاختباران حتى لو ظل فحص الخدمة يفشل، لأن الاختبارات تفحص قواعدك، والسكربت يفحص تصميمك.</p><h2 id=\"step-6-ci\">الخطوة ٦: شغّلها في CI</h2><p>أضف <code>.github/workflows/readiness.yml</code> مستخدماً <a href=\"https://github.com/actions/setup-node\">actions/setup-node</a>:</p><pre><code class=\"language-yaml\">name: readiness\non: [push, pull_request]\njobs:\n  readiness:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n          package-manager-cache: false\n      - run: node --test\n      - run: node check.mjs service.json</code></pre><p>ادفع التغييرات. ستفشل الخطوة الأخيرة مع البيانات التجريبية، وهذا يثبت أن البوابة تعمل. لا تعدّل الحقول إلا حين يتغير التصميم الحقيقي، فتغيير <code>public-cloud</code> إلى <code>sovereign-cloud</code> للحصول على بناء أخضر أسوأ من غياب البوابة.</p><h2 id=\"common-mistakes\">أخطاء شائعة</h2><ul><li><strong>قراءة الهدف الحكومي على أنه شرط على المورّد.</strong> الإعلان يصف العمليات الحكومية. خذ التزاماتك من الجهة والعقد والمعايير المنشورة التي تنطبق عليك.</li><li><strong>اعتبار النموذج الإلكتروني أتمتة.</strong> إذا أعاد موظف إدخال بيانات النموذج في نظام آخر فسجّل الخطوة على أنها manual.</li><li><strong>إضافة الذكاء الاصطناعي قبل وضوح العملية.</strong> النموذج فوق سلسلة اعتمادات غير موثقة يخفي المشكلة، فاكتب الخطوات أولاً. توسعتُ في ذلك في <a href=\"/ar/blog/ai-uae-government-services-architecture-view/\">الذكاء الاصطناعي في الخدمات الحكومية الإماراتية من منظور معماري</a>.</li><li><strong>نقل أرقام قديمة على أنها حالية.</strong> ذكر <a href=\"https://www.mediaoffice.abudhabi/en/technology/abu-dhabi-government-digital-strategy-2025-2027-accelerates-ai-native-government-journey/\">إعلان 30 سبتمبر 2025</a> أكثر من 100 حالة استخدام للذكاء الاصطناعي في أكثر من 40 جهة حكومية. وقالت <a href=\"https://www.dge.gov.ae/en/news/2025-dge-highlights\">مراجعة الدائرة في 8 يناير 2026</a> إن 95% من موظفي القطاع العام أكملوا تدريب الذكاء الاصطناعي. أبقِ التاريخ مع الرقم دائماً.</li><li><strong>ملف الاختبار لا يُكتشف.</strong> الاسم <code>rules-tests.mjs</code> لا يطابق الأنماط الافتراضية، فاستخدم <code>rules.test.mjs</code>.</li></ul><p>هذه معلومات عامة وليست استشارة قانونية، فتأكد من المتطلبات الحالية لدى دائرة التمكين الحكومي في أبوظبي والجهة التي تعمل معها.</p><h2 id=\"next-steps\">الخطوات التالية</h2><p>طبّق الخريطة على خدمة ثانية وقارن النتائج. المشكلة التي تظهر في الخدمتين، مثل غياب system of record، تخص المنصة لا فريقاً واحداً. وتابع أيضاً إعلانات الدائرة، إذ يكرر <a href=\"https://www.dge.gov.ae/en/news/gitex-global-2026\">إعلانها عن GITEX Global 2026</a> هدف حكومة AI-native بحلول 2027 ويصف خدمات جديدة في TAMM.</p><p>ولترتيب العمل الأوسع، من ربط الأنظمة إلى الذكاء الاصطناعي، راجع <a href=\"/ar/digital-transformation/\">التحول الرقمي في الإمارات والسعودية</a>. وإذا أردت مراجعة ثانية لتصميم خدمة، <a href=\"/ar/contact/\">تواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "ما هي استراتيجية حكومة أبوظبي الرقمية 2025-2027؟",
+        "a": "هي خطة حكومة أبوظبي، المعلنة في 21 يناير 2025 باستثمار 13 مليار درهم، لتصبح حكومة AI-native بحلول 2027. تستهدف السحابة السيادية للعمليات الحكومية، وأتمتة 100% من العمليات، ومنصة ERP موحدة، وأكثر من 200 حل ذكاء اصطناعي."
+      },
+      {
+        "q": "من ينفذ الاستراتيجية؟",
+        "a": "دائرة التمكين الحكومي في أبوظبي (DGE) بالتعاون مع الجهات الحكومية في أبوظبي، وفق إعلان مكتب أبوظبي الإعلامي."
+      },
+      {
+        "q": "هل تُلزم الاستراتيجية الموردين من القطاع الخاص باستخدام سحابة سيادية؟",
+        "a": "يذكر الإعلان هذا الهدف للعمليات الحكومية، ولا يحدد شروط عقود الموردين. تأكد من متطلبات الاستضافة لدى الجهة التي تعمل معها قبل التصميم."
+      },
+      {
+        "q": "لماذا سكربت بدلاً من قائمة تحقق مكتوبة؟",
+        "a": "يعمل السكربت مع كل تغيير، ويوقف البناء عند تراجع أي حقل في التصميم. لكنه يفحص ما تصرّح به فقط، فيبقى على الفريق التحقق من صحة التصريحات."
+      }
+    ]
+  },
+  "image": "/blog/abu-dhabi-government-digital-strategy-2025-to-2027.webp"
+}
