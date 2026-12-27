@@ -1,0 +1,219 @@
+{
+  "slug": "dubai-paperless-strategy-for-system-designers",
+  "status": "published",
+  "date": "2026-12-27",
+  "readMinutes": 6,
+  "tone": "tone-blue",
+  "filterTags": [
+    "tutorials",
+    "architecture",
+    "laravel",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "dubai paperless strategy for system designers",
+    "ar": "استراتيجية دبي للمعاملات اللاورقية لمصممي الأنظمة"
+  },
+  "sources": [
+    {
+      "title": "Digital Dubai: H.H. Sheikh Hamdan initiates 3 year countdown for Paperless 2021 (checked 2026-12-27)",
+      "url": "https://www.digitaldubai.ae/newsroom/news/h.h.-sheikh-hamdan-initiates-3-year-countdown-for-paperless-2021"
+    },
+    {
+      "title": "Digital Dubai: Dubai completes 98% of its Paperless Strategy objectives (checked 2026-12-27)",
+      "url": "https://www.digitaldubai.ae/newsroom/news/dubai-completes-98-of-its-paperless-strategy-s-objectives"
+    },
+    {
+      "title": "Dubai Media Office: Dubai has become the world's first paperless government (checked 2026-12-27)",
+      "url": "https://www.mediaoffice.ae/en/news/2021/December/11-12/Hamdan-bin-Mohammed-Dubai-has-become-the-worlds-first-paperless-government"
+    },
+    {
+      "title": "UAE PASS docs: single document signing guide (checked 2026-12-27)",
+      "url": "https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide"
+    },
+    {
+      "title": "UAE PASS docs: signing endpoints (checked 2026-12-27)",
+      "url": "https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide/endpoints"
+    },
+    {
+      "title": "UAE PASS docs: signing access token (checked 2026-12-27)",
+      "url": "https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide/untitled/1.-obtaining-the-token-for-accessing-the-signature-operations"
+    },
+    {
+      "title": "UAE PASS docs: create the signer process (checked 2026-12-27)",
+      "url": "https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide/untitled/2.-creating-the-document-signature-process"
+    },
+    {
+      "title": "UAE PASS docs: full documentation text, callback statuses and LTV (checked 2026-12-27)",
+      "url": "https://docs.uaepass.ae/llms-full.txt"
+    },
+    {
+      "title": "UAE PASS docs: LTV integration web service (checked 2026-12-27)",
+      "url": "https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide/untitled/ltv-configuration/integration-web-services"
+    },
+    {
+      "title": "Laravel 13 release notes (checked 2026-12-27)",
+      "url": "https://laravel.com/docs/13.x/releases"
+    },
+    {
+      "title": "Laravel 13 queues documentation (checked 2026-12-27)",
+      "url": "https://laravel.com/docs/13.x/queues"
+    },
+    {
+      "title": "Laravel HTTP client documentation (checked 2026-12-27)",
+      "url": "https://laravel.com/docs/12.x/http-client"
+    }
+  ],
+  "basedOn": [
+    "solution architecture and enterprise integration work: document flows, webhooks and callbacks, queued jobs, idempotency, evidence storage",
+    "official Digital Dubai announcements and UAE PASS developer documentation"
+  ],
+  "en": {
+    "title": "Dubai Paperless Strategy for system designers: build a paperless approval step by step",
+    "seoTitle": "Dubai paperless strategy for system designers: tutorial",
+    "excerpt": "What the Dubai Paperless Strategy asks of a system design, then a Laravel flow that signs a PDF with UAE PASS and keeps the evidence, step by step.",
+    "metaDescription": "Dubai paperless strategy for system designers: capture data once, sign with UAE PASS and keep the evidence, in Laravel, step by step.",
+    "category": "Tutorial",
+    "thumbLabel": "Paperless design",
+    "tags": [
+      "Dubai",
+      "Paperless",
+      "UAE PASS",
+      "Laravel",
+      "Architecture"
+    ],
+    "lead": "The Dubai paperless strategy for system designers comes down to one rule: the record is data with proof, never a scanned page. Capture facts once, reuse shared platforms like UAE PASS, sign the generated PDF digitally, store the evidence, and move status through events.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "What you will build"
+      },
+      {
+        "id": "prerequisites",
+        "label": "Prerequisites"
+      },
+      {
+        "id": "step-1-model",
+        "label": "Step 1: Model the case as data"
+      },
+      {
+        "id": "step-2-token",
+        "label": "Step 2: Get a signing token"
+      },
+      {
+        "id": "step-3-process",
+        "label": "Step 3: Create the signer process"
+      },
+      {
+        "id": "step-4-callback",
+        "label": "Step 4: Treat the callback as a hint"
+      },
+      {
+        "id": "step-5-evidence",
+        "label": "Step 5: Collect the signed file and evidence"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      },
+      {
+        "id": "next-steps",
+        "label": "Next steps"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">What you will build</h2><p>A small approval flow with no paper in it: a case is captured as data, a PDF is generated from that data, the applicant signs it with UAE PASS, and your system stores the signed file with a record of how it got there. The code is written against Laravel 13 and the UAE PASS single document signing API as documented on 2026-12-27.</p><p>First, the context. Digital Dubai's <a href=\"https://www.digitaldubai.ae/newsroom/news/h.h.-sheikh-hamdan-initiates-3-year-countdown-for-paperless-2021\">countdown announcement</a> (checked 2026-12-27) set full digitalisation by the end of 2021, directed entities to use shared systems such as the DubaiNow platform and UAE PASS, and asked them to approach services from the customer's point of view. The <a href=\"https://www.digitaldubai.ae/newsroom/news/dubai-completes-98-of-its-paperless-strategy-s-objectives\">October 2021 update</a> describes removing unnecessary documents, re-engineering operations and using shared services. On 11 December 2021 the <a href=\"https://www.mediaoffice.ae/en/news/2021/December/11-12/Hamdan-bin-Mohammed-Dubai-has-become-the-worlds-first-paperless-government\">Dubai Media Office announced</a> that the strategy's goals were met.</p><p>My design reading of those pages, for any team building around this kind of programme, public or private:</p><table><thead><tr><th>Idea on the page</th><th>What I would put in the design</th></tr></thead><tbody><tr><td>Remove unnecessary documents</td><td>Ask for a fact, not an attachment, when a system of record already holds it</td></tr><tr><td>Use shared platforms</td><td>Identity and signature come from UAE PASS, not a custom login and a signature pad</td></tr><tr><td>Customer's point of view</td><td>One case ID and one status, even when three systems work on it</td></tr><tr><td>Re-engineer operations</td><td>Delete the print, stamp and scan stages instead of automating them</td></tr></tbody></table><p>That is the same thinking I apply on the <a href=\"/services/digital-transformation/\">digital transformation</a> side of my work: change the process first, then write the integration.</p><h2 id=\"prerequisites\">Prerequisites</h2><ul><li>PHP 8.3 or later and Laravel 13 (<a href=\"https://laravel.com/docs/13.x/releases\">release notes</a>), with a queue worker.</li><li>UAE PASS staging credentials from the UAE PASS onboarding team.</li><li>A UAE PASS login already in place. The <a href=\"https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide\">signing guide</a> says authentication is mandatory before you ask a user to sign, and that basic unverified accounts have no access to digital signing.</li><li>A library of your choice that renders PDF, and private file storage.</li></ul><h2 id=\"step-1-model\">Step 1: Model the case as data</h2><p>The PDF is an output. The case row is the truth. Keep the signing state on the case so a lost browser tab never loses the process.</p><pre><code class=\"language-bash\">php artisan make:migration create_cases_table\nphp artisan make:model PaperlessCase</code></pre><pre><code class=\"language-php\">Schema::create('paperless_cases', function (Blueprint $table) {\n    $table-&gt;id();\n    $table-&gt;string('reference')-&gt;unique();\n    $table-&gt;json('facts');\n    $table-&gt;string('status')-&gt;default('draft');\n    $table-&gt;string('signer_process_id')-&gt;nullable()-&gt;unique();\n    $table-&gt;string('document_url')-&gt;nullable();\n    $table-&gt;string('signed_path')-&gt;nullable();\n    $table-&gt;string('signed_sha256', 64)-&gt;nullable();\n    $table-&gt;timestamp('signed_at')-&gt;nullable();\n    $table-&gt;timestamps();\n});</code></pre><pre><code class=\"language-php\">// app/Models/PaperlessCase.php\nclass PaperlessCase extends Model\n{\n    protected $guarded = [];\n\n    protected $casts = ['facts' =&gt; 'array', 'signed_at' =&gt; 'datetime'];\n}</code></pre><p>Check: run <code>php artisan migrate</code>, create a case, and confirm every value that will appear on the PDF exists in <code>facts</code>.</p><h2 id=\"step-2-token\">Step 2: Get a signing token</h2><p>Signing uses its own client credentials token, separate from the login token. The <a href=\"https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide/untitled/1.-obtaining-the-token-for-accessing-the-signature-operations\">token page</a> shows the scope below and a 600 second lifetime.</p><pre><code class=\"language-php\">// config/services.php\n'uaepass' =&gt; [\n    'host' =&gt; env('UAEPASS_HOST', 'https://stg-id.uaepass.ae'),\n    'client_id' =&gt; env('UAEPASS_CLIENT_ID'),\n    'client_secret' =&gt; env('UAEPASS_CLIENT_SECRET'),\n],</code></pre><pre><code class=\"language-php\">// app/Services/UaePassSigning.php\nnamespace App\\Services;\n\nuse Illuminate\\Http\\Client\\PendingRequest;\nuse Illuminate\\Support\\Facades\\Http;\n\nclass UaePassSigning\n{\n    public function token(): string\n    {\n        return Http::withBasicAuth(\n                config('services.uaepass.client_id'),\n                config('services.uaepass.client_secret'),\n            )\n            -&gt;asForm()\n            -&gt;post($this-&gt;url('/trustedx-authserver/oauth/main-as/token'), [\n                'grant_type' =&gt; 'client_credentials',\n                'scope' =&gt; 'urn:safelayer:eidas:sign:process:document',\n            ])\n            -&gt;throw()\n            -&gt;json('access_token');\n    }\n\n    public function client(string $token): PendingRequest\n    {\n        return Http::withToken($token)-&gt;connectTimeout(5)-&gt;timeout(30);\n    }\n\n    public function url(string $path): string\n    {\n        return config('services.uaepass.host').$path;\n    }\n}</code></pre><p>Check: call <code>token()</code> in <code>php artisan tinker</code> against staging and expect a string. A 401 means the credentials or the host are wrong. See the <a href=\"https://laravel.com/docs/12.x/http-client\">HTTP client docs</a> for the methods used.</p><h2 id=\"step-3-process\">Step 3: Create the signer process</h2><p>The request is multipart with two parts: a JSON <code>process</code> and the PDF as <code>document</code>, per the <a href=\"https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide/untitled/2.-creating-the-document-signature-process\">create process page</a>. Add these methods to the service.</p><pre><code class=\"language-php\">public function createProcess(string $token, string $pdf, string $callback): array\n{\n    $process = [\n        'process_type' =&gt; 'urn:safelayer:eidas:processes:document:sign:esigp',\n        'labels' =&gt; [['digitalid', 'server', 'qualified']],\n        'signer' =&gt; [\n            'signature_policy_id' =&gt; 'urn:safelayer:eidas:policies:sign:document:pdf',\n            'parameters' =&gt; [\n                'type' =&gt; 'pades-baseline',\n                'signature_field' =&gt; [\n                    'name' =&gt; 'Sign1',\n                    'location' =&gt; [\n                        'page' =&gt; ['number' =&gt; 'last'],\n                        'rectangle' =&gt; ['x' =&gt; 100, 'y' =&gt; 110, 'height' =&gt; 150, 'width' =&gt; 400],\n                    ],\n                ],\n            ],\n        ],\n        'ui_locales' =&gt; ['en_US'],\n        'finish_callback_url' =&gt; $callback,\n        'views' =&gt; ['document_agreement' =&gt; ['skip_server_id' =&gt; 'false']],\n        'timestamp' =&gt; ['provider_id' =&gt; 'urn:uae:tws:generation:policy:digitalid'],\n    ];\n\n    return $this-&gt;client($token)\n        -&gt;attach('process', json_encode($process), 'process.json', ['Content-Type' =&gt; 'application/json'])\n        -&gt;attach('document', $pdf, 'case.pdf', ['Content-Type' =&gt; 'application/pdf'])\n        -&gt;post($this-&gt;url('/trustedx-resources/esignsp/v2/signer_processes'))\n        -&gt;throw()\n        -&gt;json();\n}</code></pre><pre><code class=\"language-php\">$result = $signing-&gt;createProcess($signing-&gt;token(), $pdf, route('signing.callback'));\n\n$case-&gt;update([\n    'status' =&gt; 'awaiting_signature',\n    'signer_process_id' =&gt; $result['id'],\n    'document_url' =&gt; $result['documents'][0]['url'],\n]);\n\nreturn redirect()-&gt;away($result['tasks']['pending'][0]['url']);</code></pre><p>I set <code>skip_server_id</code> to <code>false</code> so the user can read the document before signing. Check: the response carries an <code>id</code> and a pending task URL, and the browser lands on the UAE PASS signing page.</p><h2 id=\"step-4-callback\">Step 4: Treat the callback as a hint</h2><p>The browser returns to your callback with <code>status</code> and <code>signer_process_id</code> in the query string. Anyone can type that URL. So the controller only queues a check, and the job asks UAE PASS directly. The statuses listed in the <a href=\"https://docs.uaepass.ae/llms-full.txt\">documentation</a> are <code>finished</code>, <code>failed</code>, <code>failed_documents</code> and <code>canceled</code>.</p><pre><code class=\"language-php\">// routes/web.php\nRoute::get('/signing/callback', function (Request $request) {\n    $case = PaperlessCase::where('signer_process_id', $request-&gt;query('signer_process_id'))\n        -&gt;firstOrFail();\n\n    ConfirmSignature::dispatch($case-&gt;id);\n\n    return response('We are confirming your signature.');\n})-&gt;name('signing.callback');</code></pre><p>Check: open the callback with <code>status=finished</code> for an unsigned process. The case must stay unsigned.</p><h2 id=\"step-5-evidence\">Step 5: Collect the signed file and evidence</h2><p>The job is unique per case, retries with backoff and does nothing if the work is done (<a href=\"https://laravel.com/docs/13.x/queues\">queue docs</a>). Result and document paths follow the <a href=\"https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide/endpoints\">endpoints page</a>.</p><pre><code class=\"language-php\">// app/Jobs/ConfirmSignature.php\nclass ConfirmSignature implements ShouldQueue, ShouldBeUnique\n{\n    use Queueable;\n\n    public $tries = 5;\n    public $backoff = [10, 30, 60, 120];\n\n    public function __construct(public int $caseId) {}\n\n    public function uniqueId(): string\n    {\n        return (string) $this-&gt;caseId;\n    }\n\n    public function handle(UaePassSigning $signing): void\n    {\n        $case = PaperlessCase::findOrFail($this-&gt;caseId);\n\n        if ($case-&gt;status === 'signed') {\n            return;\n        }\n\n        $client = $signing-&gt;client($signing-&gt;token());\n\n        $status = $client-&gt;get($signing-&gt;url(\n            \"/trustedx-resources/esignsp/v2/signer_processes/{$case-&gt;signer_process_id}/result\"\n        ))-&gt;throw()-&gt;json('status');\n\n        if ($status !== 'finished') {\n            $case-&gt;update(['status' =&gt; 'signature_not_completed']);\n            return;\n        }\n\n        $pdf = $client-&gt;get($case-&gt;document_url.'/content')-&gt;throw()-&gt;body();\n        $path = \"signed/{$case-&gt;reference}.pdf\";\n        Storage::disk('local')-&gt;put($path, $pdf);\n\n        $case-&gt;update([\n            'status' =&gt; 'signed',\n            'signed_path' =&gt; $path,\n            'signed_sha256' =&gt; hash('sha256', $pdf),\n            'signed_at' =&gt; now(),\n        ]);\n    }\n}</code></pre><p>Two things before production. The documentation says long term validation (LTV) is mandatory after a digital signature: it is a SOAP call, described on the <a href=\"https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide/untitled/ltv-configuration/integration-web-services\">LTV page</a>. Add it as a second job and store the returned document as the final version. Confirm the exact path with onboarding, because the sample on that page spells it differently from its endpoint list. Then delete the signer process with <code>DELETE</code> on the signer process URL from the endpoints page, only after your copy is safely stored.</p><p>Check: the stored file opens, its SHA-256 matches the column, and running the job twice changes nothing.</p><p>This is general information, not legal advice: confirm the current rules on electronic signatures, record retention and data with the Telecommunications and Digital Government Regulatory Authority (TDRA) and your legal team.</p><h2 id=\"common-mistakes\">Common mistakes</h2><ul><li><strong>Scanning as a strategy.</strong> A scanned form is paper in a new box. Capture fields, then render.</li><li><strong>Trusting the query string.</strong> Fix: ask for the result server to server, as in step 5.</li><li><strong>Reusing the login token.</strong> Signing needs its own client credentials token.</li><li><strong>Signing twice with one field name.</strong> Each extra signature needs a unique name, such as <code>Sign2</code>.</li><li><strong>A user who never returns.</strong> Schedule a job that checks old <code>awaiting_signature</code> cases.</li><li><strong>Personal data in logs.</strong> Log the case reference and status, never the PDF or the token.</li></ul><h2 id=\"next-steps\">Next steps</h2><p>Put a status event after <code>signed</code> so other systems react without polling: my <a href=\"/blog/event-driven-architecture-laravel-tutorial/\">event-driven Laravel tutorial</a> shows the pattern, and the <a href=\"/blog/uae-unified-digital-platform-shared-digital-enablers/\">shared digital enablers tutorial</a> covers reuse. If you want help designing such a flow, <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "What is the Dubai Paperless Strategy?",
+        "a": "A Dubai Government strategy launched in 2018 to digitise internal and customer transactions. The Dubai Media Office announced on 11 December 2021 that its goals were met across 45 government entities."
+      },
+      {
+        "q": "Do I need UAE PASS to build a paperless flow?",
+        "a": "Not for every flow. For signatures by UAE residents it is the shared option to evaluate first, and it needs onboarding, a UAE PASS login before signing and a verified account."
+      },
+      {
+        "q": "Is a finished status in the callback URL enough?",
+        "a": "No. Treat it as a notification and fetch the signer process result from your server before marking anything signed."
+      },
+      {
+        "q": "Is a scanned signature the same as a UAE PASS digital signature?",
+        "a": "No. A scan is an image. The UAE PASS flow signs the PDF with a PAdES signature and supports long term validation. For legal effect, confirm with your legal team."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح استراتيجية دبي للمعاملات اللاورقية لمصممي الأنظمة: موافقة بلا ورق خطوة بخطوة",
+    "seoTitle": "شرح استراتيجية دبي للمعاملات اللاورقية لمصممي الأنظمة",
+    "excerpt": "ما تطلبه استراتيجية دبي للمعاملات اللاورقية من تصميم النظام، ثم مسار في Laravel يوقّع ملف PDF عبر UAE PASS ويحفظ الأدلة خطوة بخطوة.",
+    "metaDescription": "استراتيجية دبي للمعاملات اللاورقية لمصممي الأنظمة: بيانات تُدخل مرة، توقيع عبر UAE PASS وأدلة محفوظة، بـ Laravel.",
+    "category": "شرح",
+    "thumbLabel": "تصميم بلا ورق",
+    "tags": [
+      "دبي",
+      "بلا ورق",
+      "UAE PASS",
+      "Laravel",
+      "هندسة الحلول"
+    ],
+    "lead": "استراتيجية دبي للمعاملات اللاورقية لمصممي الأنظمة تعني قاعدة واحدة: السجل بيانات معها إثبات، لا صفحة ممسوحة ضوئياً. أدخل المعلومة مرة، واستخدم المنصات المشتركة مثل UAE PASS، ووقّع ملف PDF رقمياً، واحفظ الأدلة، وانقل الحالة عبر الأحداث.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "ماذا سنبني"
+      },
+      {
+        "id": "prerequisites",
+        "label": "المتطلبات"
+      },
+      {
+        "id": "step-1-model",
+        "label": "الخطوة ١: نمذجة الطلب كبيانات"
+      },
+      {
+        "id": "step-2-token",
+        "label": "الخطوة ٢: الحصول على token التوقيع"
+      },
+      {
+        "id": "step-3-process",
+        "label": "الخطوة ٣: إنشاء عملية التوقيع"
+      },
+      {
+        "id": "step-4-callback",
+        "label": "الخطوة ٤: التعامل مع callback كإشعار فقط"
+      },
+      {
+        "id": "step-5-evidence",
+        "label": "الخطوة ٥: جلب الملف الموقّع والأدلة"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      },
+      {
+        "id": "next-steps",
+        "label": "الخطوات التالية"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">ماذا سنبني</h2><p>مسار موافقة صغير بلا ورق: نسجّل الطلب كبيانات، ونولّد منها ملف PDF، فيوقّعه مقدم الطلب عبر UAE PASS، ثم يحفظ النظام الملف الموقّع مع سجل يبيّن كيف وصل إليه. كتبت الكود لـ Laravel 13 ولواجهة توقيع المستند الواحد في UAE PASS كما توثّقها صفحاتها بتاريخ 2026-12-27.</p><p>نبدأ بالسياق. حدد <a href=\"https://www.digitaldubai.ae/newsroom/news/h.h.-sheikh-hamdan-initiates-3-year-countdown-for-paperless-2021\">إعلان العد التنازلي</a> من دبي الرقمية (تاريخ الاطلاع 2026-12-27) نهاية 2021 موعداً للرقمنة الكاملة، ووجّه الجهات إلى استخدام الأنظمة المشتركة مثل منصة DubaiNow و UAE PASS، وإلى النظر للخدمات من زاوية المتعامل. ويذكر <a href=\"https://www.digitaldubai.ae/newsroom/news/dubai-completes-98-of-its-paperless-strategy-s-objectives\">تحديث أكتوبر 2021</a> إلغاء المستندات غير الضرورية وإعادة هندسة العمليات واستخدام الخدمات المشتركة. وفي 11 ديسمبر 2021 <a href=\"https://www.mediaoffice.ae/en/news/2021/December/11-12/Hamdan-bin-Mohammed-Dubai-has-become-the-worlds-first-paperless-government\">أعلن المكتب الإعلامي لحكومة دبي</a> تحقيق أهداف الاستراتيجية.</p><p>وهذه قراءتي التصميمية لتلك الصفحات، لأي فريق يبني حول برنامج من هذا النوع في القطاع العام أو الخاص:</p><table><thead><tr><th>الفكرة في الصفحة</th><th>ما أضعه في التصميم</th></tr></thead><tbody><tr><td>إلغاء المستندات غير الضرورية</td><td>اطلب المعلومة لا المرفق عندما تكون محفوظة في نظام السجلات</td></tr><tr><td>استخدام المنصات المشتركة</td><td>الهوية والتوقيع من UAE PASS، لا تسجيل دخول خاص ولا لوحة توقيع</td></tr><tr><td>زاوية المتعامل</td><td>رقم طلب واحد وحالة واحدة، حتى لو عملت عليه ثلاثة أنظمة</td></tr><tr><td>إعادة هندسة العمليات</td><td>احذف مراحل الطباعة والختم والمسح بدل أتمتتها</td></tr></tbody></table><p>بهذا المنطق أعمل في <a href=\"/ar/services/digital-transformation/\">التحول الرقمي</a>: نغيّر العملية أولاً، ثم نكتب التكامل.</p><h2 id=\"prerequisites\">المتطلبات</h2><ul><li>PHP 8.3 أو أحدث و Laravel 13 (<a href=\"https://laravel.com/docs/13.x/releases\">ملاحظات الإصدار</a>) مع queue worker يعمل.</li><li>بيانات اعتماد بيئة staging من فريق التسجيل في UAE PASS.</li><li>تسجيل دخول عبر UAE PASS جاهز مسبقاً. يقول <a href=\"https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide\">دليل التوقيع</a> إن المصادقة إلزامية قبل أن تطلب من المستخدم التوقيع، وإن الحسابات الأساسية غير الموثقة لا تصل إلى التوقيع الرقمي.</li><li>مكتبة تختارها لتوليد PDF، وتخزين خاص للملفات.</li></ul><h2 id=\"step-1-model\">الخطوة ١: نمذجة الطلب كبيانات</h2><p>ملف PDF مُخرَج، أما الحقيقة ففي سجل الطلب. احفظ حالة التوقيع في السجل نفسه، فلا تضيع العملية إذا أغلق المستخدم المتصفح.</p><pre><code class=\"language-bash\">php artisan make:migration create_cases_table\nphp artisan make:model PaperlessCase</code></pre><pre><code class=\"language-php\">Schema::create('paperless_cases', function (Blueprint $table) {\n    $table-&gt;id();\n    $table-&gt;string('reference')-&gt;unique();\n    $table-&gt;json('facts');\n    $table-&gt;string('status')-&gt;default('draft');\n    $table-&gt;string('signer_process_id')-&gt;nullable()-&gt;unique();\n    $table-&gt;string('document_url')-&gt;nullable();\n    $table-&gt;string('signed_path')-&gt;nullable();\n    $table-&gt;string('signed_sha256', 64)-&gt;nullable();\n    $table-&gt;timestamp('signed_at')-&gt;nullable();\n    $table-&gt;timestamps();\n});</code></pre><pre><code class=\"language-php\">// app/Models/PaperlessCase.php\nclass PaperlessCase extends Model\n{\n    protected $guarded = [];\n\n    protected $casts = ['facts' =&gt; 'array', 'signed_at' =&gt; 'datetime'];\n}</code></pre><p>للتحقق: نفّذ <code>php artisan migrate</code>، ثم أنشئ طلباً وتأكد أن كل قيمة ستظهر في PDF موجودة في <code>facts</code>.</p><h2 id=\"step-2-token\">الخطوة ٢: الحصول على token التوقيع</h2><p>للتوقيع token خاص به من نوع client credentials، منفصل عن token تسجيل الدخول. تعرض <a href=\"https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide/untitled/1.-obtaining-the-token-for-accessing-the-signature-operations\">صفحة الـ token</a> الـ scope المستخدم أدناه وصلاحية مدتها 600 ثانية.</p><pre><code class=\"language-php\">// config/services.php\n'uaepass' =&gt; [\n    'host' =&gt; env('UAEPASS_HOST', 'https://stg-id.uaepass.ae'),\n    'client_id' =&gt; env('UAEPASS_CLIENT_ID'),\n    'client_secret' =&gt; env('UAEPASS_CLIENT_SECRET'),\n],</code></pre><pre><code class=\"language-php\">// app/Services/UaePassSigning.php\nnamespace App\\Services;\n\nuse Illuminate\\Http\\Client\\PendingRequest;\nuse Illuminate\\Support\\Facades\\Http;\n\nclass UaePassSigning\n{\n    public function token(): string\n    {\n        return Http::withBasicAuth(\n                config('services.uaepass.client_id'),\n                config('services.uaepass.client_secret'),\n            )\n            -&gt;asForm()\n            -&gt;post($this-&gt;url('/trustedx-authserver/oauth/main-as/token'), [\n                'grant_type' =&gt; 'client_credentials',\n                'scope' =&gt; 'urn:safelayer:eidas:sign:process:document',\n            ])\n            -&gt;throw()\n            -&gt;json('access_token');\n    }\n\n    public function client(string $token): PendingRequest\n    {\n        return Http::withToken($token)-&gt;connectTimeout(5)-&gt;timeout(30);\n    }\n\n    public function url(string $path): string\n    {\n        return config('services.uaepass.host').$path;\n    }\n}</code></pre><p>للتحقق: استدعِ <code>token()</code> من <code>php artisan tinker</code> على staging وانتظر نصاً. أما الخطأ 401 فيعني أن بيانات الاعتماد أو عنوان الخادم خاطئة. الدوال المستخدمة موثقة في <a href=\"https://laravel.com/docs/12.x/http-client\">توثيق HTTP client</a>.</p><h2 id=\"step-3-process\">الخطوة ٣: إنشاء عملية التوقيع</h2><p>الطلب من نوع multipart وفيه جزآن: JSON باسم <code>process</code> وملف PDF باسم <code>document</code>، وفق <a href=\"https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide/untitled/2.-creating-the-document-signature-process\">صفحة إنشاء العملية</a>. أضف هذه الدالة إلى الخدمة.</p><pre><code class=\"language-php\">public function createProcess(string $token, string $pdf, string $callback): array\n{\n    $process = [\n        'process_type' =&gt; 'urn:safelayer:eidas:processes:document:sign:esigp',\n        'labels' =&gt; [['digitalid', 'server', 'qualified']],\n        'signer' =&gt; [\n            'signature_policy_id' =&gt; 'urn:safelayer:eidas:policies:sign:document:pdf',\n            'parameters' =&gt; [\n                'type' =&gt; 'pades-baseline',\n                'signature_field' =&gt; [\n                    'name' =&gt; 'Sign1',\n                    'location' =&gt; [\n                        'page' =&gt; ['number' =&gt; 'last'],\n                        'rectangle' =&gt; ['x' =&gt; 100, 'y' =&gt; 110, 'height' =&gt; 150, 'width' =&gt; 400],\n                    ],\n                ],\n            ],\n        ],\n        'ui_locales' =&gt; ['en_US'],\n        'finish_callback_url' =&gt; $callback,\n        'views' =&gt; ['document_agreement' =&gt; ['skip_server_id' =&gt; 'false']],\n        'timestamp' =&gt; ['provider_id' =&gt; 'urn:uae:tws:generation:policy:digitalid'],\n    ];\n\n    return $this-&gt;client($token)\n        -&gt;attach('process', json_encode($process), 'process.json', ['Content-Type' =&gt; 'application/json'])\n        -&gt;attach('document', $pdf, 'case.pdf', ['Content-Type' =&gt; 'application/pdf'])\n        -&gt;post($this-&gt;url('/trustedx-resources/esignsp/v2/signer_processes'))\n        -&gt;throw()\n        -&gt;json();\n}</code></pre><pre><code class=\"language-php\">$result = $signing-&gt;createProcess($signing-&gt;token(), $pdf, route('signing.callback'));\n\n$case-&gt;update([\n    'status' =&gt; 'awaiting_signature',\n    'signer_process_id' =&gt; $result['id'],\n    'document_url' =&gt; $result['documents'][0]['url'],\n]);\n\nreturn redirect()-&gt;away($result['tasks']['pending'][0]['url']);</code></pre><p>ضبطت <code>skip_server_id</code> على <code>false</code> ليقرأ المستخدم المستند قبل توقيعه. للتحقق: يحمل الرد <code>id</code> ورابط المهمة المعلقة، ويصل المتصفح إلى صفحة التوقيع في UAE PASS.</p><h2 id=\"step-4-callback\">الخطوة ٤: التعامل مع callback كإشعار فقط</h2><p>يعود المتصفح إلى رابط callback ومعه <code>status</code> و <code>signer_process_id</code> في query string، وأي شخص يستطيع كتابة هذا الرابط بيده. لذلك يكتفي المتحكم بإضافة مهمة تحقق إلى queue، وتسأل المهمة UAE PASS مباشرة. الحالات الواردة في <a href=\"https://docs.uaepass.ae/llms-full.txt\">التوثيق</a> هي <code>finished</code> و <code>failed</code> و <code>failed_documents</code> و <code>canceled</code>.</p><pre><code class=\"language-php\">// routes/web.php\nRoute::get('/signing/callback', function (Request $request) {\n    $case = PaperlessCase::where('signer_process_id', $request-&gt;query('signer_process_id'))\n        -&gt;firstOrFail();\n\n    ConfirmSignature::dispatch($case-&gt;id);\n\n    return response('We are confirming your signature.');\n})-&gt;name('signing.callback');</code></pre><p>للتحقق: افتح رابط callback مع <code>status=finished</code> لعملية لم تُوقّع. يجب أن يبقى الطلب غير موقّع.</p><h2 id=\"step-5-evidence\">الخطوة ٥: جلب الملف الموقّع والأدلة</h2><p>المهمة فريدة لكل طلب، وتعيد المحاولة مع backoff، ولا تفعل شيئاً إذا اكتمل العمل (<a href=\"https://laravel.com/docs/13.x/queues\">توثيق queues</a>). ومسارا النتيجة والمستند من <a href=\"https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide/endpoints\">صفحة endpoints</a>.</p><pre><code class=\"language-php\">// app/Jobs/ConfirmSignature.php\nclass ConfirmSignature implements ShouldQueue, ShouldBeUnique\n{\n    use Queueable;\n\n    public $tries = 5;\n    public $backoff = [10, 30, 60, 120];\n\n    public function __construct(public int $caseId) {}\n\n    public function uniqueId(): string\n    {\n        return (string) $this-&gt;caseId;\n    }\n\n    public function handle(UaePassSigning $signing): void\n    {\n        $case = PaperlessCase::findOrFail($this-&gt;caseId);\n\n        if ($case-&gt;status === 'signed') {\n            return;\n        }\n\n        $client = $signing-&gt;client($signing-&gt;token());\n\n        $status = $client-&gt;get($signing-&gt;url(\n            \"/trustedx-resources/esignsp/v2/signer_processes/{$case-&gt;signer_process_id}/result\"\n        ))-&gt;throw()-&gt;json('status');\n\n        if ($status !== 'finished') {\n            $case-&gt;update(['status' =&gt; 'signature_not_completed']);\n            return;\n        }\n\n        $pdf = $client-&gt;get($case-&gt;document_url.'/content')-&gt;throw()-&gt;body();\n        $path = \"signed/{$case-&gt;reference}.pdf\";\n        Storage::disk('local')-&gt;put($path, $pdf);\n\n        $case-&gt;update([\n            'status' =&gt; 'signed',\n            'signed_path' =&gt; $path,\n            'signed_sha256' =&gt; hash('sha256', $pdf),\n            'signed_at' =&gt; now(),\n        ]);\n    }\n}</code></pre><p>يبقى أمران قبل الإنتاج. يقول التوثيق إن long term validation (LTV) إلزامي بعد التوقيع الرقمي، وهو استدعاء SOAP تشرحه <a href=\"https://docs.uaepass.ae/feature-guides/signature-integration-guide/digital-signature-single-document/signing-guide/untitled/ltv-configuration/integration-web-services\">صفحة LTV</a>. أضفه كمهمة ثانية، واحفظ المستند الذي يعيده على أنه النسخة النهائية. وأكّد المسار الدقيق مع فريق التسجيل، لأن المثال في تلك الصفحة يكتبه بصيغة تختلف عن قائمة endpoints فيها. ثم احذف عملية التوقيع بطلب <code>DELETE</code> على رابطها المذكور في صفحة endpoints، بعد أن تطمئن إلى حفظ نسختك فقط.</p><p>للتحقق: يُفتح الملف المحفوظ، ويطابق SHA-256 قيمة العمود، ولا يغيّر تشغيل المهمة مرتين شيئاً.</p><p>هذه معلومات عامة وليست استشارة قانونية: أكّد القواعد الحالية للتوقيع الإلكتروني وحفظ السجلات والبيانات مع هيئة تنظيم الاتصالات والحكومة الرقمية (TDRA) ومع فريقك القانوني.</p><h2 id=\"common-mistakes\">أخطاء شائعة</h2><ul><li><strong>اعتبار المسح الضوئي استراتيجية.</strong> النموذج الممسوح ورق في صندوق جديد. اجمع الحقول ثم ولّد المستند.</li><li><strong>الثقة في query string.</strong> الحل: اطلب النتيجة من خادمك مباشرة كما في الخطوة ٥.</li><li><strong>إعادة استخدام token تسجيل الدخول.</strong> التوقيع يحتاج token خاصاً به من نوع client credentials.</li><li><strong>توقيعان باسم حقل واحد.</strong> كل توقيع إضافي يحتاج اسماً فريداً مثل <code>Sign2</code>.</li><li><strong>مستخدم لا يعود.</strong> جدوِل مهمة تفحص الطلبات القديمة في حالة <code>awaiting_signature</code>.</li><li><strong>بيانات شخصية في السجلات.</strong> سجّل رقم الطلب وحالته، ولا تسجّل ملف PDF أو الـ token أبداً.</li></ul><h2 id=\"next-steps\">الخطوات التالية</h2><p>أطلق حدثاً بعد حالة <code>signed</code> لتتفاعل الأنظمة الأخرى دون polling: يشرح <a href=\"/ar/blog/event-driven-architecture-laravel-tutorial/\">شرح المعمارية المعتمدة على الأحداث في Laravel</a> هذا النمط، ويتناول <a href=\"/ar/blog/uae-unified-digital-platform-shared-digital-enablers/\">شرح الممكنات الرقمية المشتركة</a> إعادة الاستخدام. وإذا أردت مساعدة في تصميم مسار كهذا <a href=\"/ar/contact/\">فتواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "ما هي استراتيجية دبي للمعاملات اللاورقية؟",
+        "a": "استراتيجية لحكومة دبي أُطلقت في 2018 لرقمنة المعاملات الداخلية ومعاملات المتعاملين. وأعلن المكتب الإعلامي لحكومة دبي في 11 ديسمبر 2021 تحقيق أهدافها في 45 جهة حكومية."
+      },
+      {
+        "q": "هل أحتاج إلى UAE PASS لبناء مسار بلا ورق؟",
+        "a": "ليس في كل مسار. لتوقيعات المقيمين في الإمارات هو الخيار المشترك الذي أقيّمه أولاً، ويتطلب التسجيل، وتسجيل دخول عبر UAE PASS قبل التوقيع، وحساباً موثقاً."
+      },
+      {
+        "q": "هل تكفي حالة finished في رابط callback؟",
+        "a": "لا. تعامل معها كإشعار، واجلب نتيجة عملية التوقيع من خادمك قبل أن تعتبر المستند موقّعاً."
+      },
+      {
+        "q": "هل التوقيع الممسوح ضوئياً مثل التوقيع الرقمي عبر UAE PASS؟",
+        "a": "لا. المسح صورة فقط، أما مسار UAE PASS فيوقّع ملف PDF بتوقيع PAdES ويدعم long term validation. وفي الأثر القانوني ارجع إلى فريقك القانوني."
+      }
+    ]
+  },
+  "image": "/blog/dubai-paperless-strategy-for-system-designers.webp"
+}
