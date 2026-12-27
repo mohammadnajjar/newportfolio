@@ -1,0 +1,203 @@
+{
+  "slug": "nextjs-16-5-new-features-should-you-upgrade",
+  "status": "published",
+  "date": "2026-12-27",
+  "readMinutes": 5,
+  "tone": "tone-ink",
+  "filterTags": [
+    "architecture",
+    "performance"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "Next.js 16.5 new features",
+    "ar": "ما الجديد في Next.js 16.5"
+  },
+  "sources": [
+    {
+      "title": "Next.js 16.5 release post (checked 2026-12-27)",
+      "url": "https://nextjs.org/blog/next-16-5"
+    },
+    {
+      "title": "Next.js December 2026 Security Release (checked 2026-12-27)",
+      "url": "https://nextjs.org/blog/december-2026-security-release"
+    },
+    {
+      "title": "Deprecating webpack support as Next.js moves to Turbopack (checked 2026-12-27)",
+      "url": "https://nextjs.org/blog/deprecating-webpack-support-as-nextjs-moves-to-turbopack"
+    },
+    {
+      "title": "Next.js support policy (checked 2026-12-27)",
+      "url": "https://nextjs.org/support-policy"
+    },
+    {
+      "title": "Next.js docs: How to upgrade to version 16 (checked 2026-12-27)",
+      "url": "https://nextjs.org/docs/app/guides/upgrading/version-16"
+    },
+    {
+      "title": "Next.js docs: use cache (checked 2026-12-27)",
+      "url": "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+    },
+    {
+      "title": "Next.js docs: use cache: remote (checked 2026-12-27)",
+      "url": "https://nextjs.org/docs/app/api-reference/directives/use-cache-remote"
+    },
+    {
+      "title": "Next.js docs: revalidateTag (checked 2026-12-27)",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/revalidateTag"
+    },
+    {
+      "title": "Next.js docs: turbopackGc (checked 2026-12-27)",
+      "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackGc"
+    },
+    {
+      "title": "Next.js docs: Upgrade with a coding agent (checked 2026-12-27)",
+      "url": "https://nextjs.org/docs/app/guides/upgrading/agent-upgrade"
+    },
+    {
+      "title": "npm registry: latest next package (checked 2026-12-27)",
+      "url": "https://registry.npmjs.org/next/latest"
+    }
+  ],
+  "basedOn": [
+    "release post: official Next.js 16.5 announcement, docs and security release",
+    "solution architecture practice: release planning, cache invalidation and upgrade decisions for business web systems"
+  ],
+  "en": {
+    "title": "Next.js 16.5 new features: should you upgrade now?",
+    "excerpt": "Faster builds get the headline. The change I would review first is the one that lets remote cache entries survive your deployment.",
+    "metaDescription": "Next.js 16.5 new features for business apps: faster Turbopack builds, cross-deployment caching, security fixes, and when to upgrade.",
+    "category": "Architecture",
+    "thumbLabel": "Next.js 16.5",
+    "tags": [
+      "Next.js",
+      "Turbopack",
+      "Caching",
+      "Upgrade",
+      "Security"
+    ],
+    "lead": "The Next.js 16.5 new features that matter are faster Turbopack builds, remote cache entries that survive deployments, and disk cache cleanup on by default. On 16.x, upgrade now, to 16.5.2 or later for the security fixes. If you use <code>use cache: remote</code>, review your invalidation first.",
+    "toc": [
+      {
+        "id": "who-should-upgrade",
+        "label": "Who should upgrade, and when"
+      },
+      {
+        "id": "caching",
+        "label": "Your deploy may no longer flush the cache"
+      },
+      {
+        "id": "builds",
+        "label": "Faster builds, read carefully"
+      },
+      {
+        "id": "security",
+        "label": "The security patches decide the timing"
+      },
+      {
+        "id": "breaking",
+        "label": "Changed defaults and removed flags"
+      },
+      {
+        "id": "webpack",
+        "label": "Webpack now has an end date"
+      },
+      {
+        "id": "steps",
+        "label": "Upgrade steps"
+      },
+      {
+        "id": "wait",
+        "label": "What I would leave alone"
+      }
+    ],
+    "body": "<h2 id=\"who-should-upgrade\">Who should upgrade, and when</h2><p>A minor release with a big build-time chart invites a lazy decision: bump the version, enjoy the speed. I would split it by where your app is today.</p><table><thead><tr><th>Your app</th><th>My call</th></tr></thead><tbody><tr><td>16.x, no remote caching</td><td>Upgrade now, to the latest 16.5 patch</td></tr><tr><td>16.x with <code>use cache: remote</code> or a durable cache handler</td><td>Upgrade now, after a review of cache invalidation</td></tr><tr><td>16.x built with webpack</td><td>Patch now, plan the Turbopack move separately</td></tr><tr><td>15.x</td><td>Patch to 15.5.31 now, schedule the move to 16</td></tr></tbody></table><p>On 27 December 2026 the <a href=\"https://registry.npmjs.org/next/latest\">latest version on npm</a> was 16.5.3, and it requires Node.js 20.9.0 or later.</p><p>The 15.x row has a clock on it. The <a href=\"https://nextjs.org/support-policy\">support policy</a> says security releases for 15.x continue through 31 January 2027. That is about five weeks from today.</p><h2 id=\"caching\">Your deploy may no longer flush the cache</h2><p>This is the change I care about. Until now, a new deployment effectively reset every <code>'use cache: remote'</code> function, because the build or deployment ID was part of the cache key. The <a href=\"https://nextjs.org/blog/next-16-5\">16.5 release post</a> says Turbopack now builds the key from the function, the code it depends on and the environment values it reads. Change an unrelated page, redeploy, and the old entries are still used.</p><p>For your database that is good news. For your release process it can be a trap. Many teams have an invalidation step they never wrote down: the deployment. You run a migration or a data backfill, you ship, and the cache starts empty. With 16.5, if the cached code did not change, the key does not change either. The <a href=\"https://nextjs.org/docs/app/api-reference/directives/use-cache\">key inputs listed in the docs</a> are about code, arguments and environment variables. The rows in your tables are not one of them.</p><p>So tag what you cache, and invalidate it on purpose:</p><pre><code class=\"language-ts\">import { cacheLife, cacheTag } from \"next/cache\";\n\nexport async function getPrice(id: string) {\n  \"use cache: remote\";\n  cacheTag(\"product-prices\");\n  cacheLife(\"hours\");\n  return db.price.findUnique({ where: { productId: id } });\n}</code></pre><p>Then give your pipeline a protected endpoint to call after a data change. <a href=\"https://nextjs.org/docs/app/api-reference/functions/revalidateTag\"><code>revalidateTag</code></a> works in Route Handlers, and <code>{ expire: 0 }</code> means stale content is never served:</p><pre><code class=\"language-ts\">import { revalidateTag } from \"next/cache\";\n\nexport async function POST(request: Request) {\n  const secret = process.env.RELEASE_SECRET;\n  if (!secret || request.headers.get(\"x-release-secret\") !== secret) {\n    return new Response(\"Unauthorized\", { status: 401 });\n  }\n  revalidateTag(\"product-prices\", { expire: 0 });\n  return Response.json({ ok: true });\n}</code></pre><p>Know the limits before you count on reuse. It needs a durable cache handler: with the in-memory one, entries do not outlive the deployment (<a href=\"https://nextjs.org/docs/app/api-reference/directives/use-cache-remote\">remote cache docs</a>). Webpack builds still key on the build ID. So does code that reads the environment dynamically, such as <code>process.env[key]</code>. Upgrading Next.js also invalidates entries, so expect a cold cache, and more load on the source, when you move between versions.</p><p>This is the kind of rule I want settled <a href=\"/blog/solution-architecture-decisions-before-code/\">before code</a>: who is allowed to make cached data wrong, and which event corrects it.</p><h2 id=\"builds\">Faster builds, read carefully</h2><p>Vercel's <a href=\"https://nextjs.org/blog/next-16-5\">benchmark of its own dashboard</a>, on a 30-core, 60 GB machine, compares 16.4.6 with 16.5.0:</p><ul><li>Full production build, cold cache: 325s to 159s.</li><li>Full production build, warm cache: 134s to 107s.</li><li>Peak memory while compiling, cold: 24.1 GB to 15.0 GB.</li></ul><p>If your CI restores the build cache, the warm number is the one to look at, and it is a much smaller gain. On five other Vercel apps the post reports peak memory down 6% to 27%. Those are their apps. Time your own build before and after, on the runner you actually pay for.</p><p>Two smaller additions help here. <code>next build --analyze</code> produces a bundle report from the production compilation itself. And the Turbopack garbage collector is now on by default, so the disk cache follows the size of the app instead of the number of edits. The <a href=\"https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackGc\">option's docs page</a> still labels it experimental, so know the switch: <code>experimental.turbopackGc: false</code>.</p><h2 id=\"security\">The security patches decide the timing</h2><p>Do not stop at 16.5.0. The <a href=\"https://nextjs.org/blog/december-2026-security-release\">December 2026 security release</a> of 15 December lists its fixes in 16.5.2 and 15.5.31. It includes high severity issues around Server Action redirect chains, an unsafe <code>distDir</code>, automatic <code>HEAD</code> handling on streaming Route Handlers, and two denial of service cases in Image Optimization. If users upload images that your app optimizes, I would patch this week.</p><p>The same post says Proxy (middleware) bypasses are no longer classified as vulnerabilities, because Proxy is not an authorization boundary. If your only permission check lives there, move it next to the data. I treat that as a design defect, whatever version you run.</p><h2 id=\"breaking\">Changed defaults and removed flags</h2><p>The release post has no breaking changes section. Two things still deserve a look in <code>next.config</code>:</p><ul><li><code>experimental.lockDistDir</code> was removed in 16.5.0, according to the <a href=\"https://nextjs.org/docs/app/guides/upgrading/version-16\">version 16 upgrade guide</a>. Delete the flag.</li><li>Garbage collection changed from opt-in to default, as described above.</li></ul><p>Coming from 15 is a different job. Synchronous access to <code>params</code>, <code>cookies()</code> and <code>headers()</code> is gone, <code>next lint</code> is removed, <code>middleware</code> is deprecated in favour of <code>proxy</code>, parallel route slots need a <code>default.js</code>, and several <code>next/image</code> defaults changed. Read the whole guide before you estimate. Apps with Arabic and English routing, like the one in my <a href=\"/blog/nextjs-rtl-arabic-i18n-tutorial/\">Next.js RTL tutorial</a>, should test locale redirects after renaming middleware.</p><h2 id=\"webpack\">Webpack now has an end date</h2><p>On 16 December the Next.js team <a href=\"https://nextjs.org/blog/deprecating-webpack-support-as-nextjs-moves-to-turbopack\">announced</a> that Next.js 17, due in early 2027, will remove webpack. Next.js 16 LTS gets critical bug fixes and security updates for at least 18 months after that, through late 2028. Without a custom webpack config, moving is usually a matter of removing <code>--webpack</code> from your scripts. With custom loaders or plugins, make it its own piece of work with its own testing. Do not hide it inside a security patch.</p><h2 id=\"steps\">Upgrade steps</h2><ol><li>Find your current version, and every <code>use cache</code> directive and <code>--webpack</code> flag.</li><li>Install the release on a branch:</li></ol><pre><code class=\"language-bash\">npm install next@latest react@latest react-dom@latest</code></pre><ol start=\"3\"><li>Remove dead flags, run the build, type check and tests.</li><li>In staging, deploy twice with a data change in between, and check what users see.</li><li>Release, then watch database load and cache behaviour.</li></ol><p>There is also <code>next upgrade --ci</code>, which opens a pull request adding a GitHub Actions workflow where a coding agent performs upgrades for review. For business systems I would pick the security-only policy. The <a href=\"https://nextjs.org/docs/app/guides/upgrading/agent-upgrade\">agent upgrade docs</a> mark the feature experimental and not recommended for production, it needs an agent credential and a token with write access, and it does not support workspaces, Bun or Yarn 2 and later.</p><h2 id=\"wait\">What I would leave alone</h2><p>Go Route Handlers and Go Proxy are experimental and need Go 1.24 or later. Interesting, and not something I would put under a payment or an invoice endpoint yet. Safe mode for image optimization (<code>experimental.imgOptSafeMode</code>) is worth a staging test if you self-host and accept uploads, but it does not replace the patch. <code>&lt;Link prefetch=\"navigation\"&gt;</code> suits the one link a user is very likely to click, not a list of two hundred.</p><p>If you want a second pair of eyes on an upgrade or a caching design, see my <a href=\"/services/\">services</a> and my <a href=\"/experience/\">experience</a>.</p>",
+    "faq": [
+      {
+        "q": "Should I upgrade to Next.js 16.5 now?",
+        "a": "If you are on 16.x, yes, and go to 16.5.2 or later because the December 2026 security fixes are listed there. If you use use cache: remote with a durable handler, check how you invalidate after data changes before you release."
+      },
+      {
+        "q": "What is cross-deployment caching in Next.js 16.5?",
+        "a": "Functions marked use cache: remote can reuse entries from a previous deployment when their code, dependencies and the environment values they read are unchanged. It needs a Turbopack production build and a durable cache handler. Entries still expire and revalidate as usual."
+      },
+      {
+        "q": "Does Next.js 16.5 still support webpack?",
+        "a": "Yes. Next.js 17, due in early 2027, removes it. Next.js 16 LTS receives critical bug fixes and security updates through late 2028."
+      },
+      {
+        "q": "Are Go Route Handlers in Next.js 16.5 production ready?",
+        "a": "They are experimental. You need Go 1.24 or later, Turbopack and the experimental.goRoutes flag."
+      }
+    ]
+  },
+  "ar": {
+    "title": "ما الجديد في Next.js 16.5: هل تُرقّي الآن؟",
+    "excerpt": "سرعة البناء هي العنوان اللافت، لكن التغيير الذي أراجعه أولاً هو بقاء إدخالات الـ remote cache بعد النشر.",
+    "metaDescription": "ما الجديد في Next.js 16.5: بناء أسرع بـ Turbopack، وcache يبقى بعد النشر، وإصلاحات أمنية، ومتى تُرقّي تطبيقك.",
+    "category": "هندسة الحلول",
+    "thumbLabel": "Next.js 16.5",
+    "tags": [
+      "Next.js",
+      "Turbopack",
+      "Caching",
+      "الترقية",
+      "الأمان"
+    ],
+    "lead": "أهم ما الجديد في Next.js 16.5: بناء أسرع بـ Turbopack، وإدخالات remote cache تبقى بعد النشر، وتنظيف تلقائي لـ disk cache. إن كنت على 16.x فرقِّ الآن إلى 16.5.2 أو أحدث لأجل الإصلاحات الأمنية، وإن كنت تستخدم <code>use cache: remote</code> فراجع إبطال الـ cache أولاً.",
+    "toc": [
+      {
+        "id": "who-should-upgrade",
+        "label": "من يُرقّي ومتى"
+      },
+      {
+        "id": "caching",
+        "label": "قد لا يفرّغ النشر الـ cache بعد اليوم"
+      },
+      {
+        "id": "builds",
+        "label": "بناء أسرع، فاقرأ الأرقام بعناية"
+      },
+      {
+        "id": "security",
+        "label": "الإصلاحات الأمنية تحدد التوقيت"
+      },
+      {
+        "id": "breaking",
+        "label": "إعدادات تغيّرت وأعلام أُزيلت"
+      },
+      {
+        "id": "webpack",
+        "label": "صار لـ webpack موعد نهاية"
+      },
+      {
+        "id": "steps",
+        "label": "خطوات الترقية"
+      },
+      {
+        "id": "wait",
+        "label": "ما أتركه الآن"
+      }
+    ],
+    "body": "<h2 id=\"who-should-upgrade\">من يُرقّي ومتى</h2><p>إصدار فرعي معه رسم بياني مبهر لزمن البناء يغري بقرار سريع: ارفع رقم الإصدار واستمتع بالسرعة. أنا أقسم القرار بحسب وضع تطبيقك اليوم.</p><table><thead><tr><th>تطبيقك</th><th>قراري</th></tr></thead><tbody><tr><td>16.x دون remote caching</td><td>رقِّ الآن إلى آخر patch في 16.5</td></tr><tr><td>16.x مع <code>use cache: remote</code> أو cache handler دائم</td><td>رقِّ الآن بعد مراجعة إبطال الـ cache</td></tr><tr><td>16.x يُبنى بـ webpack</td><td>ثبّت الإصلاح الأمني الآن، وخطط للانتقال إلى Turbopack على حدة</td></tr><tr><td>15.x</td><td>انتقل إلى 15.5.31 الآن، وجدول الانتقال إلى 16</td></tr></tbody></table><p>في 27 ديسمبر 2026 كان <a href=\"https://registry.npmjs.org/next/latest\">آخر إصدار على npm</a> هو 16.5.3، وهو يشترط Node.js 20.9.0 أو أحدث.</p><p>أما صف 15.x فله موعد ضاغط، إذ تقول <a href=\"https://nextjs.org/support-policy\">سياسة الدعم</a> إن الإصدارات الأمنية لـ 15.x تستمر حتى 31 يناير 2027، أي نحو خمسة أسابيع من اليوم.</p><h2 id=\"caching\">قد لا يفرّغ النشر الـ cache بعد اليوم</h2><p>هذا هو التغيير الذي يهمني. كان كل نشر جديد يعيد عملياً ضبط كل دالة تحمل <code>'use cache: remote'</code>، لأن معرّف البناء أو النشر كان جزءاً من الـ cache key. يقول <a href=\"https://nextjs.org/blog/next-16-5\">إعلان 16.5</a> إن Turbopack يبني المفتاح الآن من الدالة نفسها، والكود الذي تعتمد عليه، وقيم البيئة التي تقرؤها. فإذا عدّلت صفحة لا علاقة لها بالدالة ثم أعدت النشر، بقيت الإدخالات القديمة مستخدمة.</p><p>هذا خبر جيد لقاعدة البيانات، لكنه قد يكون فخاً في عملية الإصدار. لدى فرق كثيرة خطوة إبطال لم تكتبها قط، وهي النشر نفسه: تشغّل migration أو backfill للبيانات، ثم تنشر، فيبدأ الـ cache فارغاً. في 16.5 إذا لم يتغير الكود المخزَّن فلن يتغير المفتاح. <a href=\"https://nextjs.org/docs/app/api-reference/directives/use-cache\">مدخلات المفتاح في التوثيق</a> تخص الكود والـ arguments ومتغيرات البيئة، وليست صفوف جداولك منها.</p><p>لذلك ضع tag على ما تخزّنه، وأبطله عن قصد:</p><pre><code class=\"language-ts\">import { cacheLife, cacheTag } from \"next/cache\";\n\nexport async function getPrice(id: string) {\n  \"use cache: remote\";\n  cacheTag(\"product-prices\");\n  cacheLife(\"hours\");\n  return db.price.findUnique({ where: { productId: id } });\n}</code></pre><p>ثم أعطِ الـ pipeline نقطة محمية يستدعيها بعد تغيير البيانات. تعمل <a href=\"https://nextjs.org/docs/app/api-reference/functions/revalidateTag\"><code>revalidateTag</code></a> في Route Handlers، ويعني <code>{ expire: 0 }</code> ألا يُقدَّم محتوى قديم أبداً:</p><pre><code class=\"language-ts\">import { revalidateTag } from \"next/cache\";\n\nexport async function POST(request: Request) {\n  const secret = process.env.RELEASE_SECRET;\n  if (!secret || request.headers.get(\"x-release-secret\") !== secret) {\n    return new Response(\"Unauthorized\", { status: 401 });\n  }\n  revalidateTag(\"product-prices\", { expire: 0 });\n  return Response.json({ ok: true });\n}</code></pre><p>واعرف الحدود قبل أن تعتمد على إعادة الاستخدام. فهي تحتاج إلى cache handler دائم، لأن إدخالات الـ in-memory handler لا تعيش بعد النشر (<a href=\"https://nextjs.org/docs/app/api-reference/directives/use-cache-remote\">توثيق remote cache</a>). وما زال البناء بـ webpack يضع معرّف البناء في المفتاح، ومثله الكود الذي يقرأ البيئة ديناميكياً مثل <code>process.env[key]</code>. كما أن ترقية Next.js تبطل الإدخالات، فتوقّع cache بارداً وحملاً أكبر على مصدر البيانات عند الانتقال بين الإصدارات.</p><p>هذه من القواعد التي أريد حسمها <a href=\"/ar/blog/solution-architecture-decisions-before-code/\">قبل كتابة الكود</a>: من يستطيع أن يجعل البيانات المخزَّنة خاطئة، وأي حدث يصححها.</p><h2 id=\"builds\">بناء أسرع، فاقرأ الأرقام بعناية</h2><p>يقارن <a href=\"https://nextjs.org/blog/next-16-5\">اختبار Vercel على لوحة التحكم الخاصة بها</a>، على جهاز بـ 30 نواة و60 GB، بين 16.4.6 و16.5.0:</p><ul><li>البناء الإنتاجي الكامل مع cache بارد: من 325 ثانية إلى 159 ثانية.</li><li>البناء الإنتاجي الكامل مع cache دافئ: من 134 ثانية إلى 107 ثوانٍ.</li><li>ذروة الذاكرة أثناء الـ compile مع cache بارد: من 24.1 GB إلى 15.0 GB.</li></ul><p>إذا كان الـ CI عندك يستعيد cache البناء فانظر إلى رقم الـ cache الدافئ، ومكسبه أصغر بكثير. ويذكر الإعلان أن ذروة الذاكرة انخفضت بين 6% و27% في خمسة تطبيقات أخرى لـ Vercel. تلك تطبيقاتهم، فقِس بناءك أنت قبل الترقية وبعدها على الـ runner الذي تدفع ثمنه فعلاً.</p><p>وهناك إضافتان أصغر. يُخرج <code>next build --analyze</code> تقرير الـ bundle من عملية الـ compile الإنتاجية نفسها. وصار garbage collector في Turbopack مفعّلاً افتراضياً، فيتبع حجم disk cache حجم التطبيق لا عدد التعديلات. وما زالت <a href=\"https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackGc\">صفحة هذا الخيار</a> تصفه بالتجريبي، فاحفظ مفتاح إيقافه: <code>experimental.turbopackGc: false</code>.</p><h2 id=\"security\">الإصلاحات الأمنية تحدد التوقيت</h2><p>لا تتوقف عند 16.5.0. يضع <a href=\"https://nextjs.org/blog/december-2026-security-release\">الإصدار الأمني لشهر ديسمبر 2026</a>، المنشور في 15 ديسمبر، إصلاحاته في 16.5.2 و15.5.31. وفيه ثغرات عالية الخطورة تتعلق بسلاسل redirect في Server Actions، وبإعداد <code>distDir</code> غير الآمن، وبالمعالجة التلقائية لطلبات <code>HEAD</code> في Route Handlers التي تعمل بالـ streaming، وحالتا حرمان من الخدمة (denial of service) في Image Optimization. إن كان المستخدمون يرفعون صوراً يعالجها تطبيقك، فأنا أثبّت الإصلاح هذا الأسبوع.</p><p>ويقول المنشور نفسه إن تجاوز Proxy (middleware) لم يعد يُصنَّف ثغرة، لأن Proxy ليس حدّاً للصلاحيات. فإن كان فحص الصلاحية الوحيد عندك هناك، فانقله إلى جوار البيانات. أعدّ ذلك خللاً في التصميم مهما كان إصدارك.</p><h2 id=\"breaking\">إعدادات تغيّرت وأعلام أُزيلت</h2><p>لا يتضمن إعلان الإصدار قسماً للـ breaking changes، لكن أمرين في <code>next.config</code> يستحقان النظر:</p><ul><li>أُزيل <code>experimental.lockDistDir</code> في 16.5.0 بحسب <a href=\"https://nextjs.org/docs/app/guides/upgrading/version-16\">دليل الترقية إلى الإصدار 16</a>، فاحذف هذا العلم.</li><li>تحوّل garbage collection من خيار تفعّله إلى سلوك افتراضي كما سبق.</li></ul><p>أما القادم من 15 فأمامه عمل مختلف. انتهى الوصول المتزامن إلى <code>params</code> و<code>cookies()</code> و<code>headers()</code>، وأُزيل <code>next lint</code>، وصار <code>middleware</code> مهجوراً لصالح <code>proxy</code>، وتحتاج slots في parallel routes إلى <code>default.js</code>، وتغيرت عدة إعدادات افتراضية في <code>next/image</code>. اقرأ الدليل كاملاً قبل تقدير الجهد. والتطبيقات ذات المسارات العربية والإنجليزية، مثل تطبيق <a href=\"/ar/blog/nextjs-rtl-arabic-i18n-tutorial/\">شرح Next.js RTL</a>، عليها أن تختبر تحويلات اللغة بعد إعادة تسمية الـ middleware.</p><h2 id=\"webpack\">صار لـ webpack موعد نهاية</h2><p>في 16 ديسمبر <a href=\"https://nextjs.org/blog/deprecating-webpack-support-as-nextjs-moves-to-turbopack\">أعلن فريق Next.js</a> أن Next.js 17، المقرر في مطلع 2027، سيزيل webpack. ويحصل Next.js 16 LTS على إصلاحات الأخطاء الحرجة والتحديثات الأمنية 18 شهراً على الأقل بعد ذلك، حتى أواخر 2028. إن لم يكن لديك إعداد webpack خاص، فالانتقال يكون عادة بحذف <code>--webpack</code> من الـ scripts. وإن كانت لديك loaders أو plugins خاصة، فاجعل الانتقال مهمة مستقلة لها اختبارها، ولا تدسّها داخل إصلاح أمني.</p><h2 id=\"steps\">خطوات الترقية</h2><ol><li>حدد إصدارك الحالي، وكل توجيه <code>use cache</code> وكل علم <code>--webpack</code>.</li><li>ثبّت الإصدار على branch منفصل:</li></ol><pre><code class=\"language-bash\">npm install next@latest react@latest react-dom@latest</code></pre><ol start=\"3\"><li>احذف الأعلام الميتة، ثم شغّل البناء وفحص الأنواع والاختبارات.</li><li>انشر مرتين على staging مع تغيير في البيانات بينهما، وتحقق مما يراه المستخدم.</li><li>أطلق الإصدار، ثم راقب حمل قاعدة البيانات وسلوك الـ cache.</li></ol><p>ويوجد أيضاً <code>next upgrade --ci</code>، وهو يفتح pull request يضيف workflow في GitHub Actions ينفّذ فيه coding agent الترقيات ويعرضها للمراجعة. للأنظمة التجارية أختار سياسة الإصلاحات الأمنية وحدها. يصف <a href=\"https://nextjs.org/docs/app/guides/upgrading/agent-upgrade\">توثيق الترقية بالـ agent</a> الميزة بأنها تجريبية ولا ينصح بها للإنتاج، وهي تحتاج إلى credential للـ agent وtoken بصلاحية كتابة، ولا تدعم workspaces ولا Bun ولا Yarn 2 وما بعده.</p><h2 id=\"wait\">ما أتركه الآن</h2><p>ميزتا Go Route Handlers وGo Proxy تجريبيتان وتحتاجان إلى Go 1.24 أو أحدث. فكرة لافتة، لكني لا أضعها الآن تحت endpoint للدفع أو للفواتير. ويستحق safe mode لمعالجة الصور (<code>experimental.imgOptSafeMode</code>) تجربة على staging إن كنت تستضيف تطبيقك بنفسك وتستقبل ملفات مرفوعة، لكنه لا يغني عن الإصلاح الأمني. أما <code>&lt;Link prefetch=\"navigation\"&gt;</code> فيناسب الرابط الوحيد الذي يُرجَّح أن ينقره المستخدم، لا قائمة من مئتي رابط.</p><p>وإن أردت رأياً ثانياً في ترقية أو في تصميم الـ caching، فاطلع على <a href=\"/ar/services/\">خدماتي</a> و<a href=\"/ar/experience/\">خبرتي</a>.</p>",
+    "faq": [
+      {
+        "q": "هل أرقّي إلى Next.js 16.5 الآن؟",
+        "a": "إن كنت على 16.x فنعم، وانتقل إلى 16.5.2 أو أحدث لأن إصلاحات ديسمبر 2026 الأمنية مدرجة فيه. وإن كنت تستخدم use cache: remote مع cache handler دائم، فراجع طريقة الإبطال بعد تغيير البيانات قبل الإطلاق."
+      },
+      {
+        "q": "ما هو الـ cross-deployment caching في Next.js 16.5؟",
+        "a": "تستطيع الدوال التي تحمل use cache: remote إعادة استخدام إدخالات من نشر سابق إذا لم يتغير كودها واعتمادياتها وقيم البيئة التي تقرؤها. ويلزم لذلك بناء إنتاجي بـ Turbopack وcache handler دائم، وتبقى الإدخالات خاضعة لانتهاء الصلاحية وإعادة التحقق كالمعتاد."
+      },
+      {
+        "q": "هل ما زال Next.js 16.5 يدعم webpack؟",
+        "a": "نعم. يزيله Next.js 17 المقرر في مطلع 2027، ويحصل Next.js 16 LTS على إصلاحات الأخطاء الحرجة والتحديثات الأمنية حتى أواخر 2028."
+      },
+      {
+        "q": "هل Go Route Handlers في Next.js 16.5 جاهزة للإنتاج؟",
+        "a": "هي تجريبية، وتحتاج إلى Go 1.24 أو أحدث وTurbopack والعلم experimental.goRoutes."
+      }
+    ]
+  },
+  "image": "/blog/nextjs-16-5-new-features-should-you-upgrade.webp"
+}
