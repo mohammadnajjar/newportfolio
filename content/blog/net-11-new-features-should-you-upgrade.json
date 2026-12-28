@@ -1,0 +1,196 @@
+{
+  "slug": "net-11-new-features-should-you-upgrade",
+  "status": "published",
+  "date": "2026-12-28",
+  "readMinutes": 4,
+  "tone": "tone-blue",
+  "filterTags": [
+    "architecture",
+    "performance",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": ".NET 11 new features",
+    "ar": "ما الجديد في .NET 11"
+  },
+  "sources": [
+    {
+      "title": "What's new in .NET 11, Microsoft Learn (checked 2026-12-28)",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/overview"
+    },
+    {
+      "title": ".NET support policy (checked 2026-12-28)",
+      "url": "https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core"
+    },
+    {
+      "title": "Breaking changes in .NET 11 (checked 2026-12-28)",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/compatibility/11"
+    },
+    {
+      "title": "Migrate from ASP.NET Core in .NET 10 to .NET 11 (checked 2026-12-28)",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/migration/100-to-110"
+    },
+    {
+      "title": "What's new in the .NET 11 runtime (checked 2026-12-28)",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/runtime"
+    },
+    {
+      "title": "ASP.NET Core 11 release notes (checked 2026-12-28)",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/release-notes/aspnetcore-11"
+    },
+    {
+      "title": "Breaking changes in ASP.NET Core 11 (checked 2026-12-28)",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/breaking-changes/11/overview"
+    },
+    {
+      "title": "Breaking changes in EF Core 11 (checked 2026-12-28)",
+      "url": "https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-11.0/breaking-changes"
+    },
+    {
+      "title": "What's new in EF Core 11 (checked 2026-12-28)",
+      "url": "https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-11.0/whatsnew"
+    },
+    {
+      "title": "Breaking change: minimum hardware requirements in .NET 11 (checked 2026-12-28)",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/compatibility/jit/11/minimum-hardware-requirements"
+    },
+    {
+      "title": "Breaking change: BackgroundService failures now throw (checked 2026-12-28)",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/compatibility/extensions/11/ihost-runasync-stopasync-throw-backgroundservice-failure"
+    },
+    {
+      "title": "Breaking change: DateOnly and TimeOnly TryParse (checked 2026-12-28)",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/11/dateonly-timeonly-tryparse-argumentexception"
+    },
+    {
+      "title": ".NET 11.0 GA release, dotnet/core (checked 2026-12-28)",
+      "url": "https://github.com/dotnet/core/releases/tag/v11.0.0"
+    }
+  ],
+  "basedOn": [
+    "release post from official .NET 11 documentation",
+    "solution architecture and integration experience with .NET business systems (generic)"
+  ],
+  "en": {
+    "title": ".NET 11 new features: should you upgrade now?",
+    "excerpt": ".NET 8 and 9 are out of support, and .NET 10 and 11 end on the same day. That changes how I would make the upgrade decision.",
+    "metaDescription": ".NET 11 new features, breaking changes and support dates, plus who should upgrade now and which business systems should wait.",
+    "category": "Architecture",
+    "thumbLabel": ".NET 11",
+    "tags": [
+      ".NET 11",
+      "C# 15",
+      "ASP.NET Core",
+      "EF Core",
+      "Upgrade"
+    ],
+    "lead": "The .NET 11 new features worth planning for are C# 15 unions, Runtime Async, automatic CSRF protection and OpenAPI 3.2. On .NET 8 or 9, upgrade now: both are out of support. On .NET 10, upgrade when a feature pays for the testing.",
+    "toc": [
+      {
+        "id": "who-should-upgrade",
+        "label": "Who should upgrade, and when"
+      },
+      {
+        "id": "what-changes",
+        "label": "The changes that matter"
+      },
+      {
+        "id": "breaking-changes",
+        "label": "Breaking changes to check first"
+      },
+      {
+        "id": "ef-core",
+        "label": "EF Core 11: the database side"
+      },
+      {
+        "id": "upgrade-steps",
+        "label": "Upgrade steps"
+      },
+      {
+        "id": "who-should-wait",
+        "label": "Which systems should wait"
+      }
+    ],
+    "body": "<h2 id=\"who-should-upgrade\">Who should upgrade, and when</h2><p>.NET 11 shipped on 10 November 2026 (<a href=\"https://github.com/dotnet/core/releases/tag/v11.0.0\">release</a>). The usual rule says: take the LTS, skip the STS. This time the rule needs a second look, because the <a href=\"https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core\">support policy page</a> (checked 28 December 2026) shows these dates:</p><table><thead><tr><th>Version</th><th>Type</th><th>End of support</th></tr></thead><tbody><tr><td>.NET 8</td><td>LTS</td><td>10 November 2026</td></tr><tr><td>.NET 9</td><td>STS</td><td>10 November 2026</td></tr><tr><td>.NET 10</td><td>LTS</td><td>14 November 2028</td></tr><tr><td>.NET 11</td><td>STS</td><td>14 November 2028</td></tr></tbody></table><p>.NET 10 and .NET 11 end on the same day. So the choice between them is not about how long you are covered. It is about whether you want what 11 adds, and whether you can absorb what it breaks.</p><ul><li><strong>On .NET 8 or 9:</strong> move now. You are running without patches.</li><li><strong>On .NET 10:</strong> there is no deadline pushing you. Upgrade when a specific feature removes work or risk.</li><li><strong>Starting a new system:</strong> I would start on 11, unless a library or a hosting platform you depend on has not caught up.</li></ul><h2 id=\"what-changes\">The changes that matter</h2><p>The <a href=\"https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/overview\">full list</a> is long. These are the ones I would look at for APIs, workers and databases.</p><h3>C# 15 union types</h3><p>C# 15 is the default language version for <code>net11.0</code> projects. Unions let one type say \"this is A or B\", and they work in JSON bodies through <code>System.Text.Json</code> (<a href=\"https://learn.microsoft.com/en-us/aspnet/core/release-notes/aspnetcore-11\">ASP.NET Core 11 notes</a>):</p><pre><code>public union UnionIntString(int, string);\n\napp.MapGet(\"/value\", () =&gt; new UnionIntString(42));</code></pre><p>The place I see value is integration code, where a call returns a success or one of several known failures. Keep an eye on your public contract: a union in a response is something every consumer has to understand.</p><h3>Runtime Async</h3><p>The runtime can now handle async suspension itself instead of relying on compiler-generated state machines. The result is shorter live stack traces and lower overhead. The <a href=\"https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/runtime\">runtime page</a> shows how to enable it for your own code:</p><pre><code>&lt;PropertyGroup&gt;\n  &lt;Features&gt;runtime-async=on&lt;/Features&gt;\n&lt;/PropertyGroup&gt;</code></pre><p>It no longer needs preview features on <code>net11.0</code>, and the runtime libraries are already compiled this way. I would upgrade first, measure, and switch this on as a separate change. Two changes in one release make a regression hard to trace.</p><h3>APIs and security</h3><p>Apps built with <code>WebApplication.CreateBuilder</code> now get automatic CSRF protection based on the <code>Sec-Fetch-Site</code> and <code>Origin</code> headers. It applies to endpoints that require antiforgery validation, such as form posts. The <a href=\"https://learn.microsoft.com/en-us/aspnet/core/migration/100-to-110\">migration guide</a> says plain JSON endpoints see no behavior change.</p><p>OpenAPI 3.2 is now the default. There is also a small attribute that lets a health check skip the rest of the middleware pipeline:</p><pre><code>app.MapGet(\"/health\", [ShortCircuit] () =&gt; \"Healthy\");</code></pre><h2 id=\"breaking-changes\">Breaking changes to check first</h2><p>Microsoft notes that its <a href=\"https://learn.microsoft.com/en-us/dotnet/core/compatibility/11\">.NET 11 breaking changes list</a> is still a work in progress, so treat it as a starting point.</p><h3>Old x86 hardware stops working</h3><p>The x86/x64 baseline moves to <code>x86-64-v2</code>. On a CPU without it, .NET 11 <a href=\"https://learn.microsoft.com/en-us/dotnet/core/compatibility/jit/11/minimum-hardware-requirements\">fails to run</a>. Most servers are far past this. Old on-premises machines, branch PCs and some virtual machines with a restricted CPU model are what I would check.</p><h3>A failed worker now fails the process</h3><p>This is the change I like most. When a <code>BackgroundService</code> throws and the host stops, <code>RunAsync</code> <a href=\"https://learn.microsoft.com/en-us/dotnet/core/compatibility/extensions/11/ihost-runasync-stopasync-throw-backgroundservice-failure\">now throws</a>, so the app typically exits with a non-zero code. Before, it could exit as a success after its queue consumer had died. Check what your orchestrator, scheduler or deployment script does with that exit code. New restarts and alerts are likely, and they are reporting something real.</p><p>The same thinking applies to any queue worker, as I wrote in <a href=\"/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">integration queues and idempotent webhooks</a>: a consumer that restarts must be safe to run twice.</p><h3>Quieter ones</h3><ul><li><code>DateOnly</code> and <code>TimeOnly</code> <code>TryParse</code> methods <a href=\"https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/11/dateonly-timeonly-tryparse-argumentexception\">now throw</a> on an invalid <code>DateTimeStyles</code> value or format specifier.</li><li><code>Math.Round</code> returns correctly rounded results. If you handle money or tax, rerun your rounding tests.</li><li><code>Uri</code> parsing and validation changed. Test the callback and webhook URLs you build or accept.</li><li>In ASP.NET Core, the <a href=\"https://learn.microsoft.com/en-us/aspnet/core/breaking-changes/11/overview\">ConcurrencyLimiter middleware is removed</a>, Kestrel is stricter about HTTP compliance, and custom OpenAPI transformers need updating for <code>Microsoft.OpenApi</code> 3.x.</li></ul><h2 id=\"ef-core\">EF Core 11: the database side</h2><p>EF Core 11 <a href=\"https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-11.0/whatsnew\">requires .NET 11</a> to build and run. Read its <a href=\"https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-11.0/breaking-changes\">breaking changes</a> before anything else:</p><ul><li><code>UseSqlServer</code> now defaults to compatibility level 160 (SQL Server 2022). On an older database, set the level yourself:</li></ul><pre><code>optionsBuilder.UseSqlServer(\"&lt;connection string&gt;\",\n    o =&gt; o.UseCompatibilityLevel(150));</code></pre><ul><li>Microsoft Entra ID authentication for SQL Server now needs the <code>Microsoft.Data.SqlClient.Extensions.Azure</code> package.</li><li>Split queries throw when concurrent writes break the result, instead of silently returning empty child collections.</li><li><code>SqlVector&lt;T&gt;</code> properties are no longer loaded by default.</li><li>Cosmos DB users have the heaviest list: unmapped properties are lost on save, and characters such as <code>/</code> in composite keys are no longer escaped in <code>id</code>, so existing documents may not be found.</li></ul><p>The Cosmos items can damage data or hide it. I would not ship them without a test against a copy of real documents.</p><h2 id=\"upgrade-steps\">Upgrade steps</h2><p>The mechanical part is short (<a href=\"https://learn.microsoft.com/en-us/aspnet/core/migration/100-to-110\">official guide</a>):</p><ol><li>Check the CPUs you deploy to.</li><li>Set the SDK version in <code>global.json</code> to <code>11.0.100</code>, if you pin it.</li><li>Change <code>TargetFramework</code> to <code>net11.0</code>.</li><li>Move <code>Microsoft.AspNetCore.*</code>, <code>Microsoft.EntityFrameworkCore.*</code>, <code>Microsoft.Extensions.*</code> and <code>System.Net.Http.Json</code> to 11.0.0 or later.</li><li>Build, fix the obsoletions, then test the behavioral changes above. The compiler will not find those for you.</li><li>Release one service first and watch exit codes, 400 responses and query errors.</li></ol><p>Coming from .NET 8 or 9, also read the breaking changes of every version you skip.</p><h2 id=\"who-should-wait\">Which systems should wait</h2><p>I would hold back a .NET 10 system that depends on Cosmos DB composite keys, runs on hardware nobody has inventoried, carries many custom OpenAPI transformers, or sits close to a business peak. It stays supported until November 2028, so waiting costs little.</p><p>Waiting on .NET 8 or 9 is different. There, the upgrade is overdue work, and .NET 10 is a fine destination if 11 raises a blocker. I decide that the same way I decide other <a href=\"/blog/solution-architecture-decisions-before-code/\">architecture questions before code</a>: by what fails if I am wrong. If you want a second pair of eyes on an upgrade plan, <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "Is .NET 11 an LTS release?",
+        "a": "No. .NET 11 is an STS release with two years of support. The support policy page, checked 28 December 2026, lists its end of support as 14 November 2028, the same day as .NET 10 LTS."
+      },
+      {
+        "q": "Should I upgrade from .NET 10 to .NET 11 now?",
+        "a": "Only if a feature such as C# 15 unions or the automatic CSRF protection is worth the testing. Both versions end support on the same date, so there is no support reason to hurry."
+      },
+      {
+        "q": "Can I still run .NET 8 or .NET 9?",
+        "a": "The applications keep running, but both versions went out of support on 10 November 2026, so they no longer receive patches. Plan the move to .NET 10 or 11 now."
+      },
+      {
+        "q": "What is the biggest risk when upgrading to .NET 11?",
+        "a": "It depends on your stack. Check old x86 CPUs, BackgroundService exit codes, the SQL Server compatibility level in EF Core, and the Cosmos DB changes if you use that provider."
+      }
+    ]
+  },
+  "ar": {
+    "title": "ما الجديد في .NET 11: هل تُرقّي الآن؟",
+    "excerpt": "خرج .NET 8 و9 من الدعم، وينتهي دعم .NET 10 و11 في اليوم نفسه. هذا يغيّر طريقة اتخاذ قرار الترقية.",
+    "metaDescription": "ما الجديد في .NET 11: الميزات والتغييرات الكاسرة ومواعيد الدعم، ومن يُرقّي الآن وأي الأنظمة تنتظر.",
+    "category": "هندسة البرمجيات",
+    "thumbLabel": ".NET 11",
+    "tags": [
+      ".NET 11",
+      "C# 15",
+      "ASP.NET Core",
+      "EF Core",
+      "الترقية"
+    ],
+    "lead": "ما الجديد في .NET 11 ويستحق التخطيط له: union types في C# 15، وRuntime Async، وحماية CSRF تلقائية، وOpenAPI 3.2. إن كنت على .NET 8 أو 9 فرقِّ الآن لأنهما خارج الدعم، وإن كنت على .NET 10 فرقِّ حين تبرر الميزة كلفة الاختبار.",
+    "toc": [
+      {
+        "id": "who-should-upgrade",
+        "label": "من يُرقّي، ومتى"
+      },
+      {
+        "id": "what-changes",
+        "label": "التغييرات المؤثرة"
+      },
+      {
+        "id": "breaking-changes",
+        "label": "التغييرات الكاسرة التي تُفحص أولاً"
+      },
+      {
+        "id": "ef-core",
+        "label": "EF Core 11: جانب قاعدة البيانات"
+      },
+      {
+        "id": "upgrade-steps",
+        "label": "خطوات الترقية"
+      },
+      {
+        "id": "who-should-wait",
+        "label": "الأنظمة التي تنتظر"
+      }
+    ],
+    "body": "<h2 id=\"who-should-upgrade\">من يُرقّي، ومتى</h2><p>صدر .NET 11 في 10 نوفمبر 2026 (<a href=\"https://github.com/dotnet/core/releases/tag/v11.0.0\">صفحة الإصدار</a>). القاعدة المعتادة تقول: خذ إصدار LTS وتجاوز STS. لكن القاعدة تحتاج هذه المرة إلى مراجعة، فصفحة <a href=\"https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core\">سياسة الدعم</a> (اطّلعت عليها في 28 ديسمبر 2026) تعرض هذه المواعيد:</p><table><thead><tr><th>الإصدار</th><th>النوع</th><th>نهاية الدعم</th></tr></thead><tbody><tr><td>.NET 8</td><td>LTS</td><td>10 نوفمبر 2026</td></tr><tr><td>.NET 9</td><td>STS</td><td>10 نوفمبر 2026</td></tr><tr><td>.NET 10</td><td>LTS</td><td>14 نوفمبر 2028</td></tr><tr><td>.NET 11</td><td>STS</td><td>14 نوفمبر 2028</td></tr></tbody></table><p>ينتهي دعم .NET 10 و.NET 11 في اليوم نفسه. لذلك لا يتعلق الاختيار بينهما بمدة التغطية، بل بحاجتك إلى ما يضيفه الإصدار 11 وقدرتك على استيعاب ما يكسره.</p><ul><li><strong>على .NET 8 أو 9:</strong> انتقل الآن، فنظامك يعمل بلا تحديثات أمنية.</li><li><strong>على .NET 10:</strong> لا موعد يضغط عليك. رقِّ حين تزيل ميزة محددة عملاً أو خطراً.</li><li><strong>نظام جديد:</strong> أبدأه على 11، إلا إذا كانت مكتبة أو منصة استضافة تعتمد عليها لم تلحق بالإصدار بعد.</li></ul><h2 id=\"what-changes\">التغييرات المؤثرة</h2><p><a href=\"https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/overview\">القائمة الكاملة</a> طويلة، وهذه ما أنظر إليه في الـ APIs والـ workers وقواعد البيانات.</p><h3>union types في C# 15</h3><p>C# 15 هي إصدار اللغة الافتراضي لمشاريع <code>net11.0</code>. تسمح الـ unions لنوع واحد بأن يقول \"هذا A أو B\"، وتعمل في أجسام JSON عبر <code>System.Text.Json</code> (<a href=\"https://learn.microsoft.com/en-us/aspnet/core/release-notes/aspnetcore-11\">ملاحظات ASP.NET Core 11</a>):</p><pre><code>public union UnionIntString(int, string);\n\napp.MapGet(\"/value\", () =&gt; new UnionIntString(42));</code></pre><p>أرى قيمتها في كود التكامل (integration)، حين يعيد الاستدعاء نجاحاً أو واحداً من إخفاقات معروفة. لكن انتبه للعقد العام لواجهتك، فكل مستهلك للـ API عليه أن يفهم الـ union التي تضعها في الاستجابة.</p><h3>Runtime Async</h3><p>صار بإمكان الـ runtime أن يدير تعليق دوال async واستئنافها بنفسه بدلاً من الـ state machines التي يولدها المترجم، فتقصر الـ stack traces الحية ويقل العبء. وتوضح <a href=\"https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/runtime\">صفحة الـ runtime</a> طريقة تفعيله لكودك:</p><pre><code>&lt;PropertyGroup&gt;\n  &lt;Features&gt;runtime-async=on&lt;/Features&gt;\n&lt;/PropertyGroup&gt;</code></pre><p>لم يعد يتطلب preview features على <code>net11.0</code>، ومكتبات الـ runtime نفسها مبنية بهذه الطريقة. أنصح بالترقية أولاً ثم القياس، ثم تفعيله في تغيير منفصل، لأن جمع التغييرين في إطلاق واحد يصعّب تتبع أي تراجع في الأداء.</p><h3>الـ APIs والأمان</h3><p>التطبيقات المبنية بـ <code>WebApplication.CreateBuilder</code> تحصل الآن على حماية CSRF تلقائية تعتمد على ترويستي <code>Sec-Fetch-Site</code> و<code>Origin</code>. تشمل الحماية الـ endpoints التي تطلب antiforgery validation، مثل إرسال النماذج، ويقول <a href=\"https://learn.microsoft.com/en-us/aspnet/core/migration/100-to-110\">دليل الترحيل</a> إن سلوك endpoints الـ JSON العادية لا يتغير.</p><p>أصبح OpenAPI 3.2 هو الافتراضي، وأضيفت attribute صغيرة تجعل الـ health check يتجاوز بقية الـ middleware pipeline:</p><pre><code>app.MapGet(\"/health\", [ShortCircuit] () =&gt; \"Healthy\");</code></pre><h2 id=\"breaking-changes\">التغييرات الكاسرة التي تُفحص أولاً</h2><p>تنبّه Microsoft إلى أن <a href=\"https://learn.microsoft.com/en-us/dotnet/core/compatibility/11\">قائمة التغييرات الكاسرة في .NET 11</a> ما زالت قيد الإعداد، فاعتبرها نقطة بداية.</p><h3>عتاد x86 القديم يتوقف</h3><p>ارتفع الحد الأدنى لمعالجات x86/x64 إلى <code>x86-64-v2</code>، و<a href=\"https://learn.microsoft.com/en-us/dotnet/core/compatibility/jit/11/minimum-hardware-requirements\">لا يعمل</a> .NET 11 على معالج لا يدعمه. تجاوزت معظم الخوادم هذا الحد منذ زمن، لكني أفحص الأجهزة المحلية القديمة (on-premises) وحواسيب الفروع وبعض الأجهزة الافتراضية ذات نموذج المعالج المقيّد.</p><h3>فشل الـ worker يُفشل العملية</h3><p>هذا أكثر تغيير يعجبني. حين ترمي <code>BackgroundService</code> استثناءً ويتوقف الـ host، <a href=\"https://learn.microsoft.com/en-us/dotnet/core/compatibility/extensions/11/ihost-runasync-stopasync-throw-backgroundservice-failure\">ترمي <code>RunAsync</code> الآن استثناءً</a>، فيخرج التطبيق عادةً برمز غير صفري. كان يمكنه سابقاً أن يخرج بنجاح بعد موت مستهلك الـ queue. راجع ما يفعله الـ orchestrator أو المجدول أو سكربت النشر بهذا الرمز، وتوقع إعادة تشغيل وتنبيهات جديدة تخبرك بأعطال حقيقية.</p><p>وينطبق المنطق نفسه على أي queue worker، كما كتبت في مقال <a href=\"/ar/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">queues التكامل والـ webhooks الآمنة من التكرار</a>: المستهلك الذي يعاد تشغيله يجب أن يكون تنفيذه مرتين آمناً.</p><h3>تغييرات أهدأ</h3><ul><li>دوال <code>TryParse</code> في <code>DateOnly</code> و<code>TimeOnly</code> <a href=\"https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/11/dateonly-timeonly-tryparse-argumentexception\">ترمي استثناءً الآن</a> عند تمرير قيمة <code>DateTimeStyles</code> أو محدد تنسيق غير صالح.</li><li>تعيد <code>Math.Round</code> نتائج مقرّبة بدقة صحيحة. إن كان نظامك يحسب أموالاً أو ضرائب فأعد تشغيل اختبارات التقريب.</li><li>تغيّر تحليل <code>Uri</code> والتحقق منه، فاختبر روابط الـ callback والـ webhook التي تبنيها أو تستقبلها.</li><li>في ASP.NET Core <a href=\"https://learn.microsoft.com/en-us/aspnet/core/breaking-changes/11/overview\">أزيل ConcurrencyLimiter middleware</a>، وصار Kestrel أشد التزاماً ببروتوكول HTTP، وتحتاج الـ OpenAPI transformers المخصصة إلى تحديث ليتوافق كودها مع <code>Microsoft.OpenApi</code> 3.x.</li></ul><h2 id=\"ef-core\">EF Core 11: جانب قاعدة البيانات</h2><p><a href=\"https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-11.0/whatsnew\">يتطلب EF Core 11 إصدار .NET 11</a> للبناء والتشغيل. اقرأ <a href=\"https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-11.0/breaking-changes\">تغييراته الكاسرة</a> قبل أي شيء:</p><ul><li>يستخدم <code>UseSqlServer</code> الآن compatibility level 160 افتراضياً (SQL Server 2022). إن كانت قاعدتك أقدم فحدد المستوى بنفسك:</li></ul><pre><code>optionsBuilder.UseSqlServer(\"&lt;connection string&gt;\",\n    o =&gt; o.UseCompatibilityLevel(150));</code></pre><ul><li>صارت مصادقة Microsoft Entra ID مع SQL Server تحتاج إلى حزمة <code>Microsoft.Data.SqlClient.Extensions.Azure</code>.</li><li>ترمي الـ split queries استثناءً حين تفسد الكتابة المتزامنة النتيجة، بعد أن كانت تعيد مجموعات فرعية فارغة بصمت.</li><li>لم تعد خصائص <code>SqlVector&lt;T&gt;</code> تُحمّل افتراضياً.</li><li>قائمة مستخدمي Cosmos DB هي الأثقل: تضيع الخصائص غير المعرّفة في النموذج عند الحفظ، ولم تعد محارف مثل <code>/</code> في المفاتيح المركبة تُرمّز داخل <code>id</code>، فقد لا يعثر EF على المستندات الموجودة.</li></ul><p>تغييرات Cosmos قد تتلف البيانات أو تخفيها، ولا أطلقها قبل اختبارها على نسخة من مستندات حقيقية.</p><h2 id=\"upgrade-steps\">خطوات الترقية</h2><p>الجزء الآلي قصير (<a href=\"https://learn.microsoft.com/en-us/aspnet/core/migration/100-to-110\">الدليل الرسمي</a>):</p><ol><li>افحص معالجات البيئات التي تنشر عليها.</li><li>اضبط إصدار الـ SDK في <code>global.json</code> على <code>11.0.100</code> إن كنت تثبّته.</li><li>غيّر <code>TargetFramework</code> إلى <code>net11.0</code>.</li><li>ارفع حزم <code>Microsoft.AspNetCore.*</code> و<code>Microsoft.EntityFrameworkCore.*</code> و<code>Microsoft.Extensions.*</code> و<code>System.Net.Http.Json</code> إلى 11.0.0 أو أحدث.</li><li>ابنِ المشروع وعالج ما صار obsolete، ثم اختبر التغييرات السلوكية السابقة، فالمترجم لن يكتشفها لك.</li><li>أطلق خدمة واحدة أولاً، وراقب رموز الخروج واستجابات 400 وأخطاء الاستعلامات.</li></ol><p>وإن كنت قادماً من .NET 8 أو 9 فاقرأ أيضاً التغييرات الكاسرة لكل إصدار تتخطاه.</p><h2 id=\"who-should-wait\">الأنظمة التي تنتظر</h2><p>أؤجل ترقية نظام على .NET 10 إذا كان يعتمد على مفاتيح مركبة في Cosmos DB، أو يعمل على عتاد لم يجرده أحد، أو يحمل OpenAPI transformers مخصصة كثيرة، أو يقترب من موسم ذروة. دعمه مستمر حتى نوفمبر 2028، فكلفة الانتظار قليلة.</p><p>أما الانتظار على .NET 8 أو 9 فأمر آخر، فالترقية هناك عمل متأخر، و.NET 10 وجهة جيدة إن ظهر في 11 ما يعيقك. أحسم ذلك كما أحسم بقية <a href=\"/ar/blog/solution-architecture-decisions-before-code/\">قرارات المعمارية قبل كتابة الكود</a>: بالسؤال عما يتعطل إن كنت مخطئاً. وإن أردت مراجعة ثانية لخطة ترقيتك <a href=\"/ar/contact/\">فتواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "هل .NET 11 إصدار LTS؟",
+        "a": "لا. .NET 11 إصدار STS مدة دعمه سنتان. وتذكر صفحة سياسة الدعم، التي اطّلعت عليها في 28 ديسمبر 2026، أن دعمه ينتهي في 14 نوفمبر 2028، وهو يوم انتهاء دعم .NET 10 LTS نفسه."
+      },
+      {
+        "q": "هل أرقّي من .NET 10 إلى .NET 11 الآن؟",
+        "a": "فقط إذا كانت ميزة مثل union types في C# 15 أو حماية CSRF التلقائية تستحق كلفة الاختبار. ينتهي دعم الإصدارين في التاريخ نفسه، فلا سبب متعلقاً بالدعم يدعو إلى العجلة."
+      },
+      {
+        "q": "هل يمكنني الاستمرار على .NET 8 أو .NET 9؟",
+        "a": "ستستمر التطبيقات في العمل، لكن الإصدارين خرجا من الدعم في 10 نوفمبر 2026 ولم يعودا يتلقيان تحديثات. خطط للانتقال إلى .NET 10 أو 11 الآن."
+      },
+      {
+        "q": "ما أكبر خطر عند الترقية إلى .NET 11؟",
+        "a": "يعتمد على نظامك. افحص معالجات x86 القديمة، ورموز خروج BackgroundService، وcompatibility level في SQL Server مع EF Core، وتغييرات Cosmos DB إن كنت تستخدم هذا الـ provider."
+      }
+    ]
+  },
+  "image": "/blog/net-11-new-features-should-you-upgrade.webp"
+}
