@@ -1,0 +1,206 @@
+{
+  "slug": "saudi-vision-2030-digital-transformation-programmes",
+  "status": "published",
+  "date": "2026-12-28",
+  "readMinutes": 6,
+  "tone": "tone-accent",
+  "filterTags": [
+    "tutorials",
+    "architecture",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "saudi vision 2030 digital transformation programmes",
+    "ar": "برامج التحول الرقمي في رؤية السعودية 2030"
+  },
+  "sources": [
+    {
+      "title": "Ministry of Investment (MISA): Vision Realization Office and programmes (checked 2026-12-28)",
+      "url": "https://misa.gov.sa/vision-realization-office/"
+    },
+    {
+      "title": "Ministry of Communications and IT (MCIT): Digital infrastructure and e-government (checked 2026-12-28)",
+      "url": "https://mcit.gov.sa/en/digital-infrastructure"
+    },
+    {
+      "title": "Saudi Press Agency: National Transformation Program publishes annual report for 2025 (checked 2026-12-28)",
+      "url": "https://www.spa.gov.sa/en/N2609041"
+    },
+    {
+      "title": "وكالة الأنباء السعودية: مؤشر قياس التحول الرقمي للجهات الحكومية لعام 2025 (checked 2026-12-28)",
+      "url": "https://www.spa.gov.sa/N2437761"
+    },
+    {
+      "title": "PostgreSQL documentation: SELECT, the locking clause (checked 2026-12-28)",
+      "url": "https://www.postgresql.org/docs/current/sql-select.html"
+    },
+    {
+      "title": "PostgreSQL documentation: INSERT, ON CONFLICT (checked 2026-12-28)",
+      "url": "https://www.postgresql.org/docs/current/sql-insert.html"
+    },
+    {
+      "title": "PostgreSQL versioning policy (checked 2026-12-28)",
+      "url": "https://www.postgresql.org/support/versioning/"
+    },
+    {
+      "title": "Node.js releases (checked 2026-12-28)",
+      "url": "https://nodejs.org/en/about/previous-releases"
+    },
+    {
+      "title": "Node.js documentation: fs.readFileSync (checked 2026-12-28)",
+      "url": "https://nodejs.org/api/fs.html#fsreadfilesyncpath-options"
+    }
+  ],
+  "basedOn": [
+    "solution architecture and enterprise integration work: capability mapping before design, outbox and idempotency patterns for external platforms",
+    "official Saudi government pages opened on 2026-12-28"
+  ],
+  "en": {
+    "title": "Saudi Vision 2030 digital transformation programmes: map them to your architecture, step by step",
+    "seoTitle": "Saudi Vision 2030 digital transformation programmes: a map",
+    "excerpt": "Which Vision 2030 programmes carry digital work, and how to turn that list into a checked capability register and a safe integration outbox.",
+    "metaDescription": "Saudi Vision 2030 digital transformation programmes from official pages, turned into a checked register and an integration outbox, step by step.",
+    "category": "Tutorial",
+    "thumbLabel": "Vision 2030 map",
+    "tags": [
+      "Saudi Vision 2030",
+      "Digital transformation",
+      "Solution architecture",
+      "PostgreSQL",
+      "Integration"
+    ],
+    "lead": "Saudi Vision 2030 digital transformation programmes are not one programme. The Ministry of Investment lists 11 Vision Realization Programs, none named for digital. The National Transformation Program is described as digitizing government services, while Pilgrim Experience, Housing, Health and others carry digital work inside their sectors.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "What you will build"
+      },
+      {
+        "id": "prerequisites",
+        "label": "Prerequisites"
+      },
+      {
+        "id": "step-1-register",
+        "label": "Step 1: Write the programme register"
+      },
+      {
+        "id": "step-2-capabilities",
+        "label": "Step 2: List your capabilities"
+      },
+      {
+        "id": "step-3-validate",
+        "label": "Step 3: Check the mapping"
+      },
+      {
+        "id": "step-4-outbox",
+        "label": "Step 4: Create the outbox"
+      },
+      {
+        "id": "step-5-worker",
+        "label": "Step 5: Claim and settle messages"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      },
+      {
+        "id": "next-steps",
+        "label": "Next steps"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">What you will build</h2><p>A small, versioned map from the Vision 2030 programmes to the capabilities your system provides, a script that rejects weak entries, and a PostgreSQL outbox for the calls that leave your system towards an external platform. It is written for Node.js 24 LTS and PostgreSQL 18, and uses no third-party packages.</p><p>The reason to do this is practical. \"We support Vision 2030\" is a sentence for a slide. \"This capability serves this programme, calls this platform, under this contract\" is something a team can design, test and argue about. For the wider delivery view across the UAE and Saudi Arabia, see my <a href=\"/digital-transformation/\">digital transformation page</a>.</p><h2 id=\"prerequisites\">Prerequisites</h2><ul><li>Node.js 24 LTS or newer (the <a href=\"https://nodejs.org/en/about/previous-releases\">Node.js releases page</a> listed 22, 24 and 26 as LTS on 2026-12-28).</li><li>PostgreSQL 18 or newer, with <code>psql</code> and <code>createdb</code> (see the <a href=\"https://www.postgresql.org/support/versioning/\">supported versions</a>).</li><li>Basic JavaScript and SQL.</li><li>An empty folder under version control.</li></ul><h2 id=\"step-1-register\">Step 1: Write the programme register</h2><p>Start from a page you can open, not from memory. On 2026-12-28 the <a href=\"https://misa.gov.sa/vision-realization-office/\">Ministry of Investment's Vision Realization Office page</a> listed 11 programmes. These are the ones whose descriptions there mention digital or data work:</p><table><thead><tr><th>Programme</th><th>What the page mentions</th></tr></thead><tbody><tr><td>National Transformation Program</td><td>digitizing government services</td></tr><tr><td>Pilgrim Experience Program</td><td>digital services for Hajj and Umrah pilgrims</td></tr><tr><td>Housing Program</td><td>digitized documentation</td></tr><tr><td>Financial Sector Development Program</td><td>fintech growth</td></tr><tr><td>Health Sector Transformation Program</td><td>telemedicine and data-driven treatment plans</td></tr></tbody></table><p>The other six are National Industrial Development and Logistics, Public Investment Fund, Human Capacity Development (the page's wording), Quality of Life, Privatization and Fiscal Sustainability. A missing digital note does not mean a programme has no digital work. It only means that page did not say so.</p><p>For the National Transformation Program, the Saudi Press Agency announced its <a href=\"https://www.spa.gov.sa/en/N2609041\">annual report for 2025</a>. Read that report before you quote any programme figure to a buyer. Save this as <code>programmes.json</code>:</p><pre><code class=\"language-json\">{\n  \"source\": \"https://misa.gov.sa/vision-realization-office/\",\n  \"checked\": \"2026-12-28\",\n  \"programmes\": [\n    { \"code\": \"NIDLP\", \"name\": \"National Industrial Development and Logistics Program\" },\n    { \"code\": \"PIFP\", \"name\": \"Public Investment Fund Program\" },\n    { \"code\": \"NTP\", \"name\": \"National Transformation Program\" },\n    { \"code\": \"PEP\", \"name\": \"Pilgrim Experience Program\" },\n    { \"code\": \"HP\", \"name\": \"Housing Program\" },\n    { \"code\": \"HCDP\", \"name\": \"Human Capacity Development Program\" },\n    { \"code\": \"QOL\", \"name\": \"Quality of Life Program\" },\n    { \"code\": \"PRIV\", \"name\": \"Privatization Program\" },\n    { \"code\": \"FSDP\", \"name\": \"Financial Sector Development Program\" },\n    { \"code\": \"FSP\", \"name\": \"Fiscal Sustainability Program\" },\n    { \"code\": \"HSTP\", \"name\": \"Health Sector Transformation Program\" }\n  ]\n}</code></pre><p>The codes are my own short keys for this file. The <code>source</code> and <code>checked</code> fields matter more than the names: they tell the next person when to look again.</p><h2 id=\"step-2-capabilities\">Step 2: List your capabilities</h2><p>Now describe what your system does, one capability per entry. Each needs a programme, a one-line reason, and, when it calls an external platform, a reference to the contract or specification you are building against. Save this as <code>capabilities.json</code>. The three entries are examples:</p><pre><code class=\"language-json\">[\n  {\n    \"id\": \"licence-status-sync\",\n    \"programme\": \"NTP\",\n    \"reason\": \"Reads a licence status from a government service\",\n    \"externalPlatform\": \"licensing-platform\",\n    \"contractRef\": \"docs/contracts/licensing.md\"\n  },\n  {\n    \"id\": \"pilgrim-transport-booking\",\n    \"programme\": \"PEP\",\n    \"reason\": \"Books ground transport for pilgrim groups\",\n    \"externalPlatform\": null,\n    \"contractRef\": null\n  },\n  {\n    \"id\": \"clinic-appointment-sync\",\n    \"programme\": \"HSTP\",\n    \"reason\": \"Shares appointment slots with a partner system\",\n    \"externalPlatform\": \"health-partner\",\n    \"contractRef\": \"docs/contracts/appointments.md\"\n  }\n]</code></pre><p>I keep the reason mandatory because it is where weak mappings show. If nobody can write one sentence, the capability probably does not serve that programme. The file should still parse as JSON before you move on.</p><h2 id=\"step-3-validate\">Step 3: Check the mapping</h2><p>Save this as <code>map.mjs</code>. It reads both files with <a href=\"https://nodejs.org/api/fs.html#fsreadfilesyncpath-options\"><code>readFileSync</code></a> and exits with an error on an unknown programme, a missing reason, or an external call with no contract.</p><pre><code class=\"language-js\">import { readFileSync } from 'node:fs';\n\nconst read = (file) =&gt;\n  JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));\n\nconst register = read('./programmes.json');\nconst capabilities = read('./capabilities.json');\n\nconst codes = new Set(register.programmes.map((p) =&gt; p.code));\nconst errors = [];\n\nfor (const c of capabilities) {\n  if (!codes.has(c.programme)) errors.push(`${c.id}: unknown programme ${c.programme}`);\n  if (!c.reason) errors.push(`${c.id}: no reason given`);\n  if (c.externalPlatform &amp;&amp; !c.contractRef) {\n    errors.push(`${c.id}: external platform without a contract`);\n  }\n}\n\nif (errors.length) {\n  console.error(errors.join('\\n'));\n  process.exit(1);\n}\n\nfor (const p of register.programmes) {\n  const mine = capabilities.filter((c) =&gt; c.programme === p.code);\n  if (mine.length) console.log(`${p.code}: ${mine.map((c) =&gt; c.id).join(', ')}`);\n}\nconsole.log(`checked ${register.checked} against ${register.source}`);</code></pre><pre><code class=\"language-bash\">node map.mjs</code></pre><p>You should see:</p><pre><code class=\"language-bash\">NTP: licence-status-sync\nPEP: pilgrim-transport-booking\nHSTP: clinic-appointment-sync\nchecked 2026-12-28 against https://misa.gov.sa/vision-realization-office/</code></pre><p>Set one <code>contractRef</code> to <code>null</code> on an external capability and run it again. It should fail. Put that command in CI, so the map changes through review like code.</p><h2 id=\"step-4-outbox\">Step 4: Create the outbox</h2><p>Government integration is often shared infrastructure. The <a href=\"https://mcit.gov.sa/en/digital-infrastructure\">MCIT digital infrastructure page</a> describes a government service bus as a central platform for integration between government agencies. Which route your system may use depends on who you are and what you have been granted, so confirm that before design. Whatever the route, do not call an external platform from inside a user request and hope.</p><p>Write the intent to a table first. The unique constraint means one business action produces one message. Save this as <code>outbox.sql</code>:</p><pre><code class=\"language-sql\">CREATE TABLE platform_outbox (\n  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  capability_id text NOT NULL,\n  business_key  text NOT NULL,\n  payload       jsonb NOT NULL,\n  status        text NOT NULL DEFAULT 'pending'\n                CHECK (status IN ('pending', 'sending', 'sent', 'unknown', 'failed')),\n  attempts      integer NOT NULL DEFAULT 0,\n  claimed_at    timestamptz,\n  created_at    timestamptz NOT NULL DEFAULT now(),\n  UNIQUE (capability_id, business_key)\n);</code></pre><pre><code class=\"language-bash\">createdb vision_map\npsql -d vision_map -f outbox.sql</code></pre><p>Then insert the same action twice in <code>psql -d vision_map</code>:</p><pre><code class=\"language-sql\">INSERT INTO platform_outbox (capability_id, business_key, payload)\nVALUES ('licence-status-sync', 'request-1001', '{\"requestId\": 1001}')\nON CONFLICT (capability_id, business_key) DO NOTHING\nRETURNING id;</code></pre><p>The first run returns one id and the second returns no rows, which is how <a href=\"https://www.postgresql.org/docs/current/sql-insert.html\"><code>ON CONFLICT DO NOTHING</code> with <code>RETURNING</code></a> behaves. In the application, run this insert in the same transaction as the business change.</p><h2 id=\"step-5-worker\">Step 5: Claim and settle messages</h2><p>A worker takes a batch and marks it in one statement. <a href=\"https://www.postgresql.org/docs/current/sql-select.html\"><code>FOR UPDATE SKIP LOCKED</code></a> lets several workers read a queue-like table without waiting on each other's rows.</p><pre><code class=\"language-sql\">UPDATE platform_outbox\nSET status = 'sending', attempts = attempts + 1, claimed_at = now()\nWHERE id IN (\n  SELECT id FROM platform_outbox\n  WHERE status = 'pending'\n  ORDER BY created_at\n  LIMIT 10\n  FOR UPDATE SKIP LOCKED\n)\nRETURNING id, capability_id, business_key, payload;</code></pre><p>After the call, set <code>sent</code> on a confirmed success and <code>failed</code> on a definite rejection. A timeout is neither. The other side may have accepted the request, so I mark it <code>unknown</code> and reconcile by business key before any resend. A worker that dies mid-call leaves rows in <code>sending</code>, so sweep them too:</p><pre><code class=\"language-sql\">UPDATE platform_outbox\nSET status = 'unknown'\nWHERE status = 'sending'\n  AND claimed_at &lt; now() - interval '10 minutes';</code></pre><p>Run the claim statement once: your test row comes back with its payload. Run it again and you get nothing. Ten minutes is an example; set it above your real request timeout.</p><h2 id=\"common-mistakes\">Common mistakes</h2><ul><li><strong>Treating the National Transformation Program as the whole digital agenda.</strong> Start from the sector your system serves, then check which programme covers it.</li><li><strong>Quoting undated figures.</strong> The Saudi Press Agency reported a <a href=\"https://www.spa.gov.sa/N2437761\">Digital Transformation Measurement Index of 88.30% for 2025</a>. It is a figure about government entities for that year, not a score for your product or your sector.</li><li><strong>Turning a mapping into a claim.</strong> A row in your register is your design note. It is not endorsement, approval or certification by anyone.</li><li><strong>Retrying a timeout blindly.</strong> Reconcile first, or you will create the same record twice.</li><li><strong>Putting personal data in the register.</strong> It holds capability names and contract references, nothing about people.</li></ul><p>This is general information, not legal advice: confirm the current programme details with the Ministry of Investment or the programme owner, and the current data rules with the relevant authority (for personal data, SDAIA).</p><h2 id=\"next-steps\">Next steps</h2><p>For the regulator and strategy side, read <a href=\"/blog/saudi-digital-government-strategy-authority-explained/\">what to design for under the Saudi Digital Government Strategy</a>. If you are choosing between a platform and code for the calls in the outbox, use the <a href=\"/blog/integration-platform-vs-custom-code-tutorial/\">integration platform vs custom code tutorial</a>. If you want this map built for your system, <a href=\"/contact/\">contact me</a>.</p>",
+    "faq": [
+      {
+        "q": "Is there a dedicated digital transformation programme in Saudi Vision 2030?",
+        "a": "The Ministry of Investment page listing the Vision Realization Programs showed 11 programmes on 2026-12-28, and none is named for digital transformation. It describes the National Transformation Program as digitizing government services, and mentions digital work under several sector programmes."
+      },
+      {
+        "q": "Which Vision 2030 programme matters most for a software team?",
+        "a": "The one that matches your sector. Government service work usually points to the National Transformation Program, pilgrimage services to Pilgrim Experience, and clinical systems to Health Sector Transformation. Confirm the scope with the programme's own published material."
+      },
+      {
+        "q": "Does mapping a product to a programme make it approved?",
+        "a": "No. The register is an internal design tool. It gives no endorsement, approval or certification, and you should not present it as one."
+      },
+      {
+        "q": "Why use an outbox for government platform integration?",
+        "a": "It records the intent in the same transaction as the business change, blocks duplicate messages through a unique key, and gives a visible state for calls whose result is unknown."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح برامج التحول الرقمي في رؤية السعودية 2030: اربطها بمعمارية نظامك خطوة بخطوة",
+    "seoTitle": "شرح برامج التحول الرقمي في رؤية السعودية 2030",
+    "excerpt": "أي برامج رؤية 2030 تحمل عملاً رقمياً، وكيف تحوّل القائمة إلى سجل قدرات قابل للفحص و outbox آمن للتكامل.",
+    "metaDescription": "برامج التحول الرقمي في رؤية السعودية 2030 من صفحات رسمية، ثم سجل قابل للفحص وجدول outbox للتكامل خطوة بخطوة.",
+    "category": "شرح",
+    "thumbLabel": "خريطة رؤية 2030",
+    "tags": [
+      "رؤية السعودية 2030",
+      "التحول الرقمي",
+      "معمارية الحلول",
+      "PostgreSQL",
+      "التكامل"
+    ],
+    "lead": "برامج التحول الرقمي في رؤية السعودية 2030 ليست برنامجاً واحداً، فوزارة الاستثمار تعرض 11 برنامجاً لتحقيق الرؤية لا يحمل أي منها اسم التحول الرقمي. وتصف برنامج التحول الوطني بأنه يرقمن الخدمات الحكومية، بينما تضم برامج ضيوف الرحمن والإسكان والصحة وغيرها أعمالاً رقمية داخل قطاعاتها.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "ماذا سنبني"
+      },
+      {
+        "id": "prerequisites",
+        "label": "المتطلبات"
+      },
+      {
+        "id": "step-1-register",
+        "label": "الخطوة ١: اكتب سجل البرامج"
+      },
+      {
+        "id": "step-2-capabilities",
+        "label": "الخطوة ٢: اسرد قدرات نظامك"
+      },
+      {
+        "id": "step-3-validate",
+        "label": "الخطوة ٣: افحص الربط"
+      },
+      {
+        "id": "step-4-outbox",
+        "label": "الخطوة ٤: أنشئ جدول outbox"
+      },
+      {
+        "id": "step-5-worker",
+        "label": "الخطوة ٥: استلم الرسائل واحسم حالتها"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      },
+      {
+        "id": "next-steps",
+        "label": "الخطوات التالية"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">ماذا سنبني</h2><p>سنبني خريطة صغيرة محفوظة في version control تربط برامج رؤية 2030 بالقدرات التي يقدمها نظامك، وscript يرفض المدخلات الضعيفة، وجدول outbox في PostgreSQL للطلبات الخارجة من نظامك إلى منصة خارجية. كتبت الأمثلة على Node.js 24 LTS و PostgreSQL 18 دون أي حزم خارجية.</p><p>السبب عملي. عبارة \"ندعم رؤية 2030\" تصلح لشريحة عرض، أما \"هذه القدرة تخدم هذا البرنامج وتستدعي هذه المنصة وفق هذا العقد\" فيستطيع الفريق أن يصممها ويختبرها ويناقشها. وتجد النظرة الأوسع للتنفيذ في الإمارات والسعودية في <a href=\"/ar/digital-transformation/\">صفحة التحول الرقمي</a>.</p><h2 id=\"prerequisites\">المتطلبات</h2><ul><li>Node.js 24 LTS أو أحدث (أدرجت <a href=\"https://nodejs.org/en/about/previous-releases\">صفحة إصدارات Node.js</a> الإصدارات 22 و24 و26 بوصفها LTS بتاريخ 2026-12-28).</li><li>PostgreSQL 18 أو أحدث مع <code>psql</code> و<code>createdb</code> (راجع <a href=\"https://www.postgresql.org/support/versioning/\">الإصدارات المدعومة</a>).</li><li>معرفة أساسية بـ JavaScript و SQL.</li><li>مجلد فارغ داخل version control.</li></ul><h2 id=\"step-1-register\">الخطوة ١: اكتب سجل البرامج</h2><p>ابدأ من صفحة تستطيع فتحها لا من الذاكرة. عرضت <a href=\"https://misa.gov.sa/vision-realization-office/\">صفحة مكتب تحقيق الرؤية في وزارة الاستثمار</a> بتاريخ 2026-12-28 أحد عشر برنامجاً، وهذه هي البرامج التي تذكر أوصافها هناك عملاً رقمياً أو قائماً على البيانات:</p><table><thead><tr><th>البرنامج</th><th>ما تذكره الصفحة</th></tr></thead><tbody><tr><td>برنامج التحول الوطني (National Transformation Program)</td><td>رقمنة الخدمات الحكومية</td></tr><tr><td>برنامج خدمة ضيوف الرحمن (Pilgrim Experience Program)</td><td>خدمات رقمية للحجاج والمعتمرين</td></tr><tr><td>برنامج الإسكان (Housing Program)</td><td>رقمنة الوثائق</td></tr><tr><td>برنامج تطوير القطاع المالي (Financial Sector Development Program)</td><td>نمو التقنية المالية</td></tr><tr><td>برنامج تحول القطاع الصحي (Health Sector Transformation Program)</td><td>الطب عن بعد وخطط علاج قائمة على البيانات</td></tr></tbody></table><p>البرامج الستة الأخرى هي: تطوير الصناعة الوطنية والخدمات اللوجستية، وصندوق الاستثمارات العامة، وتنمية القدرات البشرية، وجودة الحياة، والتخصيص، والاستدامة المالية. غياب الإشارة الرقمية لا يعني أن البرنامج خالٍ من العمل الرقمي، بل يعني فقط أن تلك الصفحة لم تذكره.</p><p>وفي شأن برنامج التحول الوطني، أعلنت وكالة الأنباء السعودية نشر <a href=\"https://www.spa.gov.sa/en/N2609041\">تقريره السنوي لعام 2025</a>. اقرأ التقرير قبل أن تنقل أي رقم عن البرنامج إلى مشترٍ. احفظ الملف التالي باسم <code>programmes.json</code>:</p><pre><code class=\"language-json\">{\n  \"source\": \"https://misa.gov.sa/vision-realization-office/\",\n  \"checked\": \"2026-12-28\",\n  \"programmes\": [\n    { \"code\": \"NIDLP\", \"name\": \"National Industrial Development and Logistics Program\" },\n    { \"code\": \"PIFP\", \"name\": \"Public Investment Fund Program\" },\n    { \"code\": \"NTP\", \"name\": \"National Transformation Program\" },\n    { \"code\": \"PEP\", \"name\": \"Pilgrim Experience Program\" },\n    { \"code\": \"HP\", \"name\": \"Housing Program\" },\n    { \"code\": \"HCDP\", \"name\": \"Human Capacity Development Program\" },\n    { \"code\": \"QOL\", \"name\": \"Quality of Life Program\" },\n    { \"code\": \"PRIV\", \"name\": \"Privatization Program\" },\n    { \"code\": \"FSDP\", \"name\": \"Financial Sector Development Program\" },\n    { \"code\": \"FSP\", \"name\": \"Fiscal Sustainability Program\" },\n    { \"code\": \"HSTP\", \"name\": \"Health Sector Transformation Program\" }\n  ]\n}</code></pre><p>الرموز مفاتيح قصيرة وضعتها لهذا الملف. وحقلا <code>source</code> و<code>checked</code> أهم من الأسماء، لأنهما يخبران من يأتي بعدك متى يعيد الفحص.</p><h2 id=\"step-2-capabilities\">الخطوة ٢: اسرد قدرات نظامك</h2><p>صف الآن ما يفعله نظامك، قدرة واحدة في كل مدخل. يحتاج كل مدخل إلى برنامج، وسبب في سطر واحد، ومرجع للعقد أو المواصفة التي تبني عليها إذا كانت القدرة تستدعي منصة خارجية. احفظ الملف باسم <code>capabilities.json</code>، والمدخلات الثلاثة أمثلة:</p><pre><code class=\"language-json\">[\n  {\n    \"id\": \"licence-status-sync\",\n    \"programme\": \"NTP\",\n    \"reason\": \"Reads a licence status from a government service\",\n    \"externalPlatform\": \"licensing-platform\",\n    \"contractRef\": \"docs/contracts/licensing.md\"\n  },\n  {\n    \"id\": \"pilgrim-transport-booking\",\n    \"programme\": \"PEP\",\n    \"reason\": \"Books ground transport for pilgrim groups\",\n    \"externalPlatform\": null,\n    \"contractRef\": null\n  },\n  {\n    \"id\": \"clinic-appointment-sync\",\n    \"programme\": \"HSTP\",\n    \"reason\": \"Shares appointment slots with a partner system\",\n    \"externalPlatform\": \"health-partner\",\n    \"contractRef\": \"docs/contracts/appointments.md\"\n  }\n]</code></pre><p>أجعل السبب إلزامياً لأن الربط الضعيف ينكشف عنده، فإذا عجز الجميع عن كتابة جملة واحدة فالأرجح أن القدرة لا تخدم ذلك البرنامج. تأكد قبل المتابعة من أن الملف JSON صالح.</p><h2 id=\"step-3-validate\">الخطوة ٣: افحص الربط</h2><p>احفظ الملف التالي باسم <code>map.mjs</code>. يقرأ الملفين عبر <a href=\"https://nodejs.org/api/fs.html#fsreadfilesyncpath-options\"><code>readFileSync</code></a>، ويخرج بخطأ عند برنامج غير معروف، أو سبب مفقود، أو استدعاء خارجي دون عقد.</p><pre><code class=\"language-js\">import { readFileSync } from 'node:fs';\n\nconst read = (file) =&gt;\n  JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));\n\nconst register = read('./programmes.json');\nconst capabilities = read('./capabilities.json');\n\nconst codes = new Set(register.programmes.map((p) =&gt; p.code));\nconst errors = [];\n\nfor (const c of capabilities) {\n  if (!codes.has(c.programme)) errors.push(`${c.id}: unknown programme ${c.programme}`);\n  if (!c.reason) errors.push(`${c.id}: no reason given`);\n  if (c.externalPlatform &amp;&amp; !c.contractRef) {\n    errors.push(`${c.id}: external platform without a contract`);\n  }\n}\n\nif (errors.length) {\n  console.error(errors.join('\\n'));\n  process.exit(1);\n}\n\nfor (const p of register.programmes) {\n  const mine = capabilities.filter((c) =&gt; c.programme === p.code);\n  if (mine.length) console.log(`${p.code}: ${mine.map((c) =&gt; c.id).join(', ')}`);\n}\nconsole.log(`checked ${register.checked} against ${register.source}`);</code></pre><pre><code class=\"language-bash\">node map.mjs</code></pre><p>يجب أن ترى:</p><pre><code class=\"language-bash\">NTP: licence-status-sync\nPEP: pilgrim-transport-booking\nHSTP: clinic-appointment-sync\nchecked 2026-12-28 against https://misa.gov.sa/vision-realization-office/</code></pre><p>اجعل <code>contractRef</code> بقيمة <code>null</code> في قدرة خارجية ثم أعد التشغيل، فيجب أن يفشل. أضف الأمر إلى CI حتى تمر تغييرات الخريطة بالمراجعة مثل الكود.</p><h2 id=\"step-4-outbox\">الخطوة ٤: أنشئ جدول outbox</h2><p>كثيراً ما يمر التكامل الحكومي عبر بنية مشتركة. وتصف <a href=\"https://mcit.gov.sa/en/digital-infrastructure\">صفحة البنية التحتية الرقمية في وزارة الاتصالات وتقنية المعلومات</a> ناقل الخدمات الحكومية (Government Service Bus) بأنه منصة مركزية للتكامل بين الجهات الحكومية. يتوقف المسار المتاح لنظامك على صفتك وعلى الصلاحيات الممنوحة لك، فتأكد من ذلك قبل التصميم. وأياً كان المسار، لا تستدع منصة خارجية من داخل طلب المستخدم وتنتظر الحظ.</p><p>اكتب النية في جدول أولاً، فالقيد الفريد يضمن أن ينتج الإجراء الواحد رسالة واحدة. احفظ الملف باسم <code>outbox.sql</code>:</p><pre><code class=\"language-sql\">CREATE TABLE platform_outbox (\n  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  capability_id text NOT NULL,\n  business_key  text NOT NULL,\n  payload       jsonb NOT NULL,\n  status        text NOT NULL DEFAULT 'pending'\n                CHECK (status IN ('pending', 'sending', 'sent', 'unknown', 'failed')),\n  attempts      integer NOT NULL DEFAULT 0,\n  claimed_at    timestamptz,\n  created_at    timestamptz NOT NULL DEFAULT now(),\n  UNIQUE (capability_id, business_key)\n);</code></pre><pre><code class=\"language-bash\">createdb vision_map\npsql -d vision_map -f outbox.sql</code></pre><p>ثم أدخل الإجراء نفسه مرتين داخل <code>psql -d vision_map</code>:</p><pre><code class=\"language-sql\">INSERT INTO platform_outbox (capability_id, business_key, payload)\nVALUES ('licence-status-sync', 'request-1001', '{\"requestId\": 1001}')\nON CONFLICT (capability_id, business_key) DO NOTHING\nRETURNING id;</code></pre><p>يعيد التشغيل الأول id واحداً ولا يعيد الثاني أي صف، وهذا سلوك <a href=\"https://www.postgresql.org/docs/current/sql-insert.html\"><code>ON CONFLICT DO NOTHING</code> مع <code>RETURNING</code></a>. نفّذ هذا الإدخال في التطبيق داخل transaction تغيير الأعمال نفسها.</p><h2 id=\"step-5-worker\">الخطوة ٥: استلم الرسائل واحسم حالتها</h2><p>يأخذ الـ worker دفعة ويعلّمها في أمر واحد. وتسمح <a href=\"https://www.postgresql.org/docs/current/sql-select.html\"><code>FOR UPDATE SKIP LOCKED</code></a> لعدة workers بالقراءة من جدول يعمل مثل queue دون أن ينتظر أحدهم صفوف الآخر.</p><pre><code class=\"language-sql\">UPDATE platform_outbox\nSET status = 'sending', attempts = attempts + 1, claimed_at = now()\nWHERE id IN (\n  SELECT id FROM platform_outbox\n  WHERE status = 'pending'\n  ORDER BY created_at\n  LIMIT 10\n  FOR UPDATE SKIP LOCKED\n)\nRETURNING id, capability_id, business_key, payload;</code></pre><p>بعد الاستدعاء اجعل الحالة <code>sent</code> عند نجاح مؤكد و<code>failed</code> عند رفض صريح. أما الـ timeout فليس هذا ولا ذاك، لأن الطرف الآخر ربما قبل الطلب، لذا أعلّمه <code>unknown</code> وأطابقه بالـ business key قبل أي إعادة إرسال. والـ worker الذي يتوقف أثناء الاستدعاء يترك صفوفاً بحالة <code>sending</code>، فالتقطها أيضاً:</p><pre><code class=\"language-sql\">UPDATE platform_outbox\nSET status = 'unknown'\nWHERE status = 'sending'\n  AND claimed_at &lt; now() - interval '10 minutes';</code></pre><p>شغّل أمر الاستلام مرة فيعود صف الاختبار مع الـ payload، ثم شغّله ثانية فلا يعود شيء. الدقائق العشر مثال، فاجعل المدة أطول من مهلة الطلب الفعلية لديك.</p><h2 id=\"common-mistakes\">أخطاء شائعة</h2><ul><li><strong>اعتبار برنامج التحول الوطني هو الأجندة الرقمية كلها.</strong> ابدأ من القطاع الذي يخدمه نظامك ثم ابحث عن البرنامج الذي يغطيه.</li><li><strong>نقل أرقام بلا تاريخ.</strong> نشرت وكالة الأنباء السعودية أن <a href=\"https://www.spa.gov.sa/N2437761\">مؤشر قياس التحول الرقمي بلغ 88.30% لعام 2025</a>. الرقم يخص الجهات الحكومية في تلك السنة، وليس تقييماً لمنتجك أو لقطاعك.</li><li><strong>تحويل الربط إلى ادعاء.</strong> الصف في سجلك ملاحظة تصميمية تخصك، وليس تأييداً أو موافقة أو اعتماداً من أي جهة.</li><li><strong>إعادة المحاولة بعد timeout دون تحقق.</strong> طابق أولاً، وإلا أنشأت السجل نفسه مرتين.</li><li><strong>وضع بيانات شخصية في السجل.</strong> يحمل السجل أسماء القدرات ومراجع العقود، ولا شيء عن الأشخاص.</li></ul><p>هذه معلومات عامة وليست استشارة قانونية، فتأكد من تفاصيل البرامج الحالية لدى وزارة الاستثمار أو الجهة المسؤولة عن البرنامج، ومن أنظمة البيانات السارية لدى الجهة المختصة (سدايا SDAIA في شأن البيانات الشخصية).</p><h2 id=\"next-steps\">الخطوات التالية</h2><p>لجانب الجهة المنظمة والاستراتيجية اقرأ <a href=\"/ar/blog/saudi-digital-government-strategy-authority-explained/\">ما تصمم له في استراتيجية الحكومة الرقمية السعودية</a>. وإن كنت تختار بين منصة تكامل وكود خاص للطلبات في الـ outbox فراجع <a href=\"/ar/blog/integration-platform-vs-custom-code-tutorial/\">شرح المفاضلة بين منصة التكامل والكود المخصص</a>. وإن أردت هذه الخريطة لنظامك <a href=\"/ar/contact/\">فتواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "هل يوجد برنامج مستقل للتحول الرقمي في رؤية السعودية 2030؟",
+        "a": "عرضت صفحة وزارة الاستثمار لبرامج تحقيق الرؤية أحد عشر برنامجاً بتاريخ 2026-12-28، ولا يحمل أي منها اسم التحول الرقمي. وتصف الصفحة برنامج التحول الوطني بأنه يرقمن الخدمات الحكومية، وتذكر أعمالاً رقمية ضمن عدة برامج قطاعية."
+      },
+      {
+        "q": "أي برنامج من برامج الرؤية يهم فريق البرمجيات أكثر؟",
+        "a": "البرنامج الذي يطابق قطاعك. تشير أعمال الخدمات الحكومية عادة إلى برنامج التحول الوطني، وخدمات الحج والعمرة إلى برنامج خدمة ضيوف الرحمن، والأنظمة الصحية إلى برنامج تحول القطاع الصحي. تأكد من النطاق في المواد التي ينشرها البرنامج نفسه."
+      },
+      {
+        "q": "هل ربط المنتج ببرنامج يجعله معتمداً؟",
+        "a": "لا. السجل أداة تصميم داخلية، ولا يمنح تأييداً ولا موافقة ولا اعتماداً، ولا ينبغي أن تقدمه على هذا النحو."
+      },
+      {
+        "q": "لماذا نستخدم outbox للتكامل مع المنصات الحكومية؟",
+        "a": "لأنه يسجل النية داخل transaction تغيير الأعمال نفسها، ويمنع الرسائل المكررة بمفتاح فريد، ويعطي حالة ظاهرة للطلبات التي لا تُعرف نتيجتها."
+      }
+    ]
+  },
+  "image": "/blog/saudi-vision-2030-digital-transformation-programmes.webp"
+}
