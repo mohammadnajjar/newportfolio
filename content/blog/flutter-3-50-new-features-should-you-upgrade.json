@@ -1,0 +1,192 @@
+{
+  "slug": "flutter-3-50-new-features-should-you-upgrade",
+  "status": "published",
+  "date": "2026-12-29",
+  "readMinutes": 5,
+  "tone": "tone-blue",
+  "filterTags": [
+    "architecture",
+    "flutter",
+    "performance"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "Flutter 3.50 new features",
+    "ar": "ما الجديد في Flutter 3.50"
+  },
+  "sources": [
+    {
+      "title": "What's new in Flutter 3.50, Flutter blog (checked 2026-12-29)",
+      "url": "https://flutter.dev/blog/whats-new-in-flutter-3-50"
+    },
+    {
+      "title": "Flutter stable CHANGELOG, 3.50 hotfixes (checked 2026-12-29)",
+      "url": "https://github.com/flutter/flutter/blob/stable/CHANGELOG.md"
+    },
+    {
+      "title": "Flutter docs: Breaking changes and migration guides (checked 2026-12-29)",
+      "url": "https://docs.flutter.dev/release/breaking-changes"
+    },
+    {
+      "title": "Flutter 3.50.0 release notes (checked 2026-12-29)",
+      "url": "https://docs.flutter.dev/release/release-notes/release-notes-3.50.0"
+    },
+    {
+      "title": "Migrate to standalone material_ui and cupertino_ui packages (checked 2026-12-29)",
+      "url": "https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui"
+    },
+    {
+      "title": "Raised minimum Android build tool versions (checked 2026-12-29)",
+      "url": "https://docs.flutter.dev/release/breaking-changes/android-build-tool-minimum-versions"
+    },
+    {
+      "title": "Flutter Gradle Plugin uses the AGP Variant API (checked 2026-12-29)",
+      "url": "https://docs.flutter.dev/release/breaking-changes/flutter-gradle-plugin-variant-api"
+    },
+    {
+      "title": "Stricter Android Intent verification for app entrypoints (checked 2026-12-29)",
+      "url": "https://docs.flutter.dev/release/breaking-changes/stricter-android-entrypoint-intent-verification"
+    },
+    {
+      "title": "Restrict Android engine flags in release mode (checked 2026-12-29)",
+      "url": "https://docs.flutter.dev/release/breaking-changes/restrict-android-engine-flags-release-mode"
+    },
+    {
+      "title": "WidgetSpan order in right-to-left text (checked 2026-12-29)",
+      "url": "https://docs.flutter.dev/release/breaking-changes/widgetspan-rtl-bidi-order"
+    },
+    {
+      "title": "Upgrading Flutter, Flutter docs (checked 2026-12-29)",
+      "url": "https://docs.flutter.dev/install/upgrade"
+    },
+    {
+      "title": "CocoaPods blog: CocoaPods trunk read-only plan (checked 2026-12-29)",
+      "url": "https://blog.cocoapods.org/CocoaPods-Specs-Repo/"
+    }
+  ],
+  "basedOn": [
+    "release post from official Flutter 3.50 documentation",
+    "practitioner background: Flutter apps and Arabic-first delivery"
+  ],
+  "en": {
+    "title": "Flutter 3.50 new features: should you upgrade now?",
+    "excerpt": "Flutter 3.50 deprecates the built-in Material and Cupertino libraries and raises the Android toolchain floor. Here is who should upgrade now, and what to check first.",
+    "metaDescription": "Flutter 3.50 new features: deprecated Material imports, AGP 9.1.1 minimum, stricter Android intents, RTL fixes, and when to upgrade.",
+    "category": "Mobile",
+    "thumbLabel": "Flutter 3.50",
+    "tags": [
+      "Flutter",
+      "Dart",
+      "Android",
+      "Release",
+      "RTL"
+    ],
+    "lead": "Flutter 3.50 new features worth your time: stable native interop, faster iOS touch response and an RTL layout fix. The cost: deprecated Material imports and a higher Android toolchain floor. Upgrade on a branch now, straight to the latest 3.50 hotfix, never to 3.50.0.",
+    "toc": [
+      {
+        "id": "who-should-upgrade",
+        "label": "Who should upgrade, and when"
+      },
+      {
+        "id": "design-packages",
+        "label": "Material and Cupertino move out"
+      },
+      {
+        "id": "android",
+        "label": "Android: toolchain and intents"
+      },
+      {
+        "id": "rtl-and-ios",
+        "label": "Arabic layout and iOS"
+      },
+      {
+        "id": "web-and-interop",
+        "label": "Web and native interop"
+      },
+      {
+        "id": "upgrade-steps",
+        "label": "The upgrade order I would follow"
+      }
+    ],
+    "body": "<p>Flutter 3.50 shipped on 11 November 2026 with Dart 3.14, per the <a href=\"https://flutter.dev/blog/whats-new-in-flutter-3-50\">Flutter team's announcement</a>. The headline features are pleasant. The work sits in the parts nobody demos: imports, Gradle files and the way Android opens your screens.</p><h2 id=\"who-should-upgrade\">Who should upgrade, and when</h2><p>My answer depends on what the app carries.</p><figure class=\"src-figure\"><img src=\"/blog/flutter-3-50-new-features-should-you-upgrade-src-1.webp\" alt=\"Reflectly hero image\" width=\"600\" height=\"407\" loading=\"lazy\" decoding=\"async\"><figcaption>Source: <a href=\"https://github.com/flutter/flutter\" rel=\"noopener\">flutter/flutter</a>, licence BSD-3-Clause</figcaption></figure><ul><li><strong>New projects:</strong> start on the latest 3.50 patch. <code>flutter create</code> already imports <code>material_ui</code>.</li><li><strong>Maintained apps with few native parts:</strong> upgrade on a branch this sprint and ship with the next planned release.</li><li><strong>Apps with custom Gradle scripts, add-to-app, or native code that launches Flutter screens:</strong> plan it as a task with its own testing, not as a version bump.</li><li><strong>Apps about to hit a fixed date:</strong> ship first, upgrade after.</li></ul><p>Do not stop at 3.50.0. The <a href=\"https://github.com/flutter/flutter/blob/stable/CHANGELOG.md\">stable changelog</a> shows 3.50.1 fixing Android builds that broke with custom build types, and assets such as <code>.env</code> being silently left out of the APK or AAB. 3.50.2 fixes generated localizations, and 3.50.4 fixes GPU memory growing every frame when Flutter UI is drawn over a platform view with HCPP on Android. The same file says stable gets feature updates quarterly and only the latest version is hotfixed, so waiting on an old line has its own price.</p><h2 id=\"design-packages\">Material and Cupertino move out of the SDK</h2><p><code>package:flutter/material.dart</code> and <code>package:flutter/cupertino.dart</code> are now deprecated in favour of the standalone <code>material_ui</code> and <code>cupertino_ui</code> packages. I like the direction: a widget fix no longer has to wait for an SDK release. It also means two more dependencies whose versions your team now has to manage.</p><figure class=\"src-figure\"><img src=\"/blog/flutter-3-50-new-features-should-you-upgrade-src-2.webp\" alt=\"Dart diagram\" width=\"792\" height=\"500\" loading=\"lazy\" decoding=\"async\"><figcaption>Source: <a href=\"https://github.com/flutter/flutter\" rel=\"noopener\">flutter/flutter</a>, licence BSD-3-Clause</figcaption></figure><p>The <a href=\"https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui\">migration guide</a> starts with one command:</p><pre><code class=\"language-bash\">dart fix --apply --code=migrate_design_widgets</code></pre><p>The command is the easy part. Three traps matter more.</p><ul><li><strong>Old dependencies.</strong> A package that still imports the legacy libraries may not find your new <code>Material</code> or <code>Scaffold</code> ancestors. <code>MaterialUiCompatibilityBridge</code> covers part of this, but not type mismatches in a package's public API, or <code>Scaffold.of</code>. The guide warns that release builds often show these failures only on interaction, as a generic null check error.</li><li><strong>Localizations.</strong> The design component delegates now live in the new packages. On 3.50.0 and 3.50.1, <code>gen-l10n</code> generated the deprecated ones and non-English locales failed at runtime. For an Arabic and English app, that is the whole Arabic side. Use 3.50.2 or later and regenerate.</li><li><strong>Shared packages.</strong> If you publish an internal UI package, migrating it breaks apps that have not moved. Treat it as a major version.</li></ul><p>After migration, the delegates get shorter:</p><pre><code class=\"language-dart\">import 'package:material_ui/material_ui.dart';\n\nMaterialApp(\n  localizationsDelegates: GlobalMaterialLocalizations.delegates,\n  // ...\n);</code></pre><p>I would audit <code>pubspec.yaml</code> before touching code. One abandoned UI package can decide your whole timeline.</p><h2 id=\"android\">Android: a higher floor and stricter intents</h2><p>The <a href=\"https://docs.flutter.dev/release/breaking-changes/android-build-tool-minimum-versions\">minimum build tool versions</a> went up, and <code>flutter upgrade</code> does not edit your <code>android/</code> folder for you.</p><table><thead><tr><th>Tool</th><th>3.47 minimum</th><th>3.50 minimum</th><th>3.50 template</th></tr></thead><tbody><tr><td>Android Gradle Plugin</td><td>8.11.1</td><td>9.1.1</td><td>9.3.1</td></tr><tr><td>Gradle</td><td>8.14.0</td><td>9.3.1</td><td>9.5.0</td></tr><tr><td>Kotlin Gradle Plugin</td><td>2.2.20</td><td>2.4.10</td><td>2.4.20</td></tr><tr><td>Java</td><td>17</td><td>17</td><td>not listed</td></tr></tbody></table><p>Check CI images too, not only laptops. The Flutter Gradle Plugin also moved to the <a href=\"https://docs.flutter.dev/release/breaking-changes/flutter-gradle-plugin-variant-api\">AGP Variant API</a>. Most projects need no change, but scripts that rename APKs, compute split-per-ABI version codes or look up Flutter's Gradle tasks do.</p><p>The change I would test hardest is <a href=\"https://docs.flutter.dev/release/breaking-changes/stricter-android-entrypoint-intent-verification\">intent verification</a>. In release builds, an exported Flutter activity now checks the sender before honouring extras such as <code>route</code>, <code>dart_entrypoint</code> or <code>cached_engine_id</code>. If the check fails, the extra is ignored and the route can fall back to <code>/</code>. Debug builds only log a warning, so everything looks fine on your desk. Test notifications, shortcuts and native-to-Flutter launches on a release build, and use deep links with matching intent filters for external routing.</p><p>Release builds also <a href=\"https://docs.flutter.dev/release/breaking-changes/restrict-android-engine-flags-release-mode\">ignore engine flags from intent extras</a>. If your pipeline passes flags to a prebuilt release binary, move that job to profile mode or declare the flags in the manifest. Both changes close doors that should not have been open.</p><h2 id=\"rtl-and-ios\">Arabic layout and iOS</h2><p><code>WidgetSpan</code> children in right-to-left and mixed-direction text <a href=\"https://docs.flutter.dev/release/breaking-changes/widgetspan-rtl-bidi-order\">now follow the correct visual order</a>. Think of a currency icon or a status chip inside an Arabic sentence. If your team reversed spans or nudged them with <code>Transform.translate</code>, remove the workaround, or the fix will put them in the wrong place again. Then update the golden tests that captured the old layout.</p><p>On iOS, touch events are now delivered immediately. The <a href=\"https://flutter.dev/blog/whats-new-in-flutter-3-50\">announcement</a> puts the gain at one frame: 16 ms on 60 Hz devices and 8 ms on 120 Hz. You get it without code changes.</p><p>The same post warns that disabling Swift Package Manager now prints a warning on every CLI command, and that the CocoaPods fallback will be removed in a future release. CocoaPods set 2 December 2026 for its <a href=\"https://blog.cocoapods.org/CocoaPods-Specs-Repo/\">trunk to stop accepting new Podspecs</a>. Existing builds keep working, but new pod versions no longer arrive through trunk. List the plugins that still depend on pods now.</p><h2 id=\"web-and-interop\">Web and native interop</h2><p>For business web apps, built-in content hashing is the practical win:</p><pre><code class=\"language-bash\">flutter build web --wasm --web-content-hash</code></pre><p>Hashed files can be cached for a year as immutable, while <code>index.html</code> and <code>flutter_bootstrap.js</code> should use <code>no-cache</code>. That removes a familiar support call: the user who still sees last week's build. Use 3.50.1 or later, which fixes a case where a later build without the flag deleted <code>index.html</code>.</p><p>FFIgen for Objective-C and JNIgen for Java and Kotlin are now stable. For an app that wraps a vendor SDK, direct calls can replace platform channel plumbing. I would use it for the next integration and leave working channels alone.</p><h2 id=\"upgrade-steps\">The upgrade order I would follow</h2><ol><li>List UI packages, native plugins and custom Gradle scripts.</li><li>Run <code>flutter upgrade</code> on a branch, as the <a href=\"https://docs.flutter.dev/install/upgrade\">upgrade guide</a> describes, and confirm the patch with <code>flutter --version</code>.</li><li>Raise AGP, Gradle and Kotlin, and get an Android build green.</li><li>Run <code>dart fix</code>, then regenerate localizations.</li><li>Test every screen in Arabic and English in debug, then the launch paths in release.</li></ol><p>Keep steps 3 and 4 in separate commits, so a failure points to one cause. The other changes are in the <a href=\"https://docs.flutter.dev/release/breaking-changes\">breaking changes list</a> and the <a href=\"https://docs.flutter.dev/release/release-notes/release-notes-3.50.0\">3.50.0 release notes</a>. If you are still choosing a stack, read <a href=\"/blog/flutter-vs-react-native-2026/\">how I would choose between Flutter and React Native</a>. If you want help planning the upgrade of a business app, see my <a href=\"/services/\">services</a>.</p>",
+    "faq": [
+      {
+        "q": "Should I upgrade to Flutter 3.50 now?",
+        "a": "Upgrade on a branch now and use the latest 3.50 patch, not 3.50.0. Apps with custom Gradle scripts, add-to-app or native launches into Flutter screens need dedicated testing before release."
+      },
+      {
+        "q": "Will my app break because material.dart is deprecated?",
+        "a": "Deprecation is a warning, not a removal, and the migration guide gives no removal version. The risk appears when your app and its packages use different libraries, so check dependencies before migrating."
+      },
+      {
+        "q": "What Android versions of the build tools does Flutter 3.50 require?",
+        "a": "At minimum AGP 9.1.1, Gradle 9.3.1, Kotlin Gradle Plugin 2.4.10 where applied, and Java 17. New projects use AGP 9.3.1, Gradle 9.5.0 and Kotlin 2.4.20."
+      },
+      {
+        "q": "Does Flutter 3.50 change anything for Arabic apps?",
+        "a": "Yes. WidgetSpan order in right-to-left text is fixed, so old workarounds should be removed. Localization delegates also moved, and you should be on 3.50.2 or later if you use gen-l10n."
+      }
+    ]
+  },
+  "ar": {
+    "title": "ما الجديد في Flutter 3.50: هل ترقّي الآن؟",
+    "excerpt": "يهمل Flutter 3.50 مكتبتي Material وCupertino المدمجتين، ويرفع الحد الأدنى لأدوات Android. من يرقّي الآن، وماذا يفحص أولاً.",
+    "metaDescription": "ما الجديد في Flutter 3.50: إهمال استيرادات Material، وحد أدنى AGP 9.1.1، وإصلاح RTL، ومتى ترقّي.",
+    "category": "تطبيقات الجوال",
+    "thumbLabel": "Flutter 3.50",
+    "tags": [
+      "Flutter",
+      "Dart",
+      "Android",
+      "إصدارات",
+      "RTL"
+    ],
+    "lead": "ما الجديد في Flutter 3.50 ويستحق وقتك: native interop مستقر، واستجابة لمس أسرع على iOS، وإصلاح لتخطيط RTL. والثمن إهمال استيرادات Material ورفع الحد الأدنى لأدوات Android. رقّ على فرع منفصل إلى آخر hotfix من 3.50، لا إلى 3.50.0.",
+    "toc": [
+      {
+        "id": "who-should-upgrade",
+        "label": "من يرقّي، ومتى"
+      },
+      {
+        "id": "design-packages",
+        "label": "خروج Material وCupertino"
+      },
+      {
+        "id": "android",
+        "label": "Android: الأدوات والـ intents"
+      },
+      {
+        "id": "rtl-and-ios",
+        "label": "التخطيط العربي وiOS"
+      },
+      {
+        "id": "web-and-interop",
+        "label": "الويب وnative interop"
+      },
+      {
+        "id": "upgrade-steps",
+        "label": "ترتيب الترقية الذي أتبعه"
+      }
+    ],
+    "body": "<p>صدر Flutter 3.50 في 11 نوفمبر 2026 مع Dart 3.14، بحسب <a href=\"https://flutter.dev/blog/whats-new-in-flutter-3-50\">إعلان فريق Flutter</a>. الميزات المعلنة لطيفة، لكن العمل الحقيقي في ما لا يظهر في العروض: الاستيرادات، وملفات Gradle، وطريقة فتح Android لشاشاتك.</p><h2 id=\"who-should-upgrade\">من يرقّي، ومتى</h2><p>يتوقف جوابي على ما يحمله التطبيق.</p><figure class=\"src-figure\"><img src=\"/blog/flutter-3-50-new-features-should-you-upgrade-src-1.webp\" alt=\"Reflectly hero image\" width=\"600\" height=\"407\" loading=\"lazy\" decoding=\"async\"><figcaption>المصدر: <a href=\"https://github.com/flutter/flutter\" rel=\"noopener\">flutter/flutter</a>, رخصة BSD-3-Clause</figcaption></figure><ul><li><strong>المشاريع الجديدة:</strong> ابدأ بآخر patch من 3.50، فالأمر <code>flutter create</code> يستورد <code>material_ui</code> تلقائياً.</li><li><strong>تطبيقات قائمة قليلة الأجزاء الأصلية:</strong> رقّها على فرع منفصل في هذا الـ sprint، وأطلق الترقية مع الإصدار المخطط القادم.</li><li><strong>تطبيقات فيها سكربتات Gradle مخصصة أو add-to-app أو كود أصلي يفتح شاشات Flutter:</strong> خطط للترقية مهمةً لها اختبارها، لا مجرد رفع رقم.</li><li><strong>تطبيقات أمامها موعد ثابت قريب:</strong> أطلق أولاً ثم رقّ.</li></ul><p>لا تتوقف عند 3.50.0. يبين <a href=\"https://github.com/flutter/flutter/blob/stable/CHANGELOG.md\">سجل التغييرات للقناة المستقرة</a> أن 3.50.1 أصلح فشل بناء Android مع build types المخصصة، وأصلح إسقاط ملفات مثل <code>.env</code> من APK أو AAB دون تنبيه. ثم أصلح 3.50.2 ملفات الترجمة المولّدة، وأصلح 3.50.4 تزايد ذاكرة GPU مع كل إطار حين تُرسم واجهة Flutter فوق platform view مع HCPP على Android. ويقول الملف نفسه إن القناة المستقرة تتلقى تحديثات الميزات كل ربع سنة، وإن الـ hotfix يصدر لأحدث نسخة فقط، فللبقاء على خط قديم ثمنه أيضاً.</p><h2 id=\"design-packages\">خروج Material وCupertino من الـ SDK</h2><p>صارت <code>package:flutter/material.dart</code> و<code>package:flutter/cupertino.dart</code> مهملتين (deprecated)، وحلت محلهما الحزمتان المستقلتان <code>material_ui</code> و<code>cupertino_ui</code>. يعجبني الاتجاه لأن إصلاح widget لم يعد ينتظر إصداراً من الـ SDK، لكنه يضيف تبعيتين على فريقك إدارة نسخهما.</p><figure class=\"src-figure\"><img src=\"/blog/flutter-3-50-new-features-should-you-upgrade-src-2.webp\" alt=\"Dart diagram\" width=\"792\" height=\"500\" loading=\"lazy\" decoding=\"async\"><figcaption>المصدر: <a href=\"https://github.com/flutter/flutter\" rel=\"noopener\">flutter/flutter</a>, رخصة BSD-3-Clause</figcaption></figure><p>يبدأ <a href=\"https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui\">دليل الترحيل</a> بأمر واحد:</p><pre><code class=\"language-bash\">dart fix --apply --code=migrate_design_widgets</code></pre><p>الأمر هو الجزء السهل، وهناك ثلاثة فخاخ أهم منه.</p><ul><li><strong>التبعيات القديمة.</strong> الحزمة التي ما زالت تستورد المكتبات القديمة قد لا تجد <code>Material</code> أو <code>Scaffold</code> الجديدين في شجرة الـ widgets. يغطي <code>MaterialUiCompatibilityBridge</code> جزءاً من المشكلة، لكنه لا يحل تعارض الأنواع في الـ public API للحزمة ولا <code>Scaffold.of</code>. وينبه الدليل إلى أن هذه الأعطال تظهر غالباً في release build عند تفاعل المستخدم فقط، على شكل خطأ null check عام.</li><li><strong>الترجمة.</strong> انتقلت delegates مكونات التصميم إلى الحزمتين الجديدتين. وكان <code>gen-l10n</code> في 3.50.0 و3.50.1 يولّد الـ delegates المهملة، فتفشل اللغات غير الإنجليزية وقت التشغيل. في تطبيق عربي وإنجليزي يعني هذا الجانب العربي كله. استخدم 3.50.2 أو أحدث وأعد التوليد.</li><li><strong>الحزم المشتركة.</strong> إن كنت تنشر حزمة واجهات داخلية، فترحيلها يكسر التطبيقات التي لم ترحّل بعد، فعاملها معاملة major version.</li></ul><p>وبعد الترحيل تصبح الـ delegates أقصر:</p><pre><code class=\"language-dart\">import 'package:material_ui/material_ui.dart';\n\nMaterialApp(\n  localizationsDelegates: GlobalMaterialLocalizations.delegates,\n  // ...\n);</code></pre><p>أراجع <code>pubspec.yaml</code> قبل أن ألمس الكود، لأن حزمة واجهات واحدة مهجورة قد تحدد الجدول الزمني كله.</p><h2 id=\"android\">Android: حد أدنى أعلى وintents أشد صرامة</h2><p>ارتفعت <a href=\"https://docs.flutter.dev/release/breaking-changes/android-build-tool-minimum-versions\">النسخ الدنيا لأدوات البناء</a>، ولا يعدّل <code>flutter upgrade</code> مجلد <code>android/</code> نيابة عنك.</p><table><thead><tr><th>الأداة</th><th>الحد الأدنى في 3.47</th><th>الحد الأدنى في 3.50</th><th>قالب 3.50</th></tr></thead><tbody><tr><td>Android Gradle Plugin</td><td>8.11.1</td><td>9.1.1</td><td>9.3.1</td></tr><tr><td>Gradle</td><td>8.14.0</td><td>9.3.1</td><td>9.5.0</td></tr><tr><td>Kotlin Gradle Plugin</td><td>2.2.20</td><td>2.4.10</td><td>2.4.20</td></tr><tr><td>Java</td><td>17</td><td>17</td><td>غير مذكور</td></tr></tbody></table><p>افحص صور الـ CI أيضاً، لا أجهزة المطورين وحدها. وانتقل Flutter Gradle Plugin إلى <a href=\"https://docs.flutter.dev/release/breaking-changes/flutter-gradle-plugin-variant-api\">AGP Variant API</a>. لا تحتاج أغلب المشاريع إلى تغيير، لكن السكربتات التي تعيد تسمية ملفات APK، أو تحسب version code لكل ABI، أو تبحث عن مهام Gradle الخاصة بـ Flutter تحتاج إليه.</p><p>أشد ما أختبره هو <a href=\"https://docs.flutter.dev/release/breaking-changes/stricter-android-entrypoint-intent-verification\">التحقق من الـ intent</a>. في release build، تتحقق الـ activity المصدَّرة (exported) الآن من المرسل قبل قبول extras مثل <code>route</code> و<code>dart_entrypoint</code> و<code>cached_engine_id</code>. فإذا فشل التحقق تجاهلتها، وقد يعود المسار إلى <code>/</code>. أما debug build فيسجل تحذيراً فقط، فيبدو كل شيء سليماً على جهازك. اختبر الإشعارات والاختصارات وفتح شاشات Flutter من الكود الأصلي على release build، واستخدم deep links مع intent filters مطابقة للتوجيه الخارجي.</p><p>وتتجاهل release builds كذلك <a href=\"https://docs.flutter.dev/release/breaking-changes/restrict-android-engine-flags-release-mode\">أعلام المحرك القادمة من intent extras</a>. إن كان الـ pipeline عندك يمرر أعلاماً إلى ملف release مبني مسبقاً، فانقل المهمة إلى profile mode أو عرّف الأعلام في الـ manifest. التغييران يغلقان أبواباً ما كان ينبغي أن تبقى مفتوحة.</p><h2 id=\"rtl-and-ios\">التخطيط العربي وiOS</h2><p>صارت عناصر <code>WidgetSpan</code> في النص من اليمين إلى اليسار والنص المختلط <a href=\"https://docs.flutter.dev/release/breaking-changes/widgetspan-rtl-bidi-order\">تتبع الترتيب المرئي الصحيح</a>. تخيل أيقونة عملة أو شارة حالة داخل جملة عربية. إن كان فريقك قد عكس ترتيب العناصر أو أزاحها بـ <code>Transform.translate</code>، فاحذف هذه المعالجة، وإلا وضعها الإصلاح في المكان الخطأ من جديد. ثم حدّث golden tests التي التقطت التخطيط القديم.</p><p>على iOS تصل أحداث اللمس الآن فوراً. ويقدّر <a href=\"https://flutter.dev/blog/whats-new-in-flutter-3-50\">الإعلان</a> المكسب بإطار كامل: 16 ms على أجهزة 60 Hz و8 ms على 120 Hz، دون أي تغيير في الكود.</p><p>ويذكر الإعلان نفسه أن تعطيل Swift Package Manager يُظهر الآن تحذيراً مع كل أمر CLI، وأن الرجوع إلى CocoaPods سيُزال في إصدار لاحق. وكانت CocoaPods قد حددت 2 ديسمبر 2026 موعداً <a href=\"https://blog.cocoapods.org/CocoaPods-Specs-Repo/\">لتوقف trunk عن قبول Podspecs جديدة</a>. تستمر عمليات البناء الحالية في العمل، لكن النسخ الجديدة من الـ pods لن تصل عبر trunk. أحصِ الآن الـ plugins التي ما زالت تعتمد على pods.</p><h2 id=\"web-and-interop\">الويب وnative interop</h2><p>المكسب العملي لتطبيقات الأعمال على الويب هو content hashing المدمج:</p><pre><code class=\"language-bash\">flutter build web --wasm --web-content-hash</code></pre><p>يمكن تخزين الملفات ذات الـ hash سنة كاملة بوصفها immutable، أما <code>index.html</code> و<code>flutter_bootstrap.js</code> فاجعلهما <code>no-cache</code>. وبهذا تختفي شكوى مألوفة: مستخدم ما زال يرى نسخة الأسبوع الماضي. استخدم 3.50.1 أو أحدث، لأنه أصلح حالة كان فيها البناء التالي دون هذا العلم يحذف <code>index.html</code>.</p><p>وأصبح FFIgen لـ Objective-C وJNIgen لـ Java وKotlin مستقرين. في تطبيق يغلّف SDK لمورّد، تغني الاستدعاءات المباشرة عن كثير من كود platform channels. أستخدمها في التكامل القادم، وأترك القنوات العاملة كما هي.</p><h2 id=\"upgrade-steps\">ترتيب الترقية الذي أتبعه</h2><ol><li>أحصِ حزم الواجهات والـ plugins الأصلية وسكربتات Gradle المخصصة.</li><li>نفّذ <code>flutter upgrade</code> على فرع منفصل كما يشرح <a href=\"https://docs.flutter.dev/install/upgrade\">دليل الترقية</a>، وتأكد من رقم الـ patch بالأمر <code>flutter --version</code>.</li><li>ارفع نسخ AGP وGradle وKotlin حتى ينجح بناء Android.</li><li>شغّل <code>dart fix</code> ثم أعد توليد ملفات الترجمة.</li><li>اختبر كل شاشة بالعربية والإنجليزية في debug، ثم مسارات فتح التطبيق في release.</li></ol><p>ضع الخطوتين ٣ و٤ في commits منفصلة، فيشير أي عطل إلى سبب واحد. وبقية التغييرات في <a href=\"https://docs.flutter.dev/release/breaking-changes\">قائمة التغييرات الكاسرة</a> و<a href=\"https://docs.flutter.dev/release/release-notes/release-notes-3.50.0\">ملاحظات إصدار 3.50.0</a>. وإن كنت ما زلت تختار التقنية، فاقرأ <a href=\"/ar/blog/flutter-vs-react-native-2026/\">كيف أختار بين Flutter وReact Native</a>. وللمساعدة في تخطيط ترقية تطبيق أعمال، راجع <a href=\"/ar/services/\">خدماتي</a>.</p>",
+    "faq": [
+      {
+        "q": "هل أرقّي إلى Flutter 3.50 الآن؟",
+        "a": "رقّ على فرع منفصل الآن إلى آخر patch من 3.50، لا إلى 3.50.0. أما التطبيقات التي فيها سكربتات Gradle مخصصة أو add-to-app أو كود أصلي يفتح شاشات Flutter فتحتاج إلى اختبار خاص قبل الإطلاق."
+      },
+      {
+        "q": "هل يتعطل تطبيقي لأن material.dart صارت مهملة؟",
+        "a": "الإهمال (deprecation) تحذير وليس حذفاً، ودليل الترحيل لا يحدد نسخة للحذف. الخطر حين يستخدم تطبيقك وحزمه مكتبتين مختلفتين، فافحص التبعيات قبل الترحيل."
+      },
+      {
+        "q": "ما نسخ أدوات بناء Android التي يتطلبها Flutter 3.50؟",
+        "a": "الحد الأدنى AGP 9.1.1 وGradle 9.3.1 وKotlin Gradle Plugin 2.4.10 حين يُطبَّق، وJava 17. أما المشاريع الجديدة فتستخدم AGP 9.3.1 وGradle 9.5.0 وKotlin 2.4.20."
+      },
+      {
+        "q": "هل يغيّر Flutter 3.50 شيئاً في التطبيقات العربية؟",
+        "a": "نعم. أصلح ترتيب WidgetSpan في النص من اليمين إلى اليسار، فاحذف المعالجات القديمة. وانتقلت delegates الترجمة، فاستخدم 3.50.2 أو أحدث إن كنت تعتمد على gen-l10n."
+      }
+    ]
+  },
+  "image": "/blog/flutter-3-50-new-features-should-you-upgrade.webp"
+}
