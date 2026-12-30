@@ -1,0 +1,182 @@
+{
+  "slug": "php-8-6-new-features-should-you-upgrade",
+  "status": "published",
+  "date": "2026-12-30",
+  "readMinutes": 5,
+  "tone": "tone-blue",
+  "filterTags": [
+    "architecture",
+    "laravel",
+    "performance"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "PHP 8.6 new features",
+    "ar": "ما الجديد في PHP 8.6"
+  },
+  "sources": [
+    {
+      "title": "PHP 8.6 Release Announcement (checked 2026-12-30)",
+      "url": "https://www.php.net/releases/8.6/en.php"
+    },
+    {
+      "title": "PHP Manual: Backward Incompatible Changes in PHP 8.6 (checked 2026-12-30)",
+      "url": "https://www.php.net/manual/en/migration86.incompatible.php"
+    },
+    {
+      "title": "PHP Manual: Deprecated Features in PHP 8.6 (checked 2026-12-30)",
+      "url": "https://www.php.net/manual/en/migration86.deprecated.php"
+    },
+    {
+      "title": "PHP Manual: Other Changes in PHP 8.6 (checked 2026-12-30)",
+      "url": "https://www.php.net/manual/en/migration86.other-changes.php"
+    },
+    {
+      "title": "PHP Manual: Partial function application (checked 2026-12-30)",
+      "url": "https://www.php.net/manual/en/functions.partial-application.php"
+    },
+    {
+      "title": "PHP: Supported Versions (checked 2026-12-30)",
+      "url": "https://www.php.net/supported-versions.php"
+    },
+    {
+      "title": "PHP 8 ChangeLog (checked 2026-12-30)",
+      "url": "https://www.php.net/ChangeLog-8.php"
+    },
+    {
+      "title": "Laravel 13 Release Notes and Support Policy (checked 2026-12-30)",
+      "url": "https://laravel.com/docs/13.x/releases"
+    },
+    {
+      "title": "Laravel 13 HTTP Session documentation (checked 2026-12-30)",
+      "url": "https://laravel.com/docs/13.x/session"
+    },
+    {
+      "title": "Composer command-line documentation (checked 2026-12-30)",
+      "url": "https://getcomposer.org/doc/03-cli.md"
+    }
+  ],
+  "basedOn": [
+    "release post: PHP 8.6.0 official release notes and migration guide",
+    "general Laravel and integration architecture work (queues, webhooks, PostgreSQL), used only for the upgrade decision view"
+  ],
+  "en": {
+    "title": "PHP 8.6 new features: should you upgrade now?",
+    "excerpt": "Partial function application and a Duration class get the attention. New session defaults and your Laravel version should decide when you upgrade.",
+    "metaDescription": "PHP 8.6 new features, breaking changes and upgrade steps: who should move now, who should wait, and what to check in sessions, trim() and Laravel.",
+    "category": "Backend",
+    "thumbLabel": "PHP 8.6",
+    "tags": [
+      "PHP 8.6",
+      "Laravel",
+      "Upgrades",
+      "Backend architecture"
+    ],
+    "lead": "The PHP 8.6 new features worth having are partial function application, a Duration class and readonly property defaults. Upgrade now if your dependencies officially support it, as Laravel 13 does. Stay on 8.5 if you run Laravel 12. Test sessions first: the defaults changed.",
+    "toc": [
+      {
+        "id": "decision",
+        "label": "Who should upgrade, and when"
+      },
+      {
+        "id": "features",
+        "label": "The changes that matter in real projects"
+      },
+      {
+        "id": "breaking",
+        "label": "Breaking changes I would check first"
+      },
+      {
+        "id": "deprecations",
+        "label": "Deprecations to clear"
+      },
+      {
+        "id": "steps",
+        "label": "Upgrade steps"
+      },
+      {
+        "id": "support",
+        "label": "Support dates"
+      }
+    ],
+    "body": "<p><a href=\"https://www.php.net/releases/8.6/en.php\">PHP 8.6 was released on 19 November 2026</a>, and <a href=\"https://www.php.net/ChangeLog-8.php\">8.6.1 followed on 17 December</a>. The syntax will get the conference talks. The upgrade decision sits elsewhere: in your framework version, your session cookies and a few functions that now behave differently.</p><h2 id=\"decision\">Who should upgrade, and when</h2><p>Start with the framework. The <a href=\"https://laravel.com/docs/13.x/releases\">Laravel support table</a> lists PHP 8.3 to 8.6 for Laravel 13, and 8.2 to 8.5 for Laravel 12 (checked 2026-12-30). That one row settles most of the argument.</p><table><thead><tr><th>Your system</th><th>What I would do</th></tr></thead><tbody><tr><td>New project on Laravel 13</td><td>Start on 8.6 if every package and extension passes the checks below</td></tr><tr><td>Laravel 13 in production on 8.3 or 8.4</td><td>Plan 8.6 as a normal release, with a staging pass on sessions and input handling</td></tr><tr><td>Laravel 12</td><td>Stay on 8.5 or lower until you move the framework</td></tr><tr><td>Anything still on PHP 8.2</td><td>Move now: security support ends on 31 December 2026</td></tr><tr><td>Old code on native sessions or <code>mb_ereg</code></td><td>Audit first, upgrade second</td></tr></tbody></table><p>The 8.2 row is the urgent one, and the target does not have to be 8.6. A supported version that your stack accepts today beats a newer one that your stack does not.</p><h2 id=\"features\">The changes that matter in real projects</h2><h3>Partial function application</h3><p>You pass some arguments now, mark the rest with <code>?</code> or <code>...</code>, and get a Closure back. It removes a lot of one-line arrow functions from collection and mapping code.</p><pre><code class=\"language-php\">$slugs = array_map(str_replace(' ', '-', ?), $titles);</code></pre><p>One detail deserves a code review rule. The <a href=\"https://www.php.net/manual/en/functions.partial-application.php\">manual says</a> the arguments you provide are evaluated once, when the Closure is created. An arrow function evaluates its body on every call. So <code>fn($n) =&gt; greet($n, now())</code> and <code>greet(?, now())</code> are not the same code: the second one freezes the time. In a long-running queue worker, that difference turns into wrong timestamps.</p><h3>A Duration class</h3><p><code>\\Time\\Duration</code> represents elapsed time with nanosecond precision. I like it for one reason: a parameter typed as <code>Duration</code> cannot be misread as seconds when the caller meant milliseconds. Retry and backoff code is the obvious home.</p><pre><code class=\"language-php\">use Time\\Duration;\n\n$delay = Duration::fromSeconds(1)\n    -&gt;add(Duration::fromMilliseconds(100)-&gt;multiplyBy(2 ** $attempt));\n\n$delay = min($delay, Duration::fromSeconds(30));</code></pre><p>It does not replace the thinking behind retries. A retried call still needs an idempotency key, which I covered in <a href=\"/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">queues and idempotent webhooks</a>.</p><h3>Readonly defaults and clamp()</h3><p>Readonly properties <a href=\"https://www.php.net/releases/8.6/en.php\">can now declare a default value</a>, which tidies up value objects and fixed configuration classes. The default counts as initialization, so the constructor cannot overwrite it.</p><pre><code class=\"language-php\">final readonly class ExportPolicy\n{\n    public int $chunkSize = 500;\n}\n\n$perPage = clamp($requested, 1, 100);</code></pre><p><code>clamp()</code> is small and useful on every API that accepts a page size. The same release adds a built-in <code>SortDirection</code> enum, so a package can accept a sort order without inventing its own type.</p><h3>Polling and performance</h3><p>The new <code>Io\\Poll</code> API watches many streams using epoll, kqueue and similar mechanisms. It is a foundation for event loop libraries. A normal request and queue application has no reason to call it directly.</p><p>The <a href=\"https://www.php.net/manual/en/migration86.other-changes.php\">other changes page</a> lists faster JSON encoding and several faster array functions, without figures. I would not schedule an upgrade for speed. If a page is slow, look at the queries first.</p><h2 id=\"breaking\">Breaking changes I would check first</h2><p>These come from the <a href=\"https://www.php.net/manual/en/migration86.incompatible.php\">backward incompatible changes page</a>.</p><h3>Session defaults</h3><p><code>session.use_strict_mode</code> and <code>session.cookie_httponly</code> are now on, and <code>session.cookie_samesite</code> is <code>Lax</code>. These are good defaults. They can also break a flow that worked for years: a cross-site POST back into your application, such as some payment or single sign-on returns, or JavaScript that reads the session cookie. Custom session handlers that accept external IDs need <code>validateId()</code> and <code>create_sid()</code>.</p><p>This applies to PHP's native sessions. Laravel configures its sessions in <a href=\"https://laravel.com/docs/13.x/session\">config/session.php</a>, so look for any legacy module, plugin or admin tool that calls <code>session_start()</code> beside it. Whatever you choose, write it explicitly:</p><pre><code class=\"language-ini\">session.use_strict_mode = 1\nsession.cookie_httponly = 1\nsession.cookie_samesite = \"Lax\"</code></pre><h3>trim() strips form feed</h3><p><code>trim()</code>, <code>ltrim()</code> and <code>rtrim()</code> now remove <code>\\f</code> by default. Most applications will never notice. Importers of text extracted from documents might, and so might anything that hashes or compares a trimmed value with one stored earlier. To keep the old behaviour, pass the characters:</p><pre><code class=\"language-php\">$clean = trim($value, \" \\n\\r\\t\\v\\x00\");</code></pre><h3>Persistent PostgreSQL connections</h3><p>With PDO_PGSQL, when the last object using a persistent connection is destroyed, session state such as <code>SET</code> values and temporary tables is now reset. Prepared statements are kept. This is safer, especially when tenants share connections. Code that relied on a setting surviving between requests has to set it again.</p><h3>Errors that used to be silent</h3><p><code>fclose()</code>, <code>file_put_contents()</code> and <code>copy()</code> now return <code>false</code> when flushing or closing a stream fails. Many functions also throw <code>ValueError</code> for invalid flags, out-of-range values or NUL bytes. I welcome both. Expect new exceptions from input that was quietly truncated or ignored before, and test your file exports with the return value checked.</p><h2 id=\"deprecations\">Deprecations to clear</h2><p>The <a href=\"https://www.php.net/manual/en/migration86.deprecated.php\">deprecation list</a> is longer than the breaking one. These are the ones I would search for:</p><ul><li>The <code>mb_ereg*</code> functions and <code>mb_split()</code>. Move to PCRE with the <code>u</code> modifier.</li><li><code>return</code> inside <code>finally</code>, which silently discards exceptions. Treat every hit as a possible bug today.</li><li><code>spl_object_hash()</code>, <code>strcoll()</code>, and aliases such as <code>is_integer()</code>.</li><li>Classes, functions or constants named <code>let</code> or <code>is</code>.</li><li>Returning a value from a constructor or destructor.</li></ul><h2 id=\"steps\">Upgrade steps</h2><ol><li>Ask Composer what blocks you, then check the real runtime on a PHP 8.6 image. The second command <a href=\"https://getcomposer.org/doc/03-cli.md\">ignores the platform override in your config</a>.</li><li>Search your own code for the risky calls.</li><li>Run the test suite on 8.6 with all errors reported, and keep a log of deprecations.</li><li>Set the session values explicitly and walk through login, payment return and single sign-on in staging.</li><li>Release the latest 8.6 patch to a low-risk service or queue first, then the rest.</li></ol><pre><code class=\"language-bash\">composer why-not php 8.6.0\ncomposer check-platform-reqs\ngrep -rnE \"mb_ereg|mb_split|session_start|spl_object_hash|strcoll\" app</code></pre><p>If your runtime lives in a container, the version change is one line and the rollback is the previous image. My <a href=\"/blog/laravel-docker-tutorial/\">Laravel Docker tutorial</a> shows the layout I mean.</p><h2 id=\"support\">Support dates</h2><p>From the <a href=\"https://www.php.net/supported-versions.php\">supported versions page</a>, checked 2026-12-30:</p><table><thead><tr><th>Version</th><th>Active support until</th><th>Security support until</th></tr></thead><tbody><tr><td>8.2</td><td>31 Dec 2024</td><td>31 Dec 2026</td></tr><tr><td>8.3</td><td>31 Dec 2025</td><td>31 Dec 2027</td></tr><tr><td>8.4</td><td>31 Dec 2026</td><td>31 Dec 2028</td></tr><tr><td>8.5</td><td>31 Dec 2027</td><td>31 Dec 2029</td></tr><tr><td>8.6</td><td>31 Dec 2028</td><td>31 Dec 2030</td></tr></tbody></table><p>If you want a second pair of eyes on an upgrade plan for a system with many integrations, <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "What are the main PHP 8.6 new features?",
+        "a": "Partial function application, default values for readonly properties, a Time\\Duration class, the Io\\Poll API, configurable stream error handling, clamp() and a SortDirection enum."
+      },
+      {
+        "q": "Does Laravel support PHP 8.6?",
+        "a": "Laravel's support table lists PHP 8.3 to 8.6 for Laravel 13 and 8.2 to 8.5 for Laravel 12, as checked on 2026-12-30."
+      },
+      {
+        "q": "Does PHP 8.6 break existing code?",
+        "a": "It can. Session cookie and strict mode defaults changed, trim() now strips form feed, several functions throw ValueError, and persistent PostgreSQL connections reset session state."
+      },
+      {
+        "q": "How long is PHP 8.6 supported?",
+        "a": "The PHP supported versions page gives active support until 31 December 2028 and security support until 31 December 2030."
+      }
+    ]
+  },
+  "ar": {
+    "title": "ما الجديد في PHP 8.6: هل ترقّي أنظمتك الآن؟",
+    "excerpt": "تلفت Partial Function Application وفئة Duration الانتباه، لكن إعدادات الجلسات الجديدة وإصدار Laravel لديك هي ما يحدد موعد الترقية.",
+    "metaDescription": "ما الجديد في PHP 8.6: الميزات والتغييرات الكاسرة وخطوات الترقية، ومن ينتقل الآن ومن ينتظر، وما تفحصه في الجلسات وtrim() وLaravel.",
+    "category": "الواجهة الخلفية",
+    "thumbLabel": "PHP 8.6",
+    "tags": [
+      "PHP 8.6",
+      "Laravel",
+      "الترقية",
+      "معمارية الأنظمة"
+    ],
+    "lead": "ما الجديد في PHP 8.6؟ أبرزه Partial Function Application وفئة Duration وقيم افتراضية لخصائص readonly. رقّ الآن إن كانت اعتمادياتك تدعمه رسمياً مثل Laravel 13، وابق على 8.5 مع Laravel 12، واختبر الجلسات أولاً لأن إعداداتها الافتراضية تغيرت.",
+    "toc": [
+      {
+        "id": "decision",
+        "label": "من يرقّي ومتى"
+      },
+      {
+        "id": "features",
+        "label": "التغييرات المؤثرة في المشاريع الفعلية"
+      },
+      {
+        "id": "breaking",
+        "label": "تغييرات كاسرة أفحصها أولاً"
+      },
+      {
+        "id": "deprecations",
+        "label": "ما أُعلن إهماله"
+      },
+      {
+        "id": "steps",
+        "label": "خطوات الترقية"
+      },
+      {
+        "id": "support",
+        "label": "مواعيد الدعم"
+      }
+    ],
+    "body": "<p><a href=\"https://www.php.net/releases/8.6/en.php\">صدر PHP 8.6 في 19 نوفمبر 2026</a>، ثم <a href=\"https://www.php.net/ChangeLog-8.php\">تبعه الإصدار 8.6.1 في 17 ديسمبر</a>. ستنال الصياغة الجديدة معظم الحديث، لكن قرار الترقية يعتمد على أمور أخرى: إصدار الإطار الذي تعمل عليه، وكوكيز الجلسات، ودوال قليلة تغير سلوكها.</p><h2 id=\"decision\">من يرقّي ومتى</h2><p>ابدأ بالإطار. يذكر <a href=\"https://laravel.com/docs/13.x/releases\">جدول دعم Laravel</a> أن Laravel 13 يدعم PHP من 8.3 إلى 8.6، وأن Laravel 12 يدعم من 8.2 إلى 8.5 (اطلعت عليه في 2026-12-30). هذا الجدول يحسم معظم النقاش.</p><table><thead><tr><th>نظامك</th><th>ما كنت سأفعله</th></tr></thead><tbody><tr><td>مشروع جديد على Laravel 13</td><td>أبدأ بـ 8.6 إذا اجتازت كل الحزم والإضافات الفحوص أدناه</td></tr><tr><td>Laravel 13 في الإنتاج على 8.3 أو 8.4</td><td>أخطط لـ 8.6 كإصدار عادي، مع اختبار الجلسات ومعالجة المدخلات على staging</td></tr><tr><td>Laravel 12</td><td>أبقى على 8.5 أو أقل حتى أرقّي الإطار</td></tr><tr><td>أي نظام ما زال على PHP 8.2</td><td>أنتقل الآن، فالدعم الأمني ينتهي في 31 ديسمبر 2026</td></tr><tr><td>شيفرة قديمة تستخدم جلسات PHP الأصلية أو <code>mb_ereg</code></td><td>أدقق أولاً ثم أرقّي</td></tr></tbody></table><p>أكثر الحالات إلحاحاً هي 8.2، ولا يلزم أن يكون الهدف 8.6. إصدار مدعوم تقبله منظومتك اليوم أفضل من إصدار أحدث لا تقبله.</p><h2 id=\"features\">التغييرات المؤثرة في المشاريع الفعلية</h2><h3>Partial Function Application</h3><p>تمرر بعض المعاملات الآن، وتشير إلى الباقي بـ <code>?</code> أو <code>...</code>، فتحصل على Closure. يغنيك ذلك عن كثير من دوال السهم القصيرة في شيفرة المجموعات والتحويل.</p><pre><code class=\"language-php\">$slugs = array_map(str_replace(' ', '-', ?), $titles);</code></pre><p>هناك تفصيل يستحق قاعدة في مراجعة الشيفرة. <a href=\"https://www.php.net/manual/en/functions.partial-application.php\">يوضح الدليل</a> أن المعاملات التي تمررها تُحسب مرة واحدة عند إنشاء الـ Closure، أما دالة السهم فتنفذ جسمها في كل استدعاء. لذلك يختلف <code>fn($n) =&gt; greet($n, now())</code> عن <code>greet(?, now())</code>، لأن الثاني يجمّد الوقت. وفي queue worker يعمل طويلاً ينتج عن هذا الفرق طوابع زمنية خاطئة.</p><h3>فئة Duration</h3><p>تمثل <code>\\Time\\Duration</code> الزمن المنقضي بدقة النانوثانية. تعجبني لسبب واحد: المعامل المعرّف بنوع <code>Duration</code> لا يمكن أن يُفهم على أنه ثوانٍ بينما قصد المستدعي أجزاء الثانية. ومكانها الطبيعي شيفرة إعادة المحاولة وزيادة المهلة (backoff).</p><pre><code class=\"language-php\">use Time\\Duration;\n\n$delay = Duration::fromSeconds(1)\n    -&gt;add(Duration::fromMilliseconds(100)-&gt;multiplyBy(2 ** $attempt));\n\n$delay = min($delay, Duration::fromSeconds(30));</code></pre><p>لكنها لا تغني عن تصميم إعادة المحاولة، فكل طلب معاد يحتاج إلى idempotency key، وقد شرحت ذلك في مقال <a href=\"/ar/blog/laravel-enterprise-integration-queues-idempotent-webhooks/\">الـ queues والـ webhooks المتكررة</a>.</p><h3>قيم readonly الافتراضية ودالة clamp()</h3><p><a href=\"https://www.php.net/releases/8.6/en.php\">صار بإمكان خصائص readonly أن تعلن قيمة افتراضية</a>، وهذا يبسط كائنات القيمة وفئات الإعدادات الثابتة. تُعد القيمة الافتراضية تهيئةً للخاصية، فلا يستطيع الـ constructor تغييرها.</p><pre><code class=\"language-php\">final readonly class ExportPolicy\n{\n    public int $chunkSize = 500;\n}\n\n$perPage = clamp($requested, 1, 100);</code></pre><p>دالة <code>clamp()</code> صغيرة ومفيدة في كل API يقبل حجم صفحة. ويضيف الإصدار أيضاً enum مدمجاً باسم <code>SortDirection</code>، فتستقبل الحزم اتجاه الترتيب دون أن تخترع كل واحدة نوعها.</p><h3>الـ Polling والأداء</h3><p>تراقب واجهة <code>Io\\Poll</code> الجديدة عدداً كبيراً من الـ streams عبر epoll وkqueue وما يشبههما، وهي أساس لمكتبات event loop. أما التطبيق العادي القائم على الطلبات والـ queues فلا يحتاج إلى استدعائها مباشرة.</p><p>تذكر <a href=\"https://www.php.net/manual/en/migration86.other-changes.php\">صفحة التغييرات الأخرى</a> ترميز JSON أسرع ودوال مصفوفات أسرع، دون أرقام. لن أجدول ترقية من أجل السرعة، وإذا كانت صفحة بطيئة فافحص الاستعلامات أولاً.</p><h2 id=\"breaking\">تغييرات كاسرة أفحصها أولاً</h2><p>مصدر البنود التالية <a href=\"https://www.php.net/manual/en/migration86.incompatible.php\">صفحة التغييرات غير المتوافقة</a>.</p><h3>الإعدادات الافتراضية للجلسات</h3><p>صار <code>session.use_strict_mode</code> و<code>session.cookie_httponly</code> مفعّلين، وصارت قيمة <code>session.cookie_samesite</code> هي <code>Lax</code>. هذه إعدادات جيدة، لكنها قد تكسر مساراً عمل سنوات: طلب POST يعود إلى تطبيقك من موقع آخر، كما في بعض مسارات العودة من الدفع أو الدخول الموحد، أو JavaScript يقرأ كوكي الجلسة. وتحتاج معالجات الجلسات المخصصة التي تقبل معرفات خارجية إلى <code>validateId()</code> و<code>create_sid()</code>.</p><p>يخص هذا جلسات PHP الأصلية. يضبط Laravel جلساته في <a href=\"https://laravel.com/docs/13.x/session\">config/session.php</a>، فابحث عن وحدة قديمة أو إضافة أو أداة إدارة تستدعي <code>session_start()</code> إلى جانبه. ومهما كان اختيارك فاكتبه صراحة:</p><pre><code class=\"language-ini\">session.use_strict_mode = 1\nsession.cookie_httponly = 1\nsession.cookie_samesite = \"Lax\"</code></pre><h3>دالة trim() تزيل form feed</h3><p>صارت <code>trim()</code> و<code>ltrim()</code> و<code>rtrim()</code> تزيل المحرف <code>\\f</code> افتراضياً. لن تلاحظ معظم التطبيقات ذلك، لكن قد تلاحظه أدوات استيراد النصوص المستخرجة من المستندات، وكذلك أي شيفرة تحسب hash لقيمة بعد trim أو تقارنها بقيمة مخزنة سابقاً. للإبقاء على السلوك القديم مرر المحارف بنفسك:</p><pre><code class=\"language-php\">$clean = trim($value, \" \\n\\r\\t\\v\\x00\");</code></pre><h3>اتصالات PostgreSQL الدائمة</h3><p>في PDO_PGSQL، عندما يُدمَّر آخر كائن يستخدم اتصالاً دائماً تُعاد الآن تهيئة حالة الجلسة مثل قيم <code>SET</code> والجداول المؤقتة، وتبقى الـ prepared statements. هذا أكثر أماناً، خاصة حين يتشارك المستأجرون (tenants) الاتصالات. أما الشيفرة التي اعتمدت على بقاء إعداد بين الطلبات فعليها أن تضبطه من جديد.</p><h3>أخطاء كانت صامتة</h3><p>صارت <code>fclose()</code> و<code>file_put_contents()</code> و<code>copy()</code> تعيد <code>false</code> حين يفشل تفريغ الـ stream أو إغلاقه. وصارت دوال كثيرة ترمي <code>ValueError</code> عند flags غير صالحة أو قيم خارج النطاق أو بايتات NUL. أرحب بالتغييرين، لكن توقع استثناءات جديدة من مدخلات كانت تُقتطع أو تُتجاهل بهدوء، واختبر تصدير الملفات مع فحص القيمة المعادة.</p><h2 id=\"deprecations\">ما أُعلن إهماله</h2><p><a href=\"https://www.php.net/manual/en/migration86.deprecated.php\">قائمة الإهمال (deprecation)</a> أطول من قائمة التغييرات الكاسرة، وهذا ما كنت سأبحث عنه:</p><ul><li>دوال <code>mb_ereg*</code> و<code>mb_split()</code>، والبديل PCRE مع المعدل <code>u</code>.</li><li>استخدام <code>return</code> داخل <code>finally</code>، لأنه يبتلع الاستثناءات بصمت. عامل كل نتيجة على أنها خطأ محتمل من اليوم.</li><li><code>spl_object_hash()</code> و<code>strcoll()</code> والأسماء البديلة مثل <code>is_integer()</code>.</li><li>الفئات أو الدوال أو الثوابت المسماة <code>let</code> أو <code>is</code>.</li><li>إعادة قيمة من constructor أو destructor.</li></ul><h2 id=\"steps\">خطوات الترقية</h2><ol><li>اسأل Composer عما يمنع الترقية، ثم افحص بيئة التشغيل الفعلية على صورة PHP 8.6. الأمر الثاني <a href=\"https://getcomposer.org/doc/03-cli.md\">يتجاهل إعداد platform في ملف الإعدادات</a>.</li><li>ابحث في شيفرتك عن الاستدعاءات الخطرة.</li><li>شغّل الاختبارات على 8.6 مع إظهار كل الأخطاء، وسجّل تحذيرات الإهمال.</li><li>اضبط قيم الجلسات صراحة، ثم جرّب على staging تسجيل الدخول والعودة من الدفع والدخول الموحد.</li><li>أطلق أحدث إصدار من 8.6 على خدمة أو queue منخفضة المخاطر أولاً، ثم على الباقي.</li></ol><pre><code class=\"language-bash\">composer why-not php 8.6.0\ncomposer check-platform-reqs\ngrep -rnE \"mb_ereg|mb_split|session_start|spl_object_hash|strcoll\" app</code></pre><p>إذا كانت بيئة التشغيل داخل container فتغيير الإصدار سطر واحد، والتراجع هو الصورة السابقة. يعرض <a href=\"/ar/blog/laravel-docker-tutorial/\">شرح Docker مع Laravel</a> البنية التي أقصدها.</p><h2 id=\"support\">مواعيد الدعم</h2><p>من <a href=\"https://www.php.net/supported-versions.php\">صفحة الإصدارات المدعومة</a>، اطلعت عليها في 2026-12-30:</p><table><thead><tr><th>الإصدار</th><th>نهاية الدعم النشط</th><th>نهاية الدعم الأمني</th></tr></thead><tbody><tr><td>8.2</td><td>31 ديسمبر 2024</td><td>31 ديسمبر 2026</td></tr><tr><td>8.3</td><td>31 ديسمبر 2025</td><td>31 ديسمبر 2027</td></tr><tr><td>8.4</td><td>31 ديسمبر 2026</td><td>31 ديسمبر 2028</td></tr><tr><td>8.5</td><td>31 ديسمبر 2027</td><td>31 ديسمبر 2029</td></tr><tr><td>8.6</td><td>31 ديسمبر 2028</td><td>31 ديسمبر 2030</td></tr></tbody></table><p>إذا أردت مراجعة خطة ترقية لنظام كثير التكاملات، <a href=\"/ar/contact/\">فتواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "ما الجديد في PHP 8.6؟",
+        "a": "أبرز الجديد: Partial Function Application، وقيم افتراضية لخصائص readonly، وفئة Time\\Duration، وواجهة Io\\Poll، والتحكم في معالجة أخطاء الـ streams، ودالة clamp()، وenum باسم SortDirection."
+      },
+      {
+        "q": "هل يدعم Laravel إصدار PHP 8.6؟",
+        "a": "يذكر جدول دعم Laravel أن Laravel 13 يدعم PHP من 8.3 إلى 8.6، وأن Laravel 12 يدعم من 8.2 إلى 8.5، حسب الاطلاع في 2026-12-30."
+      },
+      {
+        "q": "هل يكسر PHP 8.6 الشيفرة الحالية؟",
+        "a": "قد يحدث ذلك. تغيرت الإعدادات الافتراضية لكوكي الجلسة والوضع الصارم، وصارت trim() تزيل form feed، وترمي دوال عدة ValueError، وتعيد اتصالات PostgreSQL الدائمة تهيئة حالة الجلسة."
+      },
+      {
+        "q": "حتى متى يستمر دعم PHP 8.6؟",
+        "a": "تحدد صفحة الإصدارات المدعومة في PHP نهاية الدعم النشط في 31 ديسمبر 2028، ونهاية الدعم الأمني في 31 ديسمبر 2030."
+      }
+    ]
+  },
+  "image": "/blog/php-8-6-new-features-should-you-upgrade.webp"
+}
