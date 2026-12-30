@@ -1,0 +1,221 @@
+{
+  "slug": "digital-transformation-vs-buying-software-tutorial",
+  "status": "published",
+  "date": "2026-12-30",
+  "readMinutes": 7,
+  "tone": "tone-blue",
+  "filterTags": [
+    "tutorials",
+    "architecture",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "digital transformation vs buying software",
+    "ar": "الفرق بين التحول الرقمي وشراء البرامج"
+  },
+  "sources": [
+    {
+      "title": "Dubai Media Office: UAE Cabinet meeting, 23 April 2026 (checked 2026-12-30)",
+      "url": "https://www.mediaoffice.ae/en/news/2026/april/23-04/mohammed-bin-rashid-chairs-uae-cabinet-meeting"
+    },
+    {
+      "title": "Abu Dhabi Media Office: Abu Dhabi Government Digital Strategy 2025-2027, 30 September 2025 (checked 2026-12-30)",
+      "url": "https://www.mediaoffice.abudhabi/en/technology/abu-dhabi-government-digital-strategy-2025-2027-accelerates-ai-native-government-journey/"
+    },
+    {
+      "title": "Digital Dubai: World Economic Forum recognizes UAE PASS, 21 July 2026 (checked 2026-12-30)",
+      "url": "https://www.digitaldubai.ae/newsroom/news/world-economic-forum-recognizes-the-uae-pass-as-a-global-model-for-integrated-government-digital-infrastructure"
+    },
+    {
+      "title": "Docker Hub: postgres official image (checked 2026-12-30)",
+      "url": "https://hub.docker.com/_/postgres"
+    },
+    {
+      "title": "PostgreSQL docs: CREATE TABLE (checked 2026-12-30)",
+      "url": "https://www.postgresql.org/docs/current/sql-createtable.html"
+    },
+    {
+      "title": "PostgreSQL docs: psql (checked 2026-12-30)",
+      "url": "https://www.postgresql.org/docs/current/app-psql.html"
+    },
+    {
+      "title": "PostgreSQL docs: COPY (checked 2026-12-30)",
+      "url": "https://www.postgresql.org/docs/current/sql-copy.html"
+    },
+    {
+      "title": "PostgreSQL docs: CREATE VIEW (checked 2026-12-30)",
+      "url": "https://www.postgresql.org/docs/current/sql-createview.html"
+    },
+    {
+      "title": "PostgreSQL docs: aggregate expressions (checked 2026-12-30)",
+      "url": "https://www.postgresql.org/docs/current/sql-expressions.html"
+    },
+    {
+      "title": "PostgreSQL docs: aggregate functions (checked 2026-12-30)",
+      "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    },
+    {
+      "title": "PostgreSQL docs: date and time functions (checked 2026-12-30)",
+      "url": "https://www.postgresql.org/docs/current/functions-datetime.html"
+    }
+  ],
+  "basedOn": [
+    "solution architecture and enterprise integration practice: removing manual re-entry between business systems",
+    "official PostgreSQL and Docker image documentation",
+    "official UAE announcements on process redesign"
+  ],
+  "en": {
+    "title": "Digital transformation vs buying software: a step by step tutorial",
+    "seoTitle": "Digital transformation vs buying software: tutorial",
+    "excerpt": "A new system can go live while the work stays exactly the same. Build a small PostgreSQL check that shows whether your process really changed.",
+    "metaDescription": "Digital transformation vs buying software: check whether the work changed with a PostgreSQL 19 tutorial on lead time, touches and retyping.",
+    "category": "Tutorial",
+    "thumbLabel": "Changed or just bought?",
+    "tags": [
+      "Digital transformation",
+      "PostgreSQL",
+      "Process design",
+      "Integration"
+    ],
+    "lead": "Digital transformation vs buying software: buying adds a tool, transformation changes how the work moves. If the same people retype the same data after go-live, you bought software. This tutorial measures the difference using lead time, human touches and retyping for one process.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "What you will build"
+      },
+      {
+        "id": "prerequisites",
+        "label": "Prerequisites"
+      },
+      {
+        "id": "step-1-process",
+        "label": "Step 1: Pick one process"
+      },
+      {
+        "id": "step-2-table",
+        "label": "Step 2: Create the event table"
+      },
+      {
+        "id": "step-3-load",
+        "label": "Step 3: Load the events"
+      },
+      {
+        "id": "step-4-views",
+        "label": "Step 4: Measure each case"
+      },
+      {
+        "id": "step-5-find",
+        "label": "Step 5: Find the work to remove"
+      },
+      {
+        "id": "step-6-verdict",
+        "label": "Step 6: Compare and judge"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      },
+      {
+        "id": "next-steps",
+        "label": "Next steps"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">What you will build</h2><p>A small database that records what happens to each purchase request, then compares three periods: before the new system, after buying it, and after redesigning the process. The output is one table that says whether the work changed. It is written against PostgreSQL 19 running in Docker.</p><p>The distinction matters because a purchase has a clear finish line (licences, go-live, training) and a changed process does not. A request can move from a paper form to a web form and still wait two days for an approval, then get typed into a spreadsheet and again into the ERP. That is the same process with a new screen.</p><p>Public announcements in the UAE put the weight on process too. The Dubai Media Office report of the <a href=\"https://www.mediaoffice.ae/en/news/2026/april/23-04/mohammed-bin-rashid-chairs-uae-cabinet-meeting\">UAE Cabinet meeting of 23 April 2026</a> describes a project that works by redesigning government policies, processes and procedures based on AI capabilities. The Abu Dhabi Media Office said on 30 September 2025 that the <a href=\"https://www.mediaoffice.abudhabi/en/technology/abu-dhabi-government-digital-strategy-2025-2027-accelerates-ai-native-government-journey/\">Abu Dhabi Government Digital Strategy 2025-2027</a> aims to establish a unified digital backbone that automates processes and enhances efficiency. A <a href=\"https://www.digitaldubai.ae/newsroom/news/world-economic-forum-recognizes-the-uae-pass-as-a-global-model-for-integrated-government-digital-infrastructure\">Digital Dubai article of 21 July 2026</a> quotes a World Economic Forum recommendation to map workflows end to end before digitalising, and to simplify processes before adding new layers of technology.</p><p>The same test applies to a private company in Dubai, Sharjah or Riyadh. The wider roadmap is on my <a href=\"/digital-transformation/\">digital transformation in the UAE and Saudi Arabia</a> page. Here we stay on one process.</p><h2 id=\"prerequisites\">Prerequisites</h2><ul><li>Docker installed and running.</li><li>The official <a href=\"https://hub.docker.com/_/postgres\">postgres image</a>, tag <code>19</code>.</li><li>A terminal with a Unix-style shell (Linux, macOS or WSL).</li><li>Basic SQL: <code>SELECT</code>, <code>GROUP BY</code> and views.</li><li>One business process you can observe, and the people who run it.</li></ul><h2 id=\"step-1-process\">Step 1: Pick one process</h2><p>Choose a process with a clear start and a clear end. I use a purchase request here: it starts when someone creates the request and ends when the order is sent (<code>close</code>). Write those two events down before you look at any product. If the definition of start or end changes later, the comparison is worthless.</p><table><thead><tr><th>Action</th><th>Meaning</th></tr></thead><tbody><tr><td><code>create</code></td><td>The request is first entered</td></tr><tr><td><code>handoff</code></td><td>It moves to the next owner (email, message, notification)</td></tr><tr><td><code>approve</code></td><td>Someone with authority says yes</td></tr><tr><td><code>retype</code></td><td>A person enters data that already exists somewhere</td></tr><tr><td><code>sync</code></td><td>A system passes the data to another system</td></tr><tr><td><code>close</code></td><td>The order is sent</td></tr></tbody></table><p>Then start the database. The password is for a local throwaway container only.</p><pre><code class=\"language-bash\">docker run --name process-check -e POSTGRES_PASSWORD=local-only-password -d postgres:19\ndocker exec process-check psql -U postgres -c \"select version();\"</code></pre><p>It worked if the second command prints a PostgreSQL 19 version string. On the first start the server needs a few seconds, so run it again if the connection is refused.</p><h2 id=\"step-2-table\">Step 2: Create the event table</h2><p>One row per thing that happened. Save this as <code>schema.sql</code>:</p><pre><code class=\"language-sql\">create table case_event (\n  id          bigint generated always as identity primary key,\n  phase       text not null check (phase in ('before', 'bought', 'redesigned')),\n  case_ref    text not null,\n  step        text not null,\n  actor_type  text not null check (actor_type in ('person', 'system')),\n  action      text not null check (action in\n              ('create', 'handoff', 'approve', 'retype', 'sync', 'close')),\n  occurred_at timestamptz not null,\n  unique (phase, case_ref, step, occurred_at)\n);</code></pre><pre><code class=\"language-bash\">docker exec -i process-check psql -U postgres -v ON_ERROR_STOP=1 &lt; schema.sql</code></pre><p>You should see <code>CREATE TABLE</code>. The <a href=\"https://www.postgresql.org/docs/current/sql-createtable.html\">check constraints and identity column</a> stop free text from creeping in: \"Approved\", \"approve\" and \"OK\" would otherwise become three actions. The unique constraint stops you loading the same file twice. There is no name column on purpose. The questions here need the kind of actor, not the person.</p><h2 id=\"step-3-load\">Step 3: Load the events</h2><p>The rows below are made-up sample data, two cases per phase, so you can see how the queries behave. Save them as <code>events.csv</code>, then replace them with your own observations.</p><pre><code class=\"language-csv\">phase,case_ref,step,actor_type,action,occurred_at\nbefore,B1,request form,person,create,2026-01-05 09:00+04\nbefore,B1,email to manager,person,handoff,2026-01-05 09:30+04\nbefore,B1,manager approval,person,approve,2026-01-07 11:00+04\nbefore,B1,finance spreadsheet,person,retype,2026-01-08 10:00+04\nbefore,B1,ERP entry,person,retype,2026-01-09 09:00+04\nbefore,B1,order sent,person,close,2026-01-09 15:00+04\nbefore,B2,request form,person,create,2026-01-12 10:00+04\nbefore,B2,email to manager,person,handoff,2026-01-12 10:15+04\nbefore,B2,manager approval,person,approve,2026-01-13 16:00+04\nbefore,B2,finance spreadsheet,person,retype,2026-01-14 09:00+04\nbefore,B2,ERP entry,person,retype,2026-01-15 11:00+04\nbefore,B2,order sent,person,close,2026-01-15 14:00+04\nbought,S1,new web form,person,create,2026-03-02 09:00+04\nbought,S1,app notification,system,handoff,2026-03-02 09:01+04\nbought,S1,manager approval,person,approve,2026-03-04 10:00+04\nbought,S1,finance spreadsheet,person,retype,2026-03-05 09:00+04\nbought,S1,ERP entry,person,retype,2026-03-06 09:00+04\nbought,S1,order sent,person,close,2026-03-06 14:00+04\nbought,S2,new web form,person,create,2026-03-09 10:00+04\nbought,S2,app notification,system,handoff,2026-03-09 10:01+04\nbought,S2,manager approval,person,approve,2026-03-10 15:00+04\nbought,S2,finance spreadsheet,person,retype,2026-03-11 09:00+04\nbought,S2,ERP entry,person,retype,2026-03-12 10:00+04\nbought,S2,order sent,person,close,2026-03-12 13:00+04\nredesigned,R1,new web form,person,create,2026-06-01 09:00+04\nredesigned,R1,route to budget owner,system,handoff,2026-06-01 09:01+04\nredesigned,R1,budget owner approval,person,approve,2026-06-01 13:00+04\nredesigned,R1,ERP order created,system,sync,2026-06-01 13:01+04\nredesigned,R1,order sent,system,close,2026-06-01 13:05+04\nredesigned,R2,new web form,person,create,2026-06-08 10:00+04\nredesigned,R2,route to budget owner,system,handoff,2026-06-08 10:01+04\nredesigned,R2,budget owner approval,person,approve,2026-06-09 09:00+04\nredesigned,R2,ERP order created,system,sync,2026-06-09 09:01+04\nredesigned,R2,order sent,system,close,2026-06-09 09:05+04</code></pre><pre><code class=\"language-bash\">docker exec -i process-check psql -U postgres -v ON_ERROR_STOP=1 \\\n  -c \"\\copy case_event (phase, case_ref, step, actor_type, action, occurred_at) from pstdin with (format csv, header)\" \\\n  &lt; events.csv</code></pre><p>The expected output is <code>COPY 34</code>. <a href=\"https://www.postgresql.org/docs/current/app-psql.html\"><code>\\copy ... from pstdin</code></a> reads from your terminal's input, so the file does not need to be inside the container, and <a href=\"https://www.postgresql.org/docs/current/sql-copy.html\"><code>header</code></a> skips the first line.</p><h2 id=\"step-4-views\">Step 4: Measure each case</h2><p>Three numbers per case: lead time from start to end, how many times a person had to touch it, and how many times a person retyped it. Save as <code>views.sql</code>:</p><pre><code class=\"language-sql\">create or replace view case_metrics as\nselect\n  phase,\n  case_ref,\n  min(occurred_at) filter (where action = 'create') as started_at,\n  max(occurred_at) filter (where action = 'close')\n    - min(occurred_at) filter (where action = 'create') as lead_time,\n  count(*) filter (where actor_type = 'person') as person_touches,\n  count(*) filter (where action = 'retype') as retypes\nfrom case_event\ngroup by phase, case_ref;\n\ncreate or replace view phase_metrics as\nselect\n  phase,\n  count(*) as cases,\n  count(lead_time) as closed_cases,\n  percentile_cont(0.5) within group (order by lead_time) as median_lead,\n  percentile_cont(0.5) within group (order by person_touches) as median_touches,\n  percentile_cont(0.5) within group (order by retypes) as median_retypes\nfrom case_metrics\ngroup by phase\norder by min(started_at);</code></pre><pre><code class=\"language-bash\">docker exec -i process-check psql -U postgres -v ON_ERROR_STOP=1 &lt; views.sql\ndocker exec process-check psql -U postgres -c \"select * from phase_metrics;\"</code></pre><p>The <a href=\"https://www.postgresql.org/docs/current/sql-expressions.html\"><code>FILTER</code> clause</a> feeds each aggregate only the rows it needs, and <a href=\"https://www.postgresql.org/docs/current/functions-aggregate.html\"><code>percentile_cont</code></a> returns a median for numbers and intervals. A median resists the one request that sat over a holiday. <a href=\"https://www.postgresql.org/docs/current/sql-createview.html\">Views</a> keep the definitions in one place, so nobody recalculates them differently in a spreadsheet.</p><p>With the sample rows you should get these medians:</p><table><thead><tr><th>Phase</th><th>Lead time</th><th>Person touches</th><th>Retypes</th></tr></thead><tbody><tr><td>before</td><td>3 days 17:00</td><td>6</td><td>2</td></tr><tr><td>bought</td><td>3 days 16:00</td><td>5</td><td>2</td></tr><tr><td>redesigned</td><td>13:35</td><td>2</td><td>0</td></tr></tbody></table><p>Read the middle row. The software removed one email and one hour. Nothing else moved.</p><h2 id=\"step-5-find\">Step 5: Find the work to remove</h2><p>Now list the manual steps that survived the purchase.</p><pre><code class=\"language-bash\">docker exec -i process-check psql -U postgres &lt;&lt;'SQL'\nselect step, action,\n       count(*) as times,\n       count(distinct case_ref) as cases\nfrom case_event\nwhere phase = 'bought'\n  and actor_type = 'person'\n  and action in ('retype', 'handoff')\ngroup by step, action\norder by times desc, step;\nSQL</code></pre><p>You should see <code>ERP entry</code> and <code>finance spreadsheet</code>, each twice. For every row, make one decision, in this order:</p><ol><li><strong>Remove it.</strong> Ask who reads the spreadsheet. If a report from the ERP answers the same question, the step goes.</li><li><strong>Automate it.</strong> The system that owns the data sends it through an API or a queue, with a unique key so a retry does not create a second order.</li><li><strong>Keep it.</strong> A human check that catches real errors stays, with a named owner and a written reason.</li></ol><p>I put removal first because an integration built for a useless step is code somebody has to maintain. For the automation itself, see my <a href=\"/blog/erp-integration-best-practices/\">ERP integration rules</a> and the <a href=\"/blog/integration-platform-vs-custom-code-tutorial/\">integration platform versus custom code tutorial</a>.</p><p>Also question the approval. In the sample, the redesign routes the request to the budget owner. That is a change in authority, and no software licence makes it for you.</p><h2 id=\"step-6-verdict\">Step 6: Compare and judge</h2><p>Agree the pass mark before the purchase. Mine here is a starting point: retyping goes down and median lead time is less than half of the baseline. Save as <code>verdict.sql</code>:</p><pre><code class=\"language-sql\">select\n  p.phase,\n  case\n    when p.median_retypes &lt; b.median_retypes\n     and p.median_lead &lt; b.median_lead * 0.5\n    then 'process changed'\n    else 'same work, new screen'\n  end as verdict\nfrom phase_metrics p\ncross join (select * from phase_metrics where phase = 'before') b\nwhere p.phase &lt;&gt; 'before';</code></pre><pre><code class=\"language-bash\">docker exec -i process-check psql -U postgres -v ON_ERROR_STOP=1 &lt; verdict.sql</code></pre><p>Expect <code>same work, new screen</code> for <code>bought</code> and <code>process changed</code> for <code>redesigned</code>. PostgreSQL can <a href=\"https://www.postgresql.org/docs/current/functions-datetime.html\">multiply an interval</a>, so the threshold stays readable. When you finish, remove the container with <code>docker rm -f process-check</code>.</p><p>This is general information, not legal advice: before you log real events that involve personal data, confirm the current data protection rules with the relevant authority (the UAE Data Office, or SDAIA in Saudi Arabia).</p><h2 id=\"common-mistakes\">Common mistakes</h2><ul><li><strong>Measuring logins.</strong> Active users show that people open the tool, not that the work got shorter.</li><li><strong>No baseline.</strong> Record the <code>before</code> phase while the old way still runs. Memory shortens every delay.</li><li><strong>Hiding open cases.</strong> A case with no <code>close</code> has a null lead time, and the median ignores it. Compare <code>cases</code> with <code>closed_cases</code> every time.</li><li><strong>Missing the side spreadsheet.</strong> People do not report it as a step. Sit next to them and watch one request.</li><li><strong>Timestamps without an offset.</strong> Teams in the UAE and Saudi Arabia are in different time zones. Write <code>+04</code> or <code>+03</code> in the file.</li><li><strong>Loading twice.</strong> The unique constraint rejects it. Run <code>truncate case_event;</code> before reloading a corrected file.</li></ul><h2 id=\"next-steps\">Next steps</h2><p>Run this on one process for a few weeks before you sign for a second system. If you want help choosing the process or designing the integration, <a href=\"/contact/\">get in touch</a>.</p>",
+    "faq": [
+      {
+        "q": "What is the difference between digital transformation and buying software?",
+        "a": "Buying software adds a tool. Digital transformation changes how work moves: who decides, what is entered once, what systems exchange on their own and how long a request takes. Software is usually part of it, but go-live alone does not prove the process changed."
+      },
+      {
+        "q": "Can a company transform without buying new software?",
+        "a": "Sometimes, for part of a process. Removing a duplicate spreadsheet or changing who approves needs a decision, not a licence. Automating data exchange between systems usually needs integration work, on tools you already own or new ones."
+      },
+      {
+        "q": "Which metrics show that a process really changed?",
+        "a": "Start with median lead time, the number of human touches and the number of times data is retyped. Add error or rework counts if your process has them. Keep the start and end events identical across periods."
+      },
+      {
+        "q": "When should this measurement start?",
+        "a": "Before the purchase. The baseline is the only thing you cannot recreate later with confidence. If the system is already live, record the current phase now and treat it as the baseline for the redesign."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح الفرق بين التحول الرقمي وشراء البرامج: قِسه خطوة بخطوة",
+    "seoTitle": "شرح الفرق بين التحول الرقمي وشراء البرامج",
+    "excerpt": "قد يبدأ النظام الجديد بالعمل ويبقى العمل نفسه كما كان. ابنِ فحصاً صغيراً على PostgreSQL يبيّن هل تغيّرت العملية فعلاً.",
+    "metaDescription": "الفرق بين التحول الرقمي وشراء البرامج: اعرف هل تغيّر العمل فعلاً بشرح على PostgreSQL 19 لزمن الدورة واللمسات وإعادة الإدخال.",
+    "category": "شرح",
+    "thumbLabel": "تغيّر أم اشتُري فقط؟",
+    "tags": [
+      "التحول الرقمي",
+      "PostgreSQL",
+      "تصميم العمليات",
+      "التكامل"
+    ],
+    "lead": "الفرق بين التحول الرقمي وشراء البرامج أن الشراء يضيف أداة، أما التحول فيغيّر طريقة انتقال العمل. إذا ظل الموظفون يعيدون كتابة البيانات نفسها بعد الإطلاق فقد اشتريت برنامجاً. يقيس هذا الشرح الفرق بزمن الدورة واللمسات البشرية وإعادة الإدخال في عملية واحدة.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "ماذا سنبني"
+      },
+      {
+        "id": "prerequisites",
+        "label": "المتطلبات"
+      },
+      {
+        "id": "step-1-process",
+        "label": "الخطوة ١: اختر عملية واحدة"
+      },
+      {
+        "id": "step-2-table",
+        "label": "الخطوة ٢: أنشئ جدول الأحداث"
+      },
+      {
+        "id": "step-3-load",
+        "label": "الخطوة ٣: حمّل الأحداث"
+      },
+      {
+        "id": "step-4-views",
+        "label": "الخطوة ٤: قِس كل حالة"
+      },
+      {
+        "id": "step-5-find",
+        "label": "الخطوة ٥: حدّد العمل الواجب إزالته"
+      },
+      {
+        "id": "step-6-verdict",
+        "label": "الخطوة ٦: قارن واحكم"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      },
+      {
+        "id": "next-steps",
+        "label": "الخطوة التالية"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">ماذا سنبني</h2><p>سنبني قاعدة بيانات صغيرة تسجّل ما يحدث لكل طلب شراء، ثم تقارن بين ثلاث فترات: قبل النظام الجديد، وبعد شرائه، وبعد إعادة تصميم العملية. النتيجة جدول واحد يقول هل تغيّر العمل. كتبنا الشرح على PostgreSQL 19 داخل Docker.</p><p>أهمية التمييز أن للشراء خط نهاية واضحاً (التراخيص والإطلاق والتدريب)، وليس لتغيير العملية خط مثله. قد ينتقل الطلب من نموذج ورقي إلى نموذج على الويب ثم ينتظر الموافقة يومين، ويُكتب بعدها في جدول بيانات ومرة أخرى في ERP. هذه هي العملية القديمة بشاشة جديدة.</p><p>وتركّز الإعلانات العامة في الإمارات على العمليات أيضاً. يصف خبر المكتب الإعلامي لحكومة دبي عن <a href=\"https://www.mediaoffice.ae/en/news/2026/april/23-04/mohammed-bin-rashid-chairs-uae-cabinet-meeting\">اجتماع مجلس الوزراء في 23 أبريل 2026</a> مشروعاً يقوم على إعادة تصميم السياسات والعمليات والإجراءات الحكومية بناءً على قدرات الذكاء الاصطناعي. وذكر مكتب أبوظبي الإعلامي في 30 سبتمبر 2025 أن <a href=\"https://www.mediaoffice.abudhabi/en/technology/abu-dhabi-government-digital-strategy-2025-2027-accelerates-ai-native-government-journey/\">استراتيجية حكومة أبوظبي الرقمية 2025-2027</a> تهدف إلى إنشاء بنية رقمية موحدة تؤتمت العمليات وتعزز الكفاءة. وينقل <a href=\"https://www.digitaldubai.ae/newsroom/news/world-economic-forum-recognizes-the-uae-pass-as-a-global-model-for-integrated-government-digital-infrastructure\">خبر دبي الرقمية بتاريخ 21 يوليو 2026</a> توصية للمنتدى الاقتصادي العالمي برسم مسارات العمل من أولها إلى آخرها قبل رقمنتها، وتبسيط العمليات قبل إضافة طبقات تقنية جديدة.</p><p>يصلح الاختبار نفسه لشركة خاصة في دبي أو الشارقة أو الرياض. خارطة الطريق الأوسع في صفحة <a href=\"/ar/digital-transformation/\">التحول الرقمي في الإمارات والسعودية</a>، أما هنا فنبقى مع عملية واحدة.</p><h2 id=\"prerequisites\">المتطلبات</h2><ul><li>Docker مثبّت ويعمل.</li><li>صورة <a href=\"https://hub.docker.com/_/postgres\">postgres الرسمية</a> بالوسم <code>19</code>.</li><li>طرفية بصدفة من نوع Unix (Linux أو macOS أو WSL).</li><li>أساسيات SQL: <code>SELECT</code> و<code>GROUP BY</code> والـ views.</li><li>عملية واحدة تستطيع مراقبتها، والأشخاص الذين ينفذونها.</li></ul><h2 id=\"step-1-process\">الخطوة ١: اختر عملية واحدة</h2><p>اختر عملية لها بداية واضحة ونهاية واضحة. مثالنا طلب شراء: يبدأ حين ينشئه أحدهم، وينتهي حين يُرسل أمر الشراء (<code>close</code>). اكتب هذين الحدثين قبل أن تنظر في أي منتج، لأن تغيير تعريف البداية أو النهاية لاحقاً يُسقط المقارنة كلها.</p><table><thead><tr><th>الفعل</th><th>معناه</th></tr></thead><tbody><tr><td><code>create</code></td><td>إدخال الطلب أول مرة</td></tr><tr><td><code>handoff</code></td><td>انتقاله إلى المسؤول التالي (بريد أو رسالة أو إشعار)</td></tr><tr><td><code>approve</code></td><td>موافقة صاحب الصلاحية</td></tr><tr><td><code>retype</code></td><td>شخص يُدخل بيانات موجودة أصلاً في مكان ما</td></tr><tr><td><code>sync</code></td><td>نظام يمرر البيانات إلى نظام آخر</td></tr><tr><td><code>close</code></td><td>إرسال أمر الشراء</td></tr></tbody></table><p>بعدها شغّل قاعدة البيانات. كلمة المرور لحاوية محلية مؤقتة فقط.</p><pre><code class=\"language-bash\">docker run --name process-check -e POSTGRES_PASSWORD=local-only-password -d postgres:19\ndocker exec process-check psql -U postgres -c \"select version();\"</code></pre><p>نجحت الخطوة إذا طبع الأمر الثاني إصدار PostgreSQL 19. يحتاج الخادم إلى بضع ثوانٍ في التشغيل الأول، فأعد الأمر إن رُفض الاتصال.</p><h2 id=\"step-2-table\">الخطوة ٢: أنشئ جدول الأحداث</h2><p>لكل ما يحدث سطر واحد. احفظ الآتي باسم <code>schema.sql</code>:</p><pre><code class=\"language-sql\">create table case_event (\n  id          bigint generated always as identity primary key,\n  phase       text not null check (phase in ('before', 'bought', 'redesigned')),\n  case_ref    text not null,\n  step        text not null,\n  actor_type  text not null check (actor_type in ('person', 'system')),\n  action      text not null check (action in\n              ('create', 'handoff', 'approve', 'retype', 'sync', 'close')),\n  occurred_at timestamptz not null,\n  unique (phase, case_ref, step, occurred_at)\n);</code></pre><pre><code class=\"language-bash\">docker exec -i process-check psql -U postgres -v ON_ERROR_STOP=1 &lt; schema.sql</code></pre><p>يجب أن ترى <code>CREATE TABLE</code>. تمنع <a href=\"https://www.postgresql.org/docs/current/sql-createtable.html\">قيود check وعمود identity</a> تسرّب النص الحر، وإلا صارت \"Approved\" و\"approve\" و\"OK\" ثلاثة أفعال مختلفة. ويمنع قيد unique تحميل الملف نفسه مرتين. تركنا عمود الاسم عمداً، فأسئلتنا تحتاج إلى نوع المنفّذ لا إلى هويته.</p><h2 id=\"step-3-load\">الخطوة ٣: حمّل الأحداث</h2><p>الأسطر التالية بيانات مثال مختلقة، حالتان لكل فترة، لترى كيف تتصرف الاستعلامات. احفظها باسم <code>events.csv</code>، ثم استبدلها بملاحظاتك.</p><pre><code class=\"language-csv\">phase,case_ref,step,actor_type,action,occurred_at\nbefore,B1,request form,person,create,2026-01-05 09:00+04\nbefore,B1,email to manager,person,handoff,2026-01-05 09:30+04\nbefore,B1,manager approval,person,approve,2026-01-07 11:00+04\nbefore,B1,finance spreadsheet,person,retype,2026-01-08 10:00+04\nbefore,B1,ERP entry,person,retype,2026-01-09 09:00+04\nbefore,B1,order sent,person,close,2026-01-09 15:00+04\nbefore,B2,request form,person,create,2026-01-12 10:00+04\nbefore,B2,email to manager,person,handoff,2026-01-12 10:15+04\nbefore,B2,manager approval,person,approve,2026-01-13 16:00+04\nbefore,B2,finance spreadsheet,person,retype,2026-01-14 09:00+04\nbefore,B2,ERP entry,person,retype,2026-01-15 11:00+04\nbefore,B2,order sent,person,close,2026-01-15 14:00+04\nbought,S1,new web form,person,create,2026-03-02 09:00+04\nbought,S1,app notification,system,handoff,2026-03-02 09:01+04\nbought,S1,manager approval,person,approve,2026-03-04 10:00+04\nbought,S1,finance spreadsheet,person,retype,2026-03-05 09:00+04\nbought,S1,ERP entry,person,retype,2026-03-06 09:00+04\nbought,S1,order sent,person,close,2026-03-06 14:00+04\nbought,S2,new web form,person,create,2026-03-09 10:00+04\nbought,S2,app notification,system,handoff,2026-03-09 10:01+04\nbought,S2,manager approval,person,approve,2026-03-10 15:00+04\nbought,S2,finance spreadsheet,person,retype,2026-03-11 09:00+04\nbought,S2,ERP entry,person,retype,2026-03-12 10:00+04\nbought,S2,order sent,person,close,2026-03-12 13:00+04\nredesigned,R1,new web form,person,create,2026-06-01 09:00+04\nredesigned,R1,route to budget owner,system,handoff,2026-06-01 09:01+04\nredesigned,R1,budget owner approval,person,approve,2026-06-01 13:00+04\nredesigned,R1,ERP order created,system,sync,2026-06-01 13:01+04\nredesigned,R1,order sent,system,close,2026-06-01 13:05+04\nredesigned,R2,new web form,person,create,2026-06-08 10:00+04\nredesigned,R2,route to budget owner,system,handoff,2026-06-08 10:01+04\nredesigned,R2,budget owner approval,person,approve,2026-06-09 09:00+04\nredesigned,R2,ERP order created,system,sync,2026-06-09 09:01+04\nredesigned,R2,order sent,system,close,2026-06-09 09:05+04</code></pre><pre><code class=\"language-bash\">docker exec -i process-check psql -U postgres -v ON_ERROR_STOP=1 \\\n  -c \"\\copy case_event (phase, case_ref, step, actor_type, action, occurred_at) from pstdin with (format csv, header)\" \\\n  &lt; events.csv</code></pre><p>الناتج المتوقع <code>COPY 34</code>. يقرأ الأمر <a href=\"https://www.postgresql.org/docs/current/app-psql.html\"><code>\\copy ... from pstdin</code></a> من دخل الطرفية، فلا حاجة إلى نقل الملف إلى الحاوية، ويتجاوز الخيار <a href=\"https://www.postgresql.org/docs/current/sql-copy.html\"><code>header</code></a> السطر الأول.</p><h2 id=\"step-4-views\">الخطوة ٤: قِس كل حالة</h2><p>نحسب لكل حالة ثلاثة أرقام: زمن الدورة (lead time) من البداية إلى النهاية، وعدد مرات تدخّل شخص فيها، وعدد مرات إعادة كتابتها يدوياً. احفظ الآتي باسم <code>views.sql</code>:</p><pre><code class=\"language-sql\">create or replace view case_metrics as\nselect\n  phase,\n  case_ref,\n  min(occurred_at) filter (where action = 'create') as started_at,\n  max(occurred_at) filter (where action = 'close')\n    - min(occurred_at) filter (where action = 'create') as lead_time,\n  count(*) filter (where actor_type = 'person') as person_touches,\n  count(*) filter (where action = 'retype') as retypes\nfrom case_event\ngroup by phase, case_ref;\n\ncreate or replace view phase_metrics as\nselect\n  phase,\n  count(*) as cases,\n  count(lead_time) as closed_cases,\n  percentile_cont(0.5) within group (order by lead_time) as median_lead,\n  percentile_cont(0.5) within group (order by person_touches) as median_touches,\n  percentile_cont(0.5) within group (order by retypes) as median_retypes\nfrom case_metrics\ngroup by phase\norder by min(started_at);</code></pre><pre><code class=\"language-bash\">docker exec -i process-check psql -U postgres -v ON_ERROR_STOP=1 &lt; views.sql\ndocker exec process-check psql -U postgres -c \"select * from phase_metrics;\"</code></pre><p>تمرّر <a href=\"https://www.postgresql.org/docs/current/sql-expressions.html\">عبارة <code>FILTER</code></a> إلى كل دالة تجميع الأسطر التي تحتاجها فقط، وتعيد <a href=\"https://www.postgresql.org/docs/current/functions-aggregate.html\"><code>percentile_cont</code></a> الوسيط (median) للأرقام وللمدد الزمنية. اخترنا الوسيط لأنه لا يتأثر كثيراً بطلب واحد علق خلال عطلة. وتحفظ <a href=\"https://www.postgresql.org/docs/current/sql-createview.html\">الـ views</a> التعريفات في مكان واحد، فلا يحسبها أحد بطريقة أخرى في جدول بيانات.</p><p>مع بيانات المثال تحصل على هذه القيم الوسيطة:</p><table><thead><tr><th>الفترة</th><th>زمن الدورة</th><th>لمسات الأشخاص</th><th>إعادة الإدخال</th></tr></thead><tbody><tr><td>before</td><td>3 أيام و17:00</td><td>6</td><td>2</td></tr><tr><td>bought</td><td>3 أيام و16:00</td><td>5</td><td>2</td></tr><tr><td>redesigned</td><td>13:35</td><td>2</td><td>0</td></tr></tbody></table><p>انظر إلى السطر الأوسط: أزال البرنامج رسالة بريد واحدة ووفّر ساعة واحدة، وبقي كل شيء آخر مكانه.</p><h2 id=\"step-5-find\">الخطوة ٥: حدّد العمل الواجب إزالته</h2><p>اعرض الآن الخطوات اليدوية التي نجت من الشراء.</p><pre><code class=\"language-bash\">docker exec -i process-check psql -U postgres &lt;&lt;'SQL'\nselect step, action,\n       count(*) as times,\n       count(distinct case_ref) as cases\nfrom case_event\nwhere phase = 'bought'\n  and actor_type = 'person'\n  and action in ('retype', 'handoff')\ngroup by step, action\norder by times desc, step;\nSQL</code></pre><p>سيظهر <code>ERP entry</code> و<code>finance spreadsheet</code>، كل منهما مرتين. اتخذ لكل سطر قراراً واحداً بهذا الترتيب:</p><ol><li><strong>أزِله.</strong> اسأل من يقرأ جدول البيانات. إذا كان تقرير من ERP يجيب عن السؤال نفسه فاحذف الخطوة.</li><li><strong>أتمِته.</strong> يرسل النظام المالك للبيانات بياناته عبر API أو queue، مع مفتاح فريد كي لا تنشئ إعادة المحاولة أمر شراء ثانياً.</li><li><strong>أبقِه.</strong> يبقى الفحص البشري الذي يكشف أخطاء حقيقية، مع مسؤول مسمّى وسبب مكتوب.</li></ol><p>أضع الإزالة أولاً لأن التكامل المبني لخطوة بلا فائدة شيفرة سيضطر أحدهم إلى صيانتها. وللأتمتة نفسها راجع <a href=\"/ar/blog/erp-integration-best-practices/\">قواعدي في تكامل ERP</a> و<a href=\"/ar/blog/integration-platform-vs-custom-code-tutorial/\">شرح الاختيار بين منصة التكامل والشيفرة المخصصة</a>.</p><p>راجع الموافقة أيضاً. في المثال توجّه العملية الجديدة الطلب إلى مالك الميزانية، وهذا تغيير في الصلاحيات لا ينجزه عنك أي ترخيص برنامج.</p><h2 id=\"step-6-verdict\">الخطوة ٦: قارن واحكم</h2><p>اتفقوا على معيار النجاح قبل الشراء. معياري هنا نقطة بداية: أن تقل إعادة الإدخال، وأن يصبح وسيط زمن الدورة أقل من نصف خط الأساس (baseline). احفظ الآتي باسم <code>verdict.sql</code>:</p><pre><code class=\"language-sql\">select\n  p.phase,\n  case\n    when p.median_retypes &lt; b.median_retypes\n     and p.median_lead &lt; b.median_lead * 0.5\n    then 'process changed'\n    else 'same work, new screen'\n  end as verdict\nfrom phase_metrics p\ncross join (select * from phase_metrics where phase = 'before') b\nwhere p.phase &lt;&gt; 'before';</code></pre><pre><code class=\"language-bash\">docker exec -i process-check psql -U postgres -v ON_ERROR_STOP=1 &lt; verdict.sql</code></pre><p>المتوقع <code>same work, new screen</code> للفترة <code>bought</code>، و<code>process changed</code> للفترة <code>redesigned</code>. يستطيع PostgreSQL <a href=\"https://www.postgresql.org/docs/current/functions-datetime.html\">ضرب المدة الزمنية في عدد</a>، فيبقى المعيار سهل القراءة. وحين تنتهي احذف الحاوية بالأمر <code>docker rm -f process-check</code>.</p><p>هذه معلومات عامة وليست استشارة قانونية، فتأكد من قواعد حماية البيانات الحالية لدى الجهة المختصة (مكتب الإمارات للبيانات، أو SDAIA في السعودية) قبل أن تسجّل أحداثاً حقيقية تتضمن بيانات شخصية.</p><h2 id=\"common-mistakes\">أخطاء شائعة</h2><ul><li><strong>قياس تسجيلات الدخول.</strong> يدل عدد المستخدمين النشطين على أن الناس يفتحون الأداة، لا على أن العمل صار أقصر.</li><li><strong>غياب خط الأساس.</strong> سجّل فترة <code>before</code> والطريقة القديمة ما زالت تعمل، فالذاكرة تقصّر كل تأخير.</li><li><strong>إخفاء الحالات المفتوحة.</strong> الحالة التي لا تملك حدث <code>close</code> يكون زمن دورتها null، ويتجاهلها الوسيط. قارن <code>cases</code> مع <code>closed_cases</code> في كل مرة.</li><li><strong>إغفال جدول البيانات الجانبي.</strong> لا يذكره الموظفون على أنه خطوة، فاجلس بجانبهم وتابع طلباً واحداً.</li><li><strong>أوقات بلا فرق توقيت.</strong> الإمارات والسعودية في منطقتين زمنيتين مختلفتين، فاكتب <code>+04</code> أو <code>+03</code> في الملف.</li><li><strong>التحميل مرتين.</strong> يرفضه قيد unique. نفّذ <code>truncate case_event;</code> قبل إعادة تحميل ملف مصحّح.</li></ul><h2 id=\"next-steps\">الخطوة التالية</h2><p>طبّق الفحص على عملية واحدة بضعة أسابيع قبل أن توقّع على نظام ثانٍ. وإن أردت مساعدة في اختيار العملية أو تصميم التكامل <a href=\"/ar/contact/\">فتواصل معي</a>.</p>",
+    "faq": [
+      {
+        "q": "ما الفرق بين التحول الرقمي وشراء البرامج؟",
+        "a": "شراء البرنامج يضيف أداة. أما التحول الرقمي فيغيّر طريقة انتقال العمل: من يقرر، وما الذي يُدخل مرة واحدة، وما الذي تتبادله الأنظمة وحدها، وكم يستغرق الطلب. يكون البرنامج عادةً جزءاً منه، لكن إطلاقه وحده لا يثبت أن العملية تغيّرت."
+      },
+      {
+        "q": "هل يمكن التحول دون شراء برنامج جديد؟",
+        "a": "يمكن أحياناً في جزء من العملية. حذف جدول بيانات مكرر أو تغيير صاحب الموافقة يحتاج إلى قرار لا إلى ترخيص. أما أتمتة تبادل البيانات بين الأنظمة فتحتاج عادةً إلى عمل تكامل، على أدوات تملكها أو أدوات جديدة."
+      },
+      {
+        "q": "ما المقاييس التي تدل على أن العملية تغيّرت فعلاً؟",
+        "a": "ابدأ بوسيط زمن الدورة، وعدد اللمسات البشرية، وعدد مرات إعادة كتابة البيانات. أضف عدد الأخطاء أو مرات إعادة العمل إن كانت عمليتك تعرفها. وأبقِ حدثي البداية والنهاية متطابقين في كل الفترات."
+      },
+      {
+        "q": "متى يبدأ هذا القياس؟",
+        "a": "قبل الشراء، لأن خط الأساس هو الشيء الوحيد الذي لا تستطيع إعادة بنائه لاحقاً بثقة. وإن كان النظام يعمل الآن فسجّل الفترة الحالية واعتبرها خط الأساس لإعادة التصميم."
+      }
+    ]
+  },
+  "image": "/blog/digital-transformation-vs-buying-software-tutorial.webp"
+}
