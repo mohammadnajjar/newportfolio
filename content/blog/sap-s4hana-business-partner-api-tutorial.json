@@ -1,0 +1,195 @@
+{
+  "slug": "sap-s4hana-business-partner-api-tutorial",
+  "status": "published",
+  "date": "2026-12-31",
+  "readMinutes": 7,
+  "tone": "tone-blue",
+  "filterTags": [
+    "tutorials",
+    "architecture",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "sap s/4hana",
+    "ar": "شرح SAP S/4HANA"
+  },
+  "sources": [
+    {
+      "title": "SAP Developer Center, Create Action to Get Data from SAP S/4HANA Cloud (checked 2026-12-31)",
+      "url": "https://developers.sap.com/tutorials/codejam-events-process-8/"
+    },
+    {
+      "title": "OData Version 2.0, URI Conventions (checked 2026-12-31)",
+      "url": "https://www.odata.org/documentation/odata-version-2-0/uri-conventions/"
+    },
+    {
+      "title": "OData Version 2.0, JSON Format (checked 2026-12-31)",
+      "url": "https://www.odata.org/documentation/odata-version-2-0/json-format/"
+    },
+    {
+      "title": "curl, How To Use (checked 2026-12-31)",
+      "url": "https://curl.se/docs/manpage.html"
+    }
+  ],
+  "basedOn": [
+    "Enterprise ERP integration architecture",
+    "SAP Developer Center Business Partner integration exercise",
+    "OData V2 Business Partner API request and response design"
+  ],
+  "en": {
+    "title": "SAP S/4HANA tutorial: read a Business Partner through the API step by step",
+    "seoTitle": "SAP S/4HANA tutorial: read a Business Partner via API",
+    "excerpt": "Before I connect an ERP to a CRM, I want one working request and a clear answer about which identifier belongs in the database. Here's how to get both with curl.",
+    "metaDescription": "SAP S/4HANA tutorial for developers. Read a Business Partner through OData V2 with curl, select fields and check the response before connecting a CRM.",
+    "category": "Tutorial",
+    "thumbLabel": "SAP API",
+    "tags": [
+      "SAP S/4HANA",
+      "OData V2",
+      "ERP integration",
+      "Business Partner",
+      "curl"
+    ],
+    "lead": "SAP S/4HANA is SAP's ERP system. To read a Business Partner from an external application, use the Business Partner API with the partner's ID. This SAP S/4HANA tutorial walks through an authenticated OData V2 request, a smaller response using $select and the checks I'd make before connecting a CRM.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "What you will build"
+      },
+      {
+        "id": "prerequisites",
+        "label": "Prerequisites"
+      },
+      {
+        "id": "step-1-connection",
+        "label": "1. Prepare the connection"
+      },
+      {
+        "id": "step-2-metadata",
+        "label": "2. Inspect the service metadata"
+      },
+      {
+        "id": "step-3-partner",
+        "label": "3. Read one Business Partner"
+      },
+      {
+        "id": "step-4-select",
+        "label": "4. Request only the fields you need"
+      },
+      {
+        "id": "step-5-contract",
+        "label": "5. Check the CRM mapping"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      },
+      {
+        "id": "next-steps",
+        "label": "Next steps"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">What you will build</h2><p>Give me a working read for one Business Partner before we estimate the rest of the ERP integration. I want to see the identifier SAP returns, the fields the consuming application needs and what happens when the identifier is wrong.</p><p>You'll build that read against the SAP S/4HANA Cloud Business Partner API using OData V2, Bash 5 and curl 8.x. By the end, you'll have a repeatable command and a small contract for a CRM lookup, following the Business Partner operation in the <a href=\"https://developers.sap.com/tutorials/codejam-events-process-8/\">SAP Developer Center exercise</a>, checked 2026-12-31.</p><h2 id=\"prerequisites\">Prerequisites</h2><ul><li>A non-production SAP S/4HANA Cloud endpoint exposing the OData V2 service <code>API_BUSINESS_PARTNER</code>.</li><li>A technical user with permission to read the test records, on an endpoint configured for HTTP Basic authentication over HTTPS.</li><li>One existing synthetic Business Partner ID and another validly formatted ID that the SAP team confirms is absent.</li><li>Bash 5.x and curl 8.x with HTTPS support. Use a terminal where you can enter a password interactively.</li><li>Basic familiarity with HTTP requests, JSON and environment-specific configuration.</li></ul><p>Ask the SAP team for the complete service root. A link that opens the ERP in a browser isn't enough. Ask them to confirm the authentication method at the same time. SAP's exercise uses Basic authentication against a training server with credentials supplied by the instructor. Your own environment needs its own access arrangement.</p><p>If your endpoint requires a client certificate or OAuth, keep the resource paths and response checks below and use the authentication configuration supplied for that environment. The commands here assume Basic authentication throughout.</p><p>Check your local tools before introducing SAP into the investigation.</p><pre><code class=\"language-bash\">bash --version\ncurl --version</code></pre><p>Look for Bash 5, curl 8 and HTTPS in curl's list of protocols. Run the remaining commands in the same Bash session so the variables remain available.</p><h2 id=\"step-1-connection\">Step 1: Prepare the connection</h2><p>I keep the service root separate from the resource path. When an integration moves between environments, I want the deployment configuration to supply the host and the credentials. The code that identifies a Business Partner should stay the same.</p><p>Replace the sample root, username and ID with the values from your test environment. Leave off the final slash on the root. The path follows the service used in the <a href=\"https://developers.sap.com/tutorials/codejam-events-process-8/\">SAP integration exercise</a>, checked 2026-12-31.</p><pre><code class=\"language-bash\">root='https://example.com/sap/opu/odata/sap/API_BUSINESS_PARTNER'\nsap_user='integration_reader'\nbp='0000123456'\n\nprintf 'Service: %s\\nPartner: %s\\n' \"$root\" \"$bp\"</code></pre><p>The sample ID is deliberately a string. If the SAP team gives you an identifier with leading zeros, preserve the value while you establish the contract. Don't let a spreadsheet or an integer column make the decision for you.</p><p>Check the printed address against the one you received. Pay attention to the environment and any path added by an API gateway. The example domain is illustrative. Sending the next command to it will not retrieve SAP data.</p><p>I'll use <code>--user</code> with the username alone so curl prompts for the password. The <a href=\"https://curl.se/docs/manpage.html\">curl manual</a>, checked 2026-12-31, documents this behaviour along with the header and error options used below. Keep the password out of the command history.</p><h2 id=\"step-2-metadata\">Step 2: Inspect the service metadata</h2><p>Before looking up a record, inspect the service description. This gives you a separate check for the service address and the entity names. You can investigate those without wondering whether the test partner exists.</p><pre><code class=\"language-bash\">curl --user \"$sap_user\" \\\n  --fail-with-body --show-error \\\n  --output bp-metadata.xml \\\n  --write-out 'HTTP %{http_code}\\n' \\\n  \"$root/\\$metadata\"</code></pre><p>Enter the password when curl asks. Open <code>bp-metadata.xml</code> in a text editor. Expect an HTTP 200 response and an XML service description. Search for <code>A_BusinessPartner</code>, then follow its entity type to the key and property declarations.</p><p>Check for <code>BusinessPartner</code> and <code>BusinessPartnerGrouping</code>. Record the declared type of the key. If the entity set is missing, stop here and compare the service root with the one supplied by the SAP team.</p><p>The <a href=\"https://www.odata.org/documentation/odata-version-2-0/uri-conventions/\">OData V2 URI conventions</a>, checked 2026-12-31, describe the metadata resource and the way an entity key appears in a URL. The backslash before the dollar sign is Bash syntax. It keeps the shell from expanding a variable named <code>metadata</code>.</p><p>An HTML sign-in page saved under an XML filename is a failed check, even if the status is 200. Open the file before moving on.</p><h2 id=\"step-3-partner\">Step 3: Read one Business Partner</h2><p>Use the ID of the known test record. SAP's <a href=\"https://developers.sap.com/tutorials/codejam-events-process-8/\">Business Partner exercise</a>, checked 2026-12-31, selects the operation that reads a partner by key. For this exercise, use a digits-only test ID so the value can be placed directly inside the quoted key.</p><pre><code class=\"language-bash\">curl --user \"$sap_user\" \\\n  --include --fail-with-body --show-error \\\n  --header 'Accept: application/json' \\\n  \"$root/A_BusinessPartner('$bp')\"</code></pre><p>Start with the response headers. Check the status and the content type, then find the partner identifier in the JSON. Compare it with the record the SAP team selected for the exercise.</p><p>The <a href=\"https://www.odata.org/documentation/odata-version-2-0/json-format/\">OData V2 JSON specification</a>, checked 2026-12-31, distinguishes a single entry from a collection. For a single partner, look under <code>d</code>. A collection uses <code>d.results</code>. That difference decides which expression your integration needs when it extracts the identifier.</p><p>For example, the relevant part of a synthetic single-entry response could look like this. I've left out the other properties to make the mapping visible.</p><pre><code class=\"language-json\">{\n  \"d\": {\n    \"BusinessPartner\": \"0000123456\",\n    \"BusinessPartnerGrouping\": \"0001\"\n  }\n}</code></pre><p>Your grouping value can differ. The check is whether the returned record matches the expected test partner. If the identifier has a different representation, agree on the canonical value with the SAP team before writing a conversion function.</p><h2 id=\"step-4-select\">Step 4: Request only the fields you need</h2><p>Suppose the CRM already has a company profile. Its immediate job is to confirm the ERP reference and display the partner grouping to an integration operator. I would cut addresses, contact details and every other field from this lookup.</p><p>Use <code>$select</code> to request the two properties. The <a href=\"https://www.odata.org/documentation/odata-version-2-0/uri-conventions/\">OData V2 selection rules</a>, checked 2026-12-31, define the comma-separated property list.</p><pre><code class=\"language-bash\">partner_url=\"$root/A_BusinessPartner('$bp')\"\nselection='BusinessPartner,BusinessPartnerGrouping'\n\ncurl --user \"$sap_user\" \\\n  --include --fail-with-body --show-error \\\n  --header 'Accept: application/json' \\\n  \"$partner_url?\\$select=$selection\"</code></pre><p>Compare the result with the previous response. The partner should be the same. Both requested properties should be available if populated and exposed by your service. Protocol metadata may still appear, so don't write a test that counts every JSON property.</p><p>If you see the full business record again, print the request URL locally and check that the query option survived shell expansion.</p><pre><code class=\"language-bash\">printf '%s\\n' \"$partner_url?\\$select=$selection\"</code></pre><p>You should see a literal <code>?$select=BusinessPartner,BusinessPartnerGrouping</code> after the closing parenthesis. This check is useful when the same request works in an API client and behaves differently in a shell script.</p><h2 id=\"step-5-contract\">Step 5: Check the CRM mapping</h2><p>Now make the lookup reusable. Put the request in a Bash function that accepts only the numeric test identifiers used in this exercise. Keep the response body separate from the status so an error document cannot be mistaken for a partner.</p><pre><code class=\"language-bash\">read_partner() {\n  local id=\"$1\"\n  if [[ ! \"$id\" =~ ^[0-9]+$ ]]; then\n    printf 'Invalid test ID\\n' &gt;&amp;2\n    return 2\n  fi\n\n  curl --user \"$sap_user\" \\\n    --silent --show-error --fail-with-body \\\n    --header 'Accept: application/json' \\\n    --output \"bp-$id.json\" \\\n    --write-out 'HTTP %{http_code}\\n' \\\n    \"$root/A_BusinessPartner('$id')?\\$select=$selection\"\n}\n\nread_partner \"$bp\"</code></pre><p>Open the resulting file after a successful call. My proposed CRM mapping keeps the ERP identifier as text and stores the grouping separately. The following JSON represents the CRM side of the example.</p><pre><code class=\"language-json\">{\n  \"erp_system\": \"sap-test\",\n  \"erp_business_partner_id\": \"0000123456\",\n  \"erp_business_partner_grouping\": \"0001\"\n}</code></pre><p>I would use the system and partner ID together when looking up the CRM record. That leaves room for another ERP source with overlapping identifiers. If your organisation has a different rule for identifying the source, settle it before importing records.</p><p>Replace the next sample value with the confirmed absent ID. Then check the command's exit status immediately.</p><pre><code class=\"language-bash\">missing_bp='9999999999'\nread_partner \"$missing_bp\"\nprintf 'Exit status: %s\\n' \"$?\"</code></pre><p>Inspect the HTTP status and the corresponding response file. For a missing record, establish how your endpoint communicates absence. If it returns 404, confirm the same resource path still returns 200 for the known record. A wrong service path can also produce a 404.</p><p>My acceptance criterion is simple. A successful lookup can supply the mapping. A failed lookup leaves the existing CRM association untouched and records enough information for investigation. I would keep automatic partner creation outside this exercise.</p><h2 id=\"common-mistakes\">Common mistakes</h2><h3>The password works in the browser, but curl receives 401</h3><p>Confirm the technical user and the authentication method for the API endpoint. A browser session and an integration credential serve different purposes. For a 403, ask the SAP team to inspect access to the requested service and record.</p><h3>The application reads an empty array</h3><p>Check whether the code expects <code>d.results</code> while the URL requests one entity. Compare the raw JSON with the extraction expression before changing the ERP query.</p><h3>The ID changes after the first import</h3><p>Trace the value through the CSV reader, application model and database column. Keep the agreed representation as text throughout the integration. Add a test fixture with leading zeros.</p><h3>The lookup fails and the CRM creates a duplicate</h3><p>Separate a confirmed absence from an authentication error, a timeout and an invalid response. Each deserves its own handling. A failed read gives me insufficient evidence to create master data.</p><h2 id=\"next-steps\">Next steps</h2><p>Once the two test cases are repeatable, move the request into your application or integration platform. I would keep the selected fields and the expected response shape in the integration tests, then decide who owns the mapping and retries.</p><p>My <a href=\"/blog/erp-integration-best-practices/\">ERP integration rules</a> cover the wider design. For the decision about where this lookup should run, see <a href=\"/blog/integration-platform-vs-custom-code-tutorial/\">integration platform vs custom code</a>.</p>",
+    "faq": [
+      {
+        "q": "Can I follow this SAP S/4HANA tutorial without an SAP account?",
+        "a": "You can inspect the commands and example JSON locally. A live read requires access to a configured service, valid credentials and a test Business Partner. The training server in SAP's exercise requires credentials from the instructor."
+      },
+      {
+        "q": "Why does my Business Partner response have no results array?",
+        "a": "The example reads one entity by key. In OData V2 JSON, inspect d.BusinessPartner for that response. A collection uses d.results."
+      },
+      {
+        "q": "Can I use OAuth instead of Basic authentication?",
+        "a": "Yes, if your SAP endpoint is configured for it. Obtain the authentication configuration for your environment and adapt the curl authentication options. Keep the entity path and field selection consistent with the service metadata."
+      },
+      {
+        "q": "Should I convert a SAP Business Partner ID to an integer?",
+        "a": "I would retain the agreed identifier as text. Converting it to an integer can remove leading zeros. Check the metadata and the returned value before defining any conversion."
+      },
+      {
+        "q": "Does a missing Business Partner mean the CRM should create one?",
+        "a": "I would require a separate creation workflow with explicit ownership and duplicate checks. First confirm that the lookup failed because the record is absent and that the caller had the correct access."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح SAP S/4HANA خطوة بخطوة: قراءة بيانات شريك الأعمال عبر API",
+    "seoTitle": "شرح SAP S/4HANA لقراءة بيانات شريك الأعمال عبر API",
+    "excerpt": "قبل ربط نظام ERP مع CRM، أريد طلباً ناجحاً لسجل واحد واتفاقاً واضحاً على المعرّف الذي سنحفظه. سننفذ الطلب باستخدام curl ونفحص النتيجة.",
+    "metaDescription": "شرح SAP S/4HANA للمطورين خطوة بخطوة لقراءة بيانات شريك الأعمال عبر OData V2 باستخدام curl، وتحديد الحقول وفحص الاستجابة قبل الربط مع CRM.",
+    "category": "شرح",
+    "thumbLabel": "SAP API",
+    "tags": [
+      "SAP S/4HANA",
+      "OData V2",
+      "تكامل أنظمة ERP",
+      "شريك الأعمال",
+      "curl"
+    ],
+    "lead": "SAP S/4HANA هو نظام لتخطيط موارد المؤسسة (ERP) من SAP. في شرح SAP S/4HANA هذا سنستخدم معرّف شريك الأعمال لقراءة سجله عبر Business Partner API، ثم نحدد الحقول المطلوبة باستخدام $select ونفحص استجابة OData V2 قبل ربط النظام مع CRM.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "ماذا سنبني"
+      },
+      {
+        "id": "prerequisites",
+        "label": "المتطلبات"
+      },
+      {
+        "id": "step-1-connection",
+        "label": "١. تجهيز الاتصال"
+      },
+      {
+        "id": "step-2-metadata",
+        "label": "٢. فحص وصف الخدمة"
+      },
+      {
+        "id": "step-3-partner",
+        "label": "٣. قراءة سجل شريك أعمال واحد"
+      },
+      {
+        "id": "step-4-select",
+        "label": "٤. تحديد الحقول المطلوبة"
+      },
+      {
+        "id": "step-5-contract",
+        "label": "٥. التحقق من ربط الحقول مع CRM"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      },
+      {
+        "id": "next-steps",
+        "label": "الخطوات التالية"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">ماذا سنبني</h2><p>قبل أن أقدّر حجم العمل المطلوب لربط نظام ERP مع بقية تطبيقات الشركة، أطلب من الفريق قراءة سجل واحد لشريك أعمال. أريد أن أعرف كيف يعيد SAP المعرّف، وأي الحقول يحتاجها التطبيق الآخر، وماذا سيحدث إذا أرسلنا معرّفاً غير موجود.</p><p>سننفذ طلب القراءة عبر Business Partner API في SAP S/4HANA Cloud باستخدام OData V2 وBash 5 وcurl 8.x، ثم نحول الطلب إلى دالة يمكن تشغيلها أكثر من مرة ونحدد كيف سيحفظ CRM القيم المستلمة. سنستخدم عملية القراءة الواردة في <a href=\"https://developers.sap.com/tutorials/codejam-events-process-8/\">تمرين SAP Developer Center</a>، وفق الصفحة التي راجعتها في 2026-12-31.</p><h2 id=\"prerequisites\">المتطلبات</h2><ul><li>بيئة اختبار في SAP S/4HANA Cloud تتيح الوصول إلى خدمة <code>API_BUSINESS_PARTNER</code> عبر OData V2.</li><li>حساب تقني لديه صلاحية قراءة سجلات الاختبار، مع تفعيل HTTP Basic authentication عبر HTTPS على عنوان الخدمة الذي ستستخدمه.</li><li>معرّف لسجل تجريبي موجود بالفعل، ومعرّف آخر بالصيغة نفسها يؤكد فريق SAP أنه غير موجود في بيئة الاختبار.</li><li>إصدار Bash 5.x وإصدار curl 8.x مع دعم HTTPS، وطرفية تتيح لك إدخال كلمة المرور عند الطلب.</li><li>معرفة أساسية بطلبات HTTP وقراءة JSON وإعدادات الاتصال الخاصة بكل بيئة.</li></ul><p>اطلب من فريق SAP العنوان الكامل لجذر الخدمة. إذا أرسل لك الفريق رابط تسجيل الدخول إلى نظام ERP من المتصفح، فاطلب أيضاً عنوان API وطريقة المصادقة التي يقبلها. يستخدم تمرين SAP خادم تدريب وحسابات يوزعها المدرب على المشاركين، أما الاتصال ببيئة شركتك فيحتاج إلى بيانات الوصول الخاصة بها.</p><p>إذا كانت بيئتك تتطلب شهادة عميل أو تستخدم OAuth، فاحتفظ بمسارات الموارد وفحوصات الاستجابة الواردة في الشرح، واستعمل إعدادات المصادقة التي يحددها فريقك. تفترض الأوامر التالية أن الخدمة تقبل Basic authentication.</p><p>ابدأ بفحص الأدوات على جهازك حتى تتمكن من استبعاد مشاكل التثبيت قبل تجربة الاتصال بالخدمة.</p><pre><code class=\"language-bash\">bash --version\ncurl --version</code></pre><p>تحقق من أن الإصدارين هما Bash 5 وcurl 8، وأن قائمة البروتوكولات التي يعرضها curl تتضمن HTTPS. نفّذ بقية الأوامر في جلسة Bash نفسها لأننا سنستخدم المتغيرات التي نعرّفها في الخطوة التالية حتى نهاية الشرح.</p><h2 id=\"step-1-connection\">الخطوة ١: جهّز الاتصال بالخدمة</h2><p>أفصل عنوان جذر الخدمة عن المسار الذي يحدد السجل المطلوب. فعندما ننقل التكامل من بيئة الاختبار إلى بيئة أخرى، تتغير إعدادات الاتصال والحساب المستخدم، بينما تبقى طريقة الوصول إلى سجل شريك الأعمال كما هي.</p><p>استبدل القيم التجريبية بعنوان الخدمة واسم المستخدم والمعرّف التي حصلت عليها من فريق SAP. احذف الشرطة المائلة الأخيرة من عنوان جذر الخدمة إن وجدت. يتبع المسار هنا بنية العنوان الوارد في <a href=\"https://developers.sap.com/tutorials/codejam-events-process-8/\">تمرين التكامل من SAP</a>، وفق مراجعة 2026-12-31.</p><pre><code class=\"language-bash\">root='https://example.com/sap/opu/odata/sap/API_BUSINESS_PARTNER'\nsap_user='integration_reader'\nbp='0000123456'\n\nprintf 'Service: %s\\nPartner: %s\\n' \"$root\" \"$bp\"</code></pre><p>كتبت المعرّف كنص عن قصد. إذا أعطاك فريق SAP معرّفاً يبدأ بأصفار، فاحتفظ بالقيمة كما وصلتك إلى أن تتفقوا على الصيغة التي سيعتمدها الطرفان. قد تحذف خلية رقمية في ملف Excel الأصفار قبل أن يصل المعرّف إلى تطبيقك أصلاً.</p><p>قارن العنوان الذي يظهر في الطرفية بالعنوان الذي أرسله الفريق، وتحقق من اسم البيئة وأي مسار إضافي تفرضه بوابة API. استخدمت نطاقاً تجريبياً في المثال، لذلك عليك استبداله قبل محاولة قراءة أي بيانات من SAP.</p><p>سنمرر اسم المستخدم وحده إلى الخيار <code>--user</code> حتى يطلب curl كلمة المرور عند التنفيذ. يشرح <a href=\"https://curl.se/docs/manpage.html\">دليل curl</a>، وفق مراجعة 2026-12-31، طريقة إدخال كلمة المرور وخيارات عرض الترويسات والتعامل مع الأخطاء التي سنستخدمها. بهذه الطريقة تتجنب كتابة كلمة المرور في سجل أوامر الطرفية.</p><h2 id=\"step-2-metadata\">الخطوة ٢: افحص وصف الخدمة</h2><p>أبدأ بقراءة وصف الخدمة قبل البحث عن أي سجل. فإذا أخطأنا في عنوان الخدمة أو اسم مجموعة الكيانات، أريد أن نكتشف الخطأ قبل أن نطلب من فريق SAP البحث عن مشكلة في بيانات شريك الأعمال التجريبي.</p><pre><code class=\"language-bash\">curl --user \"$sap_user\" \\\n  --fail-with-body --show-error \\\n  --output bp-metadata.xml \\\n  --write-out 'HTTP %{http_code}\\n' \\\n  \"$root/\\$metadata\"</code></pre><p>أدخل كلمة المرور عندما يطلبها curl، ثم افتح ملف <code>bp-metadata.xml</code> في محرر نصوص. توقع أن ترى في الطرفية حالة HTTP 200 وأن يحتوي الملف على وصف الخدمة بصيغة XML. ابحث عن مجموعة الكيانات <code>A_BusinessPartner</code>، ثم انتقل إلى تعريف نوع الكيان الذي تشير إليه المجموعة واقرأ تعريف المفتاح والخصائص المتاحة.</p><p>تحقق من وجود الحقلين <code>BusinessPartner</code> و<code>BusinessPartnerGrouping</code>، وسجّل نوع البيانات الذي يحدده وصف الخدمة للمفتاح. إذا لم تجد مجموعة الكيانات المطلوبة، فتوقف عند هذه النقطة وراجع عنوان جذر الخدمة مع فريق SAP قبل تعديل الطلب.</p><p>تشرح <a href=\"https://www.odata.org/documentation/odata-version-2-0/uri-conventions/\">قواعد كتابة العناوين في OData V2</a>، وفق مراجعة 2026-12-31، مسار وصف الخدمة وطريقة كتابة مفتاح الكيان في العنوان. أما الشرطة المائلة العكسية قبل علامة الدولار فتخص Bash، إذ تمنع الطرفية من استبدال كلمة <code>metadata</code> بقيمة متغير يحمل الاسم نفسه.</p><p>افتح الملف حتى لو ظهر رمز النجاح. إذا وجدت صفحة تسجيل دخول بصيغة HTML داخل ملف يحمل امتداد XML، فلا تنتقل إلى قراءة السجل قبل معالجة مشكلة الوصول إلى الخدمة.</p><h2 id=\"step-3-partner\">الخطوة ٣: اقرأ سجل شريك أعمال واحد</h2><p>استخدم الآن معرّف السجل الذي تأكدت من وجوده في بيئة الاختبار. يعرض <a href=\"https://developers.sap.com/tutorials/codejam-events-process-8/\">تمرين شريك الأعمال من SAP</a>، وفق مراجعة 2026-12-31، عملية القراءة باستخدام مفتاح السجل. اختر لهذا التمرين معرّفاً يتكون من أرقام فقط حتى نضع القيمة مباشرة بين علامتي الاقتباس داخل المسار.</p><pre><code class=\"language-bash\">curl --user \"$sap_user\" \\\n  --include --fail-with-body --show-error \\\n  --header 'Accept: application/json' \\\n  \"$root/A_BusinessPartner('$bp')\"</code></pre><p>اقرأ ترويسات الاستجابة أولاً وتحقق من رمز الحالة ونوع المحتوى، ثم ابحث داخل JSON عن معرّف شريك الأعمال. قارن القيمة التي أعادتها الخدمة بالمعرّف الذي اختاره فريق SAP للتجربة.</p><p>توضح <a href=\"https://www.odata.org/documentation/odata-version-2-0/json-format/\">مواصفات JSON في OData V2</a>، وفق مراجعة 2026-12-31، الفرق بين استجابة تحتوي على سجل واحد واستجابة تحتوي على مجموعة سجلات. ستجد خصائص السجل الواحد داخل <code>d</code>، أما المجموعة فتظهر داخل <code>d.results</code>. انتبه إلى هذا الفرق عند كتابة التعبير الذي يستخرج المعرّف في أداة التكامل.</p><p>قد يبدو الجزء الذي نحتاجه من الاستجابة التجريبية كما في المثال التالي. حذفت بقية الخصائص من المثال حتى يتضح موقع الحقلين اللذين سنربطهما مع CRM.</p><pre><code class=\"language-json\">{\n  \"d\": {\n    \"BusinessPartner\": \"0000123456\",\n    \"BusinessPartnerGrouping\": \"0001\"\n  }\n}</code></pre><p>قد تختلف قيمة مجموعة شريك الأعمال في بيئتك. ما يهمني في هذه الخطوة أن يعود الطلب بالسجل الذي اتفقنا عليه. وإذا اختلفت صيغة المعرّف الذي أعادته الخدمة عن صيغة المعرّف الذي أرسلناه، فاتفق مع فريق SAP على القيمة المرجعية قبل كتابة أي دالة لتحويلها.</p><h2 id=\"step-4-select\">الخطوة ٤: حدّد الحقول التي تحتاجها</h2><p>لنفترض أن CRM يحتوي بالفعل على ملف الشركة، وأن موظف التكامل يريد فقط التأكد من مرجع الشركة في ERP ومعرفة مجموعة شريك الأعمال. سأستبعد من هذا الطلب العناوين وبيانات الاتصال وبقية الحقول التي لا يحتاجها الموظف لأداء هذه المهمة.</p><p>أضف <code>$select</code> وحدد الخاصيتين المطلوبتين. تشرح <a href=\"https://www.odata.org/documentation/odata-version-2-0/uri-conventions/\">قواعد اختيار الحقول في OData V2</a>، وفق مراجعة 2026-12-31، كيفية كتابة أسماء الخصائص والفصل بينها بفاصلة.</p><pre><code class=\"language-bash\">partner_url=\"$root/A_BusinessPartner('$bp')\"\nselection='BusinessPartner,BusinessPartnerGrouping'\n\ncurl --user \"$sap_user\" \\\n  --include --fail-with-body --show-error \\\n  --header 'Accept: application/json' \\\n  \"$partner_url?\\$select=$selection\"</code></pre><p>قارن الاستجابة الجديدة بالاستجابة السابقة. يفترض أن تحصل على شريك الأعمال نفسه وأن تجد الخاصيتين المطلوبتين إذا كانت الخدمة تعرضهما وكانت لهما قيم في السجل. قد تحتفظ الاستجابة ببعض البيانات الوصفية الخاصة بالبروتوكول، لذلك أتجنب كتابة اختبار يشترط عدداً ثابتاً لكل خصائص JSON.</p><p>إذا عادت جميع حقول السجل مرة أخرى، فاطبع العنوان النهائي للطلب وتحقق من أن Bash احتفظ باسم خيار الاستعلام عند استبدال المتغيرات بقيمها.</p><pre><code class=\"language-bash\">printf '%s\\n' \"$partner_url?\\$select=$selection\"</code></pre><p>يجب أن تجد النص <code>?$select=BusinessPartner,BusinessPartnerGrouping</code> كما هو بعد قوس الإغلاق. أستخدم هذا الفحص عندما يعمل الطلب في أداة لاختبار API ثم يعيد نتيجة مختلفة بعد نقله إلى ملف أوامر Bash.</p><h2 id=\"step-5-contract\">الخطوة ٥: تحقّق من ربط الحقول مع CRM</h2><p>سنضع الطلب في دالة Bash تقبل معرّفات الاختبار المكونة من أرقام فقط، ثم نحفظ محتوى الاستجابة في ملف ونعرض رمز الحالة في الطرفية. يساعدنا هذا الفصل على معرفة نتيجة الطلب قبل محاولة استخراج بيانات شريك الأعمال من ملف قد يحتوي على تفاصيل خطأ.</p><pre><code class=\"language-bash\">read_partner() {\n  local id=\"$1\"\n  if [[ ! \"$id\" =~ ^[0-9]+$ ]]; then\n    printf 'Invalid test ID\\n' &gt;&amp;2\n    return 2\n  fi\n\n  curl --user \"$sap_user\" \\\n    --silent --show-error --fail-with-body \\\n    --header 'Accept: application/json' \\\n    --output \"bp-$id.json\" \\\n    --write-out 'HTTP %{http_code}\\n' \\\n    \"$root/A_BusinessPartner('$id')?\\$select=$selection\"\n}\n\nread_partner \"$bp\"</code></pre><p>بعد نجاح الطلب، افتح الملف الذي يحمل المعرّف في اسمه. أقترح أن يحتفظ CRM بمعرّف شريك الأعمال كنص وأن يضع قيمة المجموعة في حقل مستقل. يوضح المثال التالي شكل البيانات المقترح داخل CRM بعد استخراج القيم من استجابة SAP.</p><pre><code class=\"language-json\">{\n  \"erp_system\": \"sap-test\",\n  \"erp_business_partner_id\": \"0000123456\",\n  \"erp_business_partner_grouping\": \"0001\"\n}</code></pre><p>عندما أبحث عن السجل داخل CRM، أستخدم معرّف النظام المصدر ومعرّف شريك الأعمال معاً. فقد تضيف الشركة لاحقاً نظام ERP آخر يستخدم بعض المعرّفات نفسها. وإذا كانت الشركة تعتمد قاعدة مختلفة لتمييز مصادر البيانات، فمن الأفضل أن يتفق الفريق عليها قبل استيراد السجلات.</p><p>استبدل القيمة التجريبية التالية بالمعرّف الذي أكد فريق SAP عدم وجوده، ثم افحص رمز خروج الأمر مباشرة بعد استدعاء الدالة.</p><pre><code class=\"language-bash\">missing_bp='9999999999'\nread_partner \"$missing_bp\"\nprintf 'Exit status: %s\\n' \"$?\"</code></pre><p>راجع رمز HTTP ومحتوى ملف الاستجابة المقابل للمعرّف حتى تعرف كيف تعبّر خدمتك عن غياب السجل. إذا أعادت الخدمة الرمز 404، فأعد طلب السجل الموجود وتحقق من أن المسار نفسه ما زال يعيد 200، لأن الخطأ في عنوان الخدمة قد يؤدي أيضاً إلى ظهور 404.</p><p>أضع شرطاً واضحاً لقبول التكامل. عندما تنجح القراءة يستطيع التطبيق استخدام الحقول المستلمة، وعندما تفشل يحتفظ CRM بالربط السابق ويسجل المعلومات اللازمة للتحقيق في السبب. أما إنشاء شريك أعمال جديد تلقائياً فأتركه خارج نطاق هذا التمرين.</p><h2 id=\"common-mistakes\">أخطاء شائعة</h2><h3>تعمل كلمة المرور في المتصفح لكن curl يعيد 401</h3><p>راجع الحساب التقني وطريقة المصادقة التي يقبلها عنوان API. قد يعتمد الدخول من المتصفح على جلسة تختلف عن آلية مصادقة التكامل. وإذا ظهر الرمز 403، فاطلب من فريق SAP مراجعة صلاحية الحساب للوصول إلى الخدمة والسجل المطلوب.</p><h3>يعيد التطبيق مصفوفة فارغة</h3><p>راجع التعبير الذي يقرأ <code>d.results</code> وتحقق مما إذا كان عنوان الطلب يشير إلى كيان واحد. قارن الاستجابة الأصلية بالتعبير الذي يستخرج البيانات قبل أن تبدأ بتعديل الاستعلام المرسل إلى ERP.</p><h3>يتغير المعرّف بعد أول عملية استيراد</h3><p>تتبع القيمة من لحظة قراءة ملف CSV حتى حفظها في عمود قاعدة البيانات، وراجع نوع الحقل في نموذج التطبيق أيضاً. احتفظ بالصيغة النصية المتفق عليها في كل مرحلة وأضف إلى اختباراتك سجلاً يبدأ معرّفه بأصفار.</p><h3>يفشل الاستعلام فينشئ CRM سجلاً مكرراً</h3><p>افصل حالة غياب السجل المؤكدة عن فشل المصادقة وانتهاء مهلة الاتصال ووصول استجابة غير صالحة. تحتاج كل حالة إلى معالجة تناسب سببها، ولا أسمح للتطبيق بإنشاء بيانات رئيسية جديدة لمجرد أن طلب القراءة فشل.</p><h2 id=\"next-steps\">الخطوات التالية</h2><p>بعد أن تستطيع إعادة اختبار السجل الموجود والمعرّف الغائب، انقل الطلب إلى التطبيق أو منصة التكامل. سأحتفظ بقائمة الحقول وبنية الاستجابة المتوقعة ضمن اختبارات التكامل، ثم أحدد مع الفريق الجهة المسؤولة عن ربط الحقول وإعادة المحاولة عند الفشل.</p><p>شرحت القرارات الأوسع في مقال <a href=\"/ar/blog/erp-integration-best-practices/\">قواعد تكامل أنظمة ERP</a>. وإذا كنت تختار مكان تنفيذ الطلب، فراجع <a href=\"/ar/blog/integration-platform-vs-custom-code-tutorial/\">المقارنة العملية بين منصة التكامل والكود المخصص</a>.</p>",
+    "faq": [
+      {
+        "q": "هل أستطيع تطبيق شرح SAP S/4HANA من دون حساب SAP؟",
+        "a": "يمكنك مراجعة الأوامر وأمثلة JSON على جهازك، لكن قراءة سجل فعلي تحتاج إلى خدمة مهيأة وبيانات دخول صالحة وشريك أعمال تجريبي. يتطلب خادم التدريب في تمرين SAP بيانات دخول يقدمها المدرب."
+      },
+      {
+        "q": "لماذا لا تحتوي استجابة شريك الأعمال على مصفوفة results؟",
+        "a": "يطلب المثال سجلاً واحداً باستخدام مفتاحه، لذلك ستجد المعرّف في d.BusinessPartner ضمن استجابة OData V2. أما طلب مجموعة سجلات فيستخدم d.results."
+      },
+      {
+        "q": "هل يمكنني استخدام OAuth بدلاً من Basic authentication؟",
+        "a": "نعم، إذا كانت خدمة SAP في بيئتك مهيأة لاستخدام OAuth. احصل على إعدادات المصادقة الخاصة بالبيئة وعدّل خيارات curl مع الاحتفاظ بمسار الكيان والحقول المتوافقة مع وصف الخدمة."
+      },
+      {
+        "q": "هل أحوّل معرّف شريك الأعمال في SAP إلى عدد صحيح؟",
+        "a": "أفضل حفظ المعرّف بالصيغة النصية المتفق عليها، لأن تحويله إلى عدد صحيح قد يحذف الأصفار الأولى. راجع وصف الخدمة والقيمة التي تعيدها قبل اعتماد أي تحويل."
+      },
+      {
+        "q": "هل ينشئ CRM شريك أعمال جديداً عند عدم العثور على السجل؟",
+        "a": "أخصص للإنشاء مساراً مستقلاً يحدد المسؤولية ويفحص التكرار. تحقق أولاً من أن السجل غائب بالفعل وأن الحساب يملك صلاحية الوصول المطلوبة."
+      }
+    ]
+  },
+  "image": "/blog/sap-s4hana-business-partner-api-tutorial.webp"
+}
