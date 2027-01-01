@@ -1,0 +1,191 @@
+{
+  "slug": "s4-hana-read-a-sales-order-api-step-by-step",
+  "status": "published",
+  "date": "2027-01-01",
+  "readMinutes": 7,
+  "tone": "tone-blue",
+  "filterTags": [
+    "tutorials",
+    "architecture",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "s4 hana",
+    "ar": "شرح SAP S/4HANA"
+  },
+  "sources": [
+    {
+      "title": "SAP Help Portal, Operations for Sales Order (A2X, OData V2), SAP S/4HANA Cloud 2608 (checked 2027-01-01)",
+      "url": "https://help.sap.com/docs/SAP_S4HANA_CLOUD/03c04db2a7434731b7fe21dca77440da/17f4a94ed364458ba96b399d43fd1779.html"
+    },
+    {
+      "title": "SAP Help Portal, Sales Order Header, SAP S/4HANA Cloud 2608 (checked 2027-01-01)",
+      "url": "https://help.sap.com/docs/SAP_S4HANA_CLOUD/03c04db2a7434731b7fe21dca77440da/28d644581efca007e10000000a441470.html"
+    },
+    {
+      "title": "OData, URI Conventions, Version 2.0 (checked 2027-01-01)",
+      "url": "https://www.odata.org/documentation/odata-version-2-0/uri-conventions/"
+    },
+    {
+      "title": "OData, JSON Format, Version 2.0 (checked 2027-01-01)",
+      "url": "https://www.odata.org/documentation/odata-version-2-0/json-format/"
+    }
+  ],
+  "basedOn": [
+    "Public SAP S/4HANA Cloud Sales Order API documentation",
+    "Enterprise integration architecture and ERP data mapping"
+  ],
+  "en": {
+    "title": "s4 hana tutorial: read a sales order through the API step by step",
+    "seoTitle": "s4 hana tutorial: read a sales order through the API",
+    "excerpt": "Start with one known sales order in SAP S/4HANA. Read its header through OData V2, narrow the response to the fields your application needs and check the result against SAP.",
+    "metaDescription": "s4 hana tutorial for developers. Read a sales order using SAP S/4HANA Cloud, OData V2 and GET requests, then verify the JSON response.",
+    "category": "Tutorial",
+    "thumbLabel": "SAP Sales API",
+    "tags": [
+      "SAP S/4HANA",
+      "OData V2",
+      "Sales orders",
+      "ERP integration"
+    ],
+    "lead": "SAP S/4HANA, often searched as s4 hana, is SAP's ERP system. To read a sales order from an external application, use the Sales Order (A2X, OData V2) API. I'll walk you through finding the service, requesting one document, selecting its fields and checking the JSON against SAP.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "What you will build"
+      },
+      {
+        "id": "prerequisites",
+        "label": "Prerequisites"
+      },
+      {
+        "id": "step-1-metadata",
+        "label": "Step 1: Inspect the service metadata"
+      },
+      {
+        "id": "step-2-order",
+        "label": "Step 2: Read one sales order"
+      },
+      {
+        "id": "step-3-select",
+        "label": "Step 3: Select the header fields"
+      },
+      {
+        "id": "step-4-verify",
+        "label": "Step 4: Verify the JSON response"
+      },
+      {
+        "id": "step-5-contract",
+        "label": "Step 5: Define the application contract"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "Common mistakes"
+      },
+      {
+        "id": "next-steps",
+        "label": "Next steps"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">What you will build</h2><p>Give me a sales order number and access to a test system. Before I draw an integration diagram, I want to retrieve that document and explain every field I intend to pass to the next application.</p><p>You'll build a read-only sales order lookup using the SAP S/4HANA Cloud Public Edition 2608 Sales Order (A2X, OData V2) API. You'll finish with a small JSON response and a defined mapping for an order lookup screen. The <a href=\"https://help.sap.com/docs/SAP_S4HANA_CLOUD/03c04db2a7434731b7fe21dca77440da/17f4a94ed364458ba96b399d43fd1779.html\">SAP operations reference</a>, checked 2027-01-01, documents the GET requests we'll use.</p><h2 id=\"prerequisites\">Prerequisites</h2><ul><li>Access to an SAP S/4HANA Cloud Public Edition 2608 test tenant with the Sales Order (A2X, OData V2) service available.</li><li>An integration identity with permission to read the test sales order. Ask your SAP administrator for the service endpoint and the authentication configuration for that identity.</li><li>An HTTP client that supports HTTP/1.1 requests, request headers and authenticated connections over HTTPS. An existing API client configured by your integration team is enough.</li><li>A sales order you can also open in the SAP application, preferably one with more than one item.</li><li>Basic familiarity with HTTP GET and JSON objects. You won't need ABAP or a local SAP installation.</li></ul><p>I would arrange the test document before asking a developer to write a connector. Have the person who owns the sales process confirm the document number, sales organization and order type. Those values give you an independent way to check the response.</p><p>The requests below use HTTP/1.1 notation. Set your client's connection to HTTPS, replace <code>example.com</code> with your tenant host and retain the authentication settings supplied by your administrator. If your client has separate URL and header fields, enter the path after the host and add the indicated Accept header. The client supplies the Host header when it builds the request.</p><h2 id=\"step-1-metadata\">Step 1: Inspect the service metadata</h2><p>I start with the service description. A team can spend a fair amount of time agreeing on a field name that doesn't exist in the service it has been given.</p><p>Send this request using the authenticated connection.</p><pre><code class=\"language-http\">GET /sap/opu/odata/sap/API_SALES_ORDER_SRV/$metadata HTTP/1.1\nHost: example.com\nAccept: application/xml\n\n</code></pre><p>The <a href=\"https://www.odata.org/documentation/odata-version-2-0/uri-conventions/\">OData V2 URI conventions</a>, checked 2027-01-01, describe the metadata resource relative to the service root. The SAP service name comes from the Sales Order operations reference.</p><p>Look for an XML document. Search it for <code>A_SalesOrder</code>, then follow the entity set's type to its property definitions. Find the key and check that the properties <code>SalesOrder</code>, <code>SalesOrderType</code> and <code>SalesOrganization</code> are available.</p><p>There are two things I want to establish here. The first is that the endpoint actually describes the sales order service. The second is that the service exposes the fields the screen needs. A successful response containing an HTML sign-in page answers neither question.</p><p>Keep a copy of the relevant property names in your integration notes. If the team later points the connector at another environment, repeat this check there. Don't assume the endpoint someone pasted into a ticket has the same service configuration.</p><h2 id=\"step-2-order\">Step 2: Read one sales order</h2><p>Use a document number that the sales team can identify. SAP uses <code>50214</code> in its <a href=\"https://help.sap.com/docs/SAP_S4HANA_CLOUD/03c04db2a7434731b7fe21dca77440da/17f4a94ed364458ba96b399d43fd1779.html\">2608 operations examples</a>, checked 2027-01-01. Replace that example with your test document's API key.</p><pre><code class=\"language-http\">GET /sap/opu/odata/sap/API_SALES_ORDER_SRV/A_SalesOrder('50214') HTTP/1.1\nHost: example.com\nAccept: application/json\n\n</code></pre><p>Keep the single quotes around the key. An order identifier can look like a number while the service describes it as a string. I keep document identifiers as strings through the integration, including in the database model on the receiving side.</p><p>Inspect the response body and look for the sales order identifier. Compare it with the document you opened in SAP. If the application displays a differently formatted number, ask the SAP team to establish the representation expected by the API before introducing any conversion.</p><p>For this first request I deliberately ask for the whole header. The extra fields help me understand the document. I can see what the service calls an order type and which organizational fields accompany it. I wouldn't carry the entire response into the application just because it was convenient during discovery.</p><p>Your checkpoint is a successful JSON response for the intended order. If you have an error, resolve it here. Adding more query options will make the original problem harder to isolate.</p><h2 id=\"step-3-select\">Step 3: Select the header fields</h2><p>Imagine the first version of the screen is for a support agent. The agent enters an order number and needs to confirm which sales organization owns the order and what type of order it is. That's enough to define a useful first request.</p><pre><code class=\"language-http\">GET /sap/opu/odata/sap/API_SALES_ORDER_SRV/A_SalesOrder('50214')?$select=SalesOrder,SalesOrderType,SalesOrganization HTTP/1.1\nHost: example.com\nAccept: application/json\n\n</code></pre><p>The <a href=\"https://help.sap.com/docs/SAP_S4HANA_CLOUD/03c04db2a7434731b7fe21dca77440da/28d644581efca007e10000000a441470.html\">SAP sales order header reference</a>, checked 2027-01-01, describes the header properties and the ability to request a subset. The <a href=\"https://www.odata.org/documentation/odata-version-2-0/uri-conventions/\">OData V2 specification</a>, checked on the same date, defines how <code>$select</code> expresses that choice.</p><p>Compare the selected values with the previous response. They should describe the same document. Protocol metadata can still appear in the JSON, so check the business properties you requested rather than counting every key in the object.</p><p>I'd cut the customer address from this screen. I'd also leave the amount out until someone can tell me which amount the agent needs and how the currency should appear. An order lookup can be useful without either decision.</p><p>That is the practical advantage of writing the query early. The person asking for the screen can point to an actual field and explain why it belongs there.</p><h2 id=\"step-4-verify\">Step 4: Verify the JSON response</h2><p>Now open the raw response in your HTTP client. For a single entity, look inside the outer <code>d</code> property. The <a href=\"https://www.odata.org/documentation/odata-version-2-0/json-format/\">OData V2 JSON format</a>, checked 2027-01-01, distinguishes a single entry from a collection.</p><p>This is an illustrative response with invented business values and protocol metadata omitted. Your tenant provides the actual values.</p><pre><code class=\"language-json\">{\n  \"d\": {\n    \"SalesOrder\": \"50214\",\n    \"SalesOrderType\": \"OR\",\n    \"SalesOrganization\": \"1000\"\n  }\n}</code></pre><p>Check each property separately. Match the document identifier first. Then confirm the order type code with the sales team. Finally, compare the sales organization code with the organization shown for the document in SAP.</p><p>If the screen displays a description while the API returns a code, write down both. Ask who owns the description and which language the application should display. For an Arabic and English portal, I wouldn't hardcode one English label against a code in the frontend.</p><p>Repeat the selected-fields request with a second known order from your test data. Ideally, choose one with a different sales organization that your integration identity is permitted to read. A mapping that always displays the same default value is difficult to spot when every example comes from the same organization.</p><p>At this point you should be able to explain where every displayed value comes from. If a business user asks whether the order has shipped, the response above gives you no basis for answering that question.</p><h2 id=\"step-5-contract\">Step 5: Define the application contract</h2><p>I keep the SAP representation inside the connector. For this screen, I'd give the application a small object with names that describe what it can display.</p><pre><code class=\"language-json\">{\n  \"orderId\": \"50214\",\n  \"orderTypeCode\": \"OR\",\n  \"salesOrganizationCode\": \"1000\"\n}</code></pre><p>Create a sample response in your API client's local examples or your application's test fixtures. Map <code>d.SalesOrder</code> to <code>orderId</code>, <code>d.SalesOrderType</code> to <code>orderTypeCode</code> and <code>d.SalesOrganization</code> to <code>salesOrganizationCode</code>. Substitute the values you verified in the previous step.</p><p>Check the fixture against the selected response, field by field. Then remove the order identifier from a copy of the fixture. My acceptance rule is that the application must reject that incomplete result. A support agent shouldn't see an apparently valid order with an empty identifier.</p><p>Whether I implement the connector in UnifyApps, Laravel or .NET, I want that rule in the integration layer. The screen shouldn't have to know how OData wraps a document. The same separation is part of my approach to <a href=\"/blog/erp-integration-best-practices/\">ERP integration</a>.</p><h2 id=\"common-mistakes\">Common mistakes</h2><h3>The metadata opens, but the order does not</h3><p>Check the document key, tenant and access granted to the integration identity. Ask the SAP administrator to verify access to that particular order. Being able to retrieve a service description is insufficient evidence of access to the underlying sales data.</p><h3>The parser expects an array</h3><p>Check the request URL. A keyed entity request and a collection request have different response shapes. For the request in Step 3, read the properties of the single entry under <code>d</code>. Don't build a parser that silently takes the first record from a collection.</p><h3>The order has several items, but the response has none</h3><p>We explicitly selected header properties. If the business needs quantities or materials, inspect the item relationship in the service metadata and design a separate item mapping. Decide how the screen will represent multiple lines before expanding the request.</p><h3>A missing field becomes a default value</h3><p>Remove automatic defaults while diagnosing the mapping. A missing sales organization and a genuine organization code are different outcomes. Keep the error visible to the integration team and avoid showing an invented code to the agent.</p><h2 id=\"next-steps\">Next steps</h2><p>Once the order lookup works, I'd take the same approach to the customer record. My <a href=\"/blog/sap-s4hana-business-partner-api-tutorial/\">SAP Business Partner API tutorial</a> covers that side of the integration.</p><p>Before connecting the two, decide whether the application needs a customer lookup at all. For the support screen we built here, the three verified order fields already answer the original question.</p>",
+    "faq": [
+      {
+        "q": "What is s4 hana and how does an external application connect to it?",
+        "a": "SAP S/4HANA is an ERP system. For this sales order lookup, an external application connects to an authenticated SAP Sales Order OData V2 endpoint and sends a GET request for a known document."
+      },
+      {
+        "q": "Can I follow this tutorial without an SAP account?",
+        "a": "You can study the requests and use the illustrative JSON as a local fixture. To retrieve a real order, you need an accessible SAP environment, a configured service and an identity with permission to read that order."
+      },
+      {
+        "q": "Why does my SAP sales order request return a 403 response?",
+        "a": "Ask the SAP administrator to check the integration identity, service configuration and access to the requested document. Compare the failing request with a known permitted request in the same environment."
+      },
+      {
+        "q": "Does this request return sales order items and delivery status?",
+        "a": "No. The selected request retrieves the order identifier, order type and sales organization. Items and delivery information need their own field and relationship checks."
+      },
+      {
+        "q": "Can I use the same request with OData V4?",
+        "a": "This tutorial targets the Sales Order A2X OData V2 service. For V4, check the relevant service's endpoint, metadata and response format before reusing the mapping."
+      }
+    ]
+  },
+  "ar": {
+    "title": "شرح SAP S/4HANA خطوة بخطوة لقراءة أمر بيع عبر API",
+    "excerpt": "نبدأ بأمر بيع معروف في SAP، ثم نقرأ بياناته عبر OData V2 ونختار الحقول التي تحتاجها شاشة الاستعلام، ونطابق النتيجة مع المستند الأصلي.",
+    "metaDescription": "شرح SAP S/4HANA خطوة بخطوة لقراءة أمر بيع عبر OData V2، واختيار الحقول المطلوبة ومراجعة استجابة JSON قبل ربط النظام بتطبيقك.",
+    "category": "شرح",
+    "thumbLabel": "مبيعات SAP",
+    "tags": [
+      "SAP S/4HANA",
+      "OData V2",
+      "أوامر البيع",
+      "تكامل أنظمة ERP"
+    ],
+    "lead": "يتيح لك SAP S/4HANA إدارة عمليات المؤسسة، ومنها المبيعات، وربطها بتطبيقات خارجية عبر API. في شرح SAP S/4HANA هذا سنستخدم واجهة Sales Order (A2X, OData V2) لقراءة أمر بيع برقم معروف، ثم نحدد الحقول التي نحتاجها ونطابق قيمها مع المستند في SAP.",
+    "toc": [
+      {
+        "id": "what-you-build",
+        "label": "ماذا سنبني"
+      },
+      {
+        "id": "prerequisites",
+        "label": "المتطلبات"
+      },
+      {
+        "id": "step-1-metadata",
+        "label": "الخطوة ١: فحص وصف الخدمة"
+      },
+      {
+        "id": "step-2-order",
+        "label": "الخطوة ٢: قراءة أمر بيع واحد"
+      },
+      {
+        "id": "step-3-select",
+        "label": "الخطوة ٣: اختيار حقول رأس أمر البيع"
+      },
+      {
+        "id": "step-4-verify",
+        "label": "الخطوة ٤: مراجعة استجابة JSON"
+      },
+      {
+        "id": "step-5-contract",
+        "label": "الخطوة ٥: تحديد صيغة البيانات للتطبيق"
+      },
+      {
+        "id": "common-mistakes",
+        "label": "أخطاء شائعة"
+      },
+      {
+        "id": "next-steps",
+        "label": "الخطوات التالية"
+      }
+    ],
+    "body": "<h2 id=\"what-you-build\">ماذا سنبني</h2><p>قبل أن أرسم مخطط التكامل مع SAP، أطلب من فريق المبيعات رقم أمر بيع يستطيع أحدهم فتحه أمامي في بيئة الاختبار. أريد أن أقرأ المستند نفسه عبر API، وأن أعرف معنى كل حقل سأرسله إلى التطبيق الآخر.</p><p>سنبني استعلاماً للقراءة فقط على SAP S/4HANA Cloud Public Edition بالإصدار 2608، باستخدام واجهة Sales Order (A2X, OData V2). وفي نهاية الشرح ستكون لديك استجابة JSON مختصرة، مع تحديد الحقل الذي يغذي كل قيمة في شاشة الاستعلام عن أمر البيع. توثّق SAP طلبات GET التي سنستخدمها في <a href=\"https://help.sap.com/docs/SAP_S4HANA_CLOUD/03c04db2a7434731b7fe21dca77440da/17f4a94ed364458ba96b399d43fd1779.html\">مرجع عمليات أوامر البيع</a>، بحسب مراجعة 2027-01-01.</p><h2 id=\"prerequisites\">المتطلبات</h2><ul><li>صلاحية الوصول إلى بيئة اختبار من SAP S/4HANA Cloud Public Edition بالإصدار 2608، مع إتاحة خدمة Sales Order (A2X, OData V2).</li><li>حساب تكامل يملك صلاحية قراءة أمر البيع الذي ستستخدمه في الاختبار. اطلب من مسؤول SAP عنوان الخدمة وإعدادات المصادقة الخاصة بالحساب.</li><li>أداة لإرسال طلبات HTTP/1.1 تدعم إضافة الترويسات والمصادقة عبر HTTPS. يمكنك استخدام أداة اختبار API التي سبق لفريق التكامل إعدادها في مؤسستك.</li><li>أمر بيع تستطيع فتحه أيضاً من واجهة SAP، وأفضّل أن يضم أكثر من بند حتى تتضح لك حدود البيانات التي سنقرأها.</li><li>معرفة أساسية بطلبات GET وبنية JSON. لن تحتاج إلى كتابة ABAP أو تثبيت SAP على جهازك.</li></ul><p>أحرص على اختيار مستند الاختبار قبل أن يبدأ المطوّر بكتابة كود الربط. اطلب من المسؤول عن عملية البيع تأكيد رقم المستند ونوع أمر البيع ورمز مؤسسة المبيعات. احتفظ بهذه القيم حتى تستطيع مراجعة ما تعيده الخدمة من مصدر مستقل عن الكود الذي تكتبه.</p><p>كتبت الطلبات بصيغة HTTP/1.1. اضبط الاتصال في أداتك على HTTPS، واستبدل النطاق <code>example.com</code> بعنوان خادم بيئة الاختبار، مع الإبقاء على إعدادات المصادقة التي أعطاك إياها مسؤول SAP. إذا كانت الأداة تعرض خانة للعنوان وأخرى للترويسات، فأضف المسار بعد عنوان الخادم وأدخل قيمة الترويسة Accept الموضحة في المثال. تضيف الأداة ترويسة Host عند تجهيز الطلب.</p><h2 id=\"step-1-metadata\">الخطوة ١: فحص وصف الخدمة</h2><p>أبدأ بقراءة وصف الخدمة لأن اسم الحقل الذي يستخدمه موظف المبيعات في حديثه مع المطوّر قد يختلف عن الاسم الذي تعرضه واجهة API. وأحياناً يتفق الفريق على تسمية حقل في التطبيق قبل أن يعرف إن كانت الخدمة تعرضه أصلاً.</p><p>أرسل الطلب التالي عبر الاتصال الذي أعددت له المصادقة.</p><pre><code class=\"language-http\">GET /sap/opu/odata/sap/API_SALES_ORDER_SRV/$metadata HTTP/1.1\nHost: example.com\nAccept: application/xml\n\n</code></pre><p>يشرح <a href=\"https://www.odata.org/documentation/odata-version-2-0/uri-conventions/\">مرجع عناوين OData V2</a>، بحسب مراجعة 2027-01-01، كيفية الوصول إلى وصف الخدمة انطلاقاً من عنوانها الأساسي. أما اسم خدمة أوامر البيع الوارد في الطلب فأخذناه من مرجع عمليات SAP.</p><p>افتح مستند XML الذي تعيده الخدمة وابحث عن <code>A_SalesOrder</code>. اقرأ اسم النوع المرتبط بمجموعة الكيانات هذه، ثم انتقل إلى تعريف النوع حتى تصل إلى المفتاح وقائمة الخصائص. تأكد من وجود الحقول <code>SalesOrder</code> و<code>SalesOrderType</code> و<code>SalesOrganization</code>.</p><p>أريد من هذا الطلب أن يجيب عن سؤالين. هل وصلنا فعلاً إلى خدمة أوامر البيع؟ وهل تعرض الخدمة الحقول التي تحتاجها الشاشة؟ إذا أعاد الخادم صفحة تسجيل دخول بصيغة HTML، فلن تجد فيها إجابة عن أي من السؤالين حتى لو ظهر لك أن الطلب نجح.</p><p>سجّل أسماء الخصائص التي ستستخدمها في وثيقة التكامل. وعندما تنقل الاتصال إلى بيئة أخرى، أعد فحص وصف الخدمة هناك، فقد يختلف إعداد الخدمة بين البيئتين حتى لو تشابه عنوانا الاتصال.</p><h2 id=\"step-2-order\">الخطوة ٢: قراءة أمر بيع واحد</h2><p>اختر رقم مستند يستطيع فريق المبيعات الرجوع إليه. تستخدم SAP الرقم <code>50214</code> في <a href=\"https://help.sap.com/docs/SAP_S4HANA_CLOUD/03c04db2a7434731b7fe21dca77440da/17f4a94ed364458ba96b399d43fd1779.html\">أمثلة العمليات للإصدار 2608</a>، بحسب مراجعة 2027-01-01. استبدل الرقم في الطلب بمفتاح مستند الاختبار كما تتوقعه واجهة API.</p><pre><code class=\"language-http\">GET /sap/opu/odata/sap/API_SALES_ORDER_SRV/A_SalesOrder('50214') HTTP/1.1\nHost: example.com\nAccept: application/json\n\n</code></pre><p>أبقِ علامتي الاقتباس المفردتين حول المفتاح. قد يبدو رقم أمر البيع عدداً صحيحاً، بينما يعرّف وصف الخدمة الحقل على أنه نص. لذلك أتعامل مع معرّفات المستندات كنصوص في جميع مراحل التكامل، بما فيها نموذج البيانات في قاعدة بيانات التطبيق الذي يستقبل الاستجابة.</p><p>افتح محتوى الاستجابة وابحث عن معرّف أمر البيع، ثم قارنه بالمستند الذي فتحته في SAP. إذا عرضت الشاشة الرقم بتنسيق مختلف، فاطلب من فريق SAP تحديد الصيغة التي تقبلها واجهة API قبل إضافة أي تحويل إلى الكود.</p><p>أطلب في هذه المرحلة جميع بيانات رأس أمر البيع حتى أفهم المستند. أراجع الحقل الذي يحدد نوع أمر البيع والحقول التنظيمية المرتبطة به، ثم أقرر مع فريق المبيعات أيها يحتاجه التطبيق. فوجود الحقل في الاستجابة الأولى لا يعني أن علينا إضافته إلى نموذج البيانات في التطبيق.</p><p>قبل الانتقال إلى الخطوة التالية، تأكد من حصولك على استجابة JSON ناجحة تخص أمر البيع المقصود. إذا واجهت خطأ، فابحث عن سببه الآن لأن إضافة خيارات أخرى إلى الطلب ستصعّب عليك تحديد مصدر المشكلة.</p><h2 id=\"step-3-select\">الخطوة ٣: اختيار حقول رأس أمر البيع</h2><p>لنفترض أن أول من سيستخدم الشاشة موظف في فريق الدعم. يُدخل الموظف رقم أمر البيع حتى يعرف مؤسسة المبيعات التي يتبع لها المستند ونوع أمر البيع. تكفينا هذه المتطلبات لتحديد الحقول التي نحتاجها في النسخة الأولى من الشاشة.</p><pre><code class=\"language-http\">GET /sap/opu/odata/sap/API_SALES_ORDER_SRV/A_SalesOrder('50214')?$select=SalesOrder,SalesOrderType,SalesOrganization HTTP/1.1\nHost: example.com\nAccept: application/json\n\n</code></pre><p>يوضح <a href=\"https://help.sap.com/docs/SAP_S4HANA_CLOUD/03c04db2a7434731b7fe21dca77440da/28d644581efca007e10000000a441470.html\">مرجع SAP لحقول رأس أمر البيع</a>، بحسب مراجعة 2027-01-01، خصائص رأس المستند وإمكانية طلب جزء منها. ويشرح <a href=\"https://www.odata.org/documentation/odata-version-2-0/uri-conventions/\">مرجع OData V2</a> الذي راجعته في التاريخ نفسه صيغة اختيار الخصائص باستخدام <code>$select</code>.</p><p>قارن قيم الحقول المختارة بقيمها في الاستجابة السابقة، فالمفترض أن الطلبين يخصان المستند نفسه. وقد تجد في JSON خصائص إضافية تخص بروتوكول OData، لذا ركّز عند المراجعة على قيم الحقول التي طلبتها بدلاً من عدّ جميع المفاتيح الواردة في الاستجابة.</p><p>سأستبعد عنوان العميل من هذه الشاشة، وسأؤجل إضافة المبلغ حتى يحدد فريق المبيعات أي مبلغ يحتاجه موظف الدعم وكيف ينبغي عرض العملة إلى جانبه. يستطيع الموظف استخدام شاشة الاستعلام للإجابة عن سؤاله قبل أن نحسم هذين القرارين.</p><p>لهذا أفضّل كتابة الاستعلام في وقت مبكر من المشروع. عندما يرى المسؤول عن الشاشة الحقول الفعلية أمامه، يستطيع أن يحدد الحقل المطلوب ويشرح متى سيحتاج إليه الموظف.</p><h2 id=\"step-4-verify\">الخطوة ٤: مراجعة استجابة JSON</h2><p>افتح الاستجابة الأصلية في أداة اختبار API. بما أننا طلبنا مستنداً واحداً، ابحث عن خصائصه داخل <code>d</code>. يوضح <a href=\"https://www.odata.org/documentation/odata-version-2-0/json-format/\">مرجع JSON في OData V2</a>، بحسب مراجعة 2027-01-01، الفرق بين بنية الاستجابة لكيان واحد وبنيتها عند طلب مجموعة من الكيانات.</p><p>استخدمت في المثال التالي قيماً افتراضية، وحذفت خصائص البروتوكول حتى تظهر بيانات أمر البيع وحدها. ستعتمد في التطبيق على القيم التي تعيدها بيئة الاختبار لديك.</p><pre><code class=\"language-json\">{\n  \"d\": {\n    \"SalesOrder\": \"50214\",\n    \"SalesOrderType\": \"OR\",\n    \"SalesOrganization\": \"1000\"\n  }\n}</code></pre><p>راجع كل حقل على حدة. ابدأ بمطابقة معرّف المستند، ثم اطلب من فريق المبيعات تأكيد رمز نوع أمر البيع، وقارن رمز مؤسسة المبيعات بالرمز الظاهر في بيانات المستند داخل SAP.</p><p>قد تعرض شاشة SAP وصفاً يقرأه الموظف، بينما تعيد واجهة API رمزاً مختصراً. دوّن الرمز والوصف معاً، وحدد مع الفريق الجهة المسؤولة عن تحديث الوصف واللغة التي سيعرضها التطبيق. إذا كانت البوابة تدعم العربية والإنجليزية، فلن أضع وصفاً إنجليزياً ثابتاً لكل رمز في كود الواجهة الأمامية.</p><p>أعد إرسال طلب الحقول المختارة باستخدام أمر بيع آخر تعرف بياناته. وأفضّل أن تختار أمراً يتبع لمؤسسة مبيعات مختلفة، بشرط أن يملك حساب التكامل صلاحية قراءته. فإذا كانت كل مستندات الاختبار تتبع للمؤسسة نفسها، قد يصعب اكتشاف أن التطبيق يعرض قيمة افتراضية ثابتة بدلاً من قراءة الحقل من الاستجابة.</p><p>يفترض الآن أن تستطيع تحديد مصدر كل قيمة تعرضها الشاشة. أما إذا سأل موظف الدعم عن شحن الطلب، فلن يجد في الحقول التي اخترناها ما يتيح له الإجابة.</p><h2 id=\"step-5-contract\">الخطوة ٥: تحديد صيغة البيانات للتطبيق</h2><p>أترك تفاصيل استجابة SAP داخل طبقة التكامل، وأعطي التطبيق كائناً صغيراً تحمل خصائصه أسماء توضح طبيعة القيم التي ستظهر في الشاشة.</p><pre><code class=\"language-json\">{\n  \"orderId\": \"50214\",\n  \"orderTypeCode\": \"OR\",\n  \"salesOrganizationCode\": \"1000\"\n}</code></pre><p>أنشئ نموذج استجابة محلياً في أداة اختبار API أو أضفه إلى بيانات الاختبار في تطبيقك. انقل قيمة <code>d.SalesOrder</code> إلى <code>orderId</code>، وقيمة <code>d.SalesOrderType</code> إلى <code>orderTypeCode</code>، وقيمة <code>d.SalesOrganization</code> إلى <code>salesOrganizationCode</code>. استخدم القيم التي راجعتها في الخطوة السابقة.</p><p>طابق النموذج مع استجابة الحقول المختارة، ثم احذف معرّف أمر البيع من نسخة من النموذج. أشترط لقبول التنفيذ أن يرفض التطبيق الاستجابة الناقصة، حتى لا يرى موظف الدعم مستنداً يبدو صحيحاً بينما يخلو من الرقم الذي يحتاجه للرجوع إليه.</p><p>سواء كتبت الربط باستخدام UnifyApps أو Laravel أو .NET، أضع قاعدة التحقق في طبقة التكامل. فلا تحتاج شاشة الاستعلام إلى معرفة التفاصيل التي يضيفها OData حول بيانات المستند. وهذا الفصل بين مسؤوليات التطبيق وطبقة الربط جزء من منهجي في <a href=\"/ar/blog/erp-integration-best-practices/\">تكامل أنظمة ERP</a>.</p><h2 id=\"common-mistakes\">أخطاء شائعة</h2><h3>يظهر وصف الخدمة لكن قراءة أمر البيع تفشل</h3><p>راجع مفتاح المستند وبيئة الاتصال والصلاحيات الممنوحة لحساب التكامل. اطلب من مسؤول SAP التحقق من صلاحية الحساب لقراءة أمر البيع المحدد، فنجاح طلب وصف الخدمة وحده لا يكفي للحكم على صلاحيات الوصول إلى بيانات المبيعات.</p><h3>يتوقع الكود مصفوفة من أوامر البيع</h3><p>ارجع إلى العنوان الذي أرسلت إليه الطلب. تختلف بنية الاستجابة عند استخدام مفتاح مستند واحد عن بنيتها عند طلب مجموعة مستندات. في طلب الخطوة الثالثة اقرأ خصائص المستند مباشرة من <code>d</code>، وتجنب معالجة الخطأ بأخذ أول سجل من أي مصفوفة تصل إلى التطبيق.</p><h3>يحتوي أمر البيع على عدة بنود ولا يظهر أي منها</h3><p>اخترنا خصائص رأس أمر البيع فقط. إذا احتاج الموظف إلى الكميات أو المواد، فراجع العلاقة مع البنود في وصف الخدمة، وحدد طريقة مستقلة لتحويل بيانات كل بند. واتفق مع فريق المبيعات على كيفية عرض البنود المتعددة في الشاشة قبل توسيع الاستعلام.</p><h3>يعرض التطبيق قيمة افتراضية عند غياب الحقل</h3><p>عطّل القيم الافتراضية أثناء مراجعة الربط بين الحقول. فغياب رمز مؤسسة المبيعات يختلف عن ورود رمز صحيح من SAP. أظهر الخطأ لفريق التكامل حتى يستطيع تتبعه، وتجنب عرض رمز لا يستند إلى بيانات المستند أمام موظف الدعم.</p><h2 id=\"next-steps\">الخطوات التالية</h2><p>بعد نجاح الاستعلام عن أمر البيع، يمكنك تطبيق الأسلوب نفسه على بيانات العميل. شرحت هذا الجزء في <a href=\"/ar/blog/sap-s4hana-business-partner-api-tutorial/\">شرح قراءة بيانات Business Partner عبر SAP API</a>.</p><p>قبل ربط الاستعلامين، راجع حاجة الشاشة إلى بيانات العميل. ففي المثال الذي بنيناه تكفي الحقول الثلاثة التي طابقناها مع أمر البيع للإجابة عن سؤال موظف الدعم.</p>",
+    "faq": [
+      {
+        "q": "ما هو SAP S/4HANA وكيف أربطه بتطبيق خارجي؟",
+        "a": "SAP S/4HANA نظام لتخطيط موارد المؤسسة ERP. في هذا المثال يتصل التطبيق الخارجي بخدمة أوامر البيع عبر OData V2 بعد المصادقة، ثم يرسل طلب GET باستخدام مفتاح مستند معروف."
+      },
+      {
+        "q": "هل أستطيع تطبيق الشرح دون حساب SAP؟",
+        "a": "يمكنك دراسة الطلبات واستخدام نموذج JSON في اختباراتك المحلية. أما قراءة أمر بيع فعلي فتحتاج إلى بيئة SAP متاحة وخدمة معدّة للاتصال وحساب يملك صلاحية قراءة المستند."
+      },
+      {
+        "q": "لماذا يعيد طلب أمر البيع في SAP الخطأ 403؟",
+        "a": "اطلب من مسؤول SAP مراجعة حساب التكامل وإعدادات الخدمة وصلاحية الوصول إلى المستند المطلوب. قارن الطلب الذي فشل بطلب تعرف أن الحساب يستطيع تنفيذه في البيئة نفسها."
+      },
+      {
+        "q": "هل يعيد الاستعلام بنود أمر البيع وحالة التسليم؟",
+        "a": "لا. اخترنا معرّف أمر البيع ونوعه ومؤسسة المبيعات. تحتاج قراءة البنود وحالة التسليم إلى مراجعة الحقول والعلاقات الخاصة بها."
+      },
+      {
+        "q": "هل يمكنني استخدام الطلب نفسه مع OData V4؟",
+        "a": "يستهدف الشرح خدمة Sales Order A2X بإصدار OData V2. عند استخدام V4 راجع عنوان الخدمة ووصفها وبنية الاستجابة قبل إعادة استخدام طريقة تحويل الحقول."
+      }
+    ]
+  },
+  "image": "/blog/s4-hana-read-a-sales-order-api-step-by-step.webp"
+}
