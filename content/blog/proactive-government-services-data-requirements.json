@@ -1,0 +1,181 @@
+{
+  "slug": "proactive-government-services-data-requirements",
+  "status": "published",
+  "date": "2027-01-02",
+  "readMinutes": 6,
+  "tone": "tone-blue",
+  "filterTags": [
+    "architecture",
+    "integration"
+  ],
+  "featured": false,
+  "targetKeyword": {
+    "en": "proactive government services data requirements",
+    "ar": "متطلبات البيانات للخدمات الحكومية الاستباقية"
+  },
+  "sources": [
+    {
+      "title": "UAE Government Media Office: Cabinet meeting, data sharing and digital records policies, 23 April 2026 (checked 2027-01-02)",
+      "url": "https://www.mediaoffice.ae/en/news/2026/april/23-04/mohammed-bin-rashid-chairs-uae-cabinet-meeting"
+    },
+    {
+      "title": "UAE Government Media Office: Artificial Intelligence and Data Authority, 14 June 2026 (checked 2027-01-02)",
+      "url": "https://mediaoffice.ae/en/news/2026/june/14-06/mohammed-bin-rashid-approves-establishing-artificial-intelligence-and-data-authority"
+    },
+    {
+      "title": "Abu Dhabi Media Office: Government Digital Strategy 2025-2027 announcement, 30 September 2025 (checked 2027-01-02)",
+      "url": "https://www.mediaoffice.abudhabi/en/technology/abu-dhabi-government-digital-strategy-2025-2027-accelerates-ai-native-government-journey/"
+    },
+    {
+      "title": "Abu Dhabi Media Office: Department of Government Enablement enhances TAMM platform (checked 2027-01-02)",
+      "url": "https://www.mediaoffice.abudhabi/en/technology/department-of-government-enablement-abu-dhabi-enhances-tamm-platform/"
+    },
+    {
+      "title": "Department of Government Enablement Abu Dhabi: TAMM 3.0 (checked 2027-01-02)",
+      "url": "https://dge.gov.ae/en/news/dge-abu-dhabi-launches-tamm-3/"
+    },
+    {
+      "title": "Saudi Ministry of Education: Integrated Government (checked 2027-01-02)",
+      "url": "https://moe.gov.sa/en/ministry/national-transformation/integratedgovernment"
+    },
+    {
+      "title": "Saudi Press Agency: SDAIA receives 2026 UN Public Service Award for the National Data Bank and Estishraf (checked 2027-01-02)",
+      "url": "https://www.spa.gov.sa/N2620620"
+    }
+  ],
+  "basedOn": [
+    "solution architecture and enterprise integration practice: source-of-truth ownership, events, idempotency, reconciliation",
+    "official UAE, Abu Dhabi and Saudi pages opened on 2027-01-02"
+  ],
+  "en": {
+    "title": "Proactive government services data requirements: what must be true first",
+    "seoTitle": "Proactive government services data requirements",
+    "excerpt": "A service that acts before anyone applies is only as good as the facts behind it. Here are the six data requirements I would settle before designing the first notification.",
+    "metaDescription": "Proactive government services data requirements: trusted sources, events, identity, eligibility rules, lawful use and corrections in UAE and KSA.",
+    "category": "Digital Transformation",
+    "thumbLabel": "Proactive data",
+    "tags": [
+      "Digital government",
+      "Data architecture",
+      "Integration",
+      "UAE",
+      "Saudi Arabia"
+    ],
+    "lead": "Proactive government services data requirements come down to six things: a named source for each fact, an event when it changes, a reliable identity link, a versioned eligibility rule, a lawful reason to use the data, and a way to correct mistakes. Miss one and the service is guessing.",
+    "toc": [
+      {
+        "id": "six-requirements",
+        "label": "The six requirements"
+      },
+      {
+        "id": "official-direction",
+        "label": "What the official pages say"
+      },
+      {
+        "id": "source-of-truth",
+        "label": "One owner for each fact"
+      },
+      {
+        "id": "events",
+        "label": "Events, not copies"
+      },
+      {
+        "id": "rules-and-purpose",
+        "label": "Rules, purpose and consent"
+      },
+      {
+        "id": "when-data-is-wrong",
+        "label": "When the data is wrong"
+      },
+      {
+        "id": "where-to-start",
+        "label": "Where I would start"
+      }
+    ],
+    "body": "<p>A form is a data quality filter that nobody gives credit to. The applicant types the current address, attaches the latest document and notices that the name is spelled wrong. Remove the form and that filter goes with it. The service now has to know, on its own, what the person used to tell it.</p><p>That is why I treat a proactive service as a data and integration problem first, and a channel problem much later. The push notification is the easy part.</p><h2 id=\"six-requirements\">The six requirements</h2><p>Before I draw a screen, I want an answer in writing for each row.</p><table><thead><tr><th>Requirement</th><th>Question it answers</th><th>What breaks without it</th></tr></thead><tbody><tr><td>Source of truth</td><td>Which system owns this fact?</td><td>Two entities disagree and the service picks one by accident</td></tr><tr><td>Change event</td><td>How do we learn that it changed?</td><td>The service acts on last month's state</td></tr><tr><td>Identity link</td><td>Is this the same person or company in both systems?</td><td>A message reaches the wrong party</td></tr><tr><td>Eligibility rule</td><td>Which fields decide, under which version?</td><td>Nobody can explain why someone was included or left out</td></tr><tr><td>Lawful use</td><td>May we use this data for this purpose?</td><td>A useful feature becomes a privacy incident</td></tr><tr><td>Correction path</td><td>What happens when the fact is wrong?</td><td>The same mistake repeats every cycle</td></tr></tbody></table><p>If a team cannot fill a row, I would ship a reminder instead of an automatic action, or ship nothing yet.</p><h2 id=\"official-direction\">What the official pages say</h2><p>In the UAE, the Cabinet approved a government services data sharing policy on 23 April 2026. The <a href=\"https://www.mediaoffice.ae/en/news/2026/april/23-04/mohammed-bin-rashid-chairs-uae-cabinet-meeting\">Government Media Office announcement</a> (checked 2027-01-02) says it rests on “collecting data once and using it securely across entities”, and that it covers governance, federal and local integration with the private sector, data reliability and privacy. The same meeting approved a digital records policy that defines digital records as the official source of core data and includes ongoing data quality checks.</p><p>The <a href=\"https://mediaoffice.ae/en/news/2026/june/14-06/mohammed-bin-rashid-approves-establishing-artificial-intelligence-and-data-authority\">14 June 2026 announcement</a> of the Artificial Intelligence and Data Authority says the authority will manage government data for quality, availability and sharing across federal entities, and oversee proactive, integrated digital services.</p><p>In Abu Dhabi, the <a href=\"https://www.mediaoffice.abudhabi/en/technology/abu-dhabi-government-digital-strategy-2025-2027-accelerates-ai-native-government-journey/\">Digital Strategy 2025-2027 announcement</a> of 30 September 2025 describes AI that monitors life events to trigger relevant services without applications or forms. A separate <a href=\"https://www.mediaoffice.abudhabi/en/technology/department-of-government-enablement-abu-dhabi-enhances-tamm-platform/\">TAMM platform announcement</a> mentions notifications before an Emirates ID or driving licence expires. The Department of Government Enablement also describes a <a href=\"https://dge.gov.ae/en/news/dge-abu-dhabi-launches-tamm-3/\">Customer-360 view drawn from a unified government CRM</a> in TAMM 3.0.</p><p>In Saudi Arabia, the <a href=\"https://moe.gov.sa/en/ministry/national-transformation/integratedgovernment\">Ministry of Education's integrated government page</a> (checked 2027-01-02) describes exchanging shared government data through the Secure Government Network and the Government Service Bus (TAKAMUL). The Saudi Press Agency also reported that SDAIA received a <a href=\"https://www.spa.gov.sa/N2620620\">2026 UN Public Service Award for the National Data Bank and Estishraf</a>.</p><p>My reading as an architect: sharing channels and policy direction exist. Each service team still has to do the work for its own facts. I cover the wider picture on my <a href=\"/digital-transformation/\">digital transformation in the UAE and Saudi Arabia</a> page.</p><h2 id=\"source-of-truth\">One owner for each fact</h2><p>“The customer record” is not a unit of ownership. A single profile mixes facts with different owners: identity, address, licence status, vehicle, employer, fees due. I list them one by one, and each gets an owning system, an owning team and a freshness limit.</p><p>Freshness is the column teams skip. A date of birth can be cached for a long time. A fee balance that is one day old can produce a reminder to someone who paid this morning. So the rule should carry its own tolerance, and when a fact is older than that, the service reads it again from the owner or does not act.</p><p>A unified view helps people and agents see the whole case. I would not let it become a second owner. If someone corrects an address in the view and the correction never reaches the owning system, the next synchronisation quietly brings the old value back.</p><h2 id=\"events\">Events, not copies</h2><p>A nightly copy of another entity's table is the fastest way to a demo and the slowest thing to live with. I prefer the owner to publish a small event when a fact changes, and the consumer to fetch only the fields it is allowed to see.</p><p>The event needs a unique id, the subject reference, the fact that changed, the time it took effect and a version. It does not need the whole person. Delivery will repeat and arrive out of order, so the consumer stores processed ids and ignores anything older than what it already holds. I show the queue side of this in my <a href=\"/blog/event-driven-architecture-laravel-tutorial/\">event-driven architecture tutorial</a>, and the signature and replay checks for inbound calls in the <a href=\"/blog/webhook-security-hmac-signature-first-check/\">webhook security post</a>.</p><p>I also keep a scheduled reconciliation. Events get lost. A daily comparison of counts and a sample of records tells you that before a citizen or a business does.</p><h2 id=\"rules-and-purpose\">Rules, purpose and consent</h2><p>Eligibility should be data, with a version, and readable by the policy owner. Buried in an if statement, it cannot be reviewed. This is an illustrative contract, not any entity's real rule:</p><pre><code class=\"language-yaml\">service: licence-renewal-reminder\nrule_version: 3\npurpose: remind the holder before expiry\nneeds:\n  - fact: licence.expiry_date\n    owner: licensing-system\n    max_age: 24h\n  - fact: holder.preferred_channel\n    owner: profile-system\n    max_age: 30d\naction: notify\non_stale_data: hold_and_retry</code></pre><p>The <code>needs</code> list does two jobs. It tells engineers what to integrate, and it tells the privacy reviewer exactly which data is read and why. If a field is not on the list, the service does not get it.</p><p>Then separate three levels of action: remind, prepare (fill the request and wait for the person to confirm) and execute. Each step up needs stronger data, a clearer legal basis and an easier way to undo. Where the rules require consent, record which text the person saw, when, and for which purpose, and make withdrawal stop the processing, not only hide a toggle. If an AI model takes part, it can draft and explain, while code checks eligibility and permissions. That is the same line I draw in <a href=\"/blog/ai-agent-guardrails-approvals/\">approve the action, not the chat</a>.</p><h2 id=\"when-data-is-wrong\">When the data is wrong</h2><p>In a form-based service, the applicant finds the error before submitting. In a proactive one, the person finds it after the system has already acted, or never, because the service silently skipped them.</p><p>Both cases need design. For every decision, store the rule version, the facts used, their source and their timestamps. The service desk can then answer “why did I get this?” in one screen. A correction request goes to the owning system, and the decision is evaluated again after the fix.</p><p>For the silent case, measure exclusions. Count the records that failed because a field was empty, the identity did not match or the data was stale. Those numbers are a work list for the data owners. A dashboard that counts only sent notifications will look healthy while a whole group receives nothing.</p><p>Keep the manual route open. A person whose data cannot be matched still needs the service.</p><h2 id=\"where-to-start\">Where I would start</h2><p>Pick one life event with one owner for the deciding fact, such as an expiry date. Start at the remind level. Run the rule in shadow mode first: evaluate, log, send nothing, and let the business owner review who would have been contacted. Then open it to a small group.</p><p>What I would cut from the first release: automatic execution, a large central copy of everybody's data, and any rule that depends on free text. What I would refuse to cut: the decision log, the correction path and the reconciliation job.</p><p>This is general information, not legal advice: confirm the current data sharing, privacy and service rules with the responsible authority, such as the Artificial Intelligence and Data Authority or your emirate's digital authority in the UAE, and SDAIA or the Digital Government Authority in Saudi Arabia.</p><p>If you are mapping the facts behind a service like this, <a href=\"/contact/\">tell me about it</a>.</p>",
+    "faq": [
+      {
+        "q": "What data does a proactive government service need?",
+        "a": "Only the facts its eligibility rule uses, each with a named owning system and a freshness limit, plus a reliable identity link, a change event, a recorded purpose and lawful basis, and a way to correct errors."
+      },
+      {
+        "q": "Do proactive services require one central database?",
+        "a": "Not by design. Each fact can stay with its owner and be shared through APIs and events. A unified view is useful for reading a case, but corrections should go back to the owning system."
+      },
+      {
+        "q": "Is consent always required?",
+        "a": "It depends on the law, the entity and the purpose, so confirm it with the responsible authority. In design terms, record the purpose and basis for every field, and where consent applies, make withdrawal stop the processing."
+      },
+      {
+        "q": "Where should a team start?",
+        "a": "With one life event where a single system owns the deciding fact. Send reminders only, run the rule in shadow mode first, and log every decision before automating anything."
+      }
+    ]
+  },
+  "ar": {
+    "title": "متطلبات البيانات للخدمات الحكومية الاستباقية: ما يجب حسمه أولاً",
+    "seoTitle": "متطلبات البيانات للخدمات الحكومية الاستباقية",
+    "excerpt": "الخدمة التي تتحرك قبل أن يطلبها أحد لا تتجاوز جودتها جودة البيانات التي خلفها. هذه ستة متطلبات أحسمها قبل تصميم أول إشعار.",
+    "metaDescription": "متطلبات البيانات للخدمات الحكومية الاستباقية: مصدر موثوق، أحداث، هوية، قواعد أهلية، أساس نظامي وتصحيح الأخطاء في الإمارات والسعودية.",
+    "category": "التحول الرقمي",
+    "thumbLabel": "بيانات استباقية",
+    "tags": [
+      "الحكومة الرقمية",
+      "معمارية البيانات",
+      "التكامل",
+      "الإمارات",
+      "السعودية"
+    ],
+    "lead": "متطلبات البيانات للخدمات الحكومية الاستباقية ستة: مصدر مسمّى لكل معلومة، وحدث عند تغيرها، وربط موثوق للهوية، وقاعدة أهلية ذات إصدار، وسبب نظامي لاستخدام البيانات، وطريقة لتصحيح الخطأ. إذا غاب واحد منها فالخدمة تخمّن.",
+    "toc": [
+      {
+        "id": "six-requirements",
+        "label": "المتطلبات الستة"
+      },
+      {
+        "id": "official-direction",
+        "label": "ما تقوله الصفحات الرسمية"
+      },
+      {
+        "id": "source-of-truth",
+        "label": "مالك واحد لكل معلومة"
+      },
+      {
+        "id": "events",
+        "label": "أحداث لا نسخ"
+      },
+      {
+        "id": "rules-and-purpose",
+        "label": "القواعد والغرض والموافقة"
+      },
+      {
+        "id": "when-data-is-wrong",
+        "label": "حين تكون البيانات خاطئة"
+      },
+      {
+        "id": "where-to-start",
+        "label": "من أين أبدأ"
+      }
+    ],
+    "body": "<p>النموذج الذي يملؤه المتعامل مصفاة لجودة البيانات لا ينتبه لها أحد. يكتب مقدم الطلب عنوانه الحالي، ويرفق أحدث وثيقة، ويلاحظ أن اسمه مكتوب خطأ. إذا أزلت النموذج أزلت المصفاة معه، وصار على الخدمة أن تعرف وحدها ما كان الشخص يخبرها به.</p><p>لهذا أتعامل مع الخدمة الاستباقية على أنها مسألة بيانات وتكامل أولاً، ثم مسألة قنوات بعد ذلك بوقت طويل. أما الإشعار نفسه فهو الجزء السهل.</p><h2 id=\"six-requirements\">المتطلبات الستة</h2><p>قبل أن أرسم أي شاشة، أريد جواباً مكتوباً لكل سطر.</p><table><thead><tr><th>المتطلب</th><th>السؤال الذي يجيب عنه</th><th>ما يتعطل دونه</th></tr></thead><tbody><tr><td>مصدر الحقيقة (source of truth)</td><td>أي نظام يملك هذه المعلومة؟</td><td>تختلف جهتان فتأخذ الخدمة إحدى القيمتين مصادفة</td></tr><tr><td>حدث التغيير</td><td>كيف نعرف أنها تغيرت؟</td><td>تتصرف الخدمة بناءً على حالة الشهر الماضي</td></tr><tr><td>ربط الهوية</td><td>هل هو الشخص أو المنشأة نفسها في النظامين؟</td><td>تصل الرسالة إلى الطرف الخطأ</td></tr><tr><td>قاعدة الأهلية</td><td>ما الحقول التي تقرر، وبأي إصدار؟</td><td>لا يستطيع أحد تفسير سبب شمول شخص أو استبعاده</td></tr><tr><td>الاستخدام المشروع</td><td>هل يجوز استخدام البيانات لهذا الغرض؟</td><td>تتحول ميزة مفيدة إلى حادثة خصوصية</td></tr><tr><td>مسار التصحيح</td><td>ماذا يحدث حين تكون المعلومة خاطئة؟</td><td>يتكرر الخطأ نفسه في كل دورة</td></tr></tbody></table><p>وإذا عجز الفريق عن ملء أحد الأسطر، فإنني أطلق تذكيراً بدل الإجراء التلقائي، أو أؤجل الإطلاق.</p><h2 id=\"official-direction\">ما تقوله الصفحات الرسمية</h2><p>في الإمارات، اعتمد مجلس الوزراء سياسة مشاركة بيانات الخدمات الحكومية في 23 أبريل 2026. ويذكر <a href=\"https://www.mediaoffice.ae/en/news/2026/april/23-04/mohammed-bin-rashid-chairs-uae-cabinet-meeting\">إعلان المكتب الإعلامي لحكومة الإمارات</a> (اطلعت عليه في 2027-01-02) أنها تقوم على جمع البيانات مرة واحدة واستخدامها بأمان بين الجهات، وأنها تشمل الحوكمة، والتكامل بين الجهات الاتحادية والمحلية والقطاع الخاص، وموثوقية البيانات والخصوصية. واعتمد الاجتماع نفسه سياسة للسجلات الرقمية تعرّفها بأنها المصدر الرسمي للبيانات الأساسية، وتتضمن فحوصاً مستمرة لجودة البيانات.</p><p>ويذكر <a href=\"https://mediaoffice.ae/en/news/2026/june/14-06/mohammed-bin-rashid-approves-establishing-artificial-intelligence-and-data-authority\">إعلان 14 يونيو 2026</a> عن هيئة الذكاء الاصطناعي والبيانات أن الهيئة ستدير البيانات الحكومية لضمان جودتها وتوافرها ومشاركتها بين الجهات الاتحادية، وستشرف على خدمات رقمية استباقية ومتكاملة.</p><p>وفي أبوظبي، يصف <a href=\"https://www.mediaoffice.abudhabi/en/technology/abu-dhabi-government-digital-strategy-2025-2027-accelerates-ai-native-government-journey/\">إعلان الاستراتيجية الرقمية 2025-2027</a> الصادر في 30 سبتمبر 2025 ذكاءً اصطناعياً يراقب أحداث الحياة ليطلق الخدمات المناسبة دون طلبات أو نماذج. ويشير <a href=\"https://www.mediaoffice.abudhabi/en/technology/department-of-government-enablement-abu-dhabi-enhances-tamm-platform/\">إعلان آخر عن منصة تم</a> إلى تنبيهات قبل انتهاء الهوية الإماراتية أو رخصة القيادة. كما تصف دائرة التمكين الحكومي في تم 3.0 <a href=\"https://dge.gov.ae/en/news/dge-abu-dhabi-launches-tamm-3/\">رؤية شاملة للمتعامل (Customer-360) مستمدة من CRM حكومي موحد</a>.</p><p>وفي السعودية، تصف <a href=\"https://moe.gov.sa/en/ministry/national-transformation/integratedgovernment\">صفحة التكامل الحكومي لدى وزارة التعليم</a> (اطلعت عليها في 2027-01-02) تبادل البيانات الحكومية المشتركة عبر الشبكة الحكومية الآمنة وقناة التكامل الحكومية (تكامل). كما ذكرت وكالة الأنباء السعودية أن سدايا تسلمت <a href=\"https://www.spa.gov.sa/N2620620\">جائزة الأمم المتحدة للخدمة العامة 2026 عن بنك البيانات الوطني ومنصة استشراف</a>.</p><p>وقراءتي بصفتي معمارياً أن قنوات المشاركة والتوجه في السياسات موجودة، لكن على فريق كل خدمة أن ينجز العمل الخاص بمعلوماته. وأعرض الصورة الأوسع في صفحة <a href=\"/ar/digital-transformation/\">التحول الرقمي في الإمارات والسعودية</a>.</p><h2 id=\"source-of-truth\">مالك واحد لكل معلومة</h2><p>«سجل المتعامل» ليس وحدة ملكية. فالملف الواحد يجمع معلومات لكل منها مالك مختلف: الهوية، والعنوان، وحالة الرخصة، والمركبة، وجهة العمل، والرسوم المستحقة. لذلك أسردها واحدة واحدة، وأحدد لكل منها النظام المالك والفريق المسؤول وحد الحداثة (freshness).</p><p>وحد الحداثة هو العمود الذي تتجاوزه الفرق. يمكن تخزين تاريخ الميلاد مؤقتاً مدة طويلة، أما رصيد الرسوم الذي مضى عليه يوم فقد يرسل تذكيراً إلى شخص دفع هذا الصباح. ولهذا تحمل القاعدة حد التسامح الخاص بها، فإذا كانت المعلومة أقدم منه قرأتها الخدمة من مالكها مرة أخرى أو امتنعت عن التصرف.</p><p>تساعد الرؤية الموحدة الموظفين والوكلاء على رؤية الحالة كاملة، لكنني لا أسمح لها بأن تصبح مالكاً ثانياً. فإذا صحح أحدهم العنوان فيها ولم يصل التصحيح إلى النظام المالك، أعادت المزامنة التالية القيمة القديمة بصمت.</p><h2 id=\"events\">أحداث لا نسخ</h2><p>النسخ الليلي لجدول جهة أخرى أسرع طريق إلى عرض تجريبي، وأثقل ما تتعايش معه بعد ذلك. أفضّل أن ينشر المالك حدثاً صغيراً عند تغير المعلومة، ثم يجلب المستهلك الحقول المسموح له برؤيتها فقط.</p><p>يحتاج الحدث إلى معرّف فريد، ومرجع صاحب البيانات، والمعلومة التي تغيرت، ووقت سريانها، ورقم إصدار، ولا يحتاج إلى بيانات الشخص كلها. وسيتكرر التسليم ويصل بغير ترتيبه، فيخزن المستهلك المعرّفات المعالجة ويتجاهل ما هو أقدم مما لديه. أشرح جانب الـ queue في <a href=\"/ar/blog/event-driven-architecture-laravel-tutorial/\">شرح المعمارية المبنية على الأحداث</a>، وفحوص التوقيع وإعادة الإرسال للطلبات الواردة في <a href=\"/ar/blog/webhook-security-hmac-signature-first-check/\">مقال أمان webhook</a>.</p><p>وأُبقي كذلك مطابقة مجدولة (reconciliation)، لأن الأحداث تضيع. مقارنة يومية للأعداد ولعينة من السجلات تخبرك بذلك قبل أن يخبرك به متعامل أو منشأة.</p><h2 id=\"rules-and-purpose\">القواعد والغرض والموافقة</h2><p>يجب أن تكون قاعدة الأهلية بيانات لها إصدار، ويستطيع مالك السياسة قراءتها. أما القاعدة المدفونة داخل جملة if فلا يمكن مراجعتها. هذا عقد توضيحي، وليس قاعدة حقيقية لأي جهة:</p><pre><code class=\"language-yaml\">service: licence-renewal-reminder\nrule_version: 3\npurpose: remind the holder before expiry\nneeds:\n  - fact: licence.expiry_date\n    owner: licensing-system\n    max_age: 24h\n  - fact: holder.preferred_channel\n    owner: profile-system\n    max_age: 30d\naction: notify\non_stale_data: hold_and_retry</code></pre><p>تؤدي قائمة <code>needs</code> وظيفتين: تخبر المهندسين بما يجب ربطه، وتخبر مراجع الخصوصية بالبيانات التي تُقرأ وسبب قراءتها. وما ليس في القائمة لا تحصل عليه الخدمة.</p><p>بعد ذلك أفصل بين ثلاثة مستويات للإجراء: التذكير، ثم التجهيز (تعبئة الطلب وانتظار تأكيد الشخص)، ثم التنفيذ. كل مستوى أعلى يحتاج إلى بيانات أقوى وأساس نظامي أوضح وطريقة أسهل للتراجع. وحيث تشترط القواعد الموافقة، سجّل النص الذي رآه الشخص ووقته والغرض منه، واجعل سحب الموافقة يوقف المعالجة فعلاً ولا يكتفي بإخفاء زر. وإذا شارك نموذج ذكاء اصطناعي فله أن يصوغ ويشرح، بينما يتحقق الكود من الأهلية والصلاحيات. وهو الخط نفسه الذي أرسمه في <a href=\"/ar/blog/ai-agent-guardrails-approvals/\">مقال الموافقة على الإجراء لا على المحادثة</a>.</p><h2 id=\"when-data-is-wrong\">حين تكون البيانات خاطئة</h2><p>في الخدمة القائمة على النماذج يكتشف مقدم الطلب الخطأ قبل الإرسال. أما في الخدمة الاستباقية فيكتشفه بعد أن يكون النظام قد تصرف، أو لا يكتشفه أبداً لأن الخدمة تجاوزته بصمت.</p><p>والحالتان تحتاجان إلى تصميم. خزّن مع كل قرار إصدار القاعدة، والمعلومات المستخدمة، ومصدرها، وتوقيتها، فيستطيع موظف الدعم أن يجيب عن سؤال «لماذا وصلني هذا؟» من شاشة واحدة. ثم يذهب طلب التصحيح إلى النظام المالك، ويعاد تقييم القرار بعد الإصلاح.</p><p>وللحالة الصامتة، قِس المستبعدين. احسب السجلات التي سقطت لأن حقلاً فارغ، أو لأن الهوية لم تتطابق، أو لأن البيانات قديمة. هذه الأعداد قائمة عمل لملاك البيانات. أما اللوحة التي تعد الإشعارات المرسلة وحدها فستبدو سليمة بينما لا يصل شيء إلى فئة كاملة.</p><p>وأبقِ المسار اليدوي مفتوحاً، فمن تعذرت مطابقة بياناته ما زال يحتاج إلى الخدمة.</p><h2 id=\"where-to-start\">من أين أبدأ</h2><p>اختر حدث حياة واحداً تملك فيه جهة واحدة المعلومة الحاسمة، مثل تاريخ انتهاء، وابدأ بمستوى التذكير. شغّل القاعدة أولاً في وضع الظل (shadow mode): تقيّم وتسجل ولا ترسل شيئاً، ثم يراجع مالك الخدمة من كان سيصله التواصل. بعد ذلك افتحها لمجموعة صغيرة.</p><p>أحذف من الإصدار الأول التنفيذ التلقائي، والنسخة المركزية الضخمة من بيانات الجميع، وأي قاعدة تعتمد على نص حر. ولا أقبل بحذف سجل القرارات، ولا مسار التصحيح، ولا مهمة المطابقة.</p><p>هذه معلومات عامة وليست استشارة قانونية، فتأكد من القواعد الحالية لمشاركة البيانات والخصوصية والخدمات لدى الجهة المختصة، مثل هيئة الذكاء الاصطناعي والبيانات أو الجهة الرقمية في إمارتك داخل الإمارات، وسدايا أو هيئة الحكومة الرقمية في السعودية.</p><p>إذا كنت ترسم خريطة المعلومات خلف خدمة من هذا النوع، <a href=\"/ar/contact/\">حدثني عنها</a>.</p>",
+    "faq": [
+      {
+        "q": "ما البيانات التي تحتاجها الخدمة الحكومية الاستباقية؟",
+        "a": "المعلومات التي تستخدمها قاعدة الأهلية فقط، ولكل منها نظام مالك مسمّى وحد حداثة، إضافة إلى ربط موثوق للهوية، وحدث للتغيير، وغرض وأساس نظامي مسجلين، وطريقة لتصحيح الأخطاء."
+      },
+      {
+        "q": "هل تتطلب الخدمات الاستباقية قاعدة بيانات مركزية واحدة؟",
+        "a": "ليس بالضرورة. يمكن أن تبقى كل معلومة عند مالكها وتُشارك عبر API وأحداث. تفيد الرؤية الموحدة في قراءة الحالة، لكن التصحيح يجب أن يعود إلى النظام المالك."
+      },
+      {
+        "q": "هل الموافقة مطلوبة دائماً؟",
+        "a": "يتوقف ذلك على النظام والجهة والغرض، فتأكد منه لدى الجهة المختصة. ومن جهة التصميم، سجّل الغرض والأساس لكل حقل، وحيث تنطبق الموافقة اجعل سحبها يوقف المعالجة."
+      },
+      {
+        "q": "من أين يبدأ الفريق؟",
+        "a": "من حدث حياة واحد يملك فيه نظام واحد المعلومة الحاسمة. أرسل التذكيرات فقط، وشغّل القاعدة أولاً في وضع الظل، وسجّل كل قرار قبل أتمتة أي شيء."
+      }
+    ]
+  },
+  "image": "/blog/proactive-government-services-data-requirements.webp"
+}
